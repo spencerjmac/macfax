@@ -4,7 +4,15 @@ Fetches actual NCAA NET rankings from ncaa-api and updates database
 
 Usage:
     python manage.py fetch_net_rankings --season 2026
+
+Date guard: the payload's "updated" string (e.g. "Through Games Apr. 06 2026") must fall inside
+the season (Nov 1 of year-1 through Apr 30 of year). Otherwise -- including an unparseable or
+missing date -- nothing is written. Off-season the API still serves last season's final NET,
+which would otherwise be stamped onto the new season.
 """
+
+import re
+from datetime import date
 
 import requests
 from django.conf import settings
@@ -13,6 +21,32 @@ from django.db import transaction
 
 from ncaa.models import Season, Team, TeamSeasonRatings
 from ncaa.seasons import resolve_season_year
+
+
+_MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+_UPDATED_RE = re.compile(r"([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})")
+
+
+def parse_net_updated(updated):
+    """Date from the NET payload's "updated" string, e.g. "Through Games Apr. 06 2026"; None if absent."""
+    if not updated:
+        return None
+    m = _UPDATED_RE.search(str(updated))
+    if not m:
+        return None
+    month = _MONTHS.get(m.group(1)[:3].lower())
+    if month is None:
+        return None
+    try:
+        return date(int(m.group(3)), month, int(m.group(2)))
+    except ValueError:
+        return None
+
+
+def net_date_in_season(d, season_year):
+    """True when d is inside the season: Nov 1 of season_year-1 through Apr 30 of season_year."""
+    return d is not None and date(season_year - 1, 11, 1) <= d <= date(season_year, 4, 30)
 
 
 class Command(BaseCommand):
@@ -81,6 +115,16 @@ class Command(BaseCommand):
         rankings = data['data']
         self.stdout.write(f"✅ Fetched {len(rankings)} teams")
         self.stdout.write(f"📅 Updated: {data.get('updated', 'Unknown')}\n")
+
+        updated_raw = data.get('updated')
+        updated_date = parse_net_updated(updated_raw)
+        if not net_date_in_season(updated_date, season_year):
+            why = "unparseable" if updated_date is None else f"{updated_date.isoformat()} outside"
+            self.stdout.write(
+                f"⚠️  NET skipped: updated {updated_raw!r} ({why}; season {season_year} = "
+                f"{season_year - 1}-11-01..{season_year}-04-30); nothing written"
+            )
+            return
         
         # Process rankings
         updated = 0
