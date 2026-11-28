@@ -33,7 +33,9 @@ import {
 } from '@macfax/core/lib/playerMetricMetadata';
 import type { NCAAPlayerSeasonStats, SeasonInfo } from '@macfax/core/types';
 import { FEATURES } from '@macfax/core/config/features';
-import { LINEUP_INCOMPLETE_NOTE, NCAA_LINEUP_INCOMPLETE_SEASONS } from '@macfax/core/config/ncaa';
+import {
+  LINEUP_INCOMPLETE_NOTE, NCAA_FIRST_SUBSTITUTION_SEASON, NCAA_LINEUP_INCOMPLETE_SEASONS, NO_SUBSTITUTION_NOTE,
+} from '@macfax/core/config/ncaa';
 import { withNullsLast } from '@/lib/nullsLast';
 import { ncaaTeamHref } from '@/lib/teamLinks';
 import { pickCurrentSeason } from '@macfax/core/lib/season';
@@ -148,6 +150,8 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
   // Seasons whose lineup data can't support MPR or W.Add: the values are dropped here, so cells show "—"
   // and no sort or heat can rank by them
   const lineupIncomplete = selectedSeason != null && NCAA_LINEUP_INCOMPLETE_SEASONS.includes(selectedSeason);
+  // Before the first season with substitution data every MPR is a box-score estimate: every row gets the †
+  const noSubstitutions = selectedSeason != null && selectedSeason < NCAA_FIRST_SUBSTITUTION_SEASON;
   const data = useMemo(
     () => (lineupIncomplete
       ? rawData.map((p) => ({ ...p, ...Object.fromEntries(LINEUP_MASKED_KEYS.map((k) => [k, null])) }) as NCAAPlayerSeasonStats)
@@ -223,9 +227,11 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
   const rankBase = useMemo(() => {
     const base = data.filter((p) => p.mpg * p.gp >= minMinutes);
     if (activeTab !== 'impact' || lineupIncomplete) return base;
+    // No lineup-rated players exist before the first substitution season: list every player with an MPR
+    if (noSubstitutions) return base.filter((p) => p.bpr != null);
     // Off: lineup-rated (RAPM) BPR only. On: any BPR, box estimates included; never rows with no BPR.
     return base.filter(includeBoxEstimates ? (p) => p.bpr != null : isLineupBpr);
-  }, [data, minMinutes, activeTab, includeBoxEstimates, lineupIncomplete]);
+  }, [data, minMinutes, activeTab, includeBoxEstimates, lineupIncomplete, noSubstitutions]);
 
   // ── Filter ────────────────────────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -288,8 +294,9 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
         const rankData = graded ? metricRanks.get(key)?.get(p.player_id) : undefined;
         const hs = raw != null && graded && meta.heatmap ? heatStyleFromPercentile(rankData?.percentile ?? null, meta.better) : {};
         // BPR (and W.Add, built from it) that isn't from lineup data gets a †
-        const marker = (key === 'bpr' || key === 'wins_added') && raw != null && !isLineupBpr(p)
-          ? <span title={BOX_ESTIMATE_NOTE} aria-label={BOX_ESTIMATE_NOTE} className="ml-0.5 font-sans text-[10px] text-muted cursor-help">†</span>
+        const boxNote = noSubstitutions ? NO_SUBSTITUTION_NOTE : BOX_ESTIMATE_NOTE;
+        const marker = (key === 'bpr' || key === 'wins_added') && raw != null && (noSubstitutions || !isLineupBpr(p))
+          ? <span title={boxNote} aria-label={boxNote} className="ml-0.5 font-sans text-[10px] text-muted cursor-help">†</span>
           : undefined;
         return (
           <MetricValue
@@ -464,7 +471,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
       })),
     ];
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, metricRanks, pagination.pageIndex, sorting, allMetaMaps, hasBpr, hasWinsAdded, selectedSeason, currentSeason, lineupIncomplete]);
+  }, [activeTab, metricRanks, pagination.pageIndex, sorting, allMetaMaps, hasBpr, hasWinsAdded, selectedSeason, currentSeason, lineupIncomplete, noSubstitutions]);
 
   // ── Table ─────────────────────────────────────────────────────────────────
   // Missing values sort last in both directions
@@ -579,14 +586,16 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
         <HeatLegend basis="qualified players" note="PPG/RPG/APG shade above avg only" />
       </div>
 
-      {lineupIncomplete && (
+      {lineupIncomplete ? (
         <p className="text-sm text-text-muted m-0" role="note">
           {LINEUP_INCOMPLETE_NOTE}: MPR and W.Add are shown as —.
         </p>
+      ) : noSubstitutions && (
+        <p className="text-sm text-text-muted m-0" role="note">† {NO_SUBSTITUTION_NOTE}.</p>
       )}
 
       {/* ── Impact: box-score estimates toggle ─────────────────────────────── */}
-      {activeTab === 'impact' && !lineupIncomplete && (
+      {activeTab === 'impact' && !lineupIncomplete && !noSubstitutions && (
         <label className="inline-flex items-center gap-2 text-sm text-text-muted cursor-pointer select-none">
           <input
             type="checkbox"

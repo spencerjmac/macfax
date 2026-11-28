@@ -82,6 +82,7 @@ from ncaa.analytics.player_value.bpr.box_bpr import (
     compute_prior_sds_from_r2,
 )
 from ncaa.analytics.player_value.bpr.preseason import build_prior_maps
+from ncaa.analytics.player_value.bpr.centering import center_season, demean_weighted
 from ncaa.analytics.player_value.d1_games import overlay_d1_box
 from ncaa.analytics.player_value.bpr.preseason_model import (
     train_preseason_models,
@@ -109,6 +110,7 @@ def run_bpr_season(
     verbose: bool = True,
     cutoff_date=None,
     persist: bool = True,
+    center: bool = True,
     sd_scale_off_override: "float | None" = None,
     sd_scale_def_override: "float | None" = None,
     player_season_stats_override: "list[dict] | None" = None,
@@ -721,6 +723,9 @@ def run_bpr_season(
             now=now,
         )
         summary["phases"]["write"] = written
+        if center:
+            # Last: every stored O/D field of the season loses its minutes-weighted D-I mean (bpr/centering.py)
+            summary["phases"]["centering"] = center_season(season_year)
 
     # ── Phase 7: Save model artifacts to DB ───────────────────────────────────
     if persist and model_artifacts is not None:
@@ -947,6 +952,8 @@ def _load_em_box_training_data(
     n_matched_total = 0
 
     for yr in available_em_years:
+        _yr_start = len(off_y_all)
+        _yr_w: list[float] = []
         em_records = parse_em_text(RAW_DATA[yr])
         if not em_records:
             continue
@@ -1025,7 +1032,14 @@ def _load_em_box_training_data(
             def_X_all.append(feats["def"])
             def_y_all.append(em["adj_dbpr"])
             pid_all.append(pid)
+            _yr_w.append((best_rec.get("mpg") or 0.0) * (best_rec.get("gp") or 0))
             n_yr += 1
+
+        # EM targets demeaned per season (minutes-weighted over the matched players): the box model learns a
+        # zero-centered scale, so box priors carry no season offset (bpr/centering.py).
+        if n_yr > 0:
+            for ys in (off_y_all, def_y_all):
+                ys[_yr_start:] = demean_weighted(ys[_yr_start:], _yr_w)
 
         if n_yr > 0:
             prior_years.append(yr)

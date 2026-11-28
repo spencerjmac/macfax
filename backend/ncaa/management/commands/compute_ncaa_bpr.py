@@ -119,6 +119,11 @@ class Command(BaseCommand):
             ),
         )
 
+        parser.add_argument(
+            "--no-center", action="store_true",
+            help="Skip centering (each stored O/D field minus its minutes-weighted D-I mean; bpr/centering.py).",
+        )
+
     def handle(self, *args, **options):
         season_year = resolve_season_year(options["season"])
         validate_only = options["validate_only"]
@@ -144,6 +149,7 @@ class Command(BaseCommand):
                 rapm_window_size=options.get("rapm_window_size", 4),
                 em_calibrate=not options.get("no_em_calibrate", False),
                 truthful_targets=options.get("truthful_targets", True),
+                center=not options.get("no_center", False),
                 verbose=True,
             )
         except Exception as exc:
