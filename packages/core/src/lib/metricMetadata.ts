@@ -37,7 +37,7 @@ const BASE_METRICS: MetricMeta[] = [
   { key: 'raw_reb_edge', label: 'Raw REB Edge', tooltip: 'Raw rebound edge (ORB% - opp ORB%).', format: 'percent1', better: 'higher', showRank: true, heatmap: true },
   { key: 'raw_ftr', label: 'Raw FTR', tooltip: 'Raw free throw rate (offense).', format: 'percent1', better: 'higher', showRank: true, heatmap: true },
   { key: 'raw_ftr_d', label: 'Raw FTR D', tooltip: 'Raw free throw rate allowed.', format: 'percent1', better: 'lower', showRank: true, heatmap: true },
-  { key: 'raw_ftr_margin', label: 'Raw FTR Margin', tooltip: 'Raw FTR margin (team - opponent).', format: 'number1pct', better: 'higher', showRank: true, heatmap: true },
+  { key: 'raw_ftr_margin', label: 'Raw FTR Margin', tooltip: 'Raw FTR margin (team - opponent).', format: 'percent1', better: 'higher', showRank: true, heatmap: true },
   { key: 'raw_four_factor_index_100', label: 'Raw FFI', tooltip: 'Raw Four Factor Index.', format: 'number1', better: 'higher', showRank: true, heatmap: true },
 
   { key: 'eFG', label: 'Adj eFG%', tooltip: 'Adjusted effective FG% (offense).', format: 'percent1', better: 'higher', showRank: true, heatmap: true },
@@ -51,7 +51,7 @@ const BASE_METRICS: MetricMeta[] = [
   { key: 'reb_edge', label: 'Adj REB Edge', tooltip: 'Adjusted rebound edge (ORB% - opp ORB%).', format: 'percent1', better: 'higher', showRank: true, heatmap: true },
   { key: 'ftr', label: 'Adj FTR', tooltip: 'Adjusted free throw rate (offense).', format: 'percent1', better: 'higher', showRank: true, heatmap: true },
   { key: 'ftr_d', label: 'Adj FTR D', tooltip: 'Adjusted free throw rate allowed.', format: 'percent1', better: 'lower', showRank: true, heatmap: true },
-  { key: 'ftr_margin', label: 'Adj FTR Margin', tooltip: 'Adjusted FTR margin (team - opponent).', format: 'number1pct', better: 'higher', showRank: true, heatmap: true },
+  { key: 'ftr_margin', label: 'Adj FTR Margin', tooltip: 'Adjusted FTR margin (team - opponent).', format: 'percent1', better: 'higher', showRank: true, heatmap: true },
 
   // Traditional per-game stats
   { key: 'd1_games_played', label: 'GP', tooltip: 'D1 games', format: 'int', better: 'neutral', showRank: false, heatmap: false },
