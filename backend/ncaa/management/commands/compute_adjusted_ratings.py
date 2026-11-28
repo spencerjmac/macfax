@@ -4,8 +4,10 @@ Computes adjusted offensive/defensive ratings using iterative opponent-adjustmen
 
 Usage:
     python manage.py compute_adjusted_ratings --season 2026 --iterations 3
+    python manage.py compute_adjusted_ratings --season 2024 --as-of 2024-02-17 --out ratings.csv
 """
 
+import csv
 import logging
 import math
 from collections import defaultdict
@@ -146,6 +148,20 @@ class Command(BaseCommand):
                  "and write nothing. compute_sos uses this for luck (--shrinkage 0 --no-bpr-prior).",
         )
         parser.add_argument(
+            "--as-of",
+            type=date.fromisoformat,
+            default=None,
+            metavar="YYYY-MM-DD",
+            help="Use only games on or before this date (the --pre-tournament rule with any date). The solve "
+                 "starts from raw ORtg / DRtg / Pace over those same games. Implies --no-write.",
+        )
+        parser.add_argument(
+            "--out",
+            default=None,
+            metavar="FILE",
+            help="Write the solved ratings to this CSV (one row per team). Implies --no-write.",
+        )
+        parser.add_argument(
             "--prior-decay-games",
             type=int,
             default=None,
@@ -169,6 +185,12 @@ class Command(BaseCommand):
         is_pre_tournament = options["pre_tournament"]
         use_bpr_prior = (options["use_bpr_prior"] or cfg.use_bpr_prior) and not options.get("no_bpr_prior")
         prior_decay_games = options["prior_decay_games"] if options["prior_decay_games"] is not None else cfg.bpr_prior_decay_games
+        as_of = options.get("as_of")
+        out_path = options.get("out")
+        if as_of and is_pre_tournament:
+            self.stderr.write("--as-of and --pre-tournament are exclusive (--as-of <Selection Sunday> is the same cutoff)")
+            return
+        no_write = bool(options.get("no_write") or as_of or out_path)
 
         # --- Importance weight constants ---
         IMP_C = 40.0          # gap (AdjEM pts) where base weight drops to 0.5
@@ -193,7 +215,12 @@ class Command(BaseCommand):
             )
             return
 
+        # Last game date that counts: --as-of, else Selection Sunday for --pre-tournament, else none
+        cutoff = as_of or (season.selection_sunday_date if is_pre_tournament else None)
+
         self.stdout.write(f"\nComputing Adjusted Ratings for {season.display_name}")
+        if as_of:
+            self.stdout.write(f"As of: {as_of} (games on or before)")
         self.stdout.write(f"National Average ORtg: {nat_avg.avg_ortg:.2f}")
         self.stdout.write(f"National Average Pace: {nat_avg.avg_pace:.2f}")
         self.stdout.write(f"Max Iterations: {max_iterations}")
@@ -261,8 +288,8 @@ class Command(BaseCommand):
             game__season_year=season_year,
             game__status="final",
         ) & d1_q(season, "opponent") & d1_q(season, "team")
-        if is_pre_tournament and season.selection_sunday_date:
-            team_games_filters &= Q(game__game_date__lte=season.selection_sunday_date)
+        if cutoff:
+            team_games_filters &= Q(game__game_date__lte=cutoff)
 
         team_games_count = TeamGameStats.objects.filter(team_games_filters).count()
 
@@ -309,8 +336,8 @@ class Command(BaseCommand):
             # recency weighting is calibrated within the season (not from wall-clock
             # today, which would give ~zero weight to all games in historical seasons).
             last_game_qs = Game.objects.filter(season_year=season_year, status="final")
-            if is_pre_tournament and season.selection_sunday_date:
-                last_game_qs = last_game_qs.filter(game_date__lte=season.selection_sunday_date)
+            if cutoff:
+                last_game_qs = last_game_qs.filter(game_date__lte=cutoff)
 
             last_game = (
                 last_game_qs
@@ -321,8 +348,8 @@ class Command(BaseCommand):
             today = last_game["game_date"] if last_game else date.today()
 
             game_qs = Game.objects.filter(season_year=season_year, status="final")
-            if is_pre_tournament and season.selection_sunday_date:
-                game_qs = game_qs.filter(game_date__lte=season.selection_sunday_date)
+            if cutoff:
+                game_qs = game_qs.filter(game_date__lte=cutoff)
 
             # Exponential decay weight per game
             for g in game_qs.values("id", "game_date"):
@@ -342,8 +369,8 @@ class Command(BaseCommand):
                 game__season_year=season_year,
                 game__status="final",
             )
-            if is_pre_tournament and season.selection_sunday_date:
-                tgs_qs = tgs_qs.filter(game__game_date__lte=season.selection_sunday_date)
+            if cutoff:
+                tgs_qs = tgs_qs.filter(game__game_date__lte=cutoff)
 
             for row in tgs_qs.values("team_id", "game_id", "fga", "oreb", "tov", "fta"):
                 poss = row["fga"] - row["oreb"] + row["tov"] + 0.44 * (row["fta"] or 0)
@@ -373,8 +400,8 @@ class Command(BaseCommand):
             game__status="final",
         )
         _tgs_d1 = d1_q(season, "team") & d1_q(season, "opponent")
-        if is_pre_tournament and season.selection_sunday_date:
-            _tgs_filter["game__game_date__lte"] = season.selection_sunday_date
+        if cutoff:
+            _tgs_filter["game__game_date__lte"] = cutoff
 
         _all_tgs_rows = list(
             TeamGameStats.objects.filter(_tgs_d1, **_tgs_filter).values(
@@ -411,13 +438,21 @@ class Command(BaseCommand):
 
         # Step 1: Initialize with raw ORtg/DRtg/Pace
         self.stdout.write("\n[1/1] Initializing with raw ratings...")
-        for team in teams:
-            metrics = TeamSeasonMetrics.all_objects.get(team=team, season=season, is_pre_tournament=is_pre_tournament)
-            ratings[team.id] = {
-                "aor": metrics.ortg,
-                "adr": metrics.drtg,
-                "pace": metrics.pace,
-            }
+        if as_of:
+            # Stored TeamSeasonMetrics cover the full season or Selection Sunday only, so --as-of starts from
+            # raw ratings over the loaded games, computed as compute_team_metrics does
+            raw = self._raw_ratings(_all_tgs_rows, _stats_lookup)
+            for team in teams:
+                ratings[team.id] = raw.get(
+                    team.id, {"aor": nat_avg.avg_ortg, "adr": nat_avg.avg_ortg, "pace": nat_avg.avg_pace})
+        else:
+            for team in teams:
+                metrics = TeamSeasonMetrics.all_objects.get(team=team, season=season, is_pre_tournament=is_pre_tournament)
+                ratings[team.id] = {
+                    "aor": metrics.ortg,
+                    "adr": metrics.drtg,
+                    "pace": metrics.pace,
+                }
 
         # Importance weight storage
         frozen_importance_weights: dict = {}  # locked after FREEZE_ITERATION
@@ -673,9 +708,13 @@ class Command(BaseCommand):
 
         self.stdout.write(f"Teams with box rows that fell back to the prior: {len(fallback_names)}")
 
-        # --no-write: hand the solved ratings to the caller, write nothing
+        # --no-write (or --as-of / --out): hand the solved ratings to the caller, write nothing to the DB
         self.solved = {tid: dict(r) for tid, r in ratings.items()}
-        if options.get("no_write"):
+        self.use_bpr_prior = use_bpr_prior
+        if out_path:
+            self._write_csv(out_path, season_year, cutoff, use_bpr_prior, teams, ratings)
+            self.stdout.write(f"Wrote {len(ratings)} teams to {out_path}")
+        if no_write:
             self.stdout.write("--no-write: ratings kept on the command, nothing saved")
             return
 
@@ -823,3 +862,39 @@ class Command(BaseCommand):
                     f"{name:30} {old_em:>8.2f} {new_em:>8.2f} {sign}{delta:>6.2f}"
                 )
             self.stdout.write("=" * 60)
+
+    @staticmethod
+    def _raw_ratings(rows, stats_lookup) -> dict:
+        """team_id -> raw aor / adr / pace over games where both teams have a box (fga > 0), as
+        compute_team_metrics computes ortg / drtg / pace: game possessions are the mean of both teams'."""
+        tot = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])  # pts, pts allowed, possessions, minutes
+        for r in rows:
+            opp = stats_lookup.get((r["game_id"], r["opponent_id"]))
+            if not opp or not r["fga"] or not opp["fga"]:
+                continue
+            poss_t = r["fga"] - r["oreb"] + r["tov"] + 0.44 * (r["fta"] or 0)
+            poss_o = opp["fga"] - opp["oreb"] + opp["tov"] + 0.44 * (opp["fta"] or 0)
+            poss = (poss_t + poss_o) / 2
+            t = tot[r["team_id"]]
+            t[0] += r["pts"]
+            t[1] += opp["pts"]
+            t[2] += poss
+            t[3] += r["minutes"] or game_minutes_for(r["game__period_count"], r["game__went_to_ot"])
+        return {
+            tid: {"aor": 100 * pts / poss, "adr": 100 * allowed / poss, "pace": 40 * poss / mins}
+            for tid, (pts, allowed, poss, mins) in tot.items() if poss > 0 and mins > 0
+        }
+
+    @staticmethod
+    def _write_csv(path, season_year, cutoff, use_bpr_prior, teams, ratings) -> None:
+        slugs = {t.id: t.slug for t in teams}
+        ranked = sorted(ratings, key=lambda tid: ratings[tid]["aor"] - ratings[tid]["adr"], reverse=True)
+        with open(path, "w", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["season", "as_of", "use_bpr_prior", "team_id", "team_slug", "adj_o", "adj_d", "adj_em",
+                        "adj_tempo", "rank_adj_em"])
+            for rank, tid in enumerate(ranked, start=1):
+                r = ratings[tid]
+                w.writerow([season_year, cutoff or "", int(use_bpr_prior), tid, slugs.get(tid, ""),
+                            round(r["aor"], 4), round(r["adr"], 4), round(r["aor"] - r["adr"], 4),
+                            round(r["pace"], 4), rank])
