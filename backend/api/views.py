@@ -433,11 +433,21 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
         # Get game stats
         game_stats = (
             TeamGameStats.objects.filter(team=team, game__season_year=season.year)
-            .select_related("game", "opponent")
+            .select_related("game", "team", "opponent")
             .order_by("game__game_date")
         )
 
-        serializer = GameLogSerializer(game_stats, many=True)
+        # Opponent ranks loaded once (live rows), not per serialized game
+        opponent_ratings = {
+            team_id: (rank_adj_em, net_rank)
+            for team_id, rank_adj_em, net_rank in TeamSeasonRatings.objects.filter(
+                season=season,
+                team_id__in=game_stats.values_list("opponent_id", flat=True),
+            ).values_list("team_id", "rank_adj_em", "net_rank")
+        }
+        serializer = GameLogSerializer(
+            game_stats, many=True, context={"opponent_ratings": opponent_ratings}
+        )
 
         return Response(
             {

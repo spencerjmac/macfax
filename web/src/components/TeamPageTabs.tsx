@@ -574,11 +574,11 @@ function ResumeTab({ team, ranks }: { team: TeamSeason; ranks: TeamRanks }) {
   // Best wins: Wins sorted by opponent rank (lower = better), then by game_value
   const bestWins = useMemo(() => {
     return gameLog
-      .filter(g => g.result === 'W' && g.opponent_net_rank !== null)
+      .filter(g => g.result === 'W' && g.opponent_rank != null)
       .sort((a, b) => {
         // Primary: opponent rank (lower is better)
-        if (a.opponent_net_rank !== b.opponent_net_rank) {
-          return a.opponent_net_rank - b.opponent_net_rank;
+        if (a.opponent_rank !== b.opponent_rank) {
+          return a.opponent_rank - b.opponent_rank;
         }
         // Secondary: location priority (A > N > H)
         const locOrder: Record<string, number> = { A: 0, N: 1, H: 2 };
@@ -594,11 +594,11 @@ function ResumeTab({ team, ranks }: { team: TeamSeason; ranks: TeamRanks }) {
   // Worst losses: Losses sorted by opponent rank (higher = worse), then by game_value
   const worstLosses = useMemo(() => {
     return gameLog
-      .filter(g => g.result === 'L' && g.opponent_net_rank !== null)
+      .filter(g => g.result === 'L' && g.opponent_rank != null)
       .sort((a, b) => {
         // Primary: opponent rank (higher is worse for losses)
-        if (a.opponent_net_rank !== b.opponent_net_rank) {
-          return b.opponent_net_rank - a.opponent_net_rank;
+        if (a.opponent_rank !== b.opponent_rank) {
+          return b.opponent_rank - a.opponent_rank;
         }
         // Secondary: location priority (H > N > A for losses)
         const locOrder: Record<string, number> = { H: 0, N: 1, A: 2 };
@@ -749,7 +749,7 @@ function ResumeTab({ team, ranks }: { team: TeamSeason; ranks: TeamRanks }) {
                     <tr key={idx} className="border-b border-ui-border hover:bg-ui-surface/50">
                       <td className="py-2 px-3 text-sm">{new Date(game.game_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
                       <td className="py-2 px-3 text-sm font-semibold">{game.opponent_name}</td>
-                      <td className="py-2 px-3 text-sm text-center font-mono">#{game.opponent_net_rank}</td>
+                      <td className="py-2 px-3 text-sm text-center font-mono">#{game.opponent_rank}</td>
                       <td className="py-2 px-3 text-sm text-center font-mono">{game.home_away}</td>
                       <td className="py-2 px-3 text-center">
                         <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${
@@ -800,7 +800,7 @@ function ResumeTab({ team, ranks }: { team: TeamSeason; ranks: TeamRanks }) {
                     <tr key={idx} className="border-b border-ui-border hover:bg-ui-surface/50">
                       <td className="py-2 px-3 text-sm">{new Date(game.game_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
                       <td className="py-2 px-3 text-sm font-semibold">{game.opponent_name}</td>
-                      <td className="py-2 px-3 text-sm text-center font-mono">#{game.opponent_net_rank}</td>
+                      <td className="py-2 px-3 text-sm text-center font-mono">#{game.opponent_rank}</td>
                       <td className="py-2 px-3 text-sm text-center font-mono">{game.home_away}</td>
                       <td className="py-2 px-3 text-center">
                         <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${

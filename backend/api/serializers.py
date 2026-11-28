@@ -594,6 +594,7 @@ class GameLogSerializer(serializers.ModelSerializer):
     opponent_name = serializers.CharField(source="opponent.name", read_only=True)
     opponent_slug = serializers.CharField(source="opponent.slug", read_only=True)
     opponent_is_d1 = serializers.BooleanField(source="opponent.is_d1", read_only=True)
+    opponent_rank = serializers.SerializerMethodField()
     opponent_net_rank = serializers.SerializerMethodField()
     quadrant = serializers.SerializerMethodField()
     game_date = serializers.DateField(source="game.game_date", read_only=True)
@@ -677,6 +678,7 @@ class GameLogSerializer(serializers.ModelSerializer):
             "opponent_name",
             "opponent_slug",
             "opponent_is_d1",
+            "opponent_rank",
             "opponent_net_rank",
             "quadrant",
             "home_away",
@@ -763,30 +765,40 @@ class GameLogSerializer(serializers.ModelSerializer):
             return 0
         return obj.score_for - obj.score_against
 
-    def get_opponent_net_rank(self, obj):
-        """Get opponent's NET rank (use rank_adj_em as proxy if net_rank not available)"""
-        try:
-            from ncaa.models import TeamSeasonRatings, Season
+    def _opponent_ratings(self, obj):
+        """(rank_adj_em, net_rank) for the opponent's live rating row, or None.
 
-            # Get season from game
-            season = Season.objects.get(year=obj.game.season_year)
-            opp_ratings = TeamSeasonRatings.objects.get(
-                team=obj.opponent, season=season
+        The gamelog view loads these once into context["opponent_ratings"]
+        ({team_id: (rank_adj_em, net_rank)}); without it, one query per row.
+        """
+        ratings = self.context.get("opponent_ratings")
+        if ratings is not None:
+            return ratings.get(obj.opponent_id)
+        from ncaa.models import TeamSeasonRatings
+
+        return (
+            TeamSeasonRatings.objects.filter(
+                team_id=obj.opponent_id, season__year=obj.game.season_year
             )
-            return opp_ratings.net_rank or opp_ratings.rank_adj_em
-        except Exception as e:
-            # Log exception for debugging
-            import logging
+            .values_list("rank_adj_em", "net_rank")
+            .first()
+        )
 
-            logger = logging.getLogger(__name__)
-            logger.warning(f"Failed to get opponent NET rank: {e}")
-            return None
+    def get_opponent_rank(self, obj):
+        """Opponent's Macfax rank (rank_adj_em) for the season; quadrants use it."""
+        r = self._opponent_ratings(obj)
+        return r[0] if r else None
+
+    def get_opponent_net_rank(self, obj):
+        """Opponent's NCAA NET rank, or None. No fallback."""
+        r = self._opponent_ratings(obj)
+        return r[1] if r else None
 
     def get_quadrant(self, obj):
-        """Calculate NCAA quadrant for this game"""
+        """NCAA quadrant for this game from the opponent's Macfax rank."""
         from api.resume_utils import get_quadrant
 
-        opponent_rank = self.get_opponent_net_rank(obj)
+        opponent_rank = self.get_opponent_rank(obj)
         if opponent_rank is None:
             return None
         return get_quadrant(opponent_rank, obj.site_code)  # neutral from the Game's flag too
