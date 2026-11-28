@@ -76,6 +76,21 @@ _BOX_KEYS = ("fgm", "fga", "fg3m", "fta", "tov", "oreb", "dreb")
 
 # ESPN type IDs for field goal attempts (all shot types)
 _FGA_TYPE_IDS = {"558", "572", "574", "545", "549", "547", "546"}
+
+
+def _shot_type(type_id: str) -> tuple[str, bool] | None:
+    """(base shot type id, is a three by its id) for an ESPN field-goal play type, else None.
+
+    Through 2019-20 ESPN prefixed shot types with the shot's point value: 20558 = two-point JumpShot,
+    30558 = Three Point Jump Shot, 20572 = LayUpShot, 20574 = DunkShot. Since then they are the bare
+    ids (558, 572, 574). Matching only the bare ids left 2014-15 to 2018-19 stints with no field goals
+    and 2019-20 (the season ESPN switched) with 27%.
+    """
+    if type_id in _FGA_TYPE_IDS:
+        return type_id, False
+    if len(type_id) == 5 and type_id[0] in "23" and type_id[1] == "0" and type_id[2:] in _FGA_TYPE_IDS:
+        return type_id[2:], type_id[0] == "3"
+    return None
 # ESPN type ID for free throw attempts (type.text = "MadeFreeThrow" covers both made and missed)
 _FTA_TYPE_ID = "540"
 
@@ -105,9 +120,10 @@ def _classify_play(play: dict) -> tuple[str, str] | None:
     is_made   = bool(play.get("scoringPlay", False))
 
     # ── Field goal attempts ───────────────────────────────────────────────────
-    if type_id in _FGA_TYPE_IDS:
+    shot = _shot_type(type_id)
+    if shot is not None:
         if is_made:
-            is_three = "three point" in text or "three pointer" in text
+            is_three = shot[1] or "three point" in text or "three pointer" in text or "three point" in type_text
             return ("fgm3" if is_three else "fgm2", team_id)
         return ("fga_miss", team_id)
 
