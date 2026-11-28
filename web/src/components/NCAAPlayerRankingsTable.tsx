@@ -33,6 +33,7 @@ import {
 } from '@macfax/core/lib/playerMetricMetadata';
 import type { NCAAPlayerSeasonStats, SeasonInfo } from '@macfax/core/types';
 import { FEATURES } from '@macfax/core/config/features';
+import { LINEUP_INCOMPLETE_NOTE, NCAA_LINEUP_INCOMPLETE_SEASONS } from '@macfax/core/config/ncaa';
 import { withNullsLast } from '@/lib/nullsLast';
 import { ncaaTeamHref } from '@/lib/teamLinks';
 import { pickCurrentSeason } from '@macfax/core/lib/season';
@@ -140,7 +141,19 @@ const PAGE_SIZE = 100;
 // Rank superscripts only for the top 100 (heat still covers everyone); team tables show every rank
 const MAX_SUPERSCRIPT_RANK = 100;
 
-export default function NCAAPlayerRankingsTable({ data, selectedSeason, seasons = [] }: NCAAPlayerRankingsTableProps) {
+// Values a season with incomplete lineup data never shows (NCAA_LINEUP_INCOMPLETE_SEASONS)
+const LINEUP_MASKED_KEYS = ['bpr', 'obpr', 'dbpr', 'wins_added'] as const;
+
+export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason, seasons = [] }: NCAAPlayerRankingsTableProps) {
+  // Seasons whose lineup data can't support MPR or W.Add: the values are dropped here, so cells show "—"
+  // and no sort or heat can rank by them
+  const lineupIncomplete = selectedSeason != null && NCAA_LINEUP_INCOMPLETE_SEASONS.includes(selectedSeason);
+  const data = useMemo(
+    () => (lineupIncomplete
+      ? rawData.map((p) => ({ ...p, ...Object.fromEntries(LINEUP_MASKED_KEYS.map((k) => [k, null])) }) as NCAAPlayerSeasonStats)
+      : rawData),
+    [rawData, lineupIncomplete],
+  );
   const router = useRouter();
   // Team-table labels and order (newest first), limited to seasons with player data
   const playerSeasons = useMemo(
@@ -152,13 +165,13 @@ export default function NCAAPlayerRankingsTable({ data, selectedSeason, seasons 
   // No season in the URL means the API's current season
   const seasonValue = selectedSeason ?? seasons.find((x) => x.is_current)?.year ?? '';
   // Early in a season BPR isn't computed yet; open on Traditional so the table isn't empty
-  const hasBpr = useMemo(() => data.some((p) => p.bpr != null), [data]);
+  const hasBpr = useMemo(() => lineupIncomplete || data.some((p) => p.bpr != null), [data, lineupIncomplete]);
   // Advanced rates and W.Add are filled by later pipeline steps; hide them for seasons without
   const hasAdvanced = useMemo(() => data.some((p) => p.usg_pct != null), [data]);
   // W.Add column: behind a flag (off by default) and only for seasons with values
   const hasWinsAdded = useMemo(
-    () => FEATURES.ncaaPlayerWinsAdded && data.some((p) => p.wins_added != null),
-    [data],
+    () => FEATURES.ncaaPlayerWinsAdded && (lineupIncomplete || data.some((p) => p.wins_added != null)),
+    [data, lineupIncomplete],
   );
   const [activeTab, setActiveTab] = useState<TabId>(hasBpr ? 'impact' : 'traditional');
   const [sorting, setSorting] = useState<SortingState>(TAB_DEFAULT_SORT[hasBpr ? 'impact' : 'traditional']);
@@ -209,10 +222,10 @@ export default function NCAAPlayerRankingsTable({ data, selectedSeason, seasons 
   // Also the rank and heat base, so colors compare like with like.
   const rankBase = useMemo(() => {
     const base = data.filter((p) => p.mpg * p.gp >= minMinutes);
-    if (activeTab !== 'impact') return base;
+    if (activeTab !== 'impact' || lineupIncomplete) return base;
     // Off: lineup-rated (RAPM) BPR only. On: any BPR, box estimates included; never rows with no BPR.
     return base.filter(includeBoxEstimates ? (p) => p.bpr != null : isLineupBpr);
-  }, [data, minMinutes, activeTab, includeBoxEstimates]);
+  }, [data, minMinutes, activeTab, includeBoxEstimates, lineupIncomplete]);
 
   // ── Filter ────────────────────────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -268,6 +281,9 @@ export default function NCAAPlayerRankingsTable({ data, selectedSeason, seasons 
       cell: (info) => {
         const p = info.row.original;
         const raw = info.getValue<number | null>();
+        if (lineupIncomplete && (LINEUP_MASKED_KEYS as readonly string[]).includes(key)) {
+          return <span className="text-text-muted" title={LINEUP_INCOMPLETE_NOTE}>—</span>;
+        }
         const graded = meetsAttemptFloor(p, key);
         const rankData = graded ? metricRanks.get(key)?.get(p.player_id) : undefined;
         const hs = raw != null && graded && meta.heatmap ? heatStyleFromPercentile(rankData?.percentile ?? null, meta.better) : {};
@@ -277,7 +293,9 @@ export default function NCAAPlayerRankingsTable({ data, selectedSeason, seasons 
           : undefined;
         return (
           <MetricValue
-            text={raw == null ? null : formatPlayerMetric(raw, meta.format)}
+            text={lineupIncomplete && (LINEUP_MASKED_KEYS as readonly string[]).includes(key)
+              ? '—'
+              : raw == null ? null : formatPlayerMetric(raw, meta.format)}
             heat={hs}
             rank={rankData?.rank}
             showRank={graded && meta.showRank}
@@ -446,7 +464,7 @@ export default function NCAAPlayerRankingsTable({ data, selectedSeason, seasons 
       })),
     ];
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, metricRanks, pagination.pageIndex, sorting, allMetaMaps, hasBpr, hasWinsAdded, selectedSeason, currentSeason]);
+  }, [activeTab, metricRanks, pagination.pageIndex, sorting, allMetaMaps, hasBpr, hasWinsAdded, selectedSeason, currentSeason, lineupIncomplete]);
 
   // ── Table ─────────────────────────────────────────────────────────────────
   // Missing values sort last in both directions
@@ -561,8 +579,14 @@ export default function NCAAPlayerRankingsTable({ data, selectedSeason, seasons 
         <HeatLegend basis="qualified players" note="PPG/RPG/APG shade above avg only" />
       </div>
 
+      {lineupIncomplete && (
+        <p className="text-sm text-text-muted m-0" role="note">
+          {LINEUP_INCOMPLETE_NOTE}: MPR and W.Add are shown as —.
+        </p>
+      )}
+
       {/* ── Impact: box-score estimates toggle ─────────────────────────────── */}
-      {activeTab === 'impact' && (
+      {activeTab === 'impact' && !lineupIncomplete && (
         <label className="inline-flex items-center gap-2 text-sm text-text-muted cursor-pointer select-none">
           <input
             type="checkbox"

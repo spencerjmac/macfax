@@ -34,6 +34,7 @@ silently, and two games matching one ESPN event are flagged as a likely duplicat
 Box entries ESPN blanked (no athlete id, no stats) are counted per game and reported, not stored.
 """
 import time
+from collections import defaultdict
 import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -233,12 +234,14 @@ class Command(BaseCommand):
         periods_set = 0
 
         team_by_espn = {k: v.pk for k, v in espn_team_map.items()}
+        conflicts: list[dict] = []
         for game_id, _ in game_list:
             rows = fetched.get(game_id, [])
             if not rows:
                 skipped += 1
                 continue
-            n_players, n_stats, n_period = write_player_rows(game_id, rows, team_by_espn, force=force)
+            n_players, n_stats, n_period = write_player_rows(game_id, rows, team_by_espn, force=force,
+                                                             conflicts_out=conflicts)
             total_players += n_players
             total_stats += n_stats
             periods_set += n_period
@@ -251,6 +254,14 @@ class Command(BaseCommand):
                 f"period_count set: {periods_set}"
             )
         )
+        if conflicts:
+            self.stdout.write(self.style.WARNING(
+                f"Skipped {len(conflicts)} box lines whose ESPN athlete id already has rows this season for a "
+                f"different team (ESPN attached the line to the wrong athlete, or a mid-season move):"))
+            for c in conflicts:
+                self.stdout.write(self.style.WARNING(
+                    f"    game {c['game_id']}  athlete {c['espn_athlete_id']} {c['name']!r}  team {c['team_id']}  "
+                    f"already on {sorted(c['existing_team_ids'], key=str)}"))
         with_blanks = {g: n for g, n in blanks.items() if n}
         self.stdout.write(f"Blanked box entries (not stored): {sum(with_blanks.values())} in {len(with_blanks)} games"
                           + (f"; max {max(with_blanks.values())} in one game" if with_blanks else ""))
@@ -262,7 +273,35 @@ class Command(BaseCommand):
         self.stdout.write(self.style.WARNING(text) if warn else text)
 
 
-def write_player_rows(game_id: int, rows: list, team_by_espn: dict, force: bool = False):
+def athlete_team_conflicts(game_id: int, rows: list, team_by_espn: dict) -> list[dict]:
+    """
+    Box lines whose ESPN athlete id already has PlayerGameStats this season, in another game, for a
+    different team (an unmapped team, None, counts as its own team).
+
+    2026-11-27: ESPN's box for Valparaiso v Calumet St. Joseph listed a Calumet player under the athlete id
+    of Xavier's Pape N'Diaye; players are keyed by that id, so the line became a Calumet row on him.
+    """
+    ids = [r["espn_athlete_id"] for r in rows if r.get("espn_athlete_id")]
+    if not ids:
+        return []
+    season = Game.objects.filter(pk=game_id).values_list("season_year", flat=True).first()
+    existing: dict[str, set] = defaultdict(set)
+    for aid, tid in (PlayerGameStats.objects.filter(game__season_year=season, player__espn_athlete_id__in=ids)
+                     .exclude(game_id=game_id).values_list("player__espn_athlete_id", "team_id")):
+        existing[aid].add(tid)
+    out = []
+    for r in rows:
+        aid = r.get("espn_athlete_id")
+        tid = team_by_espn.get(r.get("espn_team_id"))
+        others = existing.get(aid, set()) - {tid}
+        if others:
+            out.append({"game_id": game_id, "espn_athlete_id": aid, "name": r.get("display_name"),
+                        "team_id": tid, "existing_team_ids": others})
+    return out
+
+
+def write_player_rows(game_id: int, rows: list, team_by_espn: dict, force: bool = False,
+                      conflicts_out: list | None = None):
     """Upsert Player and PlayerGameStats rows for one game from ESPNAPIClient.parse_player_box_score rows (two bulk
     upserts), and record the game's periods into a NULL period_count.
 
@@ -282,6 +321,16 @@ def write_player_rows(game_id: int, rows: list, team_by_espn: dict, force: bool 
 
     # one row per athlete (the last one wins, as with the old row-by-row upsert)
     rows = list({r["espn_athlete_id"]: r for r in rows if r.get("espn_athlete_id")}.values())
+    # never attach a line to an athlete who already plays for a different team this season: skip and log it
+    conflicts = athlete_team_conflicts(game_id, rows, team_by_espn)
+    if conflicts:
+        bad = {c["espn_athlete_id"] for c in conflicts}
+        rows = [r for r in rows if r["espn_athlete_id"] not in bad]
+        for c in conflicts:
+            logger.warning("Skipped box line: game %s athlete %s (%s) team %s already has rows for teams %s",
+                           c["game_id"], c["espn_athlete_id"], c["name"], c["team_id"], sorted(c["existing_team_ids"], key=str))
+        if conflicts_out is not None:
+            conflicts_out.extend(conflicts)
     if not rows:
         return new_players, new_stats, period_set
     with transaction.atomic():
