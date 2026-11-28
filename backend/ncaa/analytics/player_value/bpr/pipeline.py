@@ -721,6 +721,7 @@ def run_bpr_season(
             now=now,
         )
         summary["phases"]["write"] = written
+        summary["phases"]["centering"] = _center_season_fields(season_year)
 
     # ── Phase 7: Save model artifacts to DB ───────────────────────────────────
     if persist and model_artifacts is not None:
@@ -787,6 +788,50 @@ def run_bpr_season(
 
 
 # ── DB write helpers ──────────────────────────────────────────────────────────
+
+CENTER_FIELD_PAIRS = (("obpr", "dbpr"), ("baseline_obpr", "baseline_dbpr"), ("box_obpr", "box_dbpr"),
+                      ("prior_mean_obpr", "prior_mean_dbpr"), ("preseason_obpr", "preseason_dbpr"))
+
+
+def _center_season_fields(season_year: int) -> dict:
+    """
+    Centering experiment (NBA rule, nba_compute_native_bpr): subtract the season's minutes-weighted
+    (mpg x gp) D-I mean from each stored O and D field separately, after the write-time caps, so every
+    stored field has a zero D-I mean; bpr and box_bpr are re-summed. Returns the subtracted means.
+    """
+    from ncaa.models import PlayerSeasonStats
+    from ncaa.utils.d1 import d1_q
+
+    qs = PlayerSeasonStats.objects.filter(d1_q(season_year, "team"), season__year=season_year)
+    rows = list(PlayerSeasonStats.objects.filter(season__year=season_year))
+    d1_ids = set(qs.values_list("id", flat=True))
+    means = {}
+    for pair in CENTER_FIELD_PAIRS:
+        for f in pair:
+            num = den = 0.0
+            for r in rows:
+                v = getattr(r, f)
+                w = (r.mpg or 0.0) * (r.gp or 0)
+                if r.id in d1_ids and v is not None and w > 0:
+                    num += v * w
+                    den += w
+            means[f] = num / den if den else 0.0
+    for r in rows:
+        for pair in CENTER_FIELD_PAIRS:
+            for f in pair:
+                v = getattr(r, f)
+                if v is not None:
+                    setattr(r, f, round(v - means[f], 4))
+        if r.obpr is not None and r.dbpr is not None:
+            r.bpr = round(r.obpr + r.dbpr, 4)
+        if r.box_obpr is not None and r.box_dbpr is not None:
+            r.box_bpr = round(r.box_obpr + r.box_dbpr, 4)
+    fields = [f for pair in CENTER_FIELD_PAIRS for f in pair] + ["bpr", "box_bpr"]
+    with transaction.atomic():
+        PlayerSeasonStats.objects.bulk_update(rows, fields, batch_size=500)
+    logger.info(f"[BPR] centering {season_year}: subtracted minutes-weighted D-I means "
+                + ", ".join(f"{k}={v:+.3f}" for k, v in means.items()))
+    return {k: round(v, 4) for k, v in means.items()}
 
 def _write_baseline_rapm(
     season_year: int,
@@ -947,6 +992,8 @@ def _load_em_box_training_data(
     n_matched_total = 0
 
     for yr in available_em_years:
+        _yr_start = len(off_y_all)
+        _yr_w: list[float] = []
         em_records = parse_em_text(RAW_DATA[yr])
         if not em_records:
             continue
@@ -1025,7 +1072,15 @@ def _load_em_box_training_data(
             def_X_all.append(feats["def"])
             def_y_all.append(em["adj_dbpr"])
             pid_all.append(pid)
+            _yr_w.append((best_rec.get("mpg") or 0.0) * (best_rec.get("gp") or 0))
             n_yr += 1
+
+        # Centering experiment: EM targets demeaned per season (minutes-weighted), so the box model
+        # learns a zero-centered scale and the box priors carry no season offset.
+        if n_yr > 0 and sum(_yr_w) > 0:
+            for ys in (off_y_all, def_y_all):
+                m = sum(v * w for v, w in zip(ys[_yr_start:], _yr_w)) / sum(_yr_w)
+                ys[_yr_start:] = [v - m for v in ys[_yr_start:]]
 
         if n_yr > 0:
             prior_years.append(yr)
