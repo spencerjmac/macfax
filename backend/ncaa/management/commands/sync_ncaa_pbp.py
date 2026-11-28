@@ -152,6 +152,54 @@ def _fetch_plays(espn_game_id: str, sleep: float) -> tuple:
     return client.get_plays_with_home(espn_game_id)
 
 
+def drop_athlete_team_conflicts(game, stints: list) -> tuple[list, list[dict]]:
+    """
+    Stints whose player has no box row for the stint's team in this game (a team-less row of the unmapped
+    side agrees) but has box rows this season for a different team are dropped and reported.
+
+    Lineups come from box rows (starters) and from the plays' athlete ids (substitutions), so a bad ESPN
+    athlete id in the plays could open a stint on the wrong team even when the box sync skipped that line
+    (sync_ncaa_player_gamelogs.athlete_team_conflicts): 2025-26, Xavier's Pape N'Diaye got 4 Calumet stints
+    in Valparaiso v Calumet St. Joseph. A mid-season transfer keeps stints wherever his box row agrees.
+    Returns (kept stints, [{game_id, player_id, name, team_id, season_team_ids, n_stints}]).
+    """
+    from collections import Counter
+
+    def pid(st):
+        return st["player"].pk if st.get("player") is not None else None
+
+    def tid(st):
+        return st["team"].pk if st.get("team") is not None else None
+
+    pids = {pid(st) for st in stints} - {None}
+    if not pids:
+        return stints, []
+    in_game = set(PlayerGameStats.objects.filter(game=game, player_id__in=pids).values_list("player_id", "team_id"))
+    season_teams: dict[int, set] = defaultdict(set)
+    for p, t in PlayerGameStats.objects.filter(game__season_year=game.season_year, player_id__in=pids).values_list("player_id", "team_id"):
+        season_teams[p].add(t)
+    bad = Counter()
+    names = {}
+    for st in stints:
+        p, t = pid(st), tid(st)
+        # a box row in this game agrees when it has the stint's team, or no team (the unmapped side of a
+        # one-team match: its stints belong to the game's own team row)
+        if p is None or (p, t) in in_game or (p, None) in in_game:
+            continue
+        if season_teams.get(p, set()) - {t}:
+            bad[(p, t)] += 1
+            names[p] = getattr(st["player"], "display_name", "")
+    if not bad:
+        return stints, []
+    kept = [st for st in stints if (pid(st), tid(st)) not in bad]
+    report = [{"game_id": game.pk, "player_id": p, "name": names[p], "team_id": t,
+               "season_team_ids": season_teams[p] - {t}, "n_stints": n} for (p, t), n in bad.items()]
+    for r in report:
+        logger.warning("Skipped %s stints: game %s player %s (%s) team %s; box rows this season for %s",
+                       r["n_stints"], r["game_id"], r["player_id"], r["name"], r["team_id"], sorted(r["season_team_ids"], key=str))
+    return kept, report
+
+
 def plays_orientation(plays: list, home_espn: str, away_espn: str) -> Optional[bool]:
     """Which way the plays' homeScore/awayScore run, read from the plays themselves.
 
@@ -627,6 +675,7 @@ class Command(BaseCommand):
         games_processed = 0
         games_skipped = 0
         team_mismatches = 0
+        stint_conflicts: list[dict] = []
 
         def _fetch(game_pk, espn_id):
             return game_pk, _fetch_plays(espn_id, sleep)
@@ -703,6 +752,14 @@ class Command(BaseCommand):
                     team_map=local_team_map,
                 )
 
+                stints, conflicts = drop_athlete_team_conflicts(game_obj, stints)
+                for c in conflicts:
+                    stint_conflicts.append(c)
+                    self.stdout.write(self.style.WARNING(
+                        f"  skipped {c['n_stints']} stints: game {c['game_id']} player {c['player_id']} "
+                        f"{c['name']!r} on team {c['team_id']}: no box row for that team in this game, box rows "
+                        f"this season for {sorted(c['season_team_ids'], key=str)}"))
+
                 if not stints:
                     games_skipped += 1
                     continue
@@ -777,6 +834,7 @@ class Command(BaseCommand):
             self.style.SUCCESS(
                 f"Done.  games_processed={games_processed}  "
                 f"games_skipped={games_skipped}  team_mismatches={team_mismatches}  "
+                f"athlete_team_conflicts={len(stint_conflicts)}  "
                 f"stints={'created' if not dry_run else 'would-create'}={stints_created}"
                 + (" [DRY RUN]" if dry_run else "")
             )
