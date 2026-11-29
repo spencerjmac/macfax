@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import type { ValidationWeekEntry } from '@macfax/core/types/validation';
+import { formatGameDate } from '@/lib/dates';
 
 interface AccuracyOverTimeChartProps {
   weeks: ValidationWeekEntry[];
@@ -17,10 +18,7 @@ export function AccuracyOverTimeChart({ weeks }: AccuracyOverTimeChartProps) {
 
     chartInstance.current = echarts.init(chartRef.current);
 
-    const labels = weeks.map(w => {
-      const d = new Date(w.week_start + 'T00:00:00');
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    });
+    const labels = weeks.map(w => formatGameDate(w.week_start));
     const accuracyData = weeks.map(w => +(w.winner_accuracy * 100).toFixed(1));
     const maeData = weeks.map(w => +w.spread_mae.toFixed(2));
 

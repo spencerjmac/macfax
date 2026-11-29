@@ -10,6 +10,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import type { ValidationRecentGame } from '@macfax/core/types/validation';
+import { formatGameDate } from '@/lib/dates';
 import { withNullsLast } from '@/lib/nullsLast';
 
 interface RecentValidationGamesTableProps {
@@ -25,10 +26,7 @@ export function RecentValidationGamesTable({ games }: RecentValidationGamesTable
     () => [
       helper.accessor('game_date', {
         header: 'Date',
-        cell: info => {
-          const d = new Date(info.getValue() + 'T00:00:00');
-          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-        },
+        cell: info => formatGameDate(info.getValue()),
       }),
       helper.display({
         id: 'matchup',

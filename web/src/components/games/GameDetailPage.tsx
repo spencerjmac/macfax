@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { api } from '@/lib/api';
 import { nbaApi } from '@/lib/nba-api';
+import { formatDateOnly } from '@/lib/dates';
 import type { GameDetailResponse } from '@macfax/core/types/games';
 import WPChart from './WPChart';
 import BoxScoreTable from './BoxScoreTable';
@@ -150,7 +151,7 @@ export default function GameDetailPage({ gameId, league }: Props) {
   }
 
   const venue = game_meta.venue;
-  const dateStr = new Date(game_meta.date + 'T12:00:00').toLocaleDateString('en-US', {
+  const dateStr = formatDateOnly(game_meta.date, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import Link from 'next/link';
 import { NBA_TEAM_TABS } from '@macfax/core/config/nba';
 import { nbaApi } from '@/lib/nba-api';
+import { formatGameDate } from '@/lib/dates';
 import type { NBATeamSeasonRatings, NBAGame, NBAPlayerSeasonStats, TeamRosterValueResponse } from '@macfax/core/types/nba';
 import { TeamRosterValueView } from './TeamRosterValueView';
 
@@ -438,7 +439,7 @@ export default function NBATeamPageTabs({ slug, seasonYear, ratings, games }: NB
                       <tr key={game.id} className="border-b border-ui-border/50 hover:bg-ui-surface/50 cursor-pointer">
                         <td className="py-2 px-3 text-text-muted">
                           <Link href={`/nba/games/${game.game_id}`} className="hover:text-brand transition-colors">
-                            {new Date(game.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            {formatGameDate(game.date)}
                           </Link>
                         </td>
                         <td className="py-2 px-3">

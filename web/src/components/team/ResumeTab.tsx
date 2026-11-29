@@ -5,7 +5,8 @@ import { TeamSeason } from '@macfax/core/types';
 import { TeamRanks } from '@macfax/core/lib/rankings';
 import { fetchTeamGameLog } from '@/lib/api';
 import { MetricTooltip } from '../glossary/MetricTooltip';
-import { formatGameDate, seasonYearFromDisplay } from './format';
+import { formatGameDate } from '@/lib/dates';
+import { seasonYearFromDisplay } from './format';
 
 // Resume Tab
 export default function ResumeTab({ team, ranks }: { team: TeamSeason; ranks: TeamRanks }) {

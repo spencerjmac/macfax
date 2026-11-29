@@ -5,7 +5,8 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { TeamSeason } from '@macfax/core/types';
 import { fetchTeamGameLog } from '@/lib/api';
-import { formatGameDate, formatPercent, seasonYearFromDisplay } from './format';
+import { formatGameDate } from '@/lib/dates';
+import { formatPercent, seasonYearFromDisplay } from './format';
 
 // Game Log Tab
 export default function GameLogTab({ team }: { team: TeamSeason }) {
