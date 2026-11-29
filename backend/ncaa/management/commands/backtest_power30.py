@@ -542,7 +542,8 @@ class Command(BaseCommand):
             r_years = [y for y in r_years if y in rv.get(c, {})]
             obj = objective([ss[c][y] for y in s_years], [rv[c][y] for y in r_years]) if c in rv and r_years \
                 else None
-            return obj, a["line_mae"], a["top40_spearman"], a["hits"], a["k"]
+            rmae = (sum(rv[c][y] for y in r_years) / len(r_years)) if c in rv and r_years else None
+            return obj, a["line_mae"], a["top40_spearman"], a["hits"], a["k"], rmae
 
         def fold_obj(c, y):
             return fold_objective(ss[c], rv[c], y) if c in rv and y in rv[c] else None
@@ -556,13 +557,14 @@ class Command(BaseCommand):
               f"better). NET era: Selection Sundays {folds}, reveals {sorted(folds + extra)}. "
               "A season's objective is the mean of its two.", "",
               "## NET era, pooled", "",
-              "| config | objective | mean season objective | SS line MAE | top-40 ρ | hits |", "|---|---|---|---|---|---|"]
+              "| config | objective | mean season objective | SS line MAE | reveal line MAE | top-40 ρ | hits |",
+              "|---|---|---|---|---|---|---|"]
         for c in configs + ([NET] if all(y in ss.get(NET, {}) for y in folds) else []):
-            obj, mae, rho, hits, k = pooled(c, folds, folds + extra)
+            obj, mae, rho, hits, k, rmae = pooled(c, folds, folds + extra)
             fo = [fold_obj(c, y) for y in folds]
             mfo = sum(fo) / len(fo) if None not in fo else None
-            L.append(f"| {c} | {_fmt(obj, 4)} | {_fmt(mfo, 4)} | {mae:.4f} | {rho:.4f} | {hits}/{k} |")
-        L += ["", "## NET era, per season (objective / SS line MAE / top-40 ρ / hits)", "",
+            L.append(f"| {c} | {_fmt(obj, 4)} | {_fmt(mfo, 4)} | {mae:.4f} | {_fmt(rmae, 4)} | {rho:.4f} | {hits}/{k} |")
+        L += ["", "## NET era, per season (objective / SS line MAE / reveal line MAE / top-40 ρ / hits)", "",
               "| season | " + " | ".join(configs + [NET]) + " |", "|---" * (len(configs) + 2) + "|"]
         for y in folds:
             cells = []
@@ -571,18 +573,21 @@ class Command(BaseCommand):
                     cells.append("—")
                     continue
                 m = sel[c][y]
-                cells.append(f"{_fmt(fold_obj(c, y), 3) or '—'} / {m['line_mae']:.3f} / {m['top40_spearman']:.3f} / "
-                             f"{m['hits']}/{m['k']}")
+                r_m = _fmt(rv[c][y], 3) if c in rv and y in rv[c] else "—"
+                cells.append(f"{_fmt(fold_obj(c, y), 3) or '—'} / {m['line_mae']:.3f} / {r_m} / "
+                             f"{m['top40_spearman']:.3f} / {m['hits']}/{m['k']}")
             L.append(f"| {y} | " + " | ".join(cells) + " |")
 
         base_obj = pooled(DEFAULT, folds, folds + extra)[0]
         L += ["", f"## Variants vs {DEFAULT} (must beat it by ≥ {opt['pass_margin']:g} objective)", "",
-              "| variant | objective | gap (default − variant) | seasons better | verdict |", "|---|---|---|---|---|"]
+              "| variant | objective | gap (default − variant) | seasons better | seasons worse | verdict |",
+              "|---|---|---|---|---|---|"]
         for c in models[1:]:
             obj = pooled(c, folds, folds + extra)[0]
             better = sum(fold_obj(c, y) < fold_obj(DEFAULT, y) for y in folds)
+            worse = sum(fold_obj(c, y) > fold_obj(DEFAULT, y) for y in folds)
             gap = base_obj - obj
-            L.append(f"| {c} | {obj:.4f} | {gap:+.4f} | {better}/{len(folds)} | "
+            L.append(f"| {c} | {obj:.4f} | {gap:+.4f} | {better}/{len(folds)} | {worse}/{len(folds)} | "
                      f"{'passes' if gap >= opt['pass_margin'] else 'does not pass'} |")
 
         L += ["", f"## Pass-bar check for {DEFAULT} (seasons of {len(folds)})", "",
@@ -603,9 +608,9 @@ class Command(BaseCommand):
             if not s_years:
                 continue
             L += ["", f"## {title} (Selection Sundays {s_years}, reveals {r_years}), for transparency", "",
-                  "| config | objective | SS line MAE | top-40 ρ | hits |", "|---|---|---|---|---|"]
+                  "| config | objective | SS line MAE | reveal line MAE | top-40 ρ | hits |", "|---|---|---|---|---|---|"]
             for c in configs:
-                obj, mae, rho, hits, k = pooled(c, s_years, r_years)
-                L.append(f"| {c} | {_fmt(obj, 4)} | {mae:.4f} | {rho:.4f} | {hits}/{k} |")
+                obj, mae, rho, hits, k, rmae = pooled(c, s_years, r_years)
+                L.append(f"| {c} | {_fmt(obj, 4)} | {mae:.4f} | {_fmt(rmae, 4)} | {rho:.4f} | {hits}/{k} |")
         (out_dir / "compare.md").write_text("\n".join(L) + "\n")
         self.stdout.write(f"compare: {DEFAULT} objective {base_obj:.4f} -> {out_dir / 'compare.md'}")

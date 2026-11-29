@@ -166,6 +166,14 @@ class BacktestCommandTests(TestCase):
         with self.assertRaisesRegex(CommandError, "SOR/WAB/GV/QS"):
             self.run_cmd(resume_variants="bad=0.5/0.5")
 
+    def test_compare_report(self):
+        self.run_cmd(compare=True, loso_folds="2010", loso_train_reveals="", resume_variants="eq=0.34/0.33/0.33/0")
+        text = open(os.path.join(self.out, "compare.md")).read()
+        self.assertIn("| config | objective | mean season objective | SS line MAE | reveal line MAE |", text)
+        self.assertIn("| variant | objective | gap (default − variant) | seasons better | seasons worse | verdict |", text)
+        self.assertIn("| variant eq |", text)
+        self.assertIn("objective better than WAB", text)
+
     def test_compare_needs_fold_seasons(self):
         with self.assertRaisesRegex(CommandError, "--compare"):
             self.run_cmd(compare=True)
