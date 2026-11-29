@@ -167,6 +167,10 @@ class Command(BaseCommand):
         parser.add_argument("--sor-weight", type=float, default=0.35)
         parser.add_argument("--wab-weight", type=float, default=0.30)
         parser.add_argument("--gv-weight", type=float, default=0.35)
+        parser.add_argument("--qs-weight", type=float, default=0.0,
+                            help="Résumé weight on the quadrant score Q1W + .5 Q2W - Q3L - 2 Q4L (default 0)")
+        parser.add_argument("--resume-variants", default="",
+                            help="Extra configs 'name=SOR/WAB/GV/QS;...' at the default w, tau and P")
         parser.add_argument("--sweep-w", default="", help="Comma list of résumé weights w to sweep")
         parser.add_argument("--sweep-tau", default="", help="Comma list of tau values to sweep")
         parser.add_argument("--sweep-pool", default="", help="Comma list of pool sizes P to sweep")
@@ -179,6 +183,10 @@ class Command(BaseCommand):
                             help="Reveal-only seasons always in training (default 2020)")
         parser.add_argument("--loso-tie-ref", type=float, default=0.60,
                             help="Objective ties go to the w nearest this, then the lower w")
+        parser.add_argument("--compare", action="store_true",
+                            help="Fixed-config comparison on the --loso-folds seasons (writes compare.md)")
+        parser.add_argument("--pass-margin", type=float, default=0.05,
+                            help="A variant must beat the default by this much objective (default 0.05)")
 
     # ------------------------------------------------------------------ inputs
     def _inputs(self, season: Season, as_of: date, fp: str, opt: dict) -> dict:
@@ -209,8 +217,7 @@ class Command(BaseCommand):
         orders = {"AdjEM (prior)": _desc({t: d["adj_em_prior"] for t, d in played.items()}),
                   "WAB": _desc({t: d["wab"] for t, d in played.items()})}
         stats = {}
-        weights = dict(w_sor=opt["sor_weight"], w_wab=opt["wab_weight"], w_gv=opt["gv_weight"])
-        for name, w, tau, pool in grid:
+        for name, w, tau, pool, weights in grid:
             rows, st = build_power30(teams, inp["wins"], pool_size=pool, w_resume=w, tau=tau, **weights)
             orders[name] = [r["team_id"] for r in rows]
             stats[name] = st
@@ -248,13 +255,22 @@ class Command(BaseCommand):
                 if r["net_rank"]:
                     net[int(r["season"])][int(r["team_id"])] = int(r["net_rank"])
 
-        grid = [(DEFAULT, opt["resume_weight"], opt["tau"], opt["pool_size"])]
+        weights = dict(w_sor=opt["sor_weight"], w_wab=opt["wab_weight"], w_gv=opt["gv_weight"],
+                       w_qs=opt["qs_weight"])
+        grid = [(DEFAULT, opt["resume_weight"], opt["tau"], opt["pool_size"], weights)]
         sw = _floats(opt["sweep_w"]) or [opt["resume_weight"]]
         st_ = _floats(opt["sweep_tau"]) or [opt["tau"]]
         sp = _floats(opt["sweep_pool"], int) or [opt["pool_size"]]
         for w, tau, pool in itertools.product(sw, st_, sp):
             if (w, tau, pool) != (opt["resume_weight"], opt["tau"], opt["pool_size"]):
-                grid.append((f"composite w={w:g} tau={tau:g} P={pool}", w, tau, pool))
+                grid.append((f"composite w={w:g} tau={tau:g} P={pool}", w, tau, pool, weights))
+        for spec in filter(None, (x.strip() for x in opt["resume_variants"].split(";"))):
+            vname, _, ws = spec.partition("=")
+            parts = _floats(ws.replace("/", ","))
+            if not vname or len(parts) != 4:
+                raise CommandError(f"--resume-variants: {spec!r} is not name=SOR/WAB/GV/QS")
+            grid.append((f"variant {vname.strip()}", opt["resume_weight"], opt["tau"], opt["pool_size"],
+                         dict(zip(("w_sor", "w_wab", "w_gv", "w_qs"), parts))))
         configs = CONFIGS + [g[0] for g in grid[1:]]
 
         seasons = {s.year: s for s in Season.objects.filter(year__in=set(ss_years) | set(rv_years))}
@@ -295,7 +311,9 @@ class Command(BaseCommand):
                  "margin_cap": opt["margin_cap"], "sor_rank": opt["sor_rank"],
                  "bubble_rank": opt["bubble_rank"] or "61 (70 from 2027)", "gv_rank": opt["gv_rank"],
                  "default": f"w={opt['resume_weight']:g} tau={opt['tau']:g} P={opt['pool_size']} "
-                            f"weights SOR/WAB/GV={opt['sor_weight']:g}/{opt['wab_weight']:g}/{opt['gv_weight']:g}",
+                            f"weights SOR/WAB/GV/QS={opt['sor_weight']:g}/{opt['wab_weight']:g}/{opt['gv_weight']:g}"
+                            f"/{opt['qs_weight']:g}",
+                 "variants": opt["resume_variants"] or "none",
                  "ineligible": opt["ineligible_file"] or "none",
                  "cache": f"{self.hits} hits, {self.misses} solved ({opt['cache_dir']})",
                  "runtime_s": round(time.time() - t_start, 1)}
@@ -303,6 +321,8 @@ class Command(BaseCommand):
         self._write(out_dir, stamp, configs, grid, sel, rev, ss_years, rv_years, date_stats, names)
         if opt["loso"]:
             self._write_loso(out_dir, stamp, grid, sel, rev, ss_years, rv_years, opt)
+        if opt["compare"]:
+            self._write_compare(out_dir, stamp, grid, sel, rev, ss_years, rv_years, opt)
         self.stdout.write(f"commit {stamp['commit']}  data {data_fp}  cache {stamp['cache']}  -> {out_dir}")
 
     # ------------------------------------------------------------------ output
@@ -332,7 +352,7 @@ class Command(BaseCommand):
             w.writerow(["config", "w", "tau", "P", "group", "seasons", "top40_spearman", "line_mae", "line_exact",
                         "line_within1", "all68_spearman", "hits", "k", "reveal_seasons", "reveal_overlap",
                         "reveal_n", "reveal_line_mae"])
-            params = {g[0]: g[1:] for g in grid}
+            params = {g[0]: g[1:4] for g in grid}
             for c in configs:
                 for gname in [g for g in GROUP_NAMES if g in sg or g in rg]:
                     ys_s = [y for y in sg.get(gname, []) if y in sel[c]]
@@ -424,7 +444,7 @@ class Command(BaseCommand):
         missing = [y for y in folds if y not in ss_years or y not in rv_years] + [y for y in extra if y not in rv_years]
         if missing:
             raise CommandError(f"--loso: seasons without a Selection Sunday and reveal in this run: {missing}")
-        cands = [(name, w) for name, w, _tau, _pool in grid]
+        cands = [(g[0], g[1]) for g in grid]
         mae_ss = {c: {y: sel[c][y]["line_mae"] for y in sel[c]} for c in sel}
         mae_rv = {c: {y: rev[c][y]["line_mae"] for y in rev[c]} for c in rev}
         rows = loso(mae_ss, mae_rv, cands, folds, extra, opt["loso_tie_ref"])
@@ -504,3 +524,88 @@ class Command(BaseCommand):
         (out_dir / "loso.md").write_text("\n".join(L) + "\n")
         self.stdout.write(f"LOSO: best full-sample {best_name} (objective {scores[best_name]:.4f}); "
                           f"held-out {held:.4f} vs résumé {base['Résumé pillar']:.4f}")
+
+    # ------------------------------------------------------------------ fixed-config comparison
+    def _write_compare(self, out_dir, stamp, grid, sel, rev, ss_years, rv_years, opt):
+        folds = _floats(opt["loso_folds"], int)
+        extra = [y for y in _floats(opt["loso_train_reveals"], int) if y not in folds]
+        missing = [y for y in folds if y not in ss_years or y not in rv_years] + [y for y in extra if y not in rv_years]
+        if missing:
+            raise CommandError(f"--compare: seasons without a Selection Sunday and reveal in this run: {missing}")
+        models = [g[0] for g in grid]
+        configs = models + ["AdjEM (prior)", "WAB", "Résumé pillar"]
+        ss = {c: {y: sel[c][y]["line_mae"] for y in sel[c]} for c in sel}
+        rv = {c: {y: rev[c][y]["line_mae"] for y in rev[c]} for c in rev}
+
+        def pooled(c, s_years, r_years):
+            a = aggregate_selection({y: sel[c][y] for y in s_years})
+            r_years = [y for y in r_years if y in rv.get(c, {})]
+            obj = objective([ss[c][y] for y in s_years], [rv[c][y] for y in r_years]) if c in rv and r_years \
+                else None
+            return obj, a["line_mae"], a["top40_spearman"], a["hits"], a["k"]
+
+        def fold_obj(c, y):
+            return fold_objective(ss[c], rv[c], y) if c in rv and y in rv[c] else None
+
+        L = ["# Power 30 fixed-config comparison", ""] + [f"- {k}: `{v}`" for k, v in stamp.items()]
+        L += ["", "| config | w | SOR / WAB / GV / QS | τ | P |", "|---|---|---|---|---|"]
+        for name, w, tau, pool, wt in grid:
+            L.append(f"| {name} | {w:g} | {wt['w_sor']:g} / {wt['w_wab']:g} / {wt['w_gv']:g} / {wt['w_qs']:g} | "
+                     f"{tau:g} | {pool} |")
+        L += ["", f"Objective = 0.5 × mean Selection Sunday top-40 line MAE + 0.5 × mean reveal line MAE (lower is "
+              f"better). NET era: Selection Sundays {folds}, reveals {sorted(folds + extra)}. "
+              "A season's objective is the mean of its two.", "",
+              "## NET era, pooled", "",
+              "| config | objective | mean season objective | SS line MAE | top-40 ρ | hits |", "|---|---|---|---|---|---|"]
+        for c in configs + ([NET] if all(y in ss.get(NET, {}) for y in folds) else []):
+            obj, mae, rho, hits, k = pooled(c, folds, folds + extra)
+            fo = [fold_obj(c, y) for y in folds]
+            mfo = sum(fo) / len(fo) if None not in fo else None
+            L.append(f"| {c} | {_fmt(obj, 4)} | {_fmt(mfo, 4)} | {mae:.4f} | {rho:.4f} | {hits}/{k} |")
+        L += ["", "## NET era, per season (objective / SS line MAE / top-40 ρ / hits)", "",
+              "| season | " + " | ".join(configs + [NET]) + " |", "|---" * (len(configs) + 2) + "|"]
+        for y in folds:
+            cells = []
+            for c in configs + [NET]:
+                if y not in sel.get(c, {}):
+                    cells.append("—")
+                    continue
+                m = sel[c][y]
+                cells.append(f"{_fmt(fold_obj(c, y), 3) or '—'} / {m['line_mae']:.3f} / {m['top40_spearman']:.3f} / "
+                             f"{m['hits']}/{m['k']}")
+            L.append(f"| {y} | " + " | ".join(cells) + " |")
+
+        base_obj = pooled(DEFAULT, folds, folds + extra)[0]
+        L += ["", f"## Variants vs {DEFAULT} (must beat it by ≥ {opt['pass_margin']:g} objective)", "",
+              "| variant | objective | gap (default − variant) | seasons better | verdict |", "|---|---|---|---|---|"]
+        for c in models[1:]:
+            obj = pooled(c, folds, folds + extra)[0]
+            better = sum(fold_obj(c, y) < fold_obj(DEFAULT, y) for y in folds)
+            gap = base_obj - obj
+            L.append(f"| {c} | {obj:.4f} | {gap:+.4f} | {better}/{len(folds)} | "
+                     f"{'passes' if gap >= opt['pass_margin'] else 'does not pass'} |")
+
+        L += ["", f"## Pass-bar check for {DEFAULT} (seasons of {len(folds)})", "",
+              "| test | seasons |", "|---|---|"]
+        for b in ("AdjEM (prior)", "WAB"):
+            n = sum(fold_obj(DEFAULT, y) < fold_obj(b, y) for y in folds)
+            L.append(f"| objective better than {b} | {n} |")
+        if all(y in ss.get(NET, {}) for y in folds):
+            n_mae = sum(ss[DEFAULT][y] < ss[NET][y] for y in folds)
+            n_rho = sum(sel[DEFAULT][y]["top40_spearman"] > sel[NET][y]["top40_spearman"] for y in folds)
+            L.append(f"| SS line MAE better than NET | {n_mae} |")
+            L.append(f"| top-40 ρ better than NET | {n_rho} |")
+
+        rpi_ss = [y for y in ss_years if y < min(folds)]
+        rpi_rv = [y for y in rv_years if y < min(folds)]
+        for title, s_years, r_years in (("RPI era", rpi_ss, rpi_rv),
+                                        ("2018", [y for y in rpi_ss if y == 2018], [y for y in rpi_rv if y == 2018])):
+            if not s_years:
+                continue
+            L += ["", f"## {title} (Selection Sundays {s_years}, reveals {r_years}), for transparency", "",
+                  "| config | objective | SS line MAE | top-40 ρ | hits |", "|---|---|---|---|---|"]
+            for c in configs:
+                obj, mae, rho, hits, k = pooled(c, s_years, r_years)
+                L.append(f"| {c} | {_fmt(obj, 4)} | {mae:.4f} | {rho:.4f} | {hits}/{k} |")
+        (out_dir / "compare.md").write_text("\n".join(L) + "\n")
+        self.stdout.write(f"compare: {DEFAULT} objective {base_obj:.4f} -> {out_dir / 'compare.md'}")

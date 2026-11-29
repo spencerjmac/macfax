@@ -17,6 +17,7 @@ import tempfile
 from io import StringIO
 
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import SimpleTestCase, TestCase
 
 from ncaa.analytics.power30_backtest import (aggregate_selection, head_to_head_counts, line, reveal_metrics,
@@ -157,6 +158,17 @@ class BacktestCommandTests(TestCase):
         self.run_cmd(ineligible_file="")
         rows = {r["config"]: r for r in csv.DictReader(open(os.path.join(self.out, "selection_by_season.csv")))}
         self.assertEqual(rows["NET"]["hits"], "4")
+
+    def test_resume_variants(self):
+        self.run_cmd(resume_variants="qs=0.3/0.25/0.25/0.2;nogv=0.5/0.5/0/0")
+        rows = {r["config"] for r in csv.DictReader(open(os.path.join(self.out, "selection_by_season.csv")))}
+        self.assertTrue({"variant qs", "variant nogv"} <= rows)
+        with self.assertRaisesRegex(CommandError, "SOR/WAB/GV/QS"):
+            self.run_cmd(resume_variants="bad=0.5/0.5")
+
+    def test_compare_needs_fold_seasons(self):
+        with self.assertRaisesRegex(CommandError, "--compare"):
+            self.run_cmd(compare=True)
 
     def test_fingerprint_follows_data(self):
         before = season_fingerprint(self.season)

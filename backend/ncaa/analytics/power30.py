@@ -7,7 +7,9 @@ Per team (0-game teams excluded; every input must be finite):
   across the pool, or the build stops.
 - Pool = top `pool_size` by AdjEM rank (prior) union top `pool_size` by WAB rank. Every team is z-scored
   with the pool's mean and SD (population SD).
-- Résumé R = w_sor z(SOR) + w_wab z(WAB) + w_gv z(GV). Power P = mean(z AdjEM prior, z AdjEM no prior).
+- Résumé R = w_sor z(SOR) + w_wab z(WAB) + w_gv z(GV) + w_qs z(QS). Power P = mean(z AdjEM prior, z AdjEM no prior).
+  QS (quadrant score) = Q1 wins + 0.5 Q2 wins - Q3 losses - 2 Q4 losses, higher is better; it needs the
+  teams' q1_w/q2_w/q3_l/q4_l and enters only when w_qs is nonzero (z-scored on the pool like the rest).
   Composite = w_resume R + (1 - w_resume) P.
 - Pillar correlation r = Pearson(R, P) over the pool; VIF = 1 / (1 - r^2).
 - Head-to-head: pairs (A, B), both in the pool, where A ranks below B on the composite, A won their season
@@ -23,6 +25,11 @@ import numpy as np
 from scipy.stats import spearmanr
 
 INPUTS = ("sor", "wab", "gv", "adj_em_prior", "adj_em_no_prior")
+QS_KEYS = ("q1_w", "q2_w", "q3_l", "q4_l")
+
+
+def quadrant_score(d: dict) -> float:
+    return d["q1_w"] + 0.5 * d["q2_w"] - d["q3_l"] - 2.0 * d["q4_l"]
 
 
 def series_wins(games) -> dict:
@@ -70,18 +77,24 @@ def head_to_head(order: list, composite: dict, wins: dict, threshold: float, eli
 
 
 def build_power30(teams: dict, wins: dict, *, pool_size: int = 100, w_resume: float = 0.60,
-                  w_sor: float = 0.35, w_wab: float = 0.30, w_gv: float = 0.35, tau: float = 0.30) -> tuple:
+                  w_sor: float = 0.35, w_wab: float = 0.30, w_gv: float = 0.35, w_qs: float = 0.0,
+                  tau: float = 0.30) -> tuple:
     """teams: {team_id: {"games", "sor_logit", "wab", "game_value", "adj_em_prior", "adj_em_no_prior"}}.
 
     Returns (rows best first, stats). Rows carry rank (after head-to-head), composite and its pre-H2H rank,
     résumé and power scores and ranks, each input's raw value and z, in_pool, h2h_moved and h2h_over.
     """
+    played = {t: d for t, d in teams.items() if d.get("games")}
+    has_qs = bool(played) and all(all(k in d for k in QS_KEYS) for d in played.values())
+    if w_qs and not has_qs:
+        raise ValueError("w_qs is nonzero but teams have no quadrant records")
+    inputs = INPUTS + (("qs",) if has_qs else ())
     vals = {}
-    for t, d in teams.items():
-        if not d.get("games"):
-            continue
+    for t, d in played.items():
         v = {"sor": None if d["sor_logit"] is None else -d["sor_logit"], "wab": d["wab"], "gv": d["game_value"],
              "adj_em_prior": d["adj_em_prior"], "adj_em_no_prior": d["adj_em_no_prior"]}
+        if has_qs:
+            v["qs"] = quadrant_score(d)
         bad = [k for k, x in v.items() if x is None or not math.isfinite(x)]
         if bad:
             raise ValueError(f"team {t}: non-finite {bad}")
@@ -95,14 +108,14 @@ def build_power30(teams: dict, wins: dict, *, pool_size: int = 100, w_resume: fl
     pool_ids = sorted(pool)
 
     direction = {}
-    for k in ("sor", "wab", "gv"):
+    for k in ("sor", "wab", "gv") + (("qs",) if w_qs else ()):
         rho = float(spearmanr([vals[t][k] for t in pool_ids], [vals[t]["adj_em_prior"] for t in pool_ids]).statistic)
         if not rho > 0:
             raise ValueError(f"direction: Spearman({k}, AdjEM) over the pool is {rho:.3f}, not positive")
         direction[k] = rho
 
     z = {t: {} for t in vals}
-    for k in INPUTS:
+    for k in inputs:
         arr = np.array([vals[t][k] for t in pool_ids], dtype=float)
         mu, sd = float(arr.mean()), float(arr.std())
         if not sd > 0:
@@ -110,7 +123,8 @@ def build_power30(teams: dict, wins: dict, *, pool_size: int = 100, w_resume: fl
         for t in vals:
             z[t][k] = (vals[t][k] - mu) / sd
 
-    resume = {t: w_sor * z[t]["sor"] + w_wab * z[t]["wab"] + w_gv * z[t]["gv"] for t in vals}
+    resume = {t: w_sor * z[t]["sor"] + w_wab * z[t]["wab"] + w_gv * z[t]["gv"]
+              + (w_qs * z[t]["qs"] if w_qs else 0.0) for t in vals}
     power = {t: (z[t]["adj_em_prior"] + z[t]["adj_em_no_prior"]) / 2.0 for t in vals}
     composite = {t: w_resume * resume[t] + (1.0 - w_resume) * power[t] for t in vals}
 
@@ -130,7 +144,7 @@ def build_power30(teams: dict, wins: dict, *, pool_size: int = 100, w_resume: fl
         row = {"rank": i, "team_id": t, "composite": composite[t], "composite_rank": comp_rank[t],
                "resume_score": resume[t], "resume_rank": res_rank[t],
                "power_score": power[t], "power_rank": pow_rank[t]}
-        for k in INPUTS:
+        for k in inputs:
             row[k] = vals[t][k]
             row[f"z_{k}"] = z[t][k]
         row.update(in_pool=t in pool, h2h_moved=t in moved, h2h_over=moved.get(t))

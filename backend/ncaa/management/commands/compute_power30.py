@@ -15,19 +15,19 @@ from datetime import date
 
 from django.core.management.base import BaseCommand, CommandError
 
-from ncaa.analytics.power30 import INPUTS, build_power30, series_wins
+from ncaa.analytics.power30 import INPUTS, QS_KEYS, build_power30, series_wins
 from ncaa.management.commands.compute_resume import resume_as_of, solve_as_of
 from ncaa.models import Team
 
 COLUMNS = (["season", "as_of", "rank", "team_id", "team_slug", "composite", "composite_rank",
             "resume_score", "resume_rank", "power_score", "power_rank"]
-           + [c for k in INPUTS for c in (k, f"z_{k}")]
+           + [c for k in INPUTS + ("qs",) for c in (k, f"z_{k}")]
            + ["in_pool", "h2h_moved", "h2h_over_team_id", "games",
               "pillar_r", "vif", "pool_n", "pool_composite_sd", "h2h_threshold", "h2h_moves",
-              "pool_size", "resume_weight", "sor_weight", "wab_weight", "gv_weight", "tau",
+              "pool_size", "resume_weight", "sor_weight", "wab_weight", "gv_weight", "qs_weight", "tau",
               "sor_bench_rank", "bubble_rank", "gv_bench_rank", "margin_cap", "use_bpr_prior"])
 FLOATS = {"composite", "resume_score", "power_score", "pillar_r", "vif", "pool_composite_sd", "h2h_threshold",
-          *INPUTS, *(f"z_{k}" for k in INPUTS)}
+          *INPUTS, *(f"z_{k}" for k in INPUTS), "qs", "z_qs"}
 
 
 def power30_inputs(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_rank: int = None, gv_rank: int = 5,
@@ -43,7 +43,8 @@ def power30_inputs(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_
         np_r = no_prior.get(t)
         teams[t] = {"games": r["games"], "sor_logit": r["sor_logit"], "wab": r["wab"],
                     "game_value": r["game_value"], "adj_em_prior": r["adj_em"],
-                    "adj_em_no_prior": (np_r["aor"] - np_r["adr"]) if np_r else None}
+                    "adj_em_no_prior": (np_r["aor"] - np_r["adr"]) if np_r else None,
+                    **{k: r[k] for k in QS_KEYS}}
     keep = ("aor", "adr", "pace")
     return {"teams": teams, "wins": series_wins(res["games"]), "use_bpr_prior": res["use_bpr_prior"],
             "params": res["params"],
@@ -67,6 +68,8 @@ class Command(BaseCommand):
         parser.add_argument("--wab-weight", type=float, default=0.30, help="Résumé weight on WAB (default 0.30)")
         parser.add_argument("--gv-weight", type=float, default=0.35,
                             help="Résumé weight on game value (default 0.35)")
+        parser.add_argument("--qs-weight", type=float, default=0.0,
+                            help="Résumé weight on the quadrant score Q1W + .5 Q2W - Q3L - 2 Q4L (default 0)")
         parser.add_argument("--tau", type=float, default=0.30,
                             help="Head-to-head gap limit, in pool composite SDs (default 0.30)")
         parser.add_argument("--sor-rank", type=int, default=25, help="SOR benchmark: as-of AdjEM rank (default 25)")
@@ -85,7 +88,8 @@ class Command(BaseCommand):
         try:
             rows, stats = build_power30(teams, res["wins"], pool_size=opt["pool_size"],
                                         w_resume=opt["resume_weight"], w_sor=opt["sor_weight"],
-                                        w_wab=opt["wab_weight"], w_gv=opt["gv_weight"], tau=opt["tau"])
+                                        w_wab=opt["wab_weight"], w_gv=opt["gv_weight"], w_qs=opt["qs_weight"],
+                                        tau=opt["tau"])
         except ValueError as e:
             raise CommandError(f"{year} as of {as_of}: {e}")
 
@@ -97,7 +101,8 @@ class Command(BaseCommand):
         slugs = dict(Team.objects.filter(id__in=ids).values_list("id", "slug"))
         extra = {"season": year, "as_of": as_of.isoformat(), "pool_size": opt["pool_size"],
                  "resume_weight": opt["resume_weight"], "sor_weight": opt["sor_weight"],
-                 "wab_weight": opt["wab_weight"], "gv_weight": opt["gv_weight"], "tau": opt["tau"],
+                 "wab_weight": opt["wab_weight"], "gv_weight": opt["gv_weight"], "qs_weight": opt["qs_weight"],
+                 "tau": opt["tau"],
                  "use_bpr_prior": int(res["use_bpr_prior"]), **res["params"],
                  **{k: stats[k] for k in ("pillar_r", "vif", "pool_n", "pool_composite_sd", "h2h_threshold",
                                           "h2h_moves")}}
