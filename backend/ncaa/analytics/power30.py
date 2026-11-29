@@ -1,0 +1,135 @@
+"""
+Power 30 composite and head-to-head engine (Power 30 Task 5). Pure math; compute_power30 feeds it.
+
+Per team (0-game teams excluded; every input must be finite):
+- Inputs, all "higher is better": SOR as -sor_logit, WAB, game value, AdjEM with the BPR prior and AdjEM
+  without it. SOR, WAB and game value must each have a positive Spearman correlation with AdjEM (prior)
+  across the pool, or the build stops.
+- Pool = top `pool_size` by AdjEM rank (prior) union top `pool_size` by WAB rank. Every team is z-scored
+  with the pool's mean and SD (population SD).
+- Résumé R = w_sor z(SOR) + w_wab z(WAB) + w_gv z(GV). Power P = mean(z AdjEM prior, z AdjEM no prior).
+  Composite = w_resume R + (1 - w_resume) P.
+- Pillar correlation r = Pearson(R, P) over the pool; VIF = 1 / (1 - r^2).
+- Head-to-head: pairs (A, B) where A ranks below B on the composite, A won their season series (more wins
+  than B; splits ignored) and the gap composite(B) - composite(A) <= tau x the pool's composite SD.
+  Smallest gap first; when neither team has been touched, A moves directly ahead of B and both are touched.
+"""
+
+import math
+from collections import defaultdict
+
+import numpy as np
+from scipy.stats import spearmanr
+
+INPUTS = ("sor", "wab", "gv", "adj_em_prior", "adj_em_no_prior")
+
+
+def series_wins(games) -> dict:
+    """{(team, opp): wins} from per-side game rows (team_id, opp_id, site, pts, opp_pts)."""
+    wins = defaultdict(int)
+    for team_id, opp_id, _site, pts, opp_pts in games:
+        if pts > opp_pts:
+            wins[(team_id, opp_id)] += 1
+    return dict(wins)
+
+
+def _order(values: dict) -> list:
+    """Team ids, highest value first; ties by team id."""
+    return sorted(values, key=lambda t: (-values[t], t))
+
+
+def head_to_head(order: list, composite: dict, wins: dict, threshold: float) -> tuple:
+    """Apply head-to-head moves to `order` (best first). Returns (new order, {moved A: B it moved ahead of})."""
+    pos = {t: i for i, t in enumerate(order)}
+    pairs = []
+    for (a, b), w_ab in wins.items():
+        if a not in pos or b not in pos or pos[a] < pos[b]:
+            continue
+        if w_ab <= wins.get((b, a), 0):
+            continue
+        gap = composite[b] - composite[a]
+        if gap <= threshold:
+            pairs.append((gap, pos[b], pos[a], a, b))
+    pairs.sort()
+    order = list(order)
+    touched, moved = set(), {}
+    for _gap, _pb, _pa, a, b in pairs:
+        if a in touched or b in touched:
+            continue
+        order.remove(a)
+        order.insert(order.index(b), a)
+        touched.update((a, b))
+        moved[a] = b
+    return order, moved
+
+
+def build_power30(teams: dict, wins: dict, *, pool_size: int = 100, w_resume: float = 0.60,
+                  w_sor: float = 0.35, w_wab: float = 0.30, w_gv: float = 0.35, tau: float = 0.30) -> tuple:
+    """teams: {team_id: {"games", "sor_logit", "wab", "game_value", "adj_em_prior", "adj_em_no_prior"}}.
+
+    Returns (rows best first, stats). Rows carry rank (after head-to-head), composite and its pre-H2H rank,
+    résumé and power scores and ranks, each input's raw value and z, in_pool, h2h_moved and h2h_over.
+    """
+    vals = {}
+    for t, d in teams.items():
+        if not d.get("games"):
+            continue
+        v = {"sor": None if d["sor_logit"] is None else -d["sor_logit"], "wab": d["wab"], "gv": d["game_value"],
+             "adj_em_prior": d["adj_em_prior"], "adj_em_no_prior": d["adj_em_no_prior"]}
+        bad = [k for k, x in v.items() if x is None or not math.isfinite(x)]
+        if bad:
+            raise ValueError(f"team {t}: non-finite {bad}")
+        vals[t] = v
+    if not vals:
+        raise ValueError("no teams with games")
+
+    em_order = _order({t: v["adj_em_prior"] for t, v in vals.items()})
+    wab_order = _order({t: v["wab"] for t, v in vals.items()})
+    pool = set(em_order[:pool_size]) | set(wab_order[:pool_size])
+    pool_ids = sorted(pool)
+
+    direction = {}
+    for k in ("sor", "wab", "gv"):
+        rho = float(spearmanr([vals[t][k] for t in pool_ids], [vals[t]["adj_em_prior"] for t in pool_ids]).statistic)
+        if not rho > 0:
+            raise ValueError(f"direction: Spearman({k}, AdjEM) over the pool is {rho:.3f}, not positive")
+        direction[k] = rho
+
+    z = {t: {} for t in vals}
+    for k in INPUTS:
+        arr = np.array([vals[t][k] for t in pool_ids], dtype=float)
+        mu, sd = float(arr.mean()), float(arr.std())
+        if not sd > 0:
+            raise ValueError(f"{k}: zero SD over the pool")
+        for t in vals:
+            z[t][k] = (vals[t][k] - mu) / sd
+
+    resume = {t: w_sor * z[t]["sor"] + w_wab * z[t]["wab"] + w_gv * z[t]["gv"] for t in vals}
+    power = {t: (z[t]["adj_em_prior"] + z[t]["adj_em_no_prior"]) / 2.0 for t in vals}
+    composite = {t: w_resume * resume[t] + (1.0 - w_resume) * power[t] for t in vals}
+
+    r = float(np.corrcoef([resume[t] for t in pool_ids], [power[t] for t in pool_ids])[0, 1])
+    vif = 1.0 / (1.0 - r * r) if abs(r) < 1 else math.inf
+    comp_sd = float(np.std([composite[t] for t in pool_ids]))
+    threshold = tau * comp_sd
+
+    comp_order = _order(composite)
+    final, moved = head_to_head(comp_order, composite, wins, threshold)
+    comp_rank = {t: i for i, t in enumerate(comp_order, start=1)}
+    res_rank = {t: i for i, t in enumerate(_order(resume), start=1)}
+    pow_rank = {t: i for i, t in enumerate(_order(power), start=1)}
+
+    rows = []
+    for i, t in enumerate(final, start=1):
+        row = {"rank": i, "team_id": t, "composite": composite[t], "composite_rank": comp_rank[t],
+               "resume_score": resume[t], "resume_rank": res_rank[t],
+               "power_score": power[t], "power_rank": pow_rank[t]}
+        for k in INPUTS:
+            row[k] = vals[t][k]
+            row[f"z_{k}"] = z[t][k]
+        row.update(in_pool=t in pool, h2h_moved=t in moved, h2h_over=moved.get(t))
+        rows.append(row)
+    stats = {"n": len(rows), "pool_n": len(pool), "pillar_r": r, "vif": vif, "pool_composite_sd": comp_sd,
+             "h2h_threshold": threshold, "h2h_moves": len(moved), "direction": direction,
+             "excluded": sorted(set(teams) - set(vals))}
+    return rows, stats

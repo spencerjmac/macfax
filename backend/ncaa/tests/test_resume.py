@@ -24,8 +24,8 @@ from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
 
 from api.matchup_engine import forecast_game, forecast_game_unrounded
-from ncaa.analytics.resume import (QUADRANT_LIMITS, build_resume, game_value, logit, poisson_binomial_tail,
-                                   quadrant, rank_teams)
+from ncaa.analytics.resume import (QUADRANT_LIMITS, build_resume, default_bubble_rank, game_value, logit,
+                                   poisson_binomial_tail, quadrant, rank_teams)
 from ncaa.models import (Game, NationalAverages, Season, Team, TeamGameStats, TeamSeasonMembership,
                          TeamSeasonMetrics, TeamSeasonRatings)
 
@@ -89,6 +89,9 @@ class MathTests(SimpleTestCase):
             self.assertEqual(shown["prob_a"], round(raw["prob_a"], 3))
             self.assertEqual(shown["spread_team"], raw["spread_team"])
             self.assertNotEqual(raw["prob_a"], round(raw["prob_a"], 3))   # full precision, not display
+
+    def test_default_bubble_rank(self):
+        self.assertEqual([default_bubble_rank(y) for y in (2012, 2026, 2027, 2030)], [61, 61, 70, 70])
 
     def test_game_value_clips_and_scales(self):
         self.assertAlmostEqual(game_value(30, 5, 15), (15 - 5) / 30)
@@ -158,41 +161,47 @@ def box(game, team, opp, ha, pts, fga=60, fta=20, oreb=10, tov=12):
                                         fgm=pts // 2 - 5, fga=fga, fta=fta, ftm=10, oreb=oreb, dreb=25, tov=tov)
 
 
+def build_league(self):
+    """Six D-I teams (2009-10), plus Exie (D-I today, not that season) and a game after Feb 1. Sets self.t,
+    self.ex, self.season, self.out."""
+    self.season = Season.objects.create(year=2010, display_name="2009-10", is_current=False,
+                                        selection_sunday_date=date(2010, 3, 14))
+    names = ["Alpha", "Beta", "Gamma", "Delta", "Eps", "Zeta"]
+    self.t = [Team.objects.create(name=n, slug=n.lower(), is_d1=True) for n in names]
+    # Hartford-style: D-I today (Team.is_d1) but not a D-I member that season
+    self.ex = Team.objects.create(name="Exie", slug="exie", is_d1=True)
+    for t in self.t:
+        TeamSeasonMembership.objects.create(season=self.season, team=t, is_d1=True, is_reclassifying=False,
+                                            source="manual")
+        TeamSeasonMetrics.all_objects.create(team=t, season=self.season, is_pre_tournament=False, games=3,
+                                             ortg=100.0, drtg=100.0, pace=68.0)
+    TeamSeasonMembership.objects.create(season=self.season, team=self.ex, is_d1=False, is_reclassifying=False,
+                                        source="manual")
+    NationalAverages.objects.create(season=self.season, avg_ortg=100.0, avg_pace=68.0, avg_efg=50.0, avg_tov=18.0,
+                                    avg_orb=30.0, avg_ftr=33.0, total_possessions=1000.0, total_games=10,
+                                    hca_points=3.5, prediction_sigma=10.5)
+    n = 0
+    a, b, c, d, e, z = self.t
+    sched = [(a, b, 80, 70), (c, d, 75, 65), (e, z, 70, 72), (a, c, 66, 60), (b, d, 81, 70), (z, a, 60, 75),
+             (d, e, 70, 64), (b, z, 72, 71), (c, e, 90, 80), (a, self.ex, 100, 40)]
+    for day, (h, aw, hs, as_) in enumerate(sched, start=1):
+        n += 1
+        g = Game.objects.create(season_year=2010, game_date=date(2010, 1, day), home_team=h, away_team=aw,
+                                status="final", home_score=hs, away_score=as_, source="espn",
+                                source_game_id=f"res{n}", period_count=2)
+        box(g, h, aw, "H", hs)
+        box(g, aw, h, "A", as_)
+    late = Game.objects.create(season_year=2010, game_date=date(2010, 3, 1), home_team=z, away_team=a,
+                               status="final", home_score=90, away_score=50, source="espn",
+                               source_game_id="res-late", period_count=2)
+    box(late, z, a, "H", 90)
+    box(late, a, z, "A", 50)
+    self.out = os.path.join(tempfile.mkdtemp(), "r.csv")
+
+
 class ComputeResumeCommandTests(TestCase):
     def setUp(self):
-        self.season = Season.objects.create(year=2010, display_name="2009-10", is_current=False,
-                                            selection_sunday_date=date(2010, 3, 14))
-        names = ["Alpha", "Beta", "Gamma", "Delta", "Eps", "Zeta"]
-        self.t = [Team.objects.create(name=n, slug=n.lower(), is_d1=True) for n in names]
-        # Hartford-style: D-I today (Team.is_d1) but not a D-I member that season
-        self.ex = Team.objects.create(name="Exie", slug="exie", is_d1=True)
-        for t in self.t:
-            TeamSeasonMembership.objects.create(season=self.season, team=t, is_d1=True, is_reclassifying=False,
-                                                source="manual")
-            TeamSeasonMetrics.all_objects.create(team=t, season=self.season, is_pre_tournament=False, games=3,
-                                                 ortg=100.0, drtg=100.0, pace=68.0)
-        TeamSeasonMembership.objects.create(season=self.season, team=self.ex, is_d1=False, is_reclassifying=False,
-                                            source="manual")
-        NationalAverages.objects.create(season=self.season, avg_ortg=100.0, avg_pace=68.0, avg_efg=50.0, avg_tov=18.0,
-                                        avg_orb=30.0, avg_ftr=33.0, total_possessions=1000.0, total_games=10,
-                                        hca_points=3.5, prediction_sigma=10.5)
-        n = 0
-        a, b, c, d, e, z = self.t
-        sched = [(a, b, 80, 70), (c, d, 75, 65), (e, z, 70, 72), (a, c, 66, 60), (b, d, 81, 70), (z, a, 60, 75),
-                 (d, e, 70, 64), (b, z, 72, 71), (c, e, 90, 80), (a, self.ex, 100, 40)]
-        for day, (h, aw, hs, as_) in enumerate(sched, start=1):
-            n += 1
-            g = Game.objects.create(season_year=2010, game_date=date(2010, 1, day), home_team=h, away_team=aw,
-                                    status="final", home_score=hs, away_score=as_, source="espn",
-                                    source_game_id=f"res{n}", period_count=2)
-            box(g, h, aw, "H", hs)
-            box(g, aw, h, "A", as_)
-        late = Game.objects.create(season_year=2010, game_date=date(2010, 3, 1), home_team=z, away_team=a,
-                                   status="final", home_score=90, away_score=50, source="espn",
-                                   source_game_id="res-late", period_count=2)
-        box(late, z, a, "H", 90)
-        box(late, a, z, "A", 50)
-        self.out = os.path.join(tempfile.mkdtemp(), "r.csv")
+        build_league(self)
 
     def run_cmd(self, as_of):
         call_command("compute_resume", season=2010, as_of=as_of, out=self.out, sor_rank=2, bubble_rank=3, gv_rank=1,

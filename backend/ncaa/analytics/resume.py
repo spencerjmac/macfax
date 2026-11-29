@@ -29,6 +29,15 @@ QUADRANT_LIMITS = {
 }
 LOGIT_EPS = 1e-12
 
+# WAB bubble rank (as-of AdjEM rank), from the committee's last four at-large teams 2019-26 (Power 30 Task 4).
+# 61 for every backtest season; 70 for 2027 on, when the field grows by 8 at-large teams.
+BUBBLE_RANK = 61
+BUBBLE_RANK_2027 = 70
+
+
+def default_bubble_rank(season_year: int) -> int:
+    return BUBBLE_RANK_2027 if season_year >= 2027 else BUBBLE_RANK
+
 
 def poisson_binomial_tail(probs, k: int) -> float:
     """P(sum of independent Bernoulli(p_i) >= k)."""
@@ -83,7 +92,8 @@ def _rank_desc(values: dict, reverse: bool) -> dict:
 
 
 def build_resume(games, ratings: dict, team_ids, *, nat_avg_ortg: float, hca_points: float, sigma: float,
-                 sor_rank: int = 25, bubble_rank: int = 45, gv_rank: int = 5, margin_cap: float = 15.0) -> tuple:
+                 sor_rank: int = 25, bubble_rank: int = BUBBLE_RANK, gv_rank: int = 5,
+                 margin_cap: float = 15.0) -> tuple:
     """Résumé rows, one per team in `team_ids`, and a dict of benchmark team ids.
 
     A game counts only when both teams are in `team_ids` and rated (caller passes D-I-that-season teams).

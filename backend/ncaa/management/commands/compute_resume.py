@@ -17,7 +17,7 @@ from datetime import date
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
-from ncaa.analytics.resume import build_resume
+from ncaa.analytics.resume import build_resume, default_bubble_rank
 from ncaa.models import Game, NationalAverages, PipelineConfig, Season, Team
 from ncaa.utils.d1 import d1_team_ids
 
@@ -44,6 +44,48 @@ def season_games(season_year: int, as_of: date, d1_ids: set) -> list:
     return out
 
 
+def solve_as_of(season_year: int, as_of: date, no_bpr_prior: bool = False) -> tuple:
+    """compute_adjusted_ratings --as-of, in memory: ({team_id: rating}, use_bpr_prior)."""
+    from ncaa.management.commands.compute_adjusted_ratings import Command as Solver
+
+    solver = Solver()
+    call_command(solver, season=season_year, as_of=as_of, no_bpr_prior=no_bpr_prior,
+                 stdout=io.StringIO(), stderr=io.StringIO())
+    return getattr(solver, "solved", None) or {}, bool(solver.use_bpr_prior)
+
+
+def resume_as_of(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_rank: int = None, gv_rank: int = 5,
+                 margin_cap: float = 15.0, no_bpr_prior: bool = False) -> dict:
+    """Résumé rows (one per D-I team that season) and everything they were built from.
+
+    bubble_rank None -> default_bubble_rank(season_year).
+    """
+    season = Season.objects.filter(year=season_year).first()
+    if not season:
+        raise CommandError(f"Season {season_year} not found")
+    nat = NationalAverages.objects.filter(season=season).first()
+    if not nat:
+        raise CommandError(f"National averages not found for {season_year}")
+    cfg = PipelineConfig.get_config()
+    hca = nat.hca_points if nat.hca_points is not None else cfg.fallback_hca
+    sigma = nat.prediction_sigma if nat.prediction_sigma is not None else cfg.fallback_sigma
+    if bubble_rank is None:
+        bubble_rank = default_bubble_rank(season_year)
+
+    ratings, use_bpr_prior = solve_as_of(season_year, as_of, no_bpr_prior)
+    d1_ids = d1_team_ids(season)
+    games = season_games(season_year, as_of, d1_ids)
+    rows, bench = build_resume(games, ratings, sorted(d1_ids), nat_avg_ortg=nat.avg_ortg, hca_points=hca,
+                               sigma=sigma, sor_rank=sor_rank, bubble_rank=bubble_rank, gv_rank=gv_rank,
+                               margin_cap=margin_cap)
+    ids = [r["team_id"] for r in rows]
+    assert len(ids) == len(set(ids)) == len(d1_ids), "one row per D-I team per date"
+    return {"rows": rows, "bench": bench, "ratings": ratings, "games": games, "d1_ids": d1_ids,
+            "use_bpr_prior": use_bpr_prior, "unrated": sorted(d1_ids - ratings.keys()),
+            "params": {"sor_bench_rank": sor_rank, "bubble_rank": bubble_rank, "gv_bench_rank": gv_rank,
+                       "margin_cap": margin_cap}}
+
+
 class Command(BaseCommand):
     help = "Résumé metrics (SOR, WAB, game value, quadrants) as of a date, to a CSV"
 
@@ -53,48 +95,25 @@ class Command(BaseCommand):
                             help="Games on or before this date")
         parser.add_argument("--out", required=True, metavar="FILE")
         parser.add_argument("--sor-rank", type=int, default=25, help="SOR benchmark: as-of AdjEM rank (default 25)")
-        parser.add_argument("--bubble-rank", type=int, default=45, help="WAB bubble: as-of AdjEM rank (default 45)")
+        parser.add_argument("--bubble-rank", type=int, default=None,
+                            help="WAB bubble: as-of AdjEM rank (default 61; 70 from 2027)")
         parser.add_argument("--gv-rank", type=int, default=5, help="Game value benchmark rank (default 5)")
         parser.add_argument("--margin-cap", type=float, default=15.0, help="Game value margin cap C (default 15)")
         parser.add_argument("--no-bpr-prior", action="store_true", default=False,
                             help="Solve the ratings without the BPR prior")
 
     def handle(self, *args, **opt):
-        from ncaa.management.commands.compute_adjusted_ratings import Command as Solver
-
         year, as_of = opt["season"], opt["as_of"]
-        season = Season.objects.filter(year=year).first()
-        if not season:
-            raise CommandError(f"Season {year} not found")
-        nat = NationalAverages.objects.filter(season=season).first()
-        if not nat:
-            raise CommandError(f"National averages not found for {year}")
-        cfg = PipelineConfig.get_config()
-        hca = nat.hca_points if nat.hca_points is not None else cfg.fallback_hca
-        sigma = nat.prediction_sigma if nat.prediction_sigma is not None else cfg.fallback_sigma
-
-        solver = Solver()
-        call_command(solver, season=year, as_of=as_of, no_bpr_prior=opt["no_bpr_prior"],
-                     stdout=io.StringIO(), stderr=io.StringIO())
-        ratings = getattr(solver, "solved", None) or {}
-        d1_ids = d1_team_ids(season)
-        unrated = sorted(d1_ids - ratings.keys())
-        if unrated:
-            self.stdout.write(self.style.WARNING(f"{len(unrated)} D-I teams have no as-of rating: {unrated}"))
-
-        games = season_games(year, as_of, d1_ids)
-        team_ids = sorted(d1_ids)
-        rows, bench = build_resume(games, ratings, team_ids, nat_avg_ortg=nat.avg_ortg, hca_points=hca,
-                                   sigma=sigma, sor_rank=opt["sor_rank"], bubble_rank=opt["bubble_rank"],
-                                   gv_rank=opt["gv_rank"], margin_cap=opt["margin_cap"])
-        ids = [r["team_id"] for r in rows]
-        assert len(ids) == len(set(ids)) == len(d1_ids), "one row per D-I team per date"
-
-        slugs = dict(Team.objects.filter(id__in=ids).values_list("id", "slug"))
-        extra = {"season": year, "as_of": as_of.isoformat(), "use_bpr_prior": int(bool(solver.use_bpr_prior)),
+        res = resume_as_of(year, as_of, sor_rank=opt["sor_rank"], bubble_rank=opt["bubble_rank"],
+                           gv_rank=opt["gv_rank"], margin_cap=opt["margin_cap"], no_bpr_prior=opt["no_bpr_prior"])
+        if res["unrated"]:
+            self.stdout.write(self.style.WARNING(
+                f"{len(res['unrated'])} D-I teams have no as-of rating: {res['unrated']}"))
+        rows, bench = res["rows"], res["bench"]
+        slugs = dict(Team.objects.filter(id__in=[r["team_id"] for r in rows]).values_list("id", "slug"))
+        extra = {"season": year, "as_of": as_of.isoformat(), "use_bpr_prior": int(res["use_bpr_prior"]),
                  "sor_bench_team_id": bench["sor"], "bubble_team_id": bench["bubble"],
-                 "gv_bench_team_id": bench["gv"], "sor_bench_rank": opt["sor_rank"],
-                 "bubble_rank": opt["bubble_rank"], "gv_bench_rank": opt["gv_rank"], "margin_cap": opt["margin_cap"]}
+                 "gv_bench_team_id": bench["gv"], **res["params"]}
         rows.sort(key=lambda r: (r["rank_adj_em"] or 10**6, r["team_id"]))
         with open(opt["out"], "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
@@ -105,5 +124,5 @@ class Command(BaseCommand):
                     if out[k] is not None:
                         out[k] = round(out[k], 6) if k != "sor_p" else float(f"{out[k]:.6g}")
                 w.writerow(out)
-        n_games = len(games) // 2
+        n_games = len(res["games"]) // 2
         self.stdout.write(f"{year} as of {as_of}: {len(rows)} teams, {n_games} D-I games -> {opt['out']}")
