@@ -161,7 +161,7 @@ def compute_win_probability_with_confidence(
     }
 
 
-def forecast_game(
+def forecast_game_unrounded(
     adj_o_a: float,
     adj_d_a: float,
     adj_em_a: float,
@@ -177,7 +177,8 @@ def forecast_game(
     ols_scale: Optional[float] = None,
 ) -> Dict:
     """
-    Complete game forecast using multiplicative efficiency model.
+    Complete game forecast using multiplicative efficiency model, at full precision.
+    forecast_game (below) is the same forecast rounded for display.
     
     Args:
         adj_o_a, adj_d_a, adj_em_a, tempo_a: Team A's adjusted ratings
@@ -242,22 +243,35 @@ def forecast_game(
     win_prob = compute_win_probability_with_confidence(margin, sigma)
     
     return {
-        'pace': round(pace, 1),
-        'pts_a_neutral': round(pts_a_neutral, 1),
-        'pts_b_neutral': round(pts_b_neutral, 1),
-        'pts_a': round(pts_a, 1),
-        'pts_b': round(pts_b, 1),
-        'margin': round(margin, 1),
-        'spread': round(spread, 1),
+        'pace': pace,
+        'pts_a_neutral': pts_a_neutral,
+        'pts_b_neutral': pts_b_neutral,
+        'pts_a': pts_a,
+        'pts_b': pts_b,
+        'margin': margin,
+        'spread': spread,
         'spread_team': spread_team,
-        'total': round(total, 1),
-        'prob_a': round(win_prob['prob_a'], 3),
-        'prob_b': round(win_prob['prob_b'], 3),
-        'prob_a_low': round(win_prob['prob_a_low'], 3),
-        'prob_a_high': round(win_prob['prob_a_high'], 3),
-        'margin_low': round(win_prob['margin_low'], 1),
-        'margin_high': round(win_prob['margin_high'], 1),
+        'total': total,
+        'prob_a': float(win_prob['prob_a']),
+        'prob_b': float(win_prob['prob_b']),
+        'prob_a_low': float(win_prob['prob_a_low']),
+        'prob_a_high': float(win_prob['prob_a_high']),
+        'margin_low': win_prob['margin_low'],
+        'margin_high': win_prob['margin_high'],
     }
+
+
+# Display precision of forecast_game's fields: points to 0.1, probabilities to 0.001.
+_FORECAST_DECIMALS = {
+    'pace': 1, 'pts_a_neutral': 1, 'pts_b_neutral': 1, 'pts_a': 1, 'pts_b': 1, 'margin': 1, 'spread': 1,
+    'total': 1, 'prob_a': 3, 'prob_b': 3, 'prob_a_low': 3, 'prob_a_high': 3, 'margin_low': 1, 'margin_high': 1,
+}
+
+
+def forecast_game(*args, **kwargs) -> Dict:
+    """forecast_game_unrounded, rounded for display (points to 0.1, probabilities to 0.001)."""
+    raw = forecast_game_unrounded(*args, **kwargs)
+    return {k: (round(v, _FORECAST_DECIMALS[k]) if k in _FORECAST_DECIMALS else v) for k, v in raw.items()}
 
 
 def compute_matchup_four_factors(
