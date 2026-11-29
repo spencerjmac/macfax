@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import clsx from 'clsx';
 import { TeamSeason, NCAAPlayerSeasonStats } from '@macfax/core/types';
@@ -11,10 +12,10 @@ import OverviewTab from './OverviewTab';
 import FourFactorsTab from './FourFactorsTab';
 import OffenseDefenseTab from './OffenseDefenseTab';
 import ResumeTab from './ResumeTab';
-import ChartsTab from './ChartsTab';
 import GameLogTab from './GameLogTab';
 import PlayersTab from './PlayersTab';
 import { seasonYearFromDisplay } from './format';
+import { parseTab, tabQuery, type TabId } from './tabs';
 
 interface TeamPageTabsProps {
   team: TeamSeason;
@@ -25,14 +26,20 @@ interface TeamPageTabsProps {
   pastSeason?: number;
 }
 
-type TabId = 'overview' | 'four-factors' | 'offense-defense' | 'resume' | 'charts' | 'game-log' | 'players';
-
 export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastSeason }: TeamPageTabsProps) {
   // Roster Outlook projects the next season from the current roster: current season only
   const outlookAvailable = !isHiddenRoute('/ncaa/outlook');
   const showOutlook = outlookAvailable && !pastSeason;
 
-  const [activeTab, setActiveTab] = useState<TabId>('overview');
+  // The tab lives in ?tab= (with ?season= kept). Switching pushes a history entry, so Back returns to
+  // the previous tab. Native pushState: Next keeps useSearchParams in sync without a server round trip,
+  // and the page does not scroll.
+  const searchParams = useSearchParams();
+  const activeTab = parseTab(searchParams.get('tab'));
+  const selectTab = (tab: TabId) => {
+    if (tab === activeTab) return;
+    window.history.pushState(null, '', tabQuery(searchParams.toString(), tab));
+  };
   const [players, setPlayers] = useState<NCAAPlayerSeasonStats[]>([]);
   const [playersLoading, setPlayersLoading] = useState(false);
   const [playersLoaded, setPlayersLoaded] = useState(false);
@@ -49,11 +56,10 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastS
   
   const tabs = [
     { id: 'overview' as TabId, label: 'Overview' },
-    { id: 'four-factors' as TabId, label: 'Four Factors' },
+    { id: 'team-stats' as TabId, label: 'Four Factors' },
     { id: 'offense-defense' as TabId, label: 'Off/Def' },
     { id: 'resume' as TabId, label: 'Resume' },
-    { id: 'charts' as TabId, label: 'Charts' },
-    { id: 'game-log' as TabId, label: 'Game Log' },
+    { id: 'schedule' as TabId, label: 'Game Log' },
     { id: 'players' as TabId, label: 'Players' },
   ];
   
@@ -66,7 +72,7 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastS
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => selectTab(tab.id)}
                 className={clsx(
                   'px-[18px] py-[14px] font-display font-semibold text-[14px] tracking-[0.05em] uppercase border-b-[3px] transition-colors',
                   activeTab === tab.id
@@ -98,11 +104,10 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastS
           </p>
         )}
         {activeTab === 'overview' && <OverviewTab team={team} ranks={ranks} checklist={checklist} cinderella={cinderella} />}
-        {activeTab === 'four-factors' && <FourFactorsTab team={team} ranks={ranks} />}
+        {activeTab === 'team-stats' && <FourFactorsTab team={team} ranks={ranks} />}
         {activeTab === 'offense-defense' && <OffenseDefenseTab team={team} ranks={ranks} />}
         {activeTab === 'resume' && <ResumeTab team={team} ranks={ranks} />}
-        {activeTab === 'charts' && <ChartsTab team={team} />}
-        {activeTab === 'game-log' && <GameLogTab team={team} />}
+        {activeTab === 'schedule' && <GameLogTab team={team} />}
         {activeTab === 'players' && <PlayersTab players={players} loading={playersLoading} seasonDisplay={team.season} />}
       </div>
     </div>
