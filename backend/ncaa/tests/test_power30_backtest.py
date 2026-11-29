@@ -4,7 +4,8 @@ Power 30 backtest (Task 6): ncaa.analytics.power30_backtest metrics and backtest
 Invariants pinned here:
 - Top-40: committee seeds 1-40 ordered by the model; Spearman vs overall seed; lines ceil(seed/4) vs
   ceil(model position/4) -> MAE, exact, within 1.
-- Selection: auto bids fixed; the model's top k non-auto-bid teams -> hits and misses both ways.
+- Selection: auto bids fixed; the model's top k eligible non-auto-bid teams -> hits and misses both ways;
+  ineligible teams (ncaa/data/committee/ineligible.csv) are skipped for at-large spots only.
 - Reveals: top-16 overlap; line = ceil(model overall rank / 4) vs the committee line.
 - NET (baseline) ranks Selection Sundays the NET fixture covers, never reveals.
 - backtest_power30: per-date inputs cached under a key of data fingerprint + C (and benchmark ranks, code);
@@ -57,6 +58,17 @@ class MetricTests(SimpleTestCase):
         m = selection_sunday_metrics(order, field68())
         self.assertEqual(m["hits"], 36)
 
+    def test_ineligible_teams_skip_at_large_only(self):
+        order = [100, 101] + list(range(1, 69))               # 100, 101: outside the field, ranked first
+        base = selection_sunday_metrics(order, field68())
+        self.assertEqual((base["hits"], base["model_only"], base["committee_only"]), (34, [100, 101], [35, 36]))
+        m = selection_sunday_metrics(order, field68(), ineligible={100, 101})
+        self.assertEqual((m["hits"], m["model_only"], m["committee_only"]), (36, [], []))
+        for k in ("top40_spearman", "line_mae", "line_exact", "line_within1", "all68_spearman"):
+            self.assertEqual(m[k], base[k], k)                 # ordering metrics ignore eligibility
+        one = selection_sunday_metrics(order, field68(), ineligible={101, 7})   # 7: an at-large team (not real)
+        self.assertEqual((one["hits"], one["model_only"], one["committee_only"]), (35, [100], [7]))
+
     def test_committee_team_missing_from_model(self):
         with self.assertRaises(ValueError):
             selection_sunday_metrics(list(range(2, 100)), field68())
@@ -87,6 +99,11 @@ class BacktestCommandTests(TestCase):
         self.cache, self.out = os.path.join(tmp, "cache"), os.path.join(tmp, "out")
         self.seed_file, self.reveal_file = os.path.join(tmp, "seeds.csv"), os.path.join(tmp, "reveals.csv")
         self.net_file = os.path.join(tmp, "net.csv")
+        self.inel_file = os.path.join(tmp, "inel.csv")
+        with open(self.inel_file, "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["season", "team_id", "team_slug", "reason", "source_url", "check_url"])
+            w.writerow([2010, self.t[0].id, self.t[0].slug, "self_imposed", "x", "y"])   # seed 1, at-large
         with open(self.net_file, "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["season", "team_id", "team_slug", "net_rank", "source_url"])
@@ -131,6 +148,15 @@ class BacktestCommandTests(TestCase):
         rv = list(csv.DictReader(open(os.path.join(self.out, "reveals_by_season.csv"))))
         self.assertEqual(len(rv), 4)                                         # no NET on reveal dates
         self.assertNotIn("NET", {r["config"] for r in rv})
+
+    def test_ineligible_file_drops_at_large_hits(self):
+        self.run_cmd(ineligible_file=self.inel_file)
+        rows = {r["config"]: r for r in csv.DictReader(open(os.path.join(self.out, "selection_by_season.csv")))}
+        self.assertEqual(rows["NET"]["hits"], "3")             # 4 non-auto-bid teams, one of them ineligible
+        self.assertIn("inel.csv", open(os.path.join(self.out, "report.md")).read())
+        self.run_cmd(ineligible_file="")
+        rows = {r["config"]: r for r in csv.DictReader(open(os.path.join(self.out, "selection_by_season.csv")))}
+        self.assertEqual(rows["NET"]["hits"], "4")
 
     def test_fingerprint_follows_data(self):
         before = season_fingerprint(self.season)

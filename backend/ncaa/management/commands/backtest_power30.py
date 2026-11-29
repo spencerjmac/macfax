@@ -8,6 +8,9 @@ cached as JSON under --cache-dir, keyed by a fingerprint of the DB rows the solv
 parameters (margin cap C, benchmark ranks) and a hash of the code that builds them. The composite (w, tau,
 pool size, résumé weights) is rebuilt in memory, so --sweep-* grids cost no solves.
 
+At-large selection skips teams in ncaa/data/committee/ineligible.csv (postseason bans, reclassifying
+teams); ordering metrics keep them.
+
 Configs: AdjEM alone (with prior), résumé pillar alone, WAB alone, NET alone (Selection Sundays 2019-26
 only, from ncaa/data/committee/net_selection_sunday.csv: a baseline, never a production input), the
 default composite, plus any sweep grid. Metrics: ncaa.analytics.power30_backtest.
@@ -147,6 +150,8 @@ class Command(BaseCommand):
         parser.add_argument("--seasons", default="", help="Comma list of seasons (default: all in the fixtures)")
         parser.add_argument("--seed-file", default=str(COMMITTEE_DIR / "seed_lists.csv"))
         parser.add_argument("--reveal-file", default=str(COMMITTEE_DIR / "top16_reveals.csv"))
+        parser.add_argument("--ineligible-file", default=str(COMMITTEE_DIR / "ineligible.csv"),
+                            help="Teams ineligible for the tournament, dropped from at-large picks ('' = none)")
         parser.add_argument("--net-file", default=str(COMMITTEE_DIR / "net_selection_sunday.csv"),
                             help="Selection Sunday NET (baseline config; seasons it covers only)")
         # cached-input parameters (part of the cache key)
@@ -223,6 +228,10 @@ class Command(BaseCommand):
         reveals = defaultdict(list)
         for r in reveal_rows:
             reveals[int(r["season"])].append(r)
+        ineligible = defaultdict(set)
+        if opt["ineligible_file"]:
+            for r in csv.DictReader(open(opt["ineligible_file"])):
+                ineligible[int(r["season"])].add(int(r["team_id"]))
         net = defaultdict(dict)
         if opt["net_file"] and os.path.exists(opt["net_file"]):
             for r in csv.DictReader(open(opt["net_file"])):
@@ -260,7 +269,7 @@ class Command(BaseCommand):
                 orders[NET] = sorted(net[y], key=lambda t: (net[y][t], t))
             for c in configs:
                 if c in orders:
-                    sel[c][y] = selection_sunday_metrics(orders[c], fields[y])
+                    sel[c][y] = selection_sunday_metrics(orders[c], fields[y], ineligible=ineligible[y])
             date_stats.append((y, "selection", s.selection_sunday_date, stats[DEFAULT]))
         for y in rv_years:
             d = date.fromisoformat(reveals[y][0]["reveal_date"])
@@ -277,6 +286,7 @@ class Command(BaseCommand):
                  "bubble_rank": opt["bubble_rank"] or "61 (70 from 2027)", "gv_rank": opt["gv_rank"],
                  "default": f"w={opt['resume_weight']:g} tau={opt['tau']:g} P={opt['pool_size']} "
                             f"weights SOR/WAB/GV={opt['sor_weight']:g}/{opt['wab_weight']:g}/{opt['gv_weight']:g}",
+                 "ineligible": opt["ineligible_file"] or "none",
                  "cache": f"{self.hits} hits, {self.misses} solved ({opt['cache_dir']})",
                  "runtime_s": round(time.time() - t_start, 1)}
         names = dict(Team.objects.values_list("id", "name"))

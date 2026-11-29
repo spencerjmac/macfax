@@ -157,3 +157,52 @@ class NetFixtureTests(SimpleTestCase):
                 n = net.get((y, r["team_slug"]))
                 self.assertTrue(n and n["net_rank"], (y, r["team_slug"]))
                 self.assertEqual(n["team_id"], r["team_id"], (y, r["team_slug"]))
+
+
+INELIGIBLE_SEASONS = list(range(2012, 2027))
+INELIGIBLE_REASONS = {"apr", "ncaa_infractions", "self_imposed", "reclassifying"}
+
+
+class IneligibleFixtureTests(SimpleTestCase):
+    """Teams ineligible for the NCAA tournament (postseason bans, reclassifying teams), 2012-2026."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.rows = _rows("ineligible.csv")
+
+    def test_columns_reasons_and_uniqueness(self):
+        self.assertEqual(list(self.rows[0]), ["season", "team_id", "team_slug", "reason", "source_url", "check_url"])
+        self.assertEqual({r["reason"] for r in self.rows}, INELIGIBLE_REASONS)
+        self.assertTrue({int(r["season"]) for r in self.rows} <= set(INELIGIBLE_SEASONS))
+        keys = [(r["season"], r["team_id"]) for r in self.rows]
+        self.assertEqual(len(keys), len(set(keys)))
+        slug_of = {}
+        for r in self.rows:
+            self.assertTrue(r["team_id"].isdigit(), r)
+            self.assertEqual(slug_of.setdefault(r["team_id"], r["team_slug"]), r["team_slug"], r)
+
+    def test_bans_have_two_sources(self):
+        for r in self.rows:
+            self.assertTrue(r["source_url"].startswith("https://"), r)
+            if r["reason"] != "reclassifying":
+                self.assertTrue(r["check_url"].startswith("https://"), r)
+                self.assertNotEqual(r["source_url"], r["check_url"], r)
+
+    def test_known_bans(self):
+        have = {(int(r["season"]), r["team_slug"]) for r in self.rows if r["reason"] != "reclassifying"}
+        for key in [(2013, "connecticut"), (2015, "syracuse"), (2016, "louisville"), (2016, "smu"),
+                    (2021, "arizona"), (2021, "auburn"), (2022, "oklahoma-st")]:
+            self.assertIn(key, have)
+
+    def test_no_ineligible_team_in_a_committee_field(self):
+        inel = {(r["season"], r["team_slug"]) for r in self.rows}
+        for name in ("seed_lists.csv", "top16_reveals.csv"):
+            clash = [(r["season"], r["team_slug"]) for r in _rows(name) if (r["season"], r["team_slug"]) in inel]
+            self.assertEqual(clash, [], name)
+
+    def test_ids_agree_with_seed_lists(self):
+        slug_by_id = {r["team_id"]: r["team_slug"] for r in _rows("seed_lists.csv")}
+        for r in self.rows:
+            if r["team_id"] in slug_by_id:
+                self.assertEqual(slug_by_id[r["team_id"]], r["team_slug"])

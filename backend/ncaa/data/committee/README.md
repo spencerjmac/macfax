@@ -13,6 +13,11 @@ Fixtures for the Power 30 backtest. Use these, not DB seed columns.
   (no 2020). One row per D-I team that season (TeamSeasonMembership). Columns: season, team_id,
   team_slug, net_rank, source_url. **Baseline only: never a production input.**
 
+- `ineligible.csv`: every D-I team ineligible for the NCAA tournament that season, 2012–2026 (147 rows).
+  Columns: season, team_id, team_slug, reason, source_url, check_url. `reason` is `apr`,
+  `ncaa_infractions`, `self_imposed` or `reclassifying`. The backtest drops these teams from at-large
+  picks; ordering metrics keep them.
+
 `team_id` is the `core_team` primary key in the local DB as of 2026-11-28. `team_slug` is the stable
 key; join on it if ids differ between databases.
 
@@ -62,6 +67,34 @@ key; join on it if ids differ between databases.
     list only where Sunday's games moved teams: Wisconsin/Kentucky 14↔15, and Michigan 25→23, which
     pushed Louisville and BYU down one each.
   - Raw pages and the build script are kept outside the repo (`~/macfax-runs/power30-net`).
+
+- **Eligibility (`ineligible.csv`):**
+  - **Bans (62 rows: 46 APR, 5 NCAA infractions, 11 self-imposed):** APR postseason bans, NCAA infractions bans and self-imposed bans.
+    - `source_url` is the list or story the ban comes from: Wikipedia season pages, NCAA releases, or
+      ESPN/NBC/CBS stories.
+    - `check_url` is an independent second source, usually the Wikipedia page for that conference's
+      tournament, which records that the team was ineligible or sat out.
+  - **Left out on purpose:**
+    - Hawaii 2017: it won its appeal before the tournament.
+    - Savannah State 2018: it got a waiver.
+    - Cal State Bakersfield 2013: it was cleared on review.
+    - Conference-only bans, such as Stony Brook 2022 and the CAA's 2013 bans on departing members: the
+      team could still get an at-large bid.
+  - **2020** is listed for completeness; there was no tournament.
+  - **APR deferrals in 2020–21:**
+    - Stephen F. Austin moved its ban back to 2020–21. It is absent from the 2021 Southland bracket and
+      present in the 2022 WAC bracket.
+    - Delaware State is absent from the 2021 MEAC bracket.
+  - **No APR bans 2022–2025:** APR penalties were suspended through 2023–24. Every team that would have
+    lost 2024–25 access got a waiver.
+  - **Reclassifying (85 rows):**
+    - These come from `core_teamseasonmembership.is_reclassifying`. Presbyterian 2012 is added because
+      Wikipedia says it was given an extra transition year; the DB does not flag it.
+    - `source_url` is a Wikipedia page that names the team as ineligible during its transition when one
+      exists. Otherwise it is that season's page.
+    - North Dakota, South Dakota and Seattle (2012) rest on the DB flag alone.
+    - From 2024–25, transitions from Division II take three years instead of four, so the 2022–23 cohort is
+      eligible in 2026.
 
 ## DB mapping check
 
