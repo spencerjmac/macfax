@@ -174,6 +174,22 @@ class BacktestCommandTests(TestCase):
         self.assertIn("| variant eq |", text)
         self.assertIn("objective better than WAB", text)
 
+    def test_data_change_during_run_is_flagged(self):
+        from unittest import mock
+        with mock.patch("ncaa.management.commands.backtest_power30.global_fingerprint", side_effect=["a", "b"]):
+            err = StringIO()
+            call_command("backtest_power30", out_dir=self.out, cache_dir=self.cache, seed_file=self.seed_file,
+                         reveal_file=self.reveal_file, pool_size=6, sor_rank=2, bubble_rank=3, gv_rank=1,
+                         stdout=StringIO(), stderr=err)
+        self.assertIn("data changed during this run", err.getvalue())
+        self.assertIn("data changed during this run", open(os.path.join(self.out, "report.md")).read())
+        self.run_cmd()                                                     # unchanged data: no warning
+        self.assertNotIn("data changed", open(os.path.join(self.out, "report.md")).read())
+
+    def test_select_needs_fold_seasons(self):
+        with self.assertRaisesRegex(CommandError, "--select"):
+            self.run_cmd(select=True)
+
     def test_compare_needs_fold_seasons(self):
         with self.assertRaisesRegex(CommandError, "--compare"):
             self.run_cmd(compare=True)

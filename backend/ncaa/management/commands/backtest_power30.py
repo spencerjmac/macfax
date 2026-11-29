@@ -27,8 +27,10 @@ import os
 import subprocess
 import time
 from collections import defaultdict
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
+from statistics import mean
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -38,6 +40,7 @@ from ncaa.analytics.power30 import build_power30
 from ncaa.analytics.power30_backtest import (aggregate_reveals, aggregate_selection, head_to_head_counts,
                                              reveal_metrics, selection_sunday_metrics)
 from ncaa.analytics.power30_loso import choose, fold_objective, loso, objective
+from ncaa.analytics.power30_select import Config, Spec, Tables, nested, pipeline
 from ncaa.analytics.resume import default_bubble_rank
 from ncaa.management.commands.compute_power30 import power30_inputs
 from ncaa.models import Season, Team
@@ -187,12 +190,22 @@ class Command(BaseCommand):
                             help="Fixed-config comparison on the --loso-folds seasons (writes compare.md)")
         parser.add_argument("--pass-margin", type=float, default=0.05,
                             help="A variant must beat the default by this much objective (default 0.05)")
+        # sequential selection with held-out checks (Task 7.4; writes select.md)
+        parser.add_argument("--select", action="store_true",
+                            help="Margin-cap LOSO, one weights/tau/P re-check, w LOSO, nested held-out pass bar")
+        parser.add_argument("--select-caps", default="15,20,25,30,40,1000",
+                            help="Margin caps C for the LOSO step; 1000 = uncapped (no clip can bind)")
+        parser.add_argument("--select-base-cap", type=float, default=15.0,
+                            help="C kept unless the LOSO choice beats it by --pass-margin held-out")
+        parser.add_argument("--select-taus", default="0,0.15,0.30,0.45", help="H2H tau values for the re-check")
+        parser.add_argument("--select-pools", default="75,100,150", help="Pool sizes P for the re-check")
 
     # ------------------------------------------------------------------ inputs
-    def _inputs(self, season: Season, as_of: date, fp: str, opt: dict) -> dict:
+    def _inputs(self, season: Season, as_of: date, fp: str, opt: dict, margin_cap: float = None) -> dict:
+        cap = opt["margin_cap"] if margin_cap is None else float(margin_cap)
         bubble = opt["bubble_rank"] if opt["bubble_rank"] is not None else default_bubble_rank(season.year)
         key_src = {"v": CACHE_VERSION, "data": fp, "code": self.code, "as_of": as_of.isoformat(),
-                   "margin_cap": opt["margin_cap"], "sor_rank": opt["sor_rank"], "bubble_rank": bubble,
+                   "margin_cap": cap, "sor_rank": opt["sor_rank"], "bubble_rank": bubble,
                    "gv_rank": opt["gv_rank"]}
         key = hashlib.sha256(json.dumps(key_src, sort_keys=True).encode()).hexdigest()
         path = Path(opt["cache_dir"]) / f"{season.year}_{as_of.isoformat()}_{key[:16]}.json"
@@ -201,7 +214,7 @@ class Command(BaseCommand):
             return _from_json(json.loads(path.read_text()))
         t0 = time.time()
         inp = power30_inputs(season.year, as_of, sor_rank=opt["sor_rank"], bubble_rank=bubble,
-                             gv_rank=opt["gv_rank"], margin_cap=opt["margin_cap"])
+                             gv_rank=opt["gv_rank"], margin_cap=cap)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps({"key": key_src, **_to_json(inp)}))
@@ -323,6 +336,18 @@ class Command(BaseCommand):
             self._write_loso(out_dir, stamp, grid, sel, rev, ss_years, rv_years, opt)
         if opt["compare"]:
             self._write_compare(out_dir, stamp, grid, sel, rev, ss_years, rv_years, opt)
+        if opt["select"]:
+            self._select(out_dir, stamp, seasons, fps, fields, reveals, ineligible, net, ss_years, rv_years, opt)
+        glob_end = global_fingerprint()
+        end_fp = hashlib.sha256("".join(
+            hashlib.sha256((season_fingerprint(seasons[y]) + glob_end).encode()).hexdigest()
+            for y in sorted(seasons)).encode()).hexdigest()[:16]
+        if end_fp != data_fp:
+            warn = (f"WARNING: the data changed during this run (fingerprint {data_fp} at start, {end_fp} at end); "
+                    "inputs solved after the change may not match the start fingerprint. Rerun.")
+            for f in out_dir.glob("*.md"):
+                f.write_text(f.read_text() + "\n" + warn + "\n")
+            self.stderr.write(warn)
         self.stdout.write(f"commit {stamp['commit']}  data {data_fp}  cache {stamp['cache']}  -> {out_dir}")
 
     # ------------------------------------------------------------------ output
@@ -614,3 +639,214 @@ class Command(BaseCommand):
                 L.append(f"| {c} | {_fmt(obj, 4)} | {mae:.4f} | {_fmt(rmae, 4)} | {rho:.4f} | {hits}/{k} |")
         (out_dir / "compare.md").write_text("\n".join(L) + "\n")
         self.stdout.write(f"compare: {DEFAULT} objective {base_obj:.4f} -> {out_dir / 'compare.md'}")
+
+    # ------------------------------------------------------------------ sequential selection (Task 7.4)
+    def _select(self, out_dir, stamp, seasons, fps, fields, reveals, ineligible, net, ss_years, rv_years, opt):
+        folds = _floats(opt["loso_folds"], int)
+        extra = [y for y in _floats(opt["loso_train_reveals"], int) if y not in folds]
+        missing = [y for y in folds if y not in ss_years or y not in rv_years] + [y for y in extra if y not in rv_years]
+        if missing:
+            raise CommandError(f"--select: seasons without a Selection Sunday and reveal in this run: {missing}")
+        spec = Spec(caps=tuple(_floats(opt["select_caps"])), base_cap=opt["select_base_cap"],
+                    taus=tuple(_floats(opt["select_taus"])), pools=tuple(_floats(opt["select_pools"], int)),
+                    ws=tuple(_floats(opt["sweep_w"])) or Spec().ws, margin=opt["pass_margin"])
+        start = Config(w=opt["resume_weight"], weights=(opt["sor_weight"], opt["wab_weight"], opt["gv_weight"]),
+                       tau=opt["tau"], pool=opt["pool_size"], cap=float(opt["margin_cap"]))
+        dates = {"ss": {y: seasons[y].selection_sunday_date for y in ss_years},
+                 "rv": {y: date.fromisoformat(reveals[y][0]["reveal_date"]) for y in rv_years}}
+        memo_in, memo = {}, {}
+
+        def inputs(y, d, cap):
+            if (y, d, cap) not in memo_in:
+                memo_in[(y, d, cap)] = self._inputs(seasons[y], d, fps[y], opt, margin_cap=cap)
+            return memo_in[(y, d, cap)]
+
+        def metrics(kind, y, order):
+            if kind == "ss":
+                return selection_sunday_metrics(order, fields[y], ineligible=ineligible[y])
+            return reveal_metrics(order, reveals[y])
+
+        def evaluate(cfg):
+            if cfg not in memo:
+                out = {"ss": {}, "rv": {}}
+                for kind, ds in dates.items():
+                    for y, d in ds.items():
+                        inp = inputs(y, d, cfg.cap)
+                        rows, _ = build_power30(inp["teams"], inp["wins"], pool_size=cfg.pool, w_resume=cfg.w,
+                                                tau=cfg.tau, w_sor=cfg.weights[0], w_wab=cfg.weights[1],
+                                                w_gv=cfg.weights[2])
+                        out[kind][y] = metrics(kind, y, [r["team_id"] for r in rows])
+                memo[cfg] = out
+            return memo[cfg]
+
+        base = {n: {"ss": {}, "rv": {}} for n in ("AdjEM (prior)", "WAB", NET)}
+        for kind, ds in dates.items():
+            for y, d in ds.items():
+                played = {t: v for t, v in inputs(y, d, float(spec.base_cap))["teams"].items() if v["games"]}
+                orders = {"AdjEM (prior)": _desc({t: v["adj_em_prior"] for t, v in played.items()}),
+                          "WAB": _desc({t: v["wab"] for t, v in played.items()})}
+                if kind == "ss" and net.get(y):
+                    orders[NET] = sorted(net[y], key=lambda t: (net[y][t], t))
+                for n, o in orders.items():
+                    base[n][kind][y] = metrics(kind, y, o)
+
+        tb = Tables(evaluate, extra)
+        t0 = time.time()
+        final, trace = pipeline(tb, start, folds, spec)
+        nest = nested(tb, start, folds, spec)
+        self._write_select(out_dir, stamp, tb, spec, start, final, trace, nest, base, folds, extra,
+                           ss_years, rv_years, len(memo), time.time() - t0)
+
+    def _write_select(self, out_dir, stamp, tb, spec, start, final, trace, nest, base, folds, extra,
+                      ss_years, rv_years, n_configs, secs):
+        rv_all = folds + extra
+        rpi_ss = [y for y in ss_years if y < min(folds)]
+        rpi_rv = [y for y in rv_years if y < min(folds)]
+        wnames = {tuple(ws): n for n, ws in spec.weight_sets}
+
+        def lbl(c):
+            return c.label().replace("/".join(f"{x:.3g}" for x in c.weights),
+                                     wnames.get(tuple(c.weights), "/".join(f"{x:.3g}" for x in c.weights)))
+
+        def agg(src, s_years, r_years):
+            s = [src["ss"][y] for y in s_years if y in src["ss"]]
+            r = [src["rv"][y]["line_mae"] for y in r_years if y in src["rv"]]
+            return {"obj": objective([m["line_mae"] for m in s], r) if r else None,
+                    "ss": mean(m["line_mae"] for m in s), "rv": mean(r) if r else None,
+                    "rho": mean(m["top40_spearman"] for m in s), "hits": sum(m["hits"] for m in s),
+                    "k": sum(m["k"] for m in s)}
+
+        def cells(a):
+            return (f"{_fmt(a['obj'], 4)} | {a['ss']:.4f} | {_fmt(a['rv'], 4)} | {a['rho']:.4f} | "
+                    f"{a['hits']}/{a['k']}")
+
+        def held(src, y):
+            return 0.5 * src["ss"][y]["line_mae"] + 0.5 * src["rv"][y]["line_mae"]
+
+        def bw(c, cur):
+            b = sum(tb.season(c, y) < tb.season(cur, y) - 1e-12 for y in folds)
+            w = sum(tb.season(c, y) > tb.season(cur, y) + 1e-12 for y in folds)
+            return f"{b} / {w}"
+
+        def cand_table(cands, cur, title):
+            out = [f"**{title}** — NET era pooled (7 Selection Sundays, {len(rv_all)} reveals); held-out column = "
+                   "mean of the 7 season objectives (no selection, so these are fixed-config numbers).", "",
+                   "| config | objective | SS line MAE | reveal line MAE | top-40 ρ | hits | mean season objective | "
+                   "better / worse vs current |", "|---|---|---|---|---|---|---|---|"]
+            for c in cands:
+                tag = " (current)" if c == cur else ""
+                out.append(f"| {lbl(c)}{tag} | {cells(agg(tb.evaluate(c), folds, rv_all))} | "
+                           f"{tb.held(c, folds):.4f} | {'—' if c == cur else bw(c, cur)} |")
+            out += ["", "Per season (objective / SS MAE / reveal MAE / top-40 ρ / hits):", "",
+                    "| season | " + " | ".join(lbl(c) for c in cands) + " |", "|---" * (len(cands) + 1) + "|"]
+            for y in folds:
+                out.append(f"| {y} | " + " | ".join(
+                    f"{tb.season(c, y):.3f} / {tb.ss(c, y):.2f} / {tb.rv(c, y):.3f} / "
+                    f"{tb.evaluate(c)['ss'][y]['top40_spearman']:.3f} / {tb.evaluate(c)['ss'][y]['hits']}"
+                    for c in cands) + " |")
+            for y in extra:
+                out.append(f"| {y} (reveal only) | " + " | ".join(f"— / — / {tb.rv(c, y):.3f} / — / —"
+                                                                   for c in cands) + " |")
+            out += ["", "RPI era, for transparency (Selection Sundays 2012–18, reveals 2017–18):", "",
+                    "| config | objective | SS line MAE | reveal line MAE | top-40 ρ | hits |", "|---|---|---|---|---|---|"]
+            for c in cands:
+                out.append(f"| {lbl(c)} | {cells(agg(tb.evaluate(c), rpi_ss, rpi_rv))} |")
+            return out
+
+        L = ["# Power 30 selection with held-out checks (Task 7.4)", ""] + [f"- {k}: `{v}`" for k, v in stamp.items()]
+        L += [f"- start: `{lbl(start)}`; folds {folds}; reveal-only training seasons {extra}; "
+              f"adoption margin {spec.margin:g}; {n_configs} configs evaluated in {secs:.0f}s",
+              "- C = 1000 stands for uncapped: no clip can bind (game value is z-scored, so the scale is irrelevant).",
+              "", "Objective = 0.5 × mean SS top-40 line MAE + 0.5 × mean reveal line MAE (lower is better). "
+              "A season's objective is the mean of its two; held-out objective = mean over held-out seasons.", ""]
+
+        c = trace["cap"]
+        L += ["## Step 1 — margin cap C, leave one season out", ""]
+        L += cand_table(c["cands"], c["fixed"], "Candidates")
+        L += ["", "| held-out season | C chosen on the other 6 | training objective | held-out objective | "
+              f"fixed C {spec.base_cap:g} held-out |", "|---|---|---|---|---|"]
+        for r in c["rows"]:
+            L.append(f"| {r['season']} | {r['cfg'].cap:g} | {r['train']:.4f} | {r['held']:.4f} | "
+                     f"{tb.season(c['fixed'], r['season']):.4f} |")
+        L += ["", f"Pooled held-out: LOSO-chosen C {c['held']:.4f} vs fixed C {spec.base_cap:g} {c['fixed_held']:.4f} "
+              f"(gap {c['fixed_held'] - c['held']:+.4f}). **Adopted C = {c['chosen'].cap:g}**"
+              + ("" if c["adopted"] else f" (did not beat fixed C {spec.base_cap:g} by ≥ {spec.margin:g}; reverted)")
+              + ".", ""]
+
+        L += ["## Step 2 — one re-check of weights, τ, P under the adopted C", "",
+              f"Rule as in 7.3: the best challenger is adopted only if it beats the current config by ≥ {spec.margin:g} "
+              "full NET-era objective. The held-out line applies the same rule on each fold's training seasons.", ""]
+        for name, info in trace["recheck"]:
+            L += [f"### {name}", ""]
+            cur = info["cands"][0]
+            L += cand_table(info["cands"], cur, "Candidates")
+            if info["best"] is not None:
+                L += ["", f"Best challenger {lbl(info['best'])}: {info['gap']:+.4f} vs current. "
+                      f"**Adopted: {lbl(info['chosen'])}**."]
+            if info["held_rows"]:
+                h = mean(r["held"] for r in info["held_rows"])
+                picks = ", ".join(f"{r['season']}: {'current' if r['cfg'] == cur else lbl(r['cfg'])}"
+                                  for r in info["held_rows"])
+                L += [f"Held-out view: rule applied per fold → {picks}; pooled held-out {h:.4f} vs current "
+                      f"{tb.held(cur, folds):.4f}."]
+            L.append("")
+
+        wst = trace["w"]
+        L += ["## Step 3 — experiment 9: w sweep, leave one season out", ""]
+        L += ["| w | objective | SS line MAE | reveal line MAE | top-40 ρ | hits | mean season objective |",
+              "|---|---|---|---|---|---|---|"]
+        for cw in wst["cands"]:
+            L.append(f"| {cw.w:g} | {cells(agg(tb.evaluate(cw), folds, rv_all))} | {tb.held(cw, folds):.4f} |")
+        L += ["", "| held-out season | w chosen on the other 6 | training objective | held-out objective | "
+              "résumé alone held-out |", "|---|---|---|---|---|"]
+        for r in wst["rows"]:
+            L.append(f"| {r['season']} | {r['cfg'].w:g} | {r['train']:.4f} | {r['held']:.4f} | "
+                     f"{tb.season(wst['alone'], r['season']):.4f} |")
+        L += ["", f"Pooled held-out: LOSO blend {wst['held']:.4f} vs résumé alone {wst['alone_held']:.4f} "
+              f"(gap {wst['alone_held'] - wst['held']:+.4f}). **Power weight "
+              f"{'adopted: w = ' + format(wst['chosen'].w, 'g') if wst['adopted'] else 'stays 0 (w = 1)'}**.", ""]
+
+        L += ["## Step 4 — final config and held-out pass bar", "", f"**Final config: {lbl(final)}**", "",
+              "Held-out numbers: the whole pipeline (steps 1–3, with leave-one-season-out inside steps 1 and 3) is "
+              "rerun on each fold's other six seasons plus the 2020 reveal; its config is scored on the held-out "
+              "season. Baselines involve no selection.", "",
+              "| held-out season | config chosen on the other 6 | objective | SS MAE | reveal MAE | top-40 ρ | hits | "
+              "AdjEM obj | WAB obj | NET SS MAE | NET ρ |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+        n_adj = n_wab = n_mae = n_rho = 0
+        for r in nest:
+            y, cfg = r["season"], r["cfg"]
+            m = tb.evaluate(cfg)["ss"][y]
+            a, wv = held(base["AdjEM (prior)"], y), held(base["WAB"], y)
+            nm = base[NET]["ss"][y]
+            n_adj += r["held"] < a
+            n_wab += r["held"] < wv
+            n_mae += m["line_mae"] < nm["line_mae"]
+            n_rho += m["top40_spearman"] > nm["top40_spearman"]
+            same = " (= final)" if cfg == final else ""
+            L.append(f"| {y} | {lbl(cfg)}{same} | {r['held']:.4f} | {m['line_mae']:.2f} | {tb.rv(cfg, y):.3f} | "
+                     f"{m['top40_spearman']:.3f} | {m['hits']}/{m['k']} | {a:.4f} | {wv:.4f} | "
+                     f"{nm['line_mae']:.2f} | {nm['top40_spearman']:.3f} |")
+        hs = [tb.evaluate(r["cfg"])["ss"][r["season"]] for r in nest]
+        held_obj = mean(r["held"] for r in nest)
+        L += ["", "| pooled held-out | objective | SS line MAE | reveal line MAE | top-40 ρ | hits |", "|---|---|---|---|---|---|",
+              f"| Power 30 (nested) | {held_obj:.4f} | {mean(m['line_mae'] for m in hs):.4f} | "
+              f"{mean(tb.rv(r['cfg'], r['season']) for r in nest):.4f} | {mean(m['top40_spearman'] for m in hs):.4f} | "
+              f"{sum(m['hits'] for m in hs)}/{sum(m['k'] for m in hs)} |"]
+        for n in ("AdjEM (prior)", "WAB"):
+            a = agg(base[n], folds, folds)
+            L.append(f"| {n} | {mean(held(base[n], y) for y in folds):.4f} | {a['ss']:.4f} | {a['rv']:.4f} | "
+                     f"{a['rho']:.4f} | {a['hits']}/{a['k']} |")
+        a = agg(base[NET], folds, [])
+        L.append(f"| NET (Selection Sunday only) | — | {a['ss']:.4f} | — | {a['rho']:.4f} | {a['hits']}/{a['k']} |")
+        L += ["", f"Pass bar (seasons of {len(folds)}, held-out): objective better than AdjEM {n_adj}, than WAB {n_wab}; "
+              f"SS line MAE better than NET {n_mae}; top-40 ρ better than NET {n_rho}.", "",
+              "In-sample numbers for the final config (not used for claims):", "",
+              "| config | objective | SS line MAE | reveal line MAE | top-40 ρ | hits |", "|---|---|---|---|---|---|",
+              f"| {lbl(final)} | {cells(agg(tb.evaluate(final), folds, rv_all))} |", "",
+              "RPI era, for transparency:", "",
+              "| config | objective | SS line MAE | reveal line MAE | top-40 ρ | hits |", "|---|---|---|---|---|---|",
+              f"| {lbl(final)} | {cells(agg(tb.evaluate(final), rpi_ss, rpi_rv))} |"]
+        for n in ("AdjEM (prior)", "WAB"):
+            L.append(f"| {n} | {cells(agg(base[n], rpi_ss, rpi_rv))} |")
+        (out_dir / "select.md").write_text("\n".join(L) + "\n")
+        self.stdout.write(f"select: final {lbl(final)}; nested held-out {held_obj:.4f} -> {out_dir / 'select.md'}")
