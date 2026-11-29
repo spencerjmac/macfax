@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTeamWithContext, getAllSeasons } from '@/lib/data';
 import { pickCurrentSeason } from '@macfax/core/lib/season';
-import TeamPageTabs from '@/components/TeamPageTabs';
+import TeamPageTabs from '@/components/team/TeamPageTabs';
 import TeamHeader from '@/components/TeamHeader';
 
 // Force dynamic rendering

@@ -55,12 +55,13 @@ function fetchJson<T>(url: string): Promise<T> {
 }
 
 /**
- * NCAA team game log (TeamPageTabs). Raw Response so callers keep their own
- * status handling; public URL, unstripped, and no fetch options, as before.
+ * NCAA team game log (components/team: Résumé, Game Log). Raw Response so callers keep their own
+ * status handling; public URL, unstripped, and no fetch options, as before. No season -> the API's current one.
  */
-export function fetchTeamGameLog(teamId: string, seasonYear: number): Promise<Response> {
+export function fetchTeamGameLog(teamId: string, seasonYear?: number): Promise<Response> {
   const gameLogClient = createApi({ baseUrl: publicApiOrigin(LOCALHOST_API_ORIGIN) });
-  return gameLogClient.fetch(gameLogClient.rawUrl(`/api/teams/${teamId}/gamelog/?season=${seasonYear}`));
+  const query = seasonYear != null ? `?season=${seasonYear}` : '';
+  return gameLogClient.fetch(gameLogClient.rawUrl(`/api/teams/${teamId}/gamelog/${query}`));
 }
 
 export const api = {
