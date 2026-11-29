@@ -16,12 +16,13 @@ export const NCAA_SPORT_CONFIG = {
 } as const;
 
 /**
- * NCAA seasons (ending year) whose lineup data can't support MPR or W.Add: ESPN's play-by-play then had no
- * substitutions (every stint is a starter riding a full half) and shot types the stint parser didn't read
- * (2014-15 to 2018-19 stints have no field goals, 2019-20 27%). Player tables show "—" for MPR and W.Add
- * in these seasons, with LINEUP_INCOMPLETE_NOTE.
+ * NCAA seasons (ending year) whose MPR and W.Add the player tables hide ("—", with LINEUP_INCOMPLETE_NOTE).
+ * 2014-15 to 2019-20 stints were rebuilt with the prefixed ESPN shot types (2026-11-28), so lineup data now
+ * covers field goals; a season is shown when its Wooden winner ranks inside the MPR top 25 (2019-20 Toppin 23,
+ * 2020-21 Garza 18, 2021-22 Tshiebwe 7, 2022-23 Edey 3, 2023-24 Edey 5). 2014-15 to 2018-19 are not table
+ * seasons and stay listed (2015-16 Hield ranks 51).
  */
-export const NCAA_LINEUP_INCOMPLETE_SEASONS: readonly number[] = [2015, 2016, 2017, 2018, 2019, 2020];
+export const NCAA_LINEUP_INCOMPLETE_SEASONS: readonly number[] = [2015, 2016, 2017, 2018, 2019];
 export const LINEUP_INCOMPLETE_NOTE = 'Lineup data incomplete for this season';
 
 /**

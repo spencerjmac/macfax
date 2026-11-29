@@ -36,8 +36,9 @@ instead, with every link inspectable.
      (BT-4 OLS, N=1779 team-seasons — same constants the projection engine
      uses; reused, never re-fit here).
    - Replacement level: minutes-weighted mean obpr/dbpr of every player
-     outside their team's top-8 actual-minutes rotation, derived fresh from
-     the valuation season (2026: obpr −0.681, dbpr +0.312, N=897).
+     outside their team's top-8 actual-minutes rotation, derived from the
+     D-I seasons with real substitutions (2024-25 + 2025-26 pooled, on MPR
+     centered per season: obpr −1.724, dbpr −0.487, N=1450).
    - `share` = mpg/40 (the pipeline's 5.0-share pool convention).
 
 3. **Marginal wins.** `mWins = mEM × 1.007` — one point of efficiency margin
@@ -122,8 +123,8 @@ any single school's rev-share pool.
 | Constant | Value | Source |
 |---|---|---|
 | SLOPE_OFF / SLOPE_DEF | 0.73 / 0.66 | BT-4 OLS, committed (team_projection/constants.py) |
-| Replacement obpr/dbpr (actuals) | −0.681 / +0.312 | derive_market_value, rank>8 by mpg, minutes-weighted, N=897, 2026 |
+| Replacement obpr/dbpr (actuals) | −1.724 / −0.487 | rank>8 by mpg, minutes-weighted, D-I, N=1450, 2024-25 + 2025-26, centered MPR (2026-11-29) |
 | Wins/EM (schedule-neutral) | 1.007 | logistic on 28,259 D1vD1 games 2022–26, k=0.1343 |
 | Rev-share cap | $21.3M | public reporting, 2026-27 |
 | MBB share | 17–23% | Texas Tech (~17–18%) and Missouri (~23%) public disclosures |
-| $/marginal-win | $192.9k–$261.0k | pool ÷ median power roster mWins (18.77) |
+| $/marginal-win | $131.3k–$177.7k | pool ÷ median power team-season mWins (27.57, n=158, 2024-25 + 2025-26) |

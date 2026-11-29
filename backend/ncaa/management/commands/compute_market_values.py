@@ -53,10 +53,12 @@ PIPELINE_VERSION = "6.2"
 # as well as the methodology-1.1 1.0/1.0 slopes). Re-validated on prod's 2025-26 data with the 1.1
 # constants: closure slopes offense 0.973 / defense 0.941, D1 total value -1.4% vs the old constants,
 # top-10 changes old -> new adjacent swaps only.
+# Updated 2026-11-29: MPR centered on each season's minutes-weighted D-I mean, D-I-only, with constants
+# re-derived from 2024-25 + 2025-26 (closure slope 1.041). Sandfort and Burries in for Momcilovic and Bradley.
 STAGE1_TOP10_2026 = {
-    "Cameron Boozer", "Yaxel Lendeborg", "Ja'Kobi Gillespie", "Joshua Dent",
-    "Sam Hoiberg", "Keaton Wagler", "Milan Momcilovic", "Jaden Bradley",
-    "Bennett Stirtz", "Flory Bidunga",
+    "Cameron Boozer", "Yaxel Lendeborg", "Joshua Dent", "Ja'Kobi Gillespie",
+    "Keaton Wagler", "Bennett Stirtz", "Sam Hoiberg", "Flory Bidunga",
+    "Pryce Sandfort", "Brayden Burries",
 }
 CLOSURE_PROGRAMS = ["duke", "florida", "kansas", "gonzaga", "vermont"]
 
