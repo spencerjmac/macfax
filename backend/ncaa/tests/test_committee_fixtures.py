@@ -1,0 +1,109 @@
+"""
+Power 30 ground truth: the committee's official 1-68 seed lists and February top-16 reveals
+(ncaa/data/committee/*.csv). Shape checks only; team_id -> core_team is verified against the real DB
+(see ncaa/data/committee/README.md), since the test DB has no teams.
+"""
+import csv
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+from django.test import SimpleTestCase
+
+DATA = Path(__file__).resolve().parents[1] / "data" / "committee"
+SEED_SEASONS = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026]
+REVEAL_SEASONS = list(range(2017, 2027))
+# Conferences with an automatic bid: no Great West bid in 2012-13, no Ivy tournament in 2021,
+# no Pac-12 bid in 2025-26.
+AUTO_BIDS = {2012: 31, 2013: 31, 2021: 31, 2025: 31, 2026: 31}
+
+
+def _rows(name):
+    with open(DATA / name, newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _by_season(rows):
+    out = defaultdict(list)
+    for r in rows:
+        out[int(r["season"])].append(r)
+    return out
+
+
+class SeedListFixtureTests(SimpleTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.rows = _rows("seed_lists.csv")
+        cls.seasons = _by_season(cls.rows)
+
+    def test_every_tournament_since_2012(self):
+        self.assertEqual(sorted(self.seasons), SEED_SEASONS)
+
+    def test_68_rows_per_season_seeded_1_to_68(self):
+        for season, rows in self.seasons.items():
+            with self.subTest(season=season):
+                self.assertEqual(len(rows), 68)
+                self.assertEqual(sorted(int(r["overall_seed"]) for r in rows), list(range(1, 69)))
+                self.assertEqual(len({r["team_id"] for r in rows}), 68)
+
+    def test_every_row_mapped_to_a_team(self):
+        for r in self.rows:
+            with self.subTest(season=r["season"], seed=r["overall_seed"]):
+                self.assertTrue(r["team_id"].isdigit() and int(r["team_id"]) > 0)
+                self.assertTrue(r["team_slug"])
+                self.assertTrue(r["source_url"].startswith("http"))
+
+    def test_auto_bids(self):
+        for season, rows in self.seasons.items():
+            with self.subTest(season=season):
+                self.assertTrue(all(r["auto_bid"] in ("0", "1") for r in rows))
+                self.assertEqual(sum(int(r["auto_bid"]) for r in rows), AUTO_BIDS.get(season, 32))
+
+    def test_seed_lines_and_regions(self):
+        for season, rows in self.seasons.items():
+            with self.subTest(season=season):
+                lines = defaultdict(int)
+                for r in rows:
+                    lines[int(r["seed"])] += 1
+                # 4 per line, plus two First Four lines with 6 (or 5 + 5 when the at-large pair splits lines)
+                self.assertEqual(sorted(lines), list(range(1, 17)))
+                self.assertEqual(sum(lines.values()), 68)
+                self.assertTrue(all(4 <= n <= 6 for n in lines.values()))
+                self.assertEqual(len({r["region"] for r in rows}), 4)
+                top = sorted(rows, key=lambda r: int(r["overall_seed"]))[:4]
+                self.assertEqual([int(r["seed"]) for r in top], [1, 1, 1, 1])
+
+
+class Top16RevealFixtureTests(SimpleTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.rows = _rows("top16_reveals.csv")
+        cls.seasons = _by_season(cls.rows)
+
+    def test_every_reveal_since_2017(self):
+        self.assertEqual(sorted(self.seasons), REVEAL_SEASONS)
+
+    def test_16_rows_per_reveal(self):
+        for season, rows in self.seasons.items():
+            with self.subTest(season=season):
+                self.assertEqual(len(rows), 16)
+                self.assertEqual(sorted(int(r["overall_seed"]) for r in rows), list(range(1, 17)))
+                self.assertEqual(len({r["team_id"] for r in rows}), 16)
+                self.assertEqual(len({r["reveal_date"] for r in rows}), 1)
+                d = date.fromisoformat(rows[0]["reveal_date"])
+                self.assertEqual((d.year, d.month), (season, 2))
+
+    def test_every_row_mapped_to_a_team(self):
+        for r in self.rows:
+            with self.subTest(season=r["season"], seed=r["overall_seed"]):
+                self.assertTrue(r["team_id"].isdigit() and int(r["team_id"]) > 0)
+                self.assertTrue(r["team_slug"])
+                self.assertTrue(r["source_url"].startswith("http"))
+
+    def test_team_ids_agree_with_seed_lists(self):
+        slug_by_id = {r["team_id"]: r["team_slug"] for r in _rows("seed_lists.csv")}
+        for r in self.rows:
+            if r["team_id"] in slug_by_id:
+                self.assertEqual(slug_by_id[r["team_id"]], r["team_slug"])

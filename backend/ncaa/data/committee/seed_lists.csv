@@ -1,0 +1,953 @@
+season,overall_seed,team_id,team_slug,school,seed,region,auto_bid,source_url
+2012,1,137,kentucky,Kentucky,1,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,2,292,syracuse,Syracuse,1,East,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,3,205,north-carolina,North Carolina,1,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,4,174,michigan-st,Michigan State,1,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,5,133,kansas,Kansas,2,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,6,74,duke,Duke,2,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,7,223,ohio-st,Ohio State,2,East,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,8,181,missouri,Missouri,2,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,9,21,baylor,Baylor,3,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,10,161,marquette,Marquette,3,West,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,11,92,florida-st,Florida State,3,East,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,12,99,georgetown,Georgetown,3,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,13,173,michigan,Michigan,4,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,14,359,wisconsin,Wisconsin,4,East,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,15,124,indiana,Indiana,4,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,16,154,louisville,Louisville,4,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,17,295,temple,Temple,5,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,18,340,vanderbilt,Vanderbilt,5,East,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,19,356,wichita-st,Wichita State,5,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,20,198,new-mexico,New Mexico,5,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,21,326,unlv,UNLV,6,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,22,52,cincinnati,Cincinnati,6,East,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,23,189,murray-st,Murray State,6,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,24,264,san-diego-st,San Diego State,6,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,25,220,notre-dame,Notre Dame,7,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,26,259,saint-marys,Saint Mary's,7,Midwest,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,27,104,gonzaga,Gonzaga,7,East,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,28,88,florida,Florida,7,West,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,29,63,creighton,Creighton,8,Midwest,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,30,128,iowa-st,Iowa State,8,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,31,167,memphis,Memphis,8,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,32,134,kansas-st,Kansas State,8,East,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,33,4,alabama,Alabama,9,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,34,60,connecticut,Connecticut,9,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,35,282,southern-miss,Southern Miss,9,East,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,36,258,saint-louis,Saint Louis,9,West,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,37,241,purdue,Purdue,10,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,38,351,west-virginia,West Virginia,10,East,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,39,343,virginia,Virginia,10,West,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,40,363,xavier,Xavier,10,South,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,41,58,colorado-st,Colorado State,11,West,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,42,190,nc-state,NC State,11,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,43,300,texas,Texas,11,East,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,44,57,colorado,Colorado,11,South,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,45,41,california,California,12,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,46,109,harvard,Harvard,12,East,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,47,276,south-florida,South Florida,12,Midwest,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,48,19,byu,BYU,14,West,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,49,337,vcu,VCU,12,South,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,50,126,iona,Iona,14,West,0,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,51,149,long-beach-st,Long Beach State,12,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,52,222,ohio,Ohio,13,Midwest,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,53,65,davidson,Davidson,13,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,54,199,new-mexico-st,New Mexico State,13,South,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,55,184,montana,Montana,13,East,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,56,275,south-dakota-st,South Dakota State,14,South,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,57,23,belmont,Belmont,14,Midwest,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,58,284,st-bonaventure,St. Bonaventure,14,East,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,59,156,loyola-md,Loyola,15,East,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,60,144,lehigh,Lehigh,15,South,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,61,71,detroit-mercy,Detroit Mercy,15,Midwest,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,62,203,norfolk-st,Norfolk State,15,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,63,138,liu,LIU-Brooklyn,16,West,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,64,323,unc-asheville,UNC Asheville,16,East,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,65,142,lamar,Lamar,16,Midwest,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,66,341,vermont,Vermont,16,Midwest,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,67,180,mississippi-valley-st,Mississippi Valley State,16,South,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2012,68,354,western-kentucky,Western Kentucky,16,South,1,https://www.ibtimes.com/ncaa-tournament-bracket-2012-how-tournament-committee-ranked-all-68-teams-423668
+2013,1,154,louisville,Louisville,1,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,2,133,kansas,Kansas,1,South,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,3,124,indiana,Indiana,1,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,4,104,gonzaga,Gonzaga,1,West,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,5,171,miami-fl,Miami,2,East,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,6,74,duke,Duke,2,Midwest,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,7,99,georgetown,Georgetown,2,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,8,223,ohio-st,Ohio State,2,West,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,9,198,new-mexico,New Mexico,3,West,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,10,88,florida,Florida,3,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,11,174,michigan-st,Michigan State,3,Midwest,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,12,161,marquette,Marquette,3,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,13,173,michigan,Michigan,4,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,14,134,kansas-st,Kansas State,4,West,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,15,258,saint-louis,Saint Louis,4,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,16,292,syracuse,Syracuse,4,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,17,225,oklahoma-st,Oklahoma State,5,Midwest,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,18,326,unlv,UNLV,5,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,19,359,wisconsin,Wisconsin,5,West,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,20,337,vcu,VCU,5,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,21,11,arizona,Arizona,6,West,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,22,35,butler,Butler,6,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,23,167,memphis,Memphis,6,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,24,319,ucla,UCLA,6,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,25,63,creighton,Creighton,7,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,26,264,san-diego-st,San Diego State,7,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,27,220,notre-dame,Notre Dame,7,West,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,28,120,illinois,Illinois,7,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,29,205,north-carolina,North Carolina,8,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,30,58,colorado-st,Colorado State,8,Midwest,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,31,234,pittsburgh,Pittsburgh,8,West,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,32,190,nc-state,NC State,8,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,33,181,missouri,Missouri,9,Midwest,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,34,295,temple,Temple,9,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,35,356,wichita-st,Wichita State,9,West,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,36,57,colorado,Colorado,10,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,37,52,cincinnati,Cincinnati,10,Midwest,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,38,342,villanova,Villanova,9,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,39,128,iowa-st,Iowa State,10,West,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,40,224,oklahoma,Oklahoma,10,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,41,177,minnesota,Minnesota,11,South,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,42,41,california,California,12,East,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,43,228,oregon,Oregon,12,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,44,23,belmont,Belmont,11,West,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,45,26,boise-st,Boise State,13,West,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,46,259,saint-marys,Saint Mary's (CA),11,Midwest,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,47,178,mississippi,Ole Miss,12,West,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,48,33,bucknell,Bucknell,11,East,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,49,140,la-salle,La Salle,13,West,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,50,175,middle-tennessee,Middle Tennessee,11,Midwest,0,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,51,3,akron,Akron,12,South,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,52,199,new-mexico-st,New Mexico State,13,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,53,275,south-dakota-st,South Dakota State,13,South,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,54,184,montana,Montana,13,East,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,55,65,davidson,Davidson,14,East,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,56,339,valparaiso,Valparaiso,14,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,57,219,northwestern-st,Northwestern State,14,South,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,58,109,harvard,Harvard,14,West,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,59,91,florida-gulf-coast,Florida Gulf Coast,15,South,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,60,230,pacific,Pacific,15,East,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,61,126,iona,Iona,15,West,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,62,7,albany,Albany,15,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,63,354,western-kentucky,Western Kentucky,16,South,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,64,279,southern,Southern,16,West,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,65,138,liu,Long Island,16,East,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,66,132,james-madison,James Madison,16,East,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,67,206,north-carolina-at,North Carolina A&T,16,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2013,68,145,liberty,Liberty,16,Midwest,1,http://web.archive.org/web/20190822164413/https://collegebasketball.nbcsports.com/2013/03/17/the-2013-ncaa-tournament-official-seed-list/
+2014,1,88,florida,Florida,1,South,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,2,11,arizona,Arizona,1,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,3,356,wichita-st,Wichita State,1,Midwest,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,4,343,virginia,Virginia,1,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,5,342,villanova,Villanova,2,East,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,6,173,michigan,Michigan,2,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,7,133,kansas,Kansas,2,South,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,8,359,wisconsin,Wisconsin,2,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,9,74,duke,Duke,3,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,10,292,syracuse,Syracuse,3,South,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,11,63,creighton,Creighton,3,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,12,128,iowa-st,Iowa State,3,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,13,154,louisville,Louisville,4,Midwest,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,14,174,michigan-st,Michigan State,4,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,15,319,ucla,UCLA,4,South,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,16,264,san-diego-st,San Diego State,4,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,17,52,cincinnati,Cincinnati,5,East,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,18,258,saint-louis,Saint Louis,5,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,19,337,vcu,VCU,5,South,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,20,224,oklahoma,Oklahoma,5,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,21,205,north-carolina,North Carolina,6,East,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,22,223,ohio-st,Ohio State,6,South,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,23,165,massachusetts,Massachusetts,6,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,24,21,baylor,Baylor,6,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,25,300,texas,Texas,7,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,26,60,connecticut,UConn,7,East,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,27,228,oregon,Oregon,7,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,28,198,new-mexico,New Mexico,7,South,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,29,137,kentucky,Kentucky,8,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,30,104,gonzaga,Gonzaga,8,West,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,31,167,memphis,Memphis,8,East,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,32,57,colorado,Colorado,8,South,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,33,134,kansas-st,Kansas State,9,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,34,98,george-washington,George Washington,9,East,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,35,225,oklahoma-st,Oklahoma State,9,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,36,234,pittsburgh,Pittsburgh,9,South,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,37,287,stanford,Stanford,10,South,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,38,257,saint-josephs,Saint Joseph's,10,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,39,19,byu,BYU,10,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,40,12,arizona-st,Arizona State,10,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,41,66,dayton,Dayton,11,South,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,42,193,nebraska,Nebraska,11,West,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,43,240,providence,Providence,11,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,44,296,tennessee,Tennessee,11,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,45,127,iowa,Iowa,11,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,46,363,xavier,Xavier,12,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,47,190,nc-state,NC State,12,Midwest,0,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,48,209,north-dakota-st,North Dakota State,12,West,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,49,109,harvard,Harvard,12,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,50,288,stephen-f-austin,Stephen F. Austin,12,South,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,51,159,manhattan,Manhattan,13,Midwest,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,52,311,tulsa,Tulsa,13,South,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,53,199,new-mexico-st,New Mexico State,13,West,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,54,68,delaware,Delaware,13,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,55,355,western-mich,Western Michigan,14,South,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,56,168,mercer,Mercer,14,Midwest,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,57,151,louisiana,Louisiana-Lafayette,14,West,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,58,207,north-carolina-central,North Carolina Central,14,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,59,80,eastern-kentucky,Eastern Kentucky,15,South,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,60,176,milwaukee,Milwaukee,15,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,61,360,wofford,Wofford,15,Midwest,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,62,9,american,American,15,West,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,63,55,coastal-carolina,Coastal Carolina,16,East,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,64,349,weber-st,Weber State,16,West,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,65,188,mount-st-marys,Mount St. Mary's,16,South,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,66,7,albany,Albany,16,South,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,67,303,texas-southern,Texas Southern,16,Midwest,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2014,68,37,cal-poly,Cal Poly,16,Midwest,1,http://web.archive.org/web/20140317065018/http://www.cbssports.com/collegebasketball/eye-on-college-basketball/24487953/official-ncaa-1-68-seeding-order
+2015,1,137,kentucky,Kentucky,1,Midwest,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,2,342,villanova,Villanova,1,East,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,3,74,duke,Duke,1,South,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,4,359,wisconsin,Wisconsin,1,West,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,5,343,virginia,Virginia,2,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,6,11,arizona,Arizona,2,West,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,7,104,gonzaga,Gonzaga,2,South,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,8,133,kansas,Kansas,2,Midwest,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,9,128,iowa-st,Iowa State,3,South,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,10,21,baylor,Baylor,3,West,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,11,224,oklahoma,Oklahoma,3,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,12,220,notre-dame,Notre Dame,3,Midwest,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,13,205,north-carolina,North Carolina,4,West,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,14,163,maryland,Maryland,4,Midwest,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,15,154,louisville,Louisville,4,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,16,99,georgetown,Georgetown,4,South,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,17,333,utah,Utah,5,South,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,18,13,arkansas,Arkansas,5,West,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,19,351,west-virginia,West Virginia,5,Midwest,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,20,216,northern-iowa,Northern Iowa,5,East,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,21,253,smu,SMU,6,South,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,22,240,providence,Providence,6,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,23,35,butler,Butler,6,Midwest,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,24,363,xavier,Xavier,6,West,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,25,174,michigan-st,Michigan State,7,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,26,356,wichita-st,Wichita State,7,Midwest,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,27,127,iowa,Iowa,7,South,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,28,337,vcu,VCU,7,West,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,29,52,cincinnati,Cincinnati,8,Midwest,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,30,228,oregon,Oregon,8,West,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,31,190,nc-state,NC State,8,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,32,264,san-diego-st,San Diego State,8,South,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,33,285,st-johns,St. John's,9,South,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,34,225,oklahoma-st,Oklahoma State,9,West,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,35,139,lsu,LSU,9,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,36,241,purdue,Purdue,9,Midwest,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,37,124,indiana,Indiana,10,Midwest,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,38,65,davidson,Davidson,10,South,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,39,223,ohio-st,Ohio State,10,West,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,40,100,georgia,Georgia,10,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,41,300,texas,Texas,11,Midwest,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,42,319,ucla,UCLA,11,South,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,43,178,mississippi,Ole Miss,11,West,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,44,19,byu,BYU,11,West,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,45,26,boise-st,Boise State,11,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,46,66,dayton,Dayton,11,East,0,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,47,362,wyoming,Wyoming,12,East,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,48,34,buffalo,Buffalo,12,Midwest,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,49,360,wofford,Wofford,12,West,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,50,288,stephen-f-austin,Stephen F. Austin,12,South,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,51,339,valparaiso,Valparaiso,13,Midwest,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,52,109,harvard,Harvard,13,West,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,53,82,eastern-washington,Eastern Washington,13,South,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,54,314,uc-irvine,UC Irvine,13,East,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,55,102,georgia-st,Georgia State,14,West,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,56,212,northeastern,Northeastern,14,Midwest,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,57,312,uab,UAB,14,South,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,58,7,albany,Albany,14,East,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,59,199,new-mexico-st,New Mexico State,15,Midwest,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,60,23,belmont,Belmont,15,East,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,61,303,texas-southern,Texas Southern,15,West,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,62,209,north-dakota-st,North Dakota State,15,South,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,63,141,lafayette,Lafayette,16,East,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,64,55,coastal-carolina,Coastal Carolina,16,West,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,65,210,north-florida,North Florida,16,South,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,66,250,robert-morris,Robert Morris,16,South,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,67,159,manhattan,Manhattan,16,Midwest,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2015,68,108,hampton,Hampton,16,Midwest,1,http://web.archive.org/web/20151003140220/http://collegebasketball.nbcsports.com:80/2015/03/15/ncaa-tournament-selection-committee-releases-official-seed-list/
+2016,1,133,kansas,Kansas,1,South,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,2,205,north-carolina,North Carolina,1,East,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,3,343,virginia,Virginia,1,Midwest,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,4,228,oregon,Oregon,1,West,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,5,174,michigan-st,Michigan State,2,Midwest,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,6,224,oklahoma,Oklahoma,2,West,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,7,342,villanova,Villanova,2,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,8,363,xavier,Xavier,2,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,9,351,west-virginia,West Virginia,3,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,10,171,miami-fl,Miami (FL),3,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,11,333,utah,Utah,3,Midwest,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,12,301,texas-am,Texas A&M,3,West,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,13,74,duke,Duke,4,West,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,14,41,california,California,4,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,15,137,kentucky,Kentucky,4,East,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,16,128,iowa-st,Iowa State,4,Midwest,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,17,124,indiana,Indiana,5,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,18,241,purdue,Purdue,5,Midwest,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,19,163,maryland,Maryland,5,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,20,21,baylor,Baylor,5,West,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,21,300,texas,Texas,6,West,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,22,220,notre-dame,Notre Dame,6,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,23,11,arizona,Arizona,6,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,24,269,seton-hall,Seton Hall,6,Midwest,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,25,359,wisconsin,Wisconsin,7,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,26,66,dayton,Dayton,7,Midwest,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,27,127,iowa,Iowa,7,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,28,229,oregon-st,Oregon State,7,West,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,29,305,texas-tech,Texas Tech,8,Midwest,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,30,57,colorado,Colorado,8,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,31,327,usc,USC,8,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,32,257,saint-josephs,Saint Joseph's,8,West,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,33,240,providence,Providence,9,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,34,35,butler,Butler,9,Midwest,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,35,52,cincinnati,Cincinnati,9,West,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,36,60,connecticut,UConn,9,South,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,37,234,pittsburgh,Pittsburgh,10,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,38,295,temple,Temple,10,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,39,292,syracuse,Syracuse,10,Midwest,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,40,337,vcu,VCU,10,West,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,41,340,vanderbilt,Vanderbilt,11,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,42,173,michigan,Michigan,11,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,43,356,wichita-st,Wichita State,11,South,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,44,104,gonzaga,Gonzaga,11,Midwest,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,45,311,tulsa,Tulsa,11,East,0,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,46,216,northern-iowa,Northern Iowa,11,West,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,47,50,chattanooga,Chattanooga,12,East,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,48,148,little-rock,Little Rock,12,Midwest,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,49,364,yale,Yale,12,West,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,50,275,south-dakota-st,South Dakota State,12,South,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,51,325,unc-wilmington,UNC Wilmington,13,West,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,52,110,hawaii,Hawaii,13,South,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,53,291,stony-brook,Stony Brook,13,East,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,54,126,iona,Iona,13,Midwest,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,55,107,green-bay,Green Bay,14,West,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,56,34,buffalo,Buffalo,14,South,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,57,94,fresno-st,Fresno State,14,Midwest,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,58,288,stephen-f-austin,Stephen F. Austin,14,East,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,59,175,middle-tennessee,Middle Tennessee,15,Midwest,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,60,38,cal-st-bakersfield,Cal State Bakersfield,15,West,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,61,323,unc-asheville,UNC Asheville,15,South,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,62,349,weber-st,Weber State,15,East,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,63,18,austin-peay,Austin Peay,16,South,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,64,108,hampton,Hampton,16,Midwest,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,65,91,florida-gulf-coast,Florida Gulf Coast,16,East,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,66,87,fairleigh-dickinson,Fairleigh Dickinson,16,East,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,67,279,southern,Southern,16,West,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2016,68,113,holy-cross,Holy Cross,16,West,1,https://www.cbssports.com/college-basketball/news/2016-ncaa-bracket-tournament-committees-official-1-68-seed-list/
+2017,1,342,villanova,Villanova,1,East,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,2,133,kansas,Kansas,1,Midwest,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,3,205,north-carolina,North Carolina,1,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,4,104,gonzaga,Gonzaga,1,West,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,5,137,kentucky,Kentucky,2,South,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,6,11,arizona,Arizona,2,West,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,7,74,duke,Duke,2,East,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,8,154,louisville,Louisville,2,Midwest,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,9,228,oregon,Oregon,3,Midwest,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,10,92,florida-st,Florida State,3,West,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,11,319,ucla,UCLA,3,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,12,21,baylor,Baylor,3,East,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,13,35,butler,Butler,4,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,14,88,florida,Florida,4,East,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,15,351,west-virginia,West Virginia,4,West,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,16,241,purdue,Purdue,4,Midwest,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,17,343,virginia,Virginia,5,East,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,18,177,minnesota,Minnesota,5,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,19,220,notre-dame,Notre Dame,5,West,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,20,128,iowa-st,Iowa State,5,Midwest,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,21,253,smu,SMU,6,East,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,22,52,cincinnati,Cincinnati,6,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,23,163,maryland,Maryland,6,West,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,24,63,creighton,Creighton,6,Midwest,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,25,259,saint-marys,Saint Mary's,7,West,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,26,272,south-carolina,South Carolina,7,East,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,27,173,michigan,Michigan,7,Midwest,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,28,66,dayton,Dayton,7,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,29,359,wisconsin,Wisconsin,8,East,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,30,171,miami-fl,Miami (FL),8,Midwest,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,31,13,arkansas,Arkansas,8,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,32,218,northwestern,Northwestern,8,West,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,33,340,vanderbilt,Vanderbilt,9,West,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,34,269,seton-hall,Seton Hall,9,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,35,174,michigan-st,Michigan State,9,Midwest,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,36,344,virginia-tech,Virginia Tech,9,East,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,37,225,oklahoma-st,Oklahoma State,10,Midwest,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,38,356,wichita-st,Wichita State,10,South,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,39,161,marquette,Marquette,10,East,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,40,337,vcu,VCU,10,West,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,41,363,xavier,Xavier,11,West,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,42,240,providence,Providence,11,East,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,43,346,wake-forest,Wake Forest,11,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,44,246,rhode-island,Rhode Island,11,Midwest,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,45,327,usc,USC,11,East,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,46,134,kansas-st,Kansas State,11,South,0,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,47,195,nevada,Nevada,12,Midwest,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,48,175,middle-tennessee,Middle Tennessee,12,South,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,49,325,unc-wilmington,UNC Wilmington,12,East,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,50,239,princeton,Princeton,12,West,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,51,33,bucknell,Bucknell,13,West,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,52,77,east-tennessee-st,East Tennessee State,13,East,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,53,341,vermont,Vermont,13,Midwest,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,54,358,winthrop,Winthrop,13,South,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,55,199,new-mexico-st,New Mexico State,14,East,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,56,91,florida-gulf-coast,Florida Gulf Coast,14,West,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,57,136,kent-st,Kent State,14,South,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,58,126,iona,Iona,14,Midwest,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,59,217,northern-kentucky,Northern Kentucky,15,South,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,60,309,troy,Troy,15,East,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,61,131,jacksonville-st,Jacksonville State,15,Midwest,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,62,208,north-dakota,North Dakota,15,West,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,63,303,texas-southern,Texas Southern,16,South,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,64,275,south-dakota-st,South Dakota State,16,West,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,65,313,uc-davis,UC Davis,16,Midwest,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,66,207,north-carolina-central,North Carolina Central,16,Midwest,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,67,200,new-orleans,New Orleans,16,East,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2017,68,188,mount-st-marys,Mount St. Mary's,16,East,1,http://web.archive.org/web/20170315213105/http://collegebasketball.nbcsports.com:80/2017/03/12/2017-ncaa-tournament-seed-list/
+2018,1,343,virginia,Virginia,1,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,2,342,villanova,Villanova,1,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,3,133,kansas,Kansas,1,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,4,363,xavier,Xavier,1,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,5,205,north-carolina,North Carolina,2,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,6,74,duke,Duke,2,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,7,241,purdue,Purdue,2,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,8,52,cincinnati,Cincinnati,2,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,9,174,michigan-st,Michigan State,3,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,10,296,tennessee,Tennessee,3,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,11,173,michigan,Michigan,3,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,12,305,texas-tech,Texas Tech,3,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,13,17,auburn,Auburn,4,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,14,356,wichita-st,Wichita State,4,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,15,104,gonzaga,Gonzaga,4,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,16,11,arizona,Arizona,4,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,17,137,kentucky,Kentucky,5,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,18,351,west-virginia,West Virginia,5,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,19,53,clemson,Clemson,5,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,20,223,ohio-st,Ohio State,5,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,21,88,florida,Florida,6,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,22,171,miami-fl,Miami (FL),6,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,23,114,houston,Houston,6,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,24,293,tcu,TCU,6,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,25,301,texas-am,Texas A&M,7,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,26,13,arkansas,Arkansas,7,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,27,195,nevada,Nevada,7,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,28,246,rhode-island,Rhode Island,7,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,29,269,seton-hall,Seton Hall,8,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,30,63,creighton,Creighton,8,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,31,344,virginia-tech,Virginia Tech,8,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,32,181,missouri,Missouri,8,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,33,35,butler,Butler,10,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,34,134,kansas-st,Kansas State,9,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,35,240,providence,Providence,10,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,36,4,alabama,Alabama,9,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,37,190,nc-state,NC State,9,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,38,92,florida-st,Florida State,9,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,39,300,texas,Texas,10,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,40,224,oklahoma,Oklahoma,10,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,41,319,ucla,UCLA,11,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,42,284,st-bonaventure,St. Bonaventure,11,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,43,12,arizona-st,Arizona State,11,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,44,292,syracuse,Syracuse,11,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,45,264,san-diego-st,San Diego State,11,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,46,155,loyola-chicago,Loyola–Chicago,11,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,47,199,new-mexico-st,New Mexico State,12,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,48,65,davidson,Davidson,12,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,49,275,south-dakota-st,South Dakota State,12,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,50,189,murray-st,Murray State,12,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,51,34,buffalo,Buffalo,13,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,52,324,unc-greensboro,UNC Greensboro,13,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,53,47,charleston,Charleston,13,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,54,162,marshall,Marshall,13,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,55,33,bucknell,Bucknell,14,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,56,184,montana,Montana,14,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,57,361,wright-st,Wright State,14,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,58,288,stephen-f-austin,Stephen F. Austin,14,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,59,147,lipscomb,Lipscomb,15,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,60,102,georgia-st,Georgia State,15,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,61,39,cal-st-fullerton,Cal State Fullerton,15,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,62,126,iona,Iona,15,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,63,320,umbc,UMBC,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,64,231,penn,Penn,16,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,65,245,radford,Radford,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,66,138,liu,LIU Brooklyn,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,67,207,north-carolina-central,North Carolina Central,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2018,68,303,texas-southern,Texas Southern,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2018-official-ncaa-tournament-bracket-seeding-1-68/
+2019,1,74,duke,Duke,1,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,2,343,virginia,Virginia,1,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,3,205,north-carolina,North Carolina,1,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,4,104,gonzaga,Gonzaga,1,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,5,296,tennessee,Tennessee,2,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,6,174,michigan-st,Michigan State,2,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,7,137,kentucky,Kentucky,2,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,8,173,michigan,Michigan,2,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,9,114,houston,Houston,3,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,10,305,texas-tech,Texas Tech,3,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,11,139,lsu,LSU,3,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,12,241,purdue,Purdue,3,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,13,133,kansas,Kansas,4,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,14,92,florida-st,Florida State,4,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,15,134,kansas-st,Kansas State,4,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,16,344,virginia-tech,Virginia Tech,4,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,17,161,marquette,Marquette,5,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,18,17,auburn,Auburn,5,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,19,359,wisconsin,Wisconsin,5,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,20,179,mississippi-st,Mississippi State,5,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,21,342,villanova,Villanova,6,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,22,163,maryland,Maryland,6,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,23,34,buffalo,Buffalo,6,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,24,128,iowa-st,Iowa State,6,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,25,154,louisville,Louisville,7,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,26,195,nevada,Nevada,7,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,27,52,cincinnati,Cincinnati,7,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,28,360,wofford,Wofford,7,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,29,337,vcu,VCU,8,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,30,292,syracuse,Syracuse,8,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,31,178,mississippi,Ole Miss,8,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,32,334,utah-st,Utah State,8,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,33,347,washington,Washington,9,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,34,318,ucf,UCF,9,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,35,21,baylor,Baylor,9,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,36,224,oklahoma,Oklahoma,9,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,37,127,iowa,Iowa,10,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,38,269,seton-hall,Seton Hall,10,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,39,177,minnesota,Minnesota,10,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,40,88,florida,Florida,10,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,41,223,ohio-st,Ohio State,11,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,42,23,belmont,Belmont,11,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,43,295,temple,Temple,11,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,44,259,saint-marys,Saint Mary's,11,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,45,12,arizona-st,Arizona State,11,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,46,189,murray-st,Murray State,12,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,47,285,st-johns,St. John's,11,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,48,228,oregon,Oregon,12,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,49,199,new-mexico-st,New Mexico State,12,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,50,145,liberty,Liberty,12,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,51,314,uc-irvine,UC Irvine,13,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,52,341,vermont,Vermont,13,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,53,258,saint-louis,Saint Louis,13,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,54,212,northeastern,Northeastern,13,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,55,364,yale,Yale,14,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,56,226,old-dominion,Old Dominion,14,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,57,102,georgia-st,Georgia State,14,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,58,217,northern-kentucky,Northern Kentucky,14,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,59,184,montana,Montana,15,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,60,56,colgate,Colgate,15,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,61,30,bradley,Bradley,15,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,62,1,abilene-christian,Abilene Christian,15,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,63,96,gardner-webb,Gardner–Webb,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,64,126,iona,Iona,16,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,65,237,prairie-view-am,Prairie View A&M,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,66,87,fairleigh-dickinson,Fairleigh Dickinson,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,67,209,north-dakota-st,North Dakota State,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2019,68,207,north-carolina-central,North Carolina Central,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2019-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,1,104,gonzaga,Gonzaga,1,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,2,21,baylor,Baylor,1,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,3,120,illinois,Illinois,1,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,4,173,michigan,Michigan,1,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,5,4,alabama,Alabama,2,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,6,223,ohio-st,Ohio State,2,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,7,127,iowa,Iowa,2,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,8,114,houston,Houston,2,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,9,13,arkansas,Arkansas,3,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,10,351,west-virginia,West Virginia,3,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,11,300,texas,Texas,3,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,12,133,kansas,Kansas,3,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,13,92,florida-st,Florida State,4,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,14,241,purdue,Purdue,4,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,15,225,oklahoma-st,Oklahoma State,4,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,16,343,virginia,Virginia,4,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,17,63,creighton,Creighton,5,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,18,342,villanova,Villanova,5,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,19,296,tennessee,Tennessee,5,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,20,57,colorado,Colorado,5,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,21,327,usc,USC,6,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,22,305,texas-tech,Texas Tech,6,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,23,19,byu,BYU,6,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,24,264,san-diego-st,San Diego State,6,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,25,228,oregon,Oregon,7,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,26,60,connecticut,UConn,7,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,27,53,clemson,Clemson,7,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,28,88,florida,Florida,7,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,29,139,lsu,LSU,8,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,30,155,loyola-chicago,Loyola Chicago,8,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,31,205,north-carolina,North Carolina,8,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,32,224,oklahoma,Oklahoma,8,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,33,181,missouri,Missouri,9,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,34,103,georgia-tech,Georgia Tech,9,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,35,359,wisconsin,Wisconsin,9,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,36,163,maryland,Maryland,10,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,37,344,virginia-tech,Virginia Tech,10,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,38,337,vcu,VCU,10,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,39,284,st-bonaventure,St. Bonaventure,9,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,40,251,rutgers,Rutgers,10,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,41,292,syracuse,Syracuse,11,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,42,334,utah-st,Utah State,11,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,43,174,michigan-st,Michigan State,11,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,44,319,ucla,UCLA,11,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,45,356,wichita-st,Wichita State,11,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,46,229,oregon-st,Oregon State,12,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,47,99,georgetown,Georgetown,12,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,48,72,drake,Drake,11,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,49,358,winthrop,Winthrop,12,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,50,317,uc-santa-barbara,UC Santa Barbara,12,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,51,222,ohio,Ohio,13,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,52,211,north-texas,North Texas,13,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,53,145,liberty,Liberty,13,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,54,324,unc-greensboro,UNC Greensboro,13,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,55,1,abilene-christian,Abilene Christian,14,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,56,186,morehead-st,Morehead State,14,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,57,56,colgate,Colgate,14,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,58,82,eastern-washington,Eastern Washington,14,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,59,106,grand-canyon,Grand Canyon,15,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,60,54,cleveland-st,Cleveland State,15,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,61,227,oral-roberts,Oral Roberts,15,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,62,126,iona,Iona,15,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,63,73,drexel,Drexel,16,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,64,824,hartford,Hartford,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,65,188,mount-st-marys,Mount St. Mary's,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,66,303,texas-southern,Texas Southern,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,67,203,norfolk-st,Norfolk State,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2021,68,10,appalachian-st,Appalachian State,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2021-committee-reveals-official-ncaa-tournament-bracket-seeding-from-1-68/
+2022,1,104,gonzaga,Gonzaga,1,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,2,11,arizona,Arizona,1,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,3,133,kansas,Kansas,1,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,4,21,baylor,Baylor,1,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,5,17,auburn,Auburn,2,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,6,137,kentucky,Kentucky,2,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,7,342,villanova,Villanova,2,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,8,74,duke,Duke,2,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,9,359,wisconsin,Wisconsin,3,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,10,296,tennessee,Tennessee,3,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,11,241,purdue,Purdue,3,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,12,305,texas-tech,Texas Tech,3,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,13,319,ucla,UCLA,4,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,14,120,illinois,Illinois,4,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,15,240,providence,Providence,4,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,16,13,arkansas,Arkansas,4,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,17,60,connecticut,UConn,5,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,18,114,houston,Houston,5,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,19,259,saint-marys,Saint Mary's,5,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,20,127,iowa,Iowa,5,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,21,4,alabama,Alabama,6,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,22,139,lsu,LSU,6,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,23,300,texas,Texas,6,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,24,58,colorado-st,Colorado State,6,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,25,327,usc,USC,7,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,26,189,murray-st,Murray State,7,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,27,174,michigan-st,Michigan State,7,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,28,223,ohio-st,Ohio State,7,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,29,26,boise-st,Boise State,8,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,30,205,north-carolina,North Carolina,8,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,31,264,san-diego-st,San Diego State,8,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,32,269,seton-hall,Seton Hall,8,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,33,63,creighton,Creighton,9,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,34,293,tcu,TCU,9,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,35,161,marquette,Marquette,9,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,36,167,memphis,Memphis,9,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,37,265,san-francisco,San Francisco,10,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,38,171,miami-fl,Miami (FL),10,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,39,155,loyola-chicago,Loyola Chicago,10,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,40,65,davidson,Davidson,10,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,41,128,iowa-st,Iowa State,11,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,42,173,michigan,Michigan,11,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,43,362,wyoming,Wyoming,12,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,44,251,rutgers,Rutgers,11,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,45,124,indiana,Indiana,12,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,46,344,virginia-tech,Virginia Tech,11,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,47,220,notre-dame,Notre Dame,11,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,48,312,uab,UAB,12,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,49,248,richmond,Richmond,12,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,50,199,new-mexico-st,New Mexico State,12,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,51,50,chattanooga,Chattanooga,13,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,52,275,south-dakota-st,South Dakota State,13,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,53,341,vermont,Vermont,13,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,54,3,akron,Akron,13,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,55,150,longwood,Longwood,14,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,56,364,yale,Yale,14,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,57,56,colgate,Colgate,14,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,58,185,montana-st,Montana State,14,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,59,68,delaware,Delaware,15,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,60,260,saint-peters,Saint Peter's,15,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,61,131,jacksonville-st,Jacksonville State,15,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,62,39,cal-st-fullerton,Cal State Fullerton,15,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,63,102,georgia-st,Georgia State,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,64,203,norfolk-st,Norfolk State,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,65,361,wright-st,Wright State,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,66,32,bryant,Bryant,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,67,303,texas-southern,Texas Southern,16,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2022,68,302,texas-am-corpus-chris,Texas A&M–Corpus Christi,16,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2022-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,1,4,alabama,Alabama,1,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,2,114,houston,Houston,1,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,3,133,kansas,Kansas,1,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,4,241,purdue,Purdue,1,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,5,319,ucla,UCLA,2,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,6,300,texas,Texas,2,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,7,11,arizona,Arizona,2,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,8,161,marquette,Marquette,2,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,9,21,baylor,Baylor,3,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,10,104,gonzaga,Gonzaga,3,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,11,134,kansas-st,Kansas State,3,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,12,363,xavier,Xavier,3,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,13,60,connecticut,UConn,4,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,14,296,tennessee,Tennessee,4,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,15,124,indiana,Indiana,4,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,16,343,virginia,Virginia,4,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,17,264,san-diego-st,San Diego State,5,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,18,74,duke,Duke,5,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,19,259,saint-marys,Saint Mary's,5,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,20,171,miami-fl,Miami (FL),5,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,21,128,iowa-st,Iowa State,6,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,22,63,creighton,Creighton,6,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,23,137,kentucky,Kentucky,6,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,24,293,tcu,TCU,6,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,25,301,texas-am,Texas A&M,7,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,26,174,michigan-st,Michigan State,7,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,27,181,missouri,Missouri,7,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,28,218,northwestern,Northwestern,7,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,29,167,memphis,Memphis,8,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,30,13,arkansas,Arkansas,8,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,31,163,maryland,Maryland,8,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,32,127,iowa,Iowa,8,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,33,90,florida-atlantic,Florida Atlantic,9,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,34,351,west-virginia,West Virginia,9,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,35,17,auburn,Auburn,9,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,36,120,illinois,Illinois,9,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,37,26,boise-st,Boise State,10,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,38,232,penn-st,Penn State,10,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,39,327,usc,USC,10,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,40,334,utah-st,Utah State,10,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,41,190,nc-state,NC State,11,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,42,240,providence,Providence,11,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,43,179,mississippi-st,Mississippi State,11,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,44,234,pittsburgh,Pittsburgh,11,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,45,12,arizona-st,Arizona State,11,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,46,195,nevada,Nevada,11,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,47,47,charleston,Charleston,12,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,48,227,oral-roberts,Oral Roberts,12,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,49,72,drake,Drake,12,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,50,337,vcu,VCU,12,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,51,136,kent-st,Kent State,13,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,52,126,iona,Iona,13,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,53,95,furman,Furman,13,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,54,151,louisiana,Louisiana,13,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,55,135,kennesaw-st,Kennesaw State,14,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,56,317,uc-santa-barbara,UC Santa Barbara,14,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,57,106,grand-canyon,Grand Canyon,14,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,58,185,montana-st,Montana State,14,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,59,341,vermont,Vermont,15,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,60,56,colgate,Colgate,15,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,61,239,princeton,Princeton,15,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,62,323,unc-asheville,UNC Asheville,15,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,63,217,northern-kentucky,Northern Kentucky,16,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,64,116,howard,Howard,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,65,302,texas-am-corpus-chris,Texas A&M–Corpus Christi,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,66,303,texas-southern,Texas Southern,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,67,277,southeast-missouri-st,Southeast Missouri State,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2023,68,87,fairleigh-dickinson,Fairleigh Dickinson,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2023-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,1,60,connecticut,UConn,1,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,2,114,houston,Houston,1,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,3,241,purdue,Purdue,1,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,4,205,north-carolina,North Carolina,1,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,5,296,tennessee,Tennessee,2,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,6,11,arizona,Arizona,2,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,7,161,marquette,Marquette,2,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,8,128,iowa-st,Iowa State,2,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,9,21,baylor,Baylor,3,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,10,63,creighton,Creighton,3,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,11,137,kentucky,Kentucky,3,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,12,120,illinois,Illinois,3,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,13,74,duke,Duke,4,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,14,133,kansas,Kansas,4,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,15,17,auburn,Auburn,4,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,16,4,alabama,Alabama,4,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,17,19,byu,BYU,6,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,18,264,san-diego-st,San Diego State,5,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,19,359,wisconsin,Wisconsin,5,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,20,259,saint-marys,Saint Mary's,5,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,21,104,gonzaga,Gonzaga,5,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,22,53,clemson,Clemson,6,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,23,305,texas-tech,Texas Tech,6,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,24,272,south-carolina,South Carolina,6,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,25,88,florida,Florida,7,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,26,348,washington-st,Washington State,7,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,27,300,texas,Texas,7,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,28,66,dayton,Dayton,7,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,29,193,nebraska,Nebraska,8,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,30,334,utah-st,Utah State,8,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,31,90,florida-atlantic,Florida Atlantic,8,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,32,179,mississippi-st,Mississippi State,8,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,33,174,michigan-st,Michigan State,9,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,34,301,texas-am,Texas A&M,9,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,35,293,tcu,TCU,9,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,36,218,northwestern,Northwestern,9,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,37,195,nevada,Nevada,10,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,38,26,boise-st,Boise State,10,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,39,57,colorado,Colorado,10,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,40,72,drake,Drake,10,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,41,343,virginia,Virginia,10,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,42,198,new-mexico,New Mexico,11,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,43,228,oregon,Oregon,11,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,44,58,colorado-st,Colorado State,10,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,45,190,nc-state,NC State,11,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,46,75,duquesne,Duquesne,11,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,47,106,grand-canyon,Grand Canyon,12,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,48,132,james-madison,James Madison,12,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,49,166,mcneese,McNeese,12,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,50,312,uab,UAB,12,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,51,341,vermont,Vermont,13,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,52,364,yale,Yale,13,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,53,262,samford,Samford,13,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,54,47,charleston,Charleston,13,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,55,221,oakland,Oakland,14,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,56,3,akron,Akron,14,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,57,186,morehead-st,Morehead State,14,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,58,56,colgate,Colgate,14,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,59,149,long-beach-st,Long Beach State,15,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,60,354,western-kentucky,Western Kentucky,15,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,61,275,south-dakota-st,South Dakota State,15,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,62,260,saint-peters,Saint Peter's,15,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,63,150,longwood,Longwood,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,64,289,stetson,Stetson,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,65,185,montana-st,Montana State,16,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,66,105,grambling-st,Grambling State,16,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,67,116,howard,Howard,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2024,68,345,wagner,Wagner,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2024-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,1,17,auburn,Auburn,1,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,2,74,duke,Duke,1,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,3,114,houston,Houston,1,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,4,88,florida,Florida,1,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,5,296,tennessee,Tennessee,2,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,6,4,alabama,Alabama,2,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,7,174,michigan-st,Michigan State,2,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,8,285,st-johns,St. John's,2,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,9,305,texas-tech,Texas Tech,3,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,10,128,iowa-st,Iowa State,3,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,11,137,kentucky,Kentucky,3,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,12,359,wisconsin,Wisconsin,3,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,13,301,texas-am,Texas A&M,4,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,14,241,purdue,Purdue,4,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,15,163,maryland,Maryland,4,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,16,11,arizona,Arizona,4,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,17,173,michigan,Michigan,5,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,18,53,clemson,Clemson,5,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,19,228,oregon,Oregon,5,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,20,167,memphis,Memphis,5,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,21,19,byu,BYU,6,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,22,120,illinois,Illinois,6,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,23,181,missouri,Missouri,6,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,24,178,mississippi,Ole Miss,6,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,25,319,ucla,UCLA,7,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,26,161,marquette,Marquette,7,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,27,259,saint-marys,Saint Mary's,7,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,28,133,kansas,Kansas,7,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,29,154,louisville,Louisville,8,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,30,104,gonzaga,Gonzaga,8,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,31,60,connecticut,UConn,8,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,32,179,mississippi-st,Mississippi State,8,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,33,63,creighton,Creighton,9,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,34,100,georgia,Georgia,9,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,35,21,baylor,Baylor,9,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,36,224,oklahoma,Oklahoma,9,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,37,13,arkansas,Arkansas,10,West,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,38,198,new-mexico,New Mexico,10,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,39,340,vanderbilt,Vanderbilt,10,East,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,40,334,utah-st,Utah State,10,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,41,300,texas,Texas,11,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,42,363,xavier,Xavier,11,Midwest,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,43,264,san-diego-st,San Diego State,11,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,44,72,drake,Drake,11,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,45,337,vcu,VCU,11,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,46,205,north-carolina,North Carolina,11,South,0,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,47,316,uc-san-diego,UC San Diego,12,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,48,58,colorado-st,Colorado State,12,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,49,166,mcneese,McNeese,12,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,50,145,liberty,Liberty,12,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,51,364,yale,Yale,13,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,52,111,high-point,High Point,13,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,53,3,akron,Akron,13,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,54,106,grand-canyon,Grand Canyon,13,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,55,147,lipscomb,Lipscomb,14,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,56,309,troy,Troy,14,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,57,325,unc-wilmington,UNC Wilmington,14,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,58,184,montana,Montana,14,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,59,250,robert-morris,Robert Morris,15,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,60,360,wofford,Wofford,15,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,61,194,nebraska-omaha,Omaha,15,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,62,32,bryant,Bryant,15,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,63,203,norfolk-st,Norfolk State,16,West,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,64,252,siu-edwardsville,SIU Edwardsville,16,Midwest,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,65,9,american,American,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,66,188,mount-st-marys,Mount St. Mary's,16,East,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,67,6,alabama-st,Alabama State,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2025,68,256,saint-francis,Saint Francis,16,South,1,https://www.cbssports.com/college-basketball/news/march-madness-2025-committee-reveals-official-ncaa-tournament-bracket-seed-list-from-1-68/
+2026,1,74,duke,Duke,1,East,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,2,11,arizona,Arizona,1,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,3,173,michigan,Michigan,1,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,4,88,florida,Florida,1,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,5,114,houston,Houston,2,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,6,60,connecticut,UConn,2,East,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,7,128,iowa-st,Iowa State,2,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,8,241,purdue,Purdue,2,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,9,174,michigan-st,Michigan State,3,East,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,10,120,illinois,Illinois,3,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,11,104,gonzaga,Gonzaga,3,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,12,343,virginia,Virginia,3,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,13,193,nebraska,Nebraska,4,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,14,4,alabama,Alabama,4,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,15,133,kansas,Kansas,4,East,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,16,13,arkansas,Arkansas,4,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,17,340,vanderbilt,Vanderbilt,5,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,18,285,st-johns,St. John's,5,East,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,19,305,texas-tech,Texas Tech,5,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,20,359,wisconsin,Wisconsin,5,West,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,21,296,tennessee,Tennessee,6,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,22,205,north-carolina,North Carolina,6,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,23,154,louisville,Louisville,6,East,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,24,19,byu,BYU,6,West,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,25,137,kentucky,Kentucky,7,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,26,259,saint-marys,Saint Mary's,7,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,27,171,miami-fl,Miami (FL),7,West,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,28,319,ucla,UCLA,7,East,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,29,53,clemson,Clemson,8,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,30,342,villanova,Villanova,8,West,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,31,223,ohio-st,Ohio State,8,East,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,32,100,georgia,Georgia,8,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,33,334,utah-st,Utah State,9,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,34,293,tcu,TCU,9,East,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,35,258,saint-louis,Saint Louis,9,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,36,127,iowa,Iowa,9,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,37,267,santa-clara,Santa Clara,10,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,38,318,ucf,UCF,10,East,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,39,181,missouri,Missouri,10,West,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,40,301,texas-am,Texas A&M,10,South,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,41,190,nc-state,NC State,11,West,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,42,300,texas,Texas,11,West,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,43,253,smu,SMU,11,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,44,172,miami-oh,Miami (OH),11,Midwest,0,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,45,337,vcu,VCU,11,South,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,46,276,south-florida,South Florida,11,East,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,47,166,mcneese,McNeese,12,South,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,48,3,akron,Akron,12,Midwest,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,49,216,northern-iowa,Northern Iowa,12,East,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,50,111,high-point,High Point,12,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,51,36,cal-baptist,California Baptist,13,East,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,52,112,hofstra,Hofstra,13,Midwest,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,53,309,troy,Troy,13,South,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,54,110,hawaii,Hawaii,13,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,55,209,north-dakota-st,North Dakota State,14,East,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,56,231,penn,Penn,14,South,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,57,361,wright-st,Wright State,14,Midwest,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,58,135,kennesaw-st,Kennesaw State,14,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,59,298,tennessee-st,Tennessee State,15,Midwest,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,60,118,idaho,Idaho,15,South,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,61,95,furman,Furman,15,East,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,62,243,queens,Queens,15,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,63,270,siena,Siena,16,East,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,64,138,liu,LIU,16,West,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,65,116,howard,Howard,16,Midwest,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,66,320,umbc,UMBC,16,Midwest,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,67,144,lehigh,Lehigh,16,South,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
+2026,68,237,prairie-view-am,Prairie View A&M,16,South,1,https://www.cbssports.com/college-basketball/news/ncaa-tournament-2026-seeds-1-68-march-madness-bracket/
