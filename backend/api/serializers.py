@@ -836,6 +836,7 @@ class TeamSeasonMetricsSerializer(serializers.ModelSerializer):
             "tov_edge",
             "reb_edge",
             "ftr_margin",
+            "kill_shot_games",
             "kill_shots_for",
             "kill_shots_against",
             "kill_shots_pg",

@@ -264,6 +264,11 @@ class Command(BaseCommand):
         """
         Compute Kill Shots from scoring events
 
+        Over the same games as every other metric in the row (metrics_game_stats_q: final games vs
+        D1 opponents, canceled 0-0 games out, Selection Sunday cutoff for the snapshot), and of those
+        only the games that have scoring events: kill_shot_games is their number (the per-game rates'
+        denominator). With none, the totals are None (unknown), not 0.
+
         Kill Shot: When a team goes on a run of 10+ points before opponent scores
         Algorithm:
         - Iterate through scoring events in order
@@ -271,33 +276,22 @@ class Command(BaseCommand):
         - When run first reaches >=10, count 1 kill shot
         - Reset run when opponent scores
         """
+        opponent_of = dict(
+            TeamGameStats.objects.filter(Q(team=team) & metrics_game_stats_q(season, is_pre_tournament))
+            .values_list("game_id", "opponent_id")
+        )
+        events_by_game: Dict[int, List[Tuple[int, int]]] = defaultdict(list)
+        for game_id, scorer, points in (
+            ScoringEvent.objects.filter(game_id__in=list(opponent_of))
+            .order_by("game_id", "seq")
+            .values_list("game_id", "scoring_team_id", "points")
+        ):
+            events_by_game[game_id].append((scorer, points))
+
         kill_shots_for = 0
         kill_shots_against = 0
-
-        # Base filters
-        filters = Q(home_team=team) | Q(away_team=team)
-        
-        games_qs = Game.objects.filter(
-            filters,
-            season_year=season.year,
-            status="final",
-        )
-        
-        if is_pre_tournament and season.selection_sunday_date:
-            games_qs = games_qs.filter(game_date__lte=season.selection_sunday_date)
-
-        # Get all games for this team
-        games = games_qs
-
-        for game in games:
-            # Get scoring events in order
-            events = ScoringEvent.objects.filter(game=game).order_by("seq")
-
-            if not events.exists():
-                continue
-
-            # Determine opponent
-            opponent = game.away_team if game.home_team == team else game.home_team
+        for game_id, events in events_by_game.items():
+            opponent_id = opponent_of[game_id]
 
             # Track runs
             team_run = 0
@@ -305,10 +299,10 @@ class Command(BaseCommand):
             team_kill_shot_awarded = False
             opp_kill_shot_awarded = False
 
-            for event in events:
-                if event.scoring_team == team:
+            for scorer, points in events:
+                if scorer == team.pk:
                     # Team scores
-                    team_run += event.points
+                    team_run += points
                     opp_run = 0  # Reset opponent run
                     opp_kill_shot_awarded = False  # Reset opponent flag
 
@@ -317,9 +311,9 @@ class Command(BaseCommand):
                         kill_shots_for += 1
                         team_kill_shot_awarded = True
 
-                elif event.scoring_team == opponent:
+                elif scorer == opponent_id:
                     # Opponent scores
-                    opp_run += event.points
+                    opp_run += points
                     team_run = 0  # Reset team run
                     team_kill_shot_awarded = False  # Reset team flag
 
@@ -328,7 +322,11 @@ class Command(BaseCommand):
                         kill_shots_against += 1
                         opp_kill_shot_awarded = True
 
+        covered_games = len(events_by_game)
+        if covered_games == 0:
+            return {"kill_shot_games": 0, "kill_shots_for": None, "kill_shots_against": None}
         return {
+            "kill_shot_games": covered_games,
             "kill_shots_for": kill_shots_for,
             "kill_shots_against": kill_shots_against,
         }
@@ -406,10 +404,14 @@ class Command(BaseCommand):
         reb_edge = orb_pct - opp_orb_pct  # Correct: ORB% - Opponent ORB%
         ftr_margin = ftr - opp_ftr
 
-        # Kill Shots per game
-        kill_shots_pg = kill_shots_data["kill_shots_for"] / games
-        kill_shots_conceded_pg = kill_shots_data["kill_shots_against"] / games
-        kill_shot_margin_pg = kill_shots_pg - kill_shots_conceded_pg
+        # Kill Shots per covered game (games with scoring events); none covered -> None, not 0
+        ks_games = kill_shots_data["kill_shot_games"]
+        if ks_games:
+            kill_shots_pg = kill_shots_data["kill_shots_for"] / ks_games
+            kill_shots_conceded_pg = kill_shots_data["kill_shots_against"] / ks_games
+            kill_shot_margin_pg = kill_shots_pg - kill_shots_conceded_pg
+        else:
+            kill_shots_pg = kill_shots_conceded_pg = kill_shot_margin_pg = None
 
         # CBB Analytics stats
         # Box counts per game with a box (a final score without a box has no assists or blocks)

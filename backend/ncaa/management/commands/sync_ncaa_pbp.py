@@ -194,8 +194,7 @@ def scoring_events_from_plays(plays: list, home_espn: str, away_espn: str) -> tu
     that rose, points = the rise. A scoring play where both scores move or one falls (a correction) makes
     no event and resets the running score. Anomalies count those, rises above 3, rises that differ from
     the play's scoreValue, and plays whose team id is the other side.
-    Each event: seq (1..n), period, clock, espn_team_id, points, home_score, away_score (plays' orientation),
-    raw (the play's id, sequenceNumber, type and text).
+    Each event: seq (1..n), period, clock, espn_team_id, points, home_score, away_score (plays' orientation).
     """
     events: list[dict] = []
     anomalies = {"both_changed": 0, "score_fell": 0, "rise_over_3": 0, "value_mismatch": 0, "team_mismatch": 0}
@@ -232,7 +231,6 @@ def scoring_events_from_plays(plays: list, home_espn: str, away_espn: str) -> tu
             "points": pts,
             "home_score": h,
             "away_score": a,
-            "raw": {k: play.get(k) for k in ("id", "sequenceNumber", "type", "text")},
         })
     return events, anomalies
 
@@ -1045,7 +1043,7 @@ class Command(BaseCommand):
                 points=e["points"],
                 home_score=e["home_score"] if same else e["away_score"],
                 away_score=e["away_score"] if same else e["home_score"],
-                raw_json=e["raw"],
+                raw_json=None,   # most of the table's size; the plays can be re-fetched
             )
             for e in events
         ]

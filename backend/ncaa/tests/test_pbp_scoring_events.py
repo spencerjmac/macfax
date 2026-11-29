@@ -17,7 +17,7 @@ from ncaa.management.commands.compute_team_metrics import Command as MetricsComm
 from ncaa.management.commands.ingest_gamelogs import Command as IngestCommand
 from ncaa.management.commands.sync_ncaa_pbp import Command as PbpCommand
 from ncaa.management.commands.sync_ncaa_pbp import scoring_events_from_plays
-from ncaa.models import Game, ScoringEvent, Season, Team
+from ncaa.models import Game, ScoringEvent, Season, Team, TeamGameStats
 
 
 def play(seq, h, a, team="", period=1, clock="10:00", scoring=True, value=None):
@@ -91,6 +91,9 @@ class WriteEventsTests(TestCase):
         cls.game = Game.objects.create(season_year=2026, game_date=date(2025, 11, 28), home_team=cls.home,
                                        away_team=cls.away, status="final", home_score=12, away_score=2,
                                        source="ncaa", source_game_id="g1")
+        # box rows: kill shots count over the metrics' games (TeamGameStats vs D1 opponents)
+        TeamGameStats.objects.create(game=cls.game, team=cls.home, opponent=cls.away, home_away="H", pts=12)
+        TeamGameStats.objects.create(game=cls.game, team=cls.away, opponent=cls.home, home_away="A", pts=2)
 
     def _write(self, plays, h_espn, a_espn, team_map):
         mism, anom = [], defaultdict(int)
@@ -110,8 +113,9 @@ class WriteEventsTests(TestCase):
         # 10-0 run by Home: one kill shot for Home, one against Away
         cmd = MetricsCommand()
         season = Season.objects.get(year=2026)
-        self.assertEqual(cmd._compute_kill_shots(self.home, season, False), {"kill_shots_for": 1, "kill_shots_against": 0})
-        self.assertEqual(cmd._compute_kill_shots(self.away, season, False), {"kill_shots_for": 0, "kill_shots_against": 1})
+        self.assertEqual(cmd._compute_kill_shots(self.home, season, False), {"kill_shot_games": 1, "kill_shots_for": 1, "kill_shots_against": 0})
+        self.assertEqual(cmd._compute_kill_shots(self.away, season, False), {"kill_shot_games": 1, "kill_shots_for": 0, "kill_shots_against": 1})
+        self.assertTrue(all(r.raw_json is None for r in rows))   # raw plays not stored
         # rewrite replaces
         n, _ = self._write(plays[:2], "EA", "EH", {"EA": self.away, "EH": self.home})
         self.assertEqual(ScoringEvent.objects.filter(game=self.game).count(), 2)
