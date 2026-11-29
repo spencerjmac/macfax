@@ -943,6 +943,13 @@ class ESPNAPIClient:
         The plays' homeScore/awayScore are ESPN's home and away. For an NCAA-sourced game ESPN's home
         can be our away team (neutral sites), so callers need ESPN's home team id to read them.
         The id is None when the summary header does not name a home competitor."""
+        plays, home, _ = self.get_pbp_summary(game_id)
+        return plays, home
+
+    def get_pbp_summary(self, game_id: str) -> tuple:
+        """(plays, ESPN home team id, starters {ESPN athlete id: ESPN team id}) from one summary request;
+        ([], None, {}) on failure. Starters come from the same summary's box score, so they are in the plays'
+        athlete-id space (ESPN has given some players a second id; our box rows may carry the other one)."""
         self._rate_limit()
         url = f"{self.BASE_URL}/summary"
         try:
@@ -953,8 +960,21 @@ class ESPNAPIClient:
             data = response.json()
         except Exception as e:  # noqa: BLE001
             logger.error("ESPN summary fetch failed for %s: %s", game_id, e)
-            return [], None
-        return data.get("plays", []), self.home_team_id(data)
+            return [], None, {}
+        return data.get("plays", []), self.home_team_id(data), self.summary_starters(data)
+
+    @staticmethod
+    def summary_starters(data: Dict[str, Any]) -> Dict[str, str]:
+        """{ESPN athlete id: ESPN team id} of the starters in a summary's box score ({} when it has none)."""
+        out: Dict[str, str] = {}
+        for team in (data.get("boxscore") or {}).get("players") or []:
+            tid = str((team.get("team") or {}).get("id") or "")
+            for group in team.get("statistics") or []:
+                for entry in group.get("athletes") or []:
+                    aid = str((entry.get("athlete") or {}).get("id") or "")
+                    if entry.get("starter") and aid and tid:
+                        out[aid] = tid
+        return out
 
     @staticmethod
     def home_team_id(data: Dict[str, Any]) -> Optional[str]:

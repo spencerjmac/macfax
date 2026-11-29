@@ -47,6 +47,7 @@ from ncaa.espn_event_matching import report_unresolved, resolve_games, scoreboar
 from ncaa.models import Game, Player, PlayerGameStats, Team, TeamExternalId
 from ncaa.seasons import resolve_season_year
 from ncaa.utils.d1 import d1_q
+from ncaa.utils.player_ids import canonical_espn_ids
 
 # Seasons whose NCAA-sourced games were stored with ESPN's event id as source_game_id (and ESPN raw data).
 ESPN_ID_THROUGH_SEASON = 2008
@@ -319,6 +320,10 @@ def write_player_rows(game_id: int, rows: list, team_by_espn: dict, force: bool 
         period_set = Game.objects.filter(pk=game_id, period_count__isnull=True).update(
             period_count=period, went_to_ot=period > 2)
 
+    # ESPN ids folded into another player (PlayerEspnAlias) write to that player, never a new one
+    canon = canonical_espn_ids(r.get("espn_athlete_id") for r in rows)
+    if canon:
+        rows = [dict(r, espn_athlete_id=canon.get(r.get("espn_athlete_id"), r.get("espn_athlete_id"))) for r in rows]
     # one row per athlete (the last one wins, as with the old row-by-row upsert)
     rows = list({r["espn_athlete_id"]: r for r in rows if r.get("espn_athlete_id")}.values())
     # never attach a line to an athlete who already plays for a different team this season: skip and log it

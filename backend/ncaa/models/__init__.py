@@ -32,6 +32,7 @@ from .games import (
 
 from .players import (
     Player,
+    PlayerEspnAlias,
     PlayerRecruitingProfile,
     PlayerGameStats,
     MissingPlayerGameStats,
@@ -76,6 +77,7 @@ __all__ = [
     "PlayerSeasonStats",
     "PlayerSeasonProjection",
     "PlayerGameStint",
+    "PlayerEspnAlias",
     "BPRModelArtifact",
     "PlaceholderArchetype",
     "PlayerAvailability",

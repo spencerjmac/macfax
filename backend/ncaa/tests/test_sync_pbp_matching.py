@@ -98,7 +98,7 @@ class PbpMatchingTests(TestCase):
 
         out = StringIO()
         with mock.patch(f"{MOD}.ESPNAPIClient", self._client()), \
-             mock.patch(f"{MOD}._fetch_plays", side_effect=lambda eid, sleep: (plays[eid], header_home[eid])), \
+             mock.patch(f"{MOD}._fetch_plays", side_effect=lambda eid, sleep: (plays[eid], header_home[eid], {})), \
              mock.patch(f"{MOD}.reconstruct_stints", side_effect=fake_reconstruct):
             call_command("sync_ncaa_pbp", "--season", "2027", "--sleep", "0", *args, stdout=out)
         return out.getvalue(), calls

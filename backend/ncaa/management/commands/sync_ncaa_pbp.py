@@ -58,6 +58,7 @@ from ncaa.models import (
 )
 from ncaa.espn_event_matching import report_unresolved, resolve_games, scoreboard_day_entries
 from ncaa.utils.ncaa_api import ESPNAPIClient
+from ncaa.utils.player_ids import espn_player_map
 from ncaa.seasons import resolve_season_year
 
 logger = logging.getLogger(__name__)
@@ -163,9 +164,27 @@ def _period_start_secs(period: int) -> int:
 
 
 def _fetch_plays(espn_game_id: str, sleep: float) -> tuple:
-    """(plays, ESPN home team id) for one ESPN game (run in thread pool)."""
+    """(plays, ESPN home team id, summary starters) for one ESPN game (run in thread pool)."""
     client = ESPNAPIClient(rate_limit_delay=sleep)
-    return client.get_plays_with_home(espn_game_id)
+    return client.get_pbp_summary(espn_game_id)
+
+
+def choose_starters(summary_starters: dict, box_starters: dict, home_espn: str, away_espn: str) -> tuple:
+    """
+    (starters {ESPN athlete id: ESPN team id}, "summary" | "box").
+
+    Starters and substitutions must be in one athlete-id space: the plays name ESPN's current ids, and our box
+    rows can carry an older id ESPN has since replaced (2025-26 High Point's Terry Anderson: box rows under
+    5241590, plays under 5108084), so a starter from the box rows never subbed out and a sixth player came on.
+    The summary that holds the plays also lists the starters: use them when they give five per side, else the
+    box rows' starters (older summaries without starters).
+    """
+    per_team: dict[str, int] = defaultdict(int)
+    for tid in summary_starters.values():
+        per_team[tid] += 1
+    if per_team.get(home_espn) == 5 and per_team.get(away_espn) == 5:
+        return {a: t for a, t in summary_starters.items() if t in (home_espn, away_espn)}, "summary"
+    return box_starters, "box"
 
 
 def drop_athlete_team_conflicts(game, stints: list) -> tuple[list, list[dict]]:
@@ -595,11 +614,8 @@ class Command(BaseCommand):
 
         team_pk_to_espn: dict[int, str] = {v.pk: k for k, v in espn_team_map.items()}
 
-        # espn_athlete_id → Player
-        player_map: dict[str, Player] = {
-            p.espn_athlete_id: p
-            for p in Player.objects.all()
-        }
+        # espn_athlete_id (canonical or PlayerEspnAlias) → Player
+        player_map: dict[str, Player] = espn_player_map()
 
         # ── Resolve ESPN event IDs ────────────────────────────────────────────
         games_qs = (
@@ -692,6 +708,7 @@ class Command(BaseCommand):
         games_skipped = 0
         team_mismatches = 0
         stint_conflicts: list[dict] = []
+        starter_sources: dict[str, int] = {"summary": 0, "box": 0}
 
         def _fetch(game_pk, espn_id):
             return game_pk, _fetch_plays(espn_id, sleep)
@@ -709,24 +726,21 @@ class Command(BaseCommand):
             # ── Fetch plays for this batch in parallel ────────────────────────
             fetched: dict[int, list] = {}
             fetched_home: dict[int, Optional[str]] = {}
+            fetched_starters: dict[int, dict] = {}
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 futures = {
                     pool.submit(_fetch, g.pk, eid): g.pk for g, eid in batch
                 }
                 for fut in as_completed(futures):
-                    gid, (plays, espn_home) = fut.result()
+                    gid, (plays, espn_home, summary_starters) = fut.result()
                     fetched[gid] = plays
                     fetched_home[gid] = espn_home
+                    fetched_starters[gid] = summary_starters
 
             # ── Reconstruct + write stints for this batch ─────────────────────
             for game_obj, _ in batch:
                 plays = fetched.get(game_obj.pk, [])
                 if not plays:
-                    games_skipped += 1
-                    continue
-
-                starters = starters_by_game.get(game_obj.pk, {})
-                if len(starters) < 5:
                     games_skipped += 1
                     continue
 
@@ -751,6 +765,12 @@ class Command(BaseCommand):
                     games_skipped += 1
                     continue
                 home_espn, away_espn = espn_sides(home_espn, away_espn, fetched_home.get(game_obj.pk), plays)
+                starters, starter_source = choose_starters(
+                    fetched_starters.get(game_obj.pk, {}), starters_by_game.get(game_obj.pk, {}), home_espn, away_espn)
+                if len(starters) < 5:
+                    games_skipped += 1
+                    continue
+                starter_sources[starter_source] += 1
 
                 local_team_map: dict[str, Optional[Team]] = {
                     home_espn: espn_team_map.get(home_espn),
@@ -851,6 +871,7 @@ class Command(BaseCommand):
                 f"Done.  games_processed={games_processed}  "
                 f"games_skipped={games_skipped}  team_mismatches={team_mismatches}  "
                 f"athlete_team_conflicts={len(stint_conflicts)}  "
+                f"starters_summary={starter_sources['summary']}  starters_box={starter_sources['box']}  "
                 f"stints={'created' if not dry_run else 'would-create'}={stints_created}"
                 + (" [DRY RUN]" if dry_run else "")
             )
