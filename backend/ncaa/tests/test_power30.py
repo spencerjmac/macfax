@@ -7,8 +7,8 @@ Invariants pinned here:
 - Pool = top P by AdjEM union top P by WAB; every team is z-scored with the pool's mean and population SD.
 - Résumé = 0.35 SOR + 0.30 WAB + 0.35 GV; power = mean of the two AdjEM z's; composite = w R + (1 - w) P.
 - Pillar r = Pearson(résumé, power) over the pool; VIF = 1 / (1 - r^2).
-- Head-to-head: A below B, A won the series (splits ignored), gap <= tau x pool composite SD; smallest gap
-  first; A goes directly ahead of B; a touched team never moves or anchors again.
+- Head-to-head: both teams in the pool, A below B, A won the series (splits ignored), gap <= tau x pool
+  composite SD; smallest gap first; A goes directly ahead of B; a touched team never moves or anchors again.
 - compute_power30: one row per team with games, ranks 1..N unique, nothing written to the DB.
 """
 import csv
@@ -60,6 +60,11 @@ class SeriesAndH2HTests(SimpleTestCase):
         self.assertEqual(head_to_head([1, 2, 3], comp, {(1, 3): 1}, 0.5), ([1, 2, 3], {}))   # winner already ahead
         self.assertEqual(head_to_head([1, 2, 3], comp, {(3, 1): 2, (1, 3): 1}, 0.5)[0], [3, 1, 2])
 
+    def test_eligible_pairs_only(self):
+        comp = {1: 3.0, 2: 2.9, 3: 2.8}
+        self.assertEqual(head_to_head([1, 2, 3], comp, {(3, 2): 1}, 0.5, eligible={1, 2}), ([1, 2, 3], {}))
+        self.assertEqual(head_to_head([1, 2, 3], comp, {(3, 2): 1}, 0.5, eligible={2, 3}), ([1, 3, 2], {3: 2}))
+
 
 class BuildPower30Tests(SimpleTestCase):
     def test_composite_math(self):
@@ -103,6 +108,20 @@ class BuildPower30Tests(SimpleTestCase):
         big, _ = build_power30(teams, {(a, b): 1}, pool_size=10, tau=100.0)
         self.assertEqual([r["team_id"] for r in big][4:6], [a, b])
         self.assertTrue(next(r for r in big if r["team_id"] == a)["h2h_moved"])
+
+    def test_h2h_only_inside_the_pool(self):
+        teams = league(12)
+        rows, st = build_power30(teams, {}, pool_size=4, tau=100.0)
+        order = [r["team_id"] for r in rows]
+        pool = {r["team_id"] for r in rows if r["in_pool"]}
+        out = [t for t in order if t not in pool]
+        a, b = out[-1], out[0]                 # outside the pool: never moves
+        inside = [t for t in order if t in pool]
+        c, d = inside[-1], inside[0]           # both in the pool: moves (tau is huge)
+        rows2, st2 = build_power30(teams, {(a, b): 1, (c, d): 1, (a, d): 1}, pool_size=4, tau=100.0)
+        self.assertEqual(st2["h2h_moves"], 1)
+        moved = {r["team_id"]: r["h2h_over"] for r in rows2 if r["h2h_moved"]}
+        self.assertEqual(moved, {c: d})
 
     def test_direction_and_finite_asserts(self):
         bad = league()

@@ -30,6 +30,27 @@ FLOATS = {"composite", "resume_score", "power_score", "pillar_r", "vif", "pool_c
           *INPUTS, *(f"z_{k}" for k in INPUTS)}
 
 
+def power30_inputs(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_rank: int = None, gv_rank: int = 5,
+                   margin_cap: float = 15.0) -> dict:
+    """Everything build_power30 needs for a date: résumé inputs per team, season-series wins, and the as-of
+    ratings with and without the BPR prior ({team_id: {"aor", "adr", "pace"}})."""
+    res = resume_as_of(season_year, as_of, sor_rank=sor_rank, bubble_rank=bubble_rank, gv_rank=gv_rank,
+                       margin_cap=margin_cap)
+    no_prior, _ = solve_as_of(season_year, as_of, no_bpr_prior=True)
+    teams = {}
+    for r in res["rows"]:
+        t = r["team_id"]
+        np_r = no_prior.get(t)
+        teams[t] = {"games": r["games"], "sor_logit": r["sor_logit"], "wab": r["wab"],
+                    "game_value": r["game_value"], "adj_em_prior": r["adj_em"],
+                    "adj_em_no_prior": (np_r["aor"] - np_r["adr"]) if np_r else None}
+    keep = ("aor", "adr", "pace")
+    return {"teams": teams, "wins": series_wins(res["games"]), "use_bpr_prior": res["use_bpr_prior"],
+            "params": res["params"],
+            "ratings_prior": {t: {k: r[k] for k in keep} for t, r in res["ratings"].items()},
+            "ratings_no_prior": {t: {k: r[k] for k in keep} for t, r in no_prior.items()}}
+
+
 class Command(BaseCommand):
     help = "Power 30 composite (résumé + power) with head-to-head moves, as of a date, to a CSV"
 
@@ -58,19 +79,11 @@ class Command(BaseCommand):
         year, as_of = opt["season"], opt["as_of"]
         if opt["pool_size"] < 2:
             raise CommandError("--pool-size must be at least 2")
-        res = resume_as_of(year, as_of, sor_rank=opt["sor_rank"], bubble_rank=opt["bubble_rank"],
-                           gv_rank=opt["gv_rank"], margin_cap=opt["margin_cap"])
-        no_prior, _ = solve_as_of(year, as_of, no_bpr_prior=True)
-
-        teams = {}
-        for r in res["rows"]:
-            t = r["team_id"]
-            np_r = no_prior.get(t)
-            teams[t] = {"games": r["games"], "sor_logit": r["sor_logit"], "wab": r["wab"],
-                        "game_value": r["game_value"], "adj_em_prior": r["adj_em"],
-                        "adj_em_no_prior": (np_r["aor"] - np_r["adr"]) if np_r else None}
+        res = power30_inputs(year, as_of, sor_rank=opt["sor_rank"], bubble_rank=opt["bubble_rank"],
+                             gv_rank=opt["gv_rank"], margin_cap=opt["margin_cap"])
+        teams = res["teams"]
         try:
-            rows, stats = build_power30(teams, series_wins(res["games"]), pool_size=opt["pool_size"],
+            rows, stats = build_power30(teams, res["wins"], pool_size=opt["pool_size"],
                                         w_resume=opt["resume_weight"], w_sor=opt["sor_weight"],
                                         w_wab=opt["wab_weight"], w_gv=opt["gv_weight"], tau=opt["tau"])
         except ValueError as e:

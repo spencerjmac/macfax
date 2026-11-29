@@ -10,8 +10,9 @@ Per team (0-game teams excluded; every input must be finite):
 - Résumé R = w_sor z(SOR) + w_wab z(WAB) + w_gv z(GV). Power P = mean(z AdjEM prior, z AdjEM no prior).
   Composite = w_resume R + (1 - w_resume) P.
 - Pillar correlation r = Pearson(R, P) over the pool; VIF = 1 / (1 - r^2).
-- Head-to-head: pairs (A, B) where A ranks below B on the composite, A won their season series (more wins
-  than B; splits ignored) and the gap composite(B) - composite(A) <= tau x the pool's composite SD.
+- Head-to-head: pairs (A, B), both in the pool, where A ranks below B on the composite, A won their season
+  series (more wins than B; splits ignored) and the gap composite(B) - composite(A) <= tau x the pool's
+  composite SD.
   Smallest gap first; when neither team has been touched, A moves directly ahead of B and both are touched.
 """
 
@@ -38,12 +39,17 @@ def _order(values: dict) -> list:
     return sorted(values, key=lambda t: (-values[t], t))
 
 
-def head_to_head(order: list, composite: dict, wins: dict, threshold: float) -> tuple:
-    """Apply head-to-head moves to `order` (best first). Returns (new order, {moved A: B it moved ahead of})."""
+def head_to_head(order: list, composite: dict, wins: dict, threshold: float, eligible=None) -> tuple:
+    """Apply head-to-head moves to `order` (best first). Returns (new order, {moved A: B it moved ahead of}).
+
+    eligible: when given, only pairs with both teams in it count (build_power30 passes the pool).
+    """
     pos = {t: i for i, t in enumerate(order)}
     pairs = []
     for (a, b), w_ab in wins.items():
         if a not in pos or b not in pos or pos[a] < pos[b]:
+            continue
+        if eligible is not None and (a not in eligible or b not in eligible):
             continue
         if w_ab <= wins.get((b, a), 0):
             continue
@@ -114,7 +120,7 @@ def build_power30(teams: dict, wins: dict, *, pool_size: int = 100, w_resume: fl
     threshold = tau * comp_sd
 
     comp_order = _order(composite)
-    final, moved = head_to_head(comp_order, composite, wins, threshold)
+    final, moved = head_to_head(comp_order, composite, wins, threshold, eligible=pool)
     comp_rank = {t: i for i, t in enumerate(comp_order, start=1)}
     res_rank = {t: i for i, t in enumerate(_order(resume), start=1)}
     pow_rank = {t: i for i, t in enumerate(_order(power), start=1)}
