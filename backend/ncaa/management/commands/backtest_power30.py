@@ -37,6 +37,7 @@ from django.db import connection
 from ncaa.analytics.power30 import build_power30
 from ncaa.analytics.power30_backtest import (aggregate_reveals, aggregate_selection, head_to_head_counts,
                                              reveal_metrics, selection_sunday_metrics)
+from ncaa.analytics.power30_loso import choose, fold_objective, loso, objective
 from ncaa.analytics.resume import default_bubble_rank
 from ncaa.management.commands.compute_power30 import power30_inputs
 from ncaa.models import Season, Team
@@ -169,6 +170,15 @@ class Command(BaseCommand):
         parser.add_argument("--sweep-w", default="", help="Comma list of résumé weights w to sweep")
         parser.add_argument("--sweep-tau", default="", help="Comma list of tau values to sweep")
         parser.add_argument("--sweep-pool", default="", help="Comma list of pool sizes P to sweep")
+        # leave-one-season-out selection over the composite grid (report only)
+        parser.add_argument("--loso", action="store_true",
+                            help="Leave-one-season-out choice among the composite grid (writes loso.md)")
+        parser.add_argument("--loso-folds", default="2019,2021,2022,2023,2024,2025,2026",
+                            help="Fold seasons: each = its Selection Sunday + its February reveal")
+        parser.add_argument("--loso-train-reveals", default="2020",
+                            help="Reveal-only seasons always in training (default 2020)")
+        parser.add_argument("--loso-tie-ref", type=float, default=0.60,
+                            help="Objective ties go to the w nearest this, then the lower w")
 
     # ------------------------------------------------------------------ inputs
     def _inputs(self, season: Season, as_of: date, fp: str, opt: dict) -> dict:
@@ -291,6 +301,8 @@ class Command(BaseCommand):
                  "runtime_s": round(time.time() - t_start, 1)}
         names = dict(Team.objects.values_list("id", "name"))
         self._write(out_dir, stamp, configs, grid, sel, rev, ss_years, rv_years, date_stats, names)
+        if opt["loso"]:
+            self._write_loso(out_dir, stamp, grid, sel, rev, ss_years, rv_years, opt)
         self.stdout.write(f"commit {stamp['commit']}  data {data_fp}  cache {stamp['cache']}  -> {out_dir}")
 
     # ------------------------------------------------------------------ output
@@ -404,3 +416,91 @@ class Command(BaseCommand):
                          f"{_fmt(a and a['all68_spearman'])} | {a and a['hits']}/{a and a['k']} | "
                          f"{r and r['overlap']}/{r and r['n']} | {_fmt(r and r['line_mae'])} |")
         (out_dir / "report.md").write_text("\n".join(L) + "\n")
+
+    # ------------------------------------------------------------------ leave-one-season-out
+    def _write_loso(self, out_dir, stamp, grid, sel, rev, ss_years, rv_years, opt):
+        folds = _floats(opt["loso_folds"], int)
+        extra = [y for y in _floats(opt["loso_train_reveals"], int) if y not in folds]
+        missing = [y for y in folds if y not in ss_years or y not in rv_years] + [y for y in extra if y not in rv_years]
+        if missing:
+            raise CommandError(f"--loso: seasons without a Selection Sunday and reveal in this run: {missing}")
+        cands = [(name, w) for name, w, _tau, _pool in grid]
+        mae_ss = {c: {y: sel[c][y]["line_mae"] for y in sel[c]} for c in sel}
+        mae_rv = {c: {y: rev[c][y]["line_mae"] for y in rev[c]} for c in rev}
+        rows = loso(mae_ss, mae_rv, cands, folds, extra, opt["loso_tie_ref"])
+        all_rv = folds + extra
+
+        def full(c):
+            return objective([mae_ss[c][y] for y in folds], [mae_rv[c][y] for y in all_rv])
+
+        curve = []
+        for name, w in cands:
+            a = aggregate_selection({y: sel[name][y] for y in folds})
+            curve.append({"config": name, "w": w, "objective": full(name), "ss_line_mae": a["line_mae"],
+                          "reveal_line_mae": sum(mae_rv[name][y] for y in all_rv) / len(all_rv),
+                          "top40_spearman": a["top40_spearman"], "hits": a["hits"], "k": a["k"]})
+        curve.sort(key=lambda c: c["w"])
+        scores = {c["config"]: c["objective"] for c in curve}
+        best_name, best_w = choose(cands, scores, opt["loso_tie_ref"])
+        held = sum(r["held_objective"] for r in rows) / len(rows)
+        held_ss = sum(r["held_ss_mae"] for r in rows) / len(rows)
+
+        base = {}
+        for b in ("AdjEM (prior)", "WAB", "Résumé pillar"):
+            base[b] = sum(fold_objective(mae_ss[b], mae_rv[b], y) for y in folds) / len(folds)
+        net_ss = (sum(mae_ss[NET][y] for y in folds) / len(folds)) if all(y in mae_ss.get(NET, {}) for y in folds) \
+            else None
+
+        with open(out_dir / "loso_curve.csv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(curve[0]), lineterminator="\n")
+            w.writeheader()
+            w.writerows(curve)
+        with open(out_dir / "loso_folds.csv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]), lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+
+        L = ["# Power 30 leave-one-season-out", ""] + [f"- {k}: `{v}`" for k, v in stamp.items()]
+        L += [f"- folds: `{folds}`; reveal-only seasons always in training: `{extra}`; "
+              f"tie rule: nearest w to {opt['loso_tie_ref']:g}, then lower w", "",
+              "Objective = 0.5 × mean Selection Sunday top-40 line MAE + 0.5 × mean reveal line MAE "
+              "(a fold: the mean of its two). Lower is better.", "",
+              "## Full-sample curve (fold seasons)", "",
+              "| config | w | objective | SS line MAE | reveal line MAE | top-40 ρ | hits |",
+              "|---|---|---|---|---|---|---|"]
+        for c in curve:
+            mark = " **(best)**" if c["config"] == best_name else ""
+            L.append(f"| {c['config']}{mark} | {c['w']:g} | {c['objective']:.4f} | {c['ss_line_mae']:.4f} | "
+                     f"{c['reveal_line_mae']:.4f} | {c['top40_spearman']:.4f} | {c['hits']}/{c['k']} |")
+        L += ["", "## Leave one season out", "",
+              "| held-out season | chosen w | training objective | held-out SS MAE | held-out reveal MAE | held-out objective |",
+              "|---|---|---|---|---|---|"]
+        for r in rows:
+            L.append(f"| {r['season']} | {r['w']:g} | {r['train_objective']:.4f} | {r['held_ss_mae']:.4f} | "
+                     f"{r['held_rv_mae']:.4f} | {r['held_objective']:.4f} |")
+        L += ["", "## Pooled held-out objective vs fixed baselines (same fold seasons)", "",
+              "| config | objective | SS line MAE |", "|---|---|---|",
+              f"| LOSO-chosen blend | {held:.4f} | {held_ss:.4f} |"]
+        for b, v in base.items():
+            L.append(f"| {b} | {v:.4f} | {sum(mae_ss[b][y] for y in folds) / len(folds):.4f} |")
+        if net_ss is not None:
+            L.append(f"| NET (Selection Sunday only) | — | {net_ss:.4f} |")
+        gap = base["Résumé pillar"] - held
+        L += ["", f"LOSO blend vs résumé pillar alone: {gap:+.4f} objective MAE "
+              f"({'beats' if gap >= 0.05 else 'does not beat'} it by ≥ 0.05).", ""]
+
+        rpi_ss = [y for y in ss_years if y <= 2018]
+        rpi_rv = [y for y in rv_years if y <= 2018]
+        if rpi_ss:
+            L += [f"## RPI era at the full-sample best w ({best_w:g}), for transparency", "",
+                  "| config | SS seasons | top-40 ρ | SS line MAE | hits | reveal line MAE | objective |",
+                  "|---|---|---|---|---|---|---|"]
+            for c in (best_name, "AdjEM (prior)", "WAB", "Résumé pillar"):
+                a = aggregate_selection({y: sel[c][y] for y in rpi_ss})
+                rv_m = (sum(mae_rv[c][y] for y in rpi_rv) / len(rpi_rv)) if rpi_rv else None
+                obj = objective([mae_ss[c][y] for y in rpi_ss], [mae_rv[c][y] for y in rpi_rv])
+                L.append(f"| {c} | {len(rpi_ss)} | {a['top40_spearman']:.4f} | {a['line_mae']:.4f} | "
+                         f"{a['hits']}/{a['k']} | {_fmt(rv_m, 4)} | {obj:.4f} |")
+        (out_dir / "loso.md").write_text("\n".join(L) + "\n")
+        self.stdout.write(f"LOSO: best full-sample {best_name} (objective {scores[best_name]:.4f}); "
+                          f"held-out {held:.4f} vs résumé {base['Résumé pillar']:.4f}")
