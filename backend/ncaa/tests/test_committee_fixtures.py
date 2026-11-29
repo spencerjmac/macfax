@@ -107,3 +107,53 @@ class Top16RevealFixtureTests(SimpleTestCase):
         for r in self.rows:
             if r["team_id"] in slug_by_id:
                 self.assertEqual(slug_by_id[r["team_id"]], r["team_slug"])
+
+
+NET_SEASONS = [2019, 2021, 2022, 2023, 2024, 2025, 2026]
+# D-I teams per season (TeamSeasonMembership, local DB 2026-11-28); the fixture has one row for each.
+NET_D1_TEAMS = {2019: 353, 2021: 355, 2022: 358, 2023: 363, 2024: 362, 2025: 364, 2026: 365}
+IVY_2021 = {"brown", "columbia", "cornell", "dartmouth", "harvard", "penn", "princeton", "yale"}
+
+
+class NetFixtureTests(SimpleTestCase):
+    """Selection Sunday NET (baseline only, never a production input)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.rows = _rows("net_selection_sunday.csv")
+        cls.seasons = _by_season(cls.rows)
+
+    def test_one_row_per_d1_team_per_season(self):
+        self.assertEqual(sorted(self.seasons), NET_SEASONS)
+        for y, rows in self.seasons.items():
+            self.assertEqual(len(rows), NET_D1_TEAMS[y], y)
+            self.assertEqual(len({r["team_id"] for r in rows}), len(rows), y)
+            self.assertEqual(len({r["team_slug"] for r in rows}), len(rows), y)
+
+    def test_ranks_are_1_to_n(self):
+        for y, rows in self.seasons.items():
+            ranks = sorted(int(r["net_rank"]) for r in rows if r["net_rank"])
+            self.assertEqual(ranks, list(range(1, len(ranks) + 1)), y)
+
+    def test_only_the_2021_ivies_are_unranked(self):
+        unranked = {(int(r["season"]), r["team_slug"]) for r in self.rows if not r["net_rank"]}
+        self.assertEqual(unranked, {(2021, s) for s in IVY_2021})
+
+    def test_sources_and_ids(self):
+        slug_of = {}
+        for r in self.rows:
+            self.assertTrue(r["source_url"].startswith("https://web.archive.org/web/"), r)
+            self.assertIn("ncaa.com/rankings/basketball-men/d1/ncaa-mens-basketball-net-rankings", r["source_url"])
+            self.assertTrue(r["team_id"].isdigit(), r)
+            self.assertEqual(slug_of.setdefault(r["team_id"], r["team_slug"]), r["team_slug"], r)
+        self.assertEqual(len({(r["season"], r["source_url"]) for r in self.rows}), len(NET_SEASONS))
+
+    def test_seeded_teams_are_ranked(self):
+        net = {(int(r["season"]), r["team_slug"]): r for r in self.rows}
+        for r in _rows("seed_lists.csv"):
+            y = int(r["season"])
+            if y in NET_D1_TEAMS:
+                n = net.get((y, r["team_slug"]))
+                self.assertTrue(n and n["net_rank"], (y, r["team_slug"]))
+                self.assertEqual(n["team_id"], r["team_id"], (y, r["team_slug"]))

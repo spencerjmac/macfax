@@ -6,6 +6,7 @@ Invariants pinned here:
   ceil(model position/4) -> MAE, exact, within 1.
 - Selection: auto bids fixed; the model's top k non-auto-bid teams -> hits and misses both ways.
 - Reveals: top-16 overlap; line = ceil(model overall rank / 4) vs the committee line.
+- NET (baseline) ranks Selection Sundays the NET fixture covers, never reveals.
 - backtest_power30: per-date inputs cached under a key of data fingerprint + C (and benchmark ranks, code);
   a second run solves nothing; a different C or changed data re-solves; report stamped; no DB writes.
 """
@@ -85,6 +86,12 @@ class BacktestCommandTests(TestCase):
         tmp = tempfile.mkdtemp()
         self.cache, self.out = os.path.join(tmp, "cache"), os.path.join(tmp, "out")
         self.seed_file, self.reveal_file = os.path.join(tmp, "seeds.csv"), os.path.join(tmp, "reveals.csv")
+        self.net_file = os.path.join(tmp, "net.csv")
+        with open(self.net_file, "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["season", "team_id", "team_slug", "net_rank", "source_url"])
+            for r, t in enumerate(reversed(self.t), start=1):     # NET exactly reverses the seed list
+                w.writerow([2010, t.id, t.slug, r, "x"])
         with open(self.seed_file, "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["season", "overall_seed", "team_id", "auto_bid"])
@@ -99,7 +106,7 @@ class BacktestCommandTests(TestCase):
     def run_cmd(self, **kw):
         out = StringIO()
         call_command("backtest_power30", out_dir=self.out, cache_dir=self.cache, seed_file=self.seed_file,
-                     reveal_file=self.reveal_file, pool_size=6, sor_rank=2, bubble_rank=3, gv_rank=1, stdout=out,
+                     reveal_file=self.reveal_file, net_file=self.net_file, pool_size=6, sor_rank=2, bubble_rank=3, gv_rank=1, stdout=out,
                      **kw)
         return out.getvalue()
 
@@ -117,9 +124,13 @@ class BacktestCommandTests(TestCase):
         self.assertIn("- data_fingerprint: `", report)
         rows = list(csv.DictReader(open(os.path.join(self.out, "selection_by_season.csv"))))
         self.assertEqual({r["config"] for r in rows},
-                         {"AdjEM (prior)", "Résumé pillar", "WAB", "Default composite"})
+                         {"AdjEM (prior)", "Résumé pillar", "WAB", "NET", "Default composite"})
+        net = next(r for r in rows if r["config"] == "NET")
+        self.assertAlmostEqual(float(net["top40_spearman"]), -1.0)            # the reversed fixture order
+        self.assertEqual(net["hits"], "4")                                   # only 4 non-auto-bid teams exist
         rv = list(csv.DictReader(open(os.path.join(self.out, "reveals_by_season.csv"))))
-        self.assertEqual(len(rv), 4)
+        self.assertEqual(len(rv), 4)                                         # no NET on reveal dates
+        self.assertNotIn("NET", {r["config"] for r in rv})
 
     def test_fingerprint_follows_data(self):
         before = season_fingerprint(self.season)

@@ -8,8 +8,9 @@ cached as JSON under --cache-dir, keyed by a fingerprint of the DB rows the solv
 parameters (margin cap C, benchmark ranks) and a hash of the code that builds them. The composite (w, tau,
 pool size, résumé weights) is rebuilt in memory, so --sweep-* grids cost no solves.
 
-Configs: AdjEM alone (with prior), résumé pillar alone, WAB alone, the default composite, plus any sweep
-grid. Metrics: ncaa.analytics.power30_backtest.
+Configs: AdjEM alone (with prior), résumé pillar alone, WAB alone, NET alone (Selection Sundays 2019-26
+only, from ncaa/data/committee/net_selection_sunday.csv: a baseline, never a production input), the
+default composite, plus any sweep grid. Metrics: ncaa.analytics.power30_backtest.
 
 Usage:
     python manage.py backtest_power30 --out-dir ~/macfax-runs/power30-backtest
@@ -44,7 +45,8 @@ CODE_FILES = ["ncaa/management/commands/compute_adjusted_ratings.py", "ncaa/mana
               "ncaa/management/commands/compute_power30.py", "ncaa/analytics/resume.py",
               "api/matchup_engine.py", "ncaa/utils/d1.py", "ncaa/models/games.py"]
 
-BASELINES = ["AdjEM (prior)", "Résumé pillar", "WAB"]
+NET = "NET"
+BASELINES = ["AdjEM (prior)", "Résumé pillar", "WAB", NET]
 DEFAULT = "Default composite"
 CONFIGS = BASELINES + [DEFAULT]
 
@@ -145,6 +147,8 @@ class Command(BaseCommand):
         parser.add_argument("--seasons", default="", help="Comma list of seasons (default: all in the fixtures)")
         parser.add_argument("--seed-file", default=str(COMMITTEE_DIR / "seed_lists.csv"))
         parser.add_argument("--reveal-file", default=str(COMMITTEE_DIR / "top16_reveals.csv"))
+        parser.add_argument("--net-file", default=str(COMMITTEE_DIR / "net_selection_sunday.csv"),
+                            help="Selection Sunday NET (baseline config; seasons it covers only)")
         # cached-input parameters (part of the cache key)
         parser.add_argument("--margin-cap", type=float, default=15.0, help="Game value margin cap C (default 15)")
         parser.add_argument("--sor-rank", type=int, default=25)
@@ -219,6 +223,11 @@ class Command(BaseCommand):
         reveals = defaultdict(list)
         for r in reveal_rows:
             reveals[int(r["season"])].append(r)
+        net = defaultdict(dict)
+        if opt["net_file"] and os.path.exists(opt["net_file"]):
+            for r in csv.DictReader(open(opt["net_file"])):
+                if r["net_rank"]:
+                    net[int(r["season"])][int(r["team_id"])] = int(r["net_rank"])
 
         grid = [(DEFAULT, opt["resume_weight"], opt["tau"], opt["pool_size"])]
         sw = _floats(opt["sweep_w"]) or [opt["resume_weight"]]
@@ -247,8 +256,11 @@ class Command(BaseCommand):
                 raise CommandError(f"{y}: no selection_sunday_date")
             inp = self._inputs(s, s.selection_sunday_date, fps[y], opt)
             orders, stats = self._orders(inp, grid, opt)
+            if net.get(y):
+                orders[NET] = sorted(net[y], key=lambda t: (net[y][t], t))
             for c in configs:
-                sel[c][y] = selection_sunday_metrics(orders[c], fields[y])
+                if c in orders:
+                    sel[c][y] = selection_sunday_metrics(orders[c], fields[y])
             date_stats.append((y, "selection", s.selection_sunday_date, stats[DEFAULT]))
         for y in rv_years:
             d = date.fromisoformat(reveals[y][0]["reveal_date"])
@@ -256,7 +268,8 @@ class Command(BaseCommand):
             inp = self._inputs(seasons[y], d, fps[y], opt)
             orders, stats = self._orders(inp, grid, opt)
             for c in configs:
-                rev[c][y] = reveal_metrics(orders[c], reveals[y])
+                if c in orders:   # NET: Selection Sunday only, no February NET fixture
+                    rev[c][y] = reveal_metrics(orders[c], reveals[y])
             date_stats.append((y, "reveal", d, stats[DEFAULT]))
 
         stamp = {"commit": commit_sha(), "data_fingerprint": data_fp, "code_hash": self.code[:16],
@@ -278,7 +291,7 @@ class Command(BaseCommand):
             w.writerow(["config", "season", "top40_spearman", "line_mae", "line_exact", "line_within1",
                         "all68_spearman", "hits", "k", "model_only", "committee_only"])
             for c in configs:
-                for y in ss_years:
+                for y in sorted(sel[c]):
                     m = sel[c][y]
                     w.writerow([c, y, round(m["top40_spearman"], 6), round(m["line_mae"], 6),
                                 round(m["line_exact"], 6), round(m["line_within1"], 6),
@@ -289,7 +302,7 @@ class Command(BaseCommand):
             w = csv.writer(fh, lineterminator="\n")
             w.writerow(["config", "season", "overlap", "n", "line_mae"])
             for c in configs:
-                for y in rv_years:
+                for y in sorted(rev[c]):
                     m = rev[c][y]
                     w.writerow([c, y, m["overlap"], m["n"], round(m["line_mae"], 6)])
         with open(out_dir / "summary.csv", "w", newline="") as fh:
@@ -300,8 +313,12 @@ class Command(BaseCommand):
             params = {g[0]: g[1:] for g in grid}
             for c in configs:
                 for gname in [g for g in GROUP_NAMES if g in sg or g in rg]:
-                    a = aggregate_selection({y: sel[c][y] for y in sg.get(gname, [])}) if gname in sg else {}
-                    r = aggregate_reveals({y: rev[c][y] for y in rg.get(gname, [])}) if gname in rg else {}
+                    ys_s = [y for y in sg.get(gname, []) if y in sel[c]]
+                    ys_r = [y for y in rg.get(gname, []) if y in rev[c]]
+                    if not ys_s and not ys_r:
+                        continue
+                    a = aggregate_selection({y: sel[c][y] for y in ys_s}) if ys_s else {}
+                    r = aggregate_reveals({y: rev[c][y] for y in ys_r}) if ys_r else {}
                     p = params.get(c, ("", "", ""))
                     w.writerow([c, *p, gname, a.get("seasons", 0), *(_fmt(a.get(k), 6) for k in (
                         "top40_spearman", "line_mae", "line_exact", "line_within1", "all68_spearman")),
@@ -310,12 +327,17 @@ class Command(BaseCommand):
 
         L = ["# Power 30 backtest", ""]
         L += [f"- {k}: `{v}`" for k, v in stamp.items()]
-        L += ["", "Spearman and line metrics are means of per-season values; hits are summed.", ""]
+        L += ["", "Spearman and line metrics are means of per-season values; hits are summed.",
+              f"{NET} is a baseline from the Selection Sunday NET fixture: Selection Sundays it covers only "
+              "(2019-26), no reveals. Its 'all' rows and head-to-head counts cover those seasons.", ""]
         L += ["## Selection Sundays", "",
               "| config | group | seasons | top-40 ρ | line MAE | exact % | within-1 % | all-68 ρ | hits |",
               "|---|---|---|---|---|---|---|---|---|"]
         for c in CONFIGS:
             for gname, ys in sg.items():
+                ys = [y for y in ys if y in sel[c]]
+                if not ys:
+                    continue
                 a = aggregate_selection({y: sel[c][y] for y in ys})
                 L.append(f"| {c} | {gname} | {a['seasons']} | {a['top40_spearman']:.3f} | {a['line_mae']:.3f} | "
                          f"{100 * a['line_exact']:.1f} | {100 * a['line_within1']:.1f} | {a['all68_spearman']:.3f} | "
@@ -325,12 +347,12 @@ class Command(BaseCommand):
         for y in ss_years:
             L.append(f"| {y} | " + " | ".join(
                 f"{sel[c][y]['top40_spearman']:.3f} / {sel[c][y]['line_mae']:.3f} / {sel[c][y]['hits']}/{sel[c][y]['k']}"
-                for c in CONFIGS) + " |")
+                if y in sel[c] else "—" for c in CONFIGS) + " |")
         L += ["", f"### {DEFAULT} vs each baseline (seasons where the default is better)", "",
               "| baseline | top-40 ρ wins | ties | line MAE wins | ties | seasons |", "|---|---|---|---|---|---|"]
         for b in BASELINES:
             for gname in ("all", "all ex 2021"):
-                ys = sg.get(gname)
+                ys = [y for y in sg.get(gname, []) if y in sel[b]]
                 if not ys:
                     continue
                 h = head_to_head_counts({y: sel[DEFAULT][y] for y in ys}, {y: sel[b][y] for y in ys})
@@ -346,13 +368,16 @@ class Command(BaseCommand):
               "|---|---|---|---|---|"]
         for c in CONFIGS:
             for gname, ys in rg.items():
+                ys = [y for y in ys if y in rev[c]]
+                if not ys:
+                    continue
                 a = aggregate_reveals({y: rev[c][y] for y in ys})
                 L.append(f"| {c} | {gname} | {a['seasons']} | {a['overlap']}/{a['n']} | {a['line_mae']:.3f} |")
         L += ["", "### Per season (overlap / line MAE)", "",
               "| season | " + " | ".join(CONFIGS) + " |", "|---" * (len(CONFIGS) + 1) + "|"]
         for y in rv_years:
             L.append(f"| {y} | " + " | ".join(f"{rev[c][y]['overlap']}/{rev[c][y]['n']} / {rev[c][y]['line_mae']:.3f}"
-                                              for c in CONFIGS) + " |")
+                                              if y in rev[c] else "—" for c in CONFIGS) + " |")
         L += ["", f"## {DEFAULT} per date", "", "| date | kind | N | pool | pillar r | VIF | H2H moves |",
               "|---|---|---|---|---|---|---|"]
         for y, kind, d, st in sorted(date_stats, key=lambda x: x[2]):
