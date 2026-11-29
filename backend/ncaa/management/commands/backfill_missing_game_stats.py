@@ -134,7 +134,6 @@ class Command(BaseCommand):
             try:
                 n = ingest_cmd._extract_team_stats(g, boxscore)
                 if n:
-                    ingest_cmd._extract_scoring_events(g, boxscore)
                     updated += 1
                     self.stdout.write(
                         self.style.SUCCESS(
