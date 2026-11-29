@@ -14,7 +14,8 @@ Run from the repo root with the interpreter fab uses:
   releases when the body fails;
 - the nightly's Python lock (backend/ncaa/prod_lock.py) and the bash script are the same lock: each
   sees and respects the other's holder, a token works in either, and a deploy refuses while the
-  nightly holds it.
+  nightly holds it;
+- fab deploy --expect <sha> refuses (before any change) unless origin/main's HEAD is that commit.
 """
 import contextlib
 import importlib.util
@@ -151,8 +152,8 @@ class FabWrapperTests(unittest.TestCase):
 class _RecordingConn:
     """A fabric Connection stand-in that records commands; `fail` makes the matching command fail."""
 
-    def __init__(self, fail=None, fail_warn=None):
-        self.cmds, self.fail, self.fail_warn = [], fail, fail_warn
+    def __init__(self, fail=None, fail_warn=None, head="61ea4790000000000000000000000000000000aa"):
+        self.cmds, self.fail, self.fail_warn, self.head = [], fail, fail_warn, head
 
     def run(self, cmd, warn=False, **kw):
         self.cmds.append(cmd)
@@ -160,6 +161,8 @@ class _RecordingConn:
             raise RuntimeError(f"UnexpectedExit: {cmd}")        # what fabric raises without warn
         if self.fail_warn and self.fail_warn in cmd:
             return SimpleNamespace(exited=1, stdout="", stderr="permission denied")
+        if cmd == "git rev-parse origin/main":
+            return SimpleNamespace(exited=0, stdout=self.head + "\n", stderr="")
         return SimpleNamespace(exited=0, stdout="Total reclaimed space: 1GB\n", stderr="")
 
     def cd(self, path):
@@ -204,6 +207,53 @@ class DeployPruneTests(unittest.TestCase):
         out = self.deploy(conn)
         self.assertIn("WARNING: `docker image prune", out)
         self.assertIn("docker builder prune -f --filter until=168h", conn.cmds)   # the other one still runs
+
+
+@unittest.skipUnless(importlib.util.find_spec("fabric"), "fabric is not installed for this interpreter")
+class DeployExpectTests(unittest.TestCase):
+    """fab deploy --expect <sha> deploys only when origin/main's HEAD is that commit."""
+
+    HEAD = "61ea4790000000000000000000000000000000aa"
+
+    def setUp(self):
+        self.fab = _load_fabfile()
+        self.fab._prod_lock = lambda conn, what: contextlib.nullcontext()
+        self.fab._running_manage_commands = lambda conn: []
+
+    def deploy(self, conn, **kw):
+        self.fab._conn = lambda: contextlib.nullcontext(conn)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.fab.deploy.body(None, **kw)
+        return out.getvalue()
+
+    def test_matching_sha_deploys_that_commit(self):
+        for expect in ("61ea479", self.HEAD, "61EA479"):
+            conn = _RecordingConn(head=self.HEAD)
+            out = self.deploy(conn, expect=expect)
+            self.assertIn(f"git reset --hard {self.HEAD}", conn.cmds)
+            self.assertIn("(as expected)", out)
+            self.assertIn("Deploy complete", out)
+
+    def test_other_head_refuses_before_any_change(self):
+        conn = _RecordingConn(head="9d9176a0000000000000000000000000000000bb")
+        with self.assertRaises(SystemExit) as cm:
+            self.deploy(conn, expect="61ea479")
+        self.assertIn("not the expected 61ea479", str(cm.exception))
+        self.assertFalse(any("reset" in c or "build" in c or "up -d" in c for c in conn.cmds), conn.cmds)
+
+    def test_bad_values_refuse_before_connecting(self):
+        def no_connect():
+            raise AssertionError("connected")
+        for bad in (True, "61ea4", "main", "61ea479z"):
+            self.fab._conn = no_connect
+            with self.assertRaises(SystemExit):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.fab.deploy.body(None, expect=bad)
+
+    def test_without_expect_deploys_the_fetched_head(self):
+        conn = _RecordingConn(head=self.HEAD)
+        self.deploy(conn)
+        self.assertIn(f"git reset --hard {self.HEAD}", conn.cmds)
 
 
 def _load_py_lock():

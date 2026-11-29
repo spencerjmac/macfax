@@ -227,11 +227,11 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
   const rankBase = useMemo(() => {
     const base = data.filter((p) => p.mpg * p.gp >= minMinutes);
     if (activeTab !== 'impact' || lineupIncomplete) return base;
-    // No lineup-rated players exist before the first substitution season: list every player with an MPR
-    if (noSubstitutions) return base.filter((p) => p.bpr != null);
     // Off: lineup-rated (RAPM) BPR only. On: any BPR, box estimates included; never rows with no BPR.
+    // Before the first substitution season too (every row then carries † and NO_SUBSTITUTION_NOTE): box-only
+    // rows there are players whose team has few stints, the least reliable estimates.
     return base.filter(includeBoxEstimates ? (p) => p.bpr != null : isLineupBpr);
-  }, [data, minMinutes, activeTab, includeBoxEstimates, lineupIncomplete, noSubstitutions]);
+  }, [data, minMinutes, activeTab, includeBoxEstimates, lineupIncomplete]);
 
   // ── Filter ────────────────────────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -595,7 +595,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
       )}
 
       {/* ── Impact: box-score estimates toggle ─────────────────────────────── */}
-      {activeTab === 'impact' && !lineupIncomplete && !noSubstitutions && (
+      {activeTab === 'impact' && !lineupIncomplete && (
         <label className="inline-flex items-center gap-2 text-sm text-text-muted cursor-pointer select-none">
           <input
             type="checkbox"

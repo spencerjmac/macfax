@@ -7,7 +7,7 @@ App dir : /opt/macfax
 
 Usage
 -----
-  fab deploy              # git pull + build + restart + prune old macfax images (refuses while a manage.py command runs)
+  fab deploy --expect <sha>  # git pull + build + restart + prune; refuses unless origin/main is <sha> or while a manage.py command runs
   fab deploy --force      # deploy even if a manage.py command is running in the backend container
   fab pull                # git pull only
   fab build               # docker compose build only
@@ -159,12 +159,17 @@ def _running_manage_commands(conn):
 # ---------------------------------------------------------------------------
 
 @task
-def deploy(c, force=False):
+def deploy(c, force=False, expect=None):
     """Full deploy: git pull → docker compose build → up -d → prune old macfax images and build cache.
 
     Refuses while a manage.py command runs in the backend container: `up -d` recreates the container
     when its image changes, which kills that command. --force deploys anyway.
+
+    --expect <sha>: refuses unless origin/main's HEAD (as fetched on the server) is that commit (a prefix
+    of at least 7 hex digits), so a commit another session pushed in the meantime is never deployed
+    unseen. The server resets to the commit it checked, not to whatever origin/main is a moment later.
     """
+    expect = _check_expect(expect)
     with _conn() as conn:
         with _prod_lock(conn, "fab deploy"):
             with conn.cd(APP_DIR):
@@ -182,7 +187,13 @@ def deploy(c, force=False):
                     print("── guard: no manage.py commands running")
 
                 print("── git pull ──────────────────────────────")
-                conn.run("git fetch origin && git reset --hard origin/main", pty=True)
+                conn.run("git fetch origin", pty=True)
+                head = conn.run("git rev-parse origin/main", hide=True).stdout.strip()
+                if expect and not head.startswith(expect):
+                    raise SystemExit(f"Deploy refused: origin/main is {head[:12]}, not the expected {expect}. "
+                                     f"Check what was pushed (git log {expect}..{head[:12]}) before deploying it.")
+                print(f"── origin/main {head[:12]}" + (" (as expected)" if expect else ""))
+                conn.run(f"git reset --hard {head}", pty=True)
 
                 print("── docker compose build ──────────────────")
                 conn.run(f"{COMPOSE} build", pty=True)
@@ -192,6 +203,18 @@ def deploy(c, force=False):
 
                 print("✓ Deploy complete")
                 _prune_after_deploy(conn)
+
+
+def _check_expect(expect):
+    """--expect's value lowercased, or None; refuses a value that is not a 7-40 digit hex commit prefix."""
+    if expect in (None, "", False):
+        return None
+    if expect is True:
+        raise SystemExit("--expect needs a commit sha: fab deploy --expect <sha>")
+    e = str(expect).strip().lower()
+    if not (7 <= len(e) <= 40 and all(ch in "0123456789abcdef" for ch in e)):
+        raise SystemExit(f"--expect {expect!r}: give a commit sha (7-40 hex digits)")
+    return e
 
 
 # After a successful deploy (a failed step raises first, so these never run): old macfax images only
