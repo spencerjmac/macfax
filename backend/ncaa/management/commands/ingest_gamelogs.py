@@ -26,7 +26,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction, connection
 from django.utils import timezone
 
-from ncaa.models import Season, Team, Game, TeamGameStats, ScoringEvent, TeamExternalId
+from ncaa.models import Season, Team, Game, TeamGameStats, TeamExternalId
 from ncaa.utils.team_mapping import TeamMapper
 from ncaa.utils.ncaa_api import NCAAAPIClient, ESPNAPIClient, NCAAAPIError
 from ncaa.seasons import resolve_season_year
@@ -95,7 +95,6 @@ def process_game_job(
             "created": False,
             "updated": False,
             "team_stats": 0,
-            "scoring_events": 0,
             "error": str(e),
         }
 
@@ -424,7 +423,6 @@ class Command(BaseCommand):
             "games_updated": 0,
             "games_skipped": 0,
             "team_stats_created": 0,
-            "scoring_events_created": 0,
             "errors": 0,
             "date_errors": 0,
             "jobs_queued": 0,
@@ -492,9 +490,6 @@ class Command(BaseCommand):
                                     stats["team_stats_created"] += result[
                                         "team_stats"
                                     ]
-                                    stats["scoring_events_created"] += result[
-                                        "scoring_events"
-                                    ]
                                     self.stdout.write(
                                         f"    ✓ [{i}/{len(games)}] Created game {game_id}"
                                     )
@@ -536,9 +531,6 @@ class Command(BaseCommand):
                             if result["created"]:
                                 stats["games_created"] += 1
                                 stats["team_stats_created"] += result["team_stats"]
-                                stats["scoring_events_created"] += result[
-                                    "scoring_events"
-                                ]
                                 self.stdout.write(
                                     f"    ✓ [{i}/{len(games)}] Created game {game_id}"
                                 )
@@ -617,7 +609,6 @@ class Command(BaseCommand):
                 "created": False,
                 "updated": False,
                 "team_stats": 0,
-                "scoring_events": 0,
             }
 
         # Check if game exists
@@ -638,7 +629,6 @@ class Command(BaseCommand):
                     "created": False,
                     "updated": False,
                     "team_stats": 0,
-                    "scoring_events": 0,
                 }
             # Game exists but isn't final - re-process it to get updated data
 
@@ -648,7 +638,6 @@ class Command(BaseCommand):
                 "created": True,
                 "updated": False,
                 "team_stats": 2,
-                "scoring_events": 0,
             }
 
         # Fetch full game details (box scores) -- only for games that have been played.
@@ -727,17 +716,10 @@ class Command(BaseCommand):
                 "created": existing_game is None,
                 "updated": False,
                 "team_stats": 0,
-                "scoring_events": 0,
             }
 
         # Extract and store team stats
         team_stats_count = self._extract_team_stats(
-            game=game_obj,
-            game_data=full_game_data,
-        )
-
-        # Extract and store scoring events
-        scoring_events_count = self._extract_scoring_events(
             game=game_obj,
             game_data=full_game_data,
         )
@@ -748,7 +730,6 @@ class Command(BaseCommand):
             "created": is_new,
             "updated": not is_new,
             "team_stats": team_stats_count,
-            "scoring_events": scoring_events_count,
         }
 
     def _map_team(
@@ -969,47 +950,6 @@ class Command(BaseCommand):
 
         return stats_created
 
-    def _extract_scoring_events(self, game: Game, game_data: Dict) -> int:
-        """Extract and store ScoringEvents from play-by-play"""
-        # Delete existing events if re-processing
-        ScoringEvent.objects.filter(game=game).delete()
-
-        # Extract play-by-play or scoring summary
-        # This is a placeholder - adjust based on actual API response
-        plays = game_data.get("playByPlay", []) or game_data.get("scoringPlays", [])
-
-        if not plays:
-            return 0
-
-        events_created = 0
-
-        for idx, play in enumerate(plays):
-            # Parse play data
-            scoring_team_id = play.get("teamId")
-            scoring_team = self._find_team_by_external_id(scoring_team_id)
-
-            if not scoring_team:
-                continue
-
-            points = self._extract_points_from_play(play)
-            if points == 0:
-                continue
-
-            ScoringEvent.objects.create(
-                game=game,
-                seq=idx + 1,
-                period=play.get("period", 1),
-                clock=play.get("clock", ""),
-                scoring_team=scoring_team,
-                points=points,
-                home_score=play.get("homeScore"),
-                away_score=play.get("awayScore"),
-                raw_json=play,
-            )
-            events_created += 1
-
-        return events_created
-
     @staticmethod
     def _safe_int(value, default=0) -> int:
         """Safely convert value to int"""
@@ -1017,33 +957,6 @@ class Command(BaseCommand):
             return int(value) if value is not None else default
         except (ValueError, TypeError):
             return default
-
-    @staticmethod
-    def _find_team_by_external_id(external_id: str) -> Optional[Team]:
-        """Find team by NCAA external ID"""
-        try:
-            mapping = TeamExternalId.objects.select_related("team").get(
-                source="ncaa", external_id=str(external_id)
-            )
-            return mapping.team
-        except TeamExternalId.DoesNotExist:
-            return None
-
-    @staticmethod
-    def _extract_points_from_play(play: Dict) -> int:
-        """Extract points scored from a play"""
-        # Look for scoring type
-        scoring_type = play.get("scoringPlay", {}).get("type", "")
-
-        if "three" in scoring_type.lower() or "3" in scoring_type:
-            return 3
-        elif "free" in scoring_type.lower() or "ft" in scoring_type.lower():
-            return 1
-        elif "field" in scoring_type.lower() or "made" in scoring_type.lower():
-            return 2
-
-        # Fallback: look for points explicitly
-        return Command._safe_int(play.get("points", 0))
 
     def _print_summary(self, stats: Dict[str, int]):
         """Print ingestion summary"""
@@ -1067,7 +980,6 @@ class Command(BaseCommand):
                     f"Games Updated:        {stats['games_updated']}\n",
                     f"Games Skipped:        {stats['games_skipped']}\n",
                     f"Team Stats Created:   {stats['team_stats_created']}\n",
-                    f"Scoring Events:       {stats['scoring_events_created']}\n",
                 ]
             )
 
