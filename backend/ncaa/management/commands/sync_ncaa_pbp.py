@@ -169,6 +169,26 @@ def _fetch_plays(espn_game_id: str, sleep: float) -> tuple:
     return client.get_pbp_summary(espn_game_id)
 
 
+def renumber_stint_indexes(stints: list) -> list:
+    """
+    stint_index 0.. per resolved player, in game order (period, then clock counting down).
+
+    reconstruct_stints numbers stints per ESPN athlete id; two ids that resolve to one Player (PlayerEspnAlias)
+    would both start at 0 and collide on (player, game, stint_index).
+    """
+    def pk(st):
+        return st["player"].pk if st.get("player") is not None else None
+
+    order = sorted(range(len(stints)), key=lambda i: (pk(stints[i]) or 0, stints[i]["period"], -stints[i]["clock_start_secs"]))
+    nxt: dict = defaultdict(int)
+    out = [dict(st) for st in stints]
+    for i in order:
+        p = pk(out[i])
+        out[i]["stint_index"] = nxt[p]
+        nxt[p] += 1
+    return out
+
+
 def choose_starters(summary_starters: dict, box_starters: dict, home_espn: str, away_espn: str) -> tuple:
     """
     (starters {ESPN athlete id: ESPN team id}, "summary" | "box").
@@ -789,6 +809,7 @@ class Command(BaseCommand):
                 )
 
                 stints, conflicts = drop_athlete_team_conflicts(game_obj, stints)
+                stints = renumber_stint_indexes(stints)
                 for c in conflicts:
                     stint_conflicts.append(c)
                     self.stdout.write(self.style.WARNING(

@@ -22,7 +22,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase
 
 from ncaa.analytics.player_value.lineup_integrity import integrity_note, lineup_integrity
-from ncaa.management.commands.sync_ncaa_pbp import choose_starters
+from ncaa.management.commands.sync_ncaa_pbp import choose_starters, renumber_stint_indexes
 from ncaa.management.commands.sync_ncaa_player_gamelogs import write_player_rows
 from ncaa.models import (Game, Player, PlayerEspnAlias, PlayerGameStats, PlayerGameStint, PlayerSeasonStats, Season,
                          Team, TeamGameStats, TeamSeasonMembership)
@@ -146,6 +146,19 @@ class StartersTests(TestCase):
         four = {k: v for k, v in summary.items() if k != "h0"}
         self.assertEqual(choose_starters(four, box_st, "2272", "2241"), (box_st, "box"))
         self.assertEqual(choose_starters({}, box_st, "2272", "2241"), (box_st, "box"))
+
+
+class RenumberTests(TestCase):
+    def test_two_ids_of_one_player_get_distinct_indexes(self):
+        p = Player(pk=1, espn_athlete_id="a", display_name="A")
+        q = Player(pk=2, espn_athlete_id="b", display_name="B")
+        stints = [{"player": p, "stint_index": 0, "period": 1, "clock_start_secs": 1200},    # id 5241590
+                  {"player": p, "stint_index": 0, "period": 1, "clock_start_secs": 600},     # alias 5108084
+                  {"player": p, "stint_index": 1, "period": 2, "clock_start_secs": 1200},
+                  {"player": q, "stint_index": 0, "period": 1, "clock_start_secs": 1200}]
+        out = renumber_stint_indexes(stints)
+        self.assertEqual([s["stint_index"] for s in out], [0, 1, 2, 0])
+        self.assertEqual(len({(s["player"].pk, s["stint_index"]) for s in out}), 4)
 
 
 class IntegrityTests(TestCase):
