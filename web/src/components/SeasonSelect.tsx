@@ -10,9 +10,12 @@ interface SeasonSelectProps {
   value?: number;
   onChange: (season: number) => void;
   className?: string;
+  /** Visible label; null hides it (the select keeps an aria-label). Default "Season:". */
+  label?: string | null;
+  labelClassName?: string;
 }
 
-export default function SeasonSelect({ value, onChange, className }: SeasonSelectProps) {
+export default function SeasonSelect({ value, onChange, className, label = 'Season:', labelClassName }: SeasonSelectProps) {
   const [seasons, setSeasons] = useState<SeasonInfo[]>([]);
 
   useEffect(() => {
@@ -25,8 +28,9 @@ export default function SeasonSelect({ value, onChange, className }: SeasonSelec
 
   return (
     <div className="flex items-center gap-2">
-      <label className="text-sm font-medium text-text-muted">Season:</label>
+      {label != null && <label className={labelClassName ?? 'text-sm font-medium text-text-muted'}>{label}</label>}
       <select
+        aria-label="Season"
         value={selected}
         onChange={(e) => onChange(Number(e.target.value))}
         className={

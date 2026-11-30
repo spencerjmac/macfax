@@ -24,3 +24,10 @@ test('tabQuery keeps ?season= and other params', () => {
   assert.equal(tabQuery('season=2026&tab=schedule', 'players'), '?season=2026&tab=players');
   assert.equal(tabQuery('tab=resume&season=2026&x=1', 'overview'), '?tab=overview&season=2026&x=1');
 });
+
+test('seasonQuery keeps ?tab=', async () => {
+  const { seasonQuery } = await import('../components/team/tabs.ts');
+  assert.equal(seasonQuery('season=2027&tab=resume', 2026), '?season=2026&tab=resume');
+  assert.equal(seasonQuery('tab=schedule', 2026), '?tab=schedule&season=2026');
+  assert.equal(seasonQuery('', 2027), '?season=2027');
+});

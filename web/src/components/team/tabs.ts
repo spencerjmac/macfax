@@ -20,3 +20,10 @@ export function tabQuery(current: string, tab: TabId): string {
   params.set('tab', tab);
   return `?${params.toString()}`;
 }
+
+/** The query string for another season, keeping ?tab= and every other parameter. */
+export function seasonQuery(current: string, season: number): string {
+  const params = new URLSearchParams(current);
+  params.set('season', String(season));
+  return `?${params.toString()}`;
+}

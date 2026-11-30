@@ -11,7 +11,7 @@ export const revalidate = 0;
 
 interface TeamPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ season?: string }>;
+  searchParams: Promise<{ season?: string; tab?: string }>;
 }
 
 /** ?season=YYYY (ending year); anything else means the current season. */
@@ -55,8 +55,9 @@ export default async function TeamPage({ params, searchParams }: TeamPageProps) 
 
   return (
     <div>
-      <TeamHeader team={team} pastSeason={pastSeason} />
-      <TeamPageTabs team={team} ranks={ranks} checklist={checklist} cinderella={cinderella} pastSeason={pastSeason} />
+      <TeamHeader team={team} ranks={ranks} seasonYear={season ?? currentYear} pastSeason={pastSeason} />
+      {/* keyed by season: a season switch is a client navigation, and per-season state (the loaded roster) must reset */}
+      <TeamPageTabs key={team.season} team={team} ranks={ranks} checklist={checklist} cinderella={cinderella} pastSeason={pastSeason} />
     </div>
   );
 }

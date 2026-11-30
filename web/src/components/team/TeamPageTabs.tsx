@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import clsx from 'clsx';
@@ -36,6 +36,11 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastS
   // and the page does not scroll.
   const searchParams = useSearchParams();
   const activeTab = parseTab(searchParams.get('tab'));
+  // Phones: the tab band scrolls sideways; keep the active tab in view (a ?tab= link, a season switch)
+  const activeRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeTab]);
   const selectTab = (tab: TabId) => {
     if (tab === activeTab) return;
     window.history.pushState(null, '', tabQuery(searchParams.toString(), tab));
@@ -67,14 +72,16 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastS
     <div>
       {/* Tab nav — dark ink band extending from header, 4px teal separator */}
       <div className="bg-ink border-b-4 border-brand">
-        <div className="max-w-[1240px] mx-auto px-8">
-          <div className="flex gap-1">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-8">
+          {/* on a phone the tabs scroll sideways inside the band, never the page */}
+          <div className="flex gap-1 overflow-x-auto">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                ref={activeTab === tab.id ? activeRef : undefined}
                 onClick={() => selectTab(tab.id)}
                 className={clsx(
-                  'px-[18px] py-[14px] font-display font-semibold text-[14px] tracking-[0.05em] uppercase border-b-[3px] transition-colors',
+                  'px-[18px] py-[14px] font-display font-semibold text-[14px] tracking-[0.05em] uppercase border-b-[3px] transition-colors whitespace-nowrap shrink-0',
                   activeTab === tab.id
                     ? 'text-white border-brand'
                     : 'text-ink-fg2 border-transparent hover:text-white',
@@ -86,7 +93,7 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastS
             {showOutlook && (
               <Link
                 href={`/ncaa/outlook/${team.teamId}`}
-                className="px-[18px] py-[14px] font-display font-semibold text-[14px] tracking-[0.05em] uppercase border-b-[3px] border-transparent text-ink-fg2 hover:text-white transition-colors inline-flex items-center gap-1"
+                className="px-[18px] py-[14px] font-display font-semibold text-[14px] tracking-[0.05em] uppercase border-b-[3px] border-transparent text-ink-fg2 hover:text-white transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               >
                 Outlook
                 <span className="text-brand text-xs font-semibold">↗</span>
@@ -97,7 +104,7 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastS
       </div>
 
       {/* Tab Content */}
-      <div className="max-w-[1240px] mx-auto px-8 py-8">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-8 py-8">
         {pastSeason && outlookAvailable && (
           <p className="mb-6 text-sm text-text-muted">
             Viewing {team.season}. Roster Outlook covers the current season only, so it is hidden here.

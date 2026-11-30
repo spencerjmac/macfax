@@ -1,6 +1,6 @@
 import { TeamSeason } from '@macfax/core/types';
 import { TeamRanks, TeamChecklist, CinderellaIndexResult } from '@macfax/core/lib/rankings';
-import { StatCard, MetricCard } from '../StatCards';
+import { StatCard } from '../StatCards';
 import ChampionChecklistCard from '../ChampionChecklistCard';
 import CinderellaCard from './CinderellaCard';
 import { formatPercent } from './format';
@@ -19,37 +19,6 @@ export default function OverviewTab({
 }) {
   return (
     <div className="space-y-8">
-      {/* Core Metrics - 4 cards in a row */}
-      <div>
-        <h2 className="text-2xl font-bold mb-4">Core Metrics</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <MetricCard
-            label="Adjusted Efficiency Margin"
-            value={team.adjEM.toFixed(2)}
-            rank={ranks.adjEM}
-            color="text-brand"
-          />
-          <MetricCard
-            label="Adjusted Offensive Efficiency"
-            value={team.adjO.toFixed(1)}
-            rank={ranks.adjO}
-            color="text-success"
-          />
-          <MetricCard
-            label="Adjusted Defensive Efficiency"
-            value={team.adjD.toFixed(1)}
-            rank={ranks.adjD}
-            color="text-secondary"
-          />
-          <MetricCard
-            label="Adjusted Tempo"
-            value={team.adjTempo.toFixed(1)}
-            rank={ranks.adjT}
-            color="text-text-primary"
-          />
-        </div>
-      </div>
-      
       {/* Two-column layout: Four Factor Index + Champion Checklist */}
       <div className="grid md:grid-cols-2 gap-6">
         {/* Left: Four Factor Index & Quick Stats */}
