@@ -16,7 +16,7 @@ from datetime import date
 from django.core.management.base import BaseCommand, CommandError
 
 from ncaa.analytics.power30 import INPUTS, QS_KEYS, build_power30, series_wins
-from ncaa.management.commands.compute_resume import resume_as_of, solve_as_of
+from ncaa.management.commands.compute_resume import margin_cap_arg, resume_as_of, solve_as_of
 from ncaa.models import Team
 
 COLUMNS = (["season", "as_of", "rank", "team_id", "team_slug", "composite", "composite_rank",
@@ -31,7 +31,7 @@ FLOATS = {"composite", "resume_score", "power_score", "pillar_r", "vif", "pool_c
 
 
 def power30_inputs(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_rank: int = None, gv_rank: int = 5,
-                   margin_cap: float = 15.0) -> dict:
+                   margin_cap=15.0) -> dict:
     """Everything build_power30 needs for a date: résumé inputs per team, season-series wins, and the as-of
     ratings with and without the BPR prior ({team_id: {"aor", "adr", "pace"}})."""
     res = resume_as_of(season_year, as_of, sor_rank=sor_rank, bubble_rank=bubble_rank, gv_rank=gv_rank,
@@ -44,7 +44,8 @@ def power30_inputs(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_
         teams[t] = {"games": r["games"], "sor_logit": r["sor_logit"], "wab": r["wab"],
                     "game_value": r["game_value"], "adj_em_prior": r["adj_em"],
                     "adj_em_no_prior": (np_r["aor"] - np_r["adr"]) if np_r else None,
-                    **{k: r[k] for k in QS_KEYS}}
+                    **{k: r[k] for k in QS_KEYS}, "wins": r["wins"], "losses": r["losses"],
+                    "q1_l": r["q1_l"], "sor_p": r["sor_p"]}
     keep = ("aor", "adr", "pace")
     return {"teams": teams, "wins": series_wins(res["games"]), "use_bpr_prior": res["use_bpr_prior"],
             "params": res["params"],
@@ -76,7 +77,8 @@ class Command(BaseCommand):
         parser.add_argument("--bubble-rank", type=int, default=None,
                             help="WAB bubble: as-of AdjEM rank (default 61; 70 from 2027)")
         parser.add_argument("--gv-rank", type=int, default=5, help="Game value benchmark rank (default 5)")
-        parser.add_argument("--margin-cap", type=float, default=15.0, help="Game value margin cap C (default 15)")
+        parser.add_argument("--margin-cap", type=margin_cap_arg, default=15.0,
+                            help="Game value margin cap C (default 15; 'none' = uncapped)")
 
     def handle(self, *args, **opt):
         year, as_of = opt["season"], opt["as_of"]

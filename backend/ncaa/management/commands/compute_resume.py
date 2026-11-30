@@ -30,6 +30,11 @@ COLUMNS = [
 ]
 
 
+def margin_cap_arg(value: str):
+    """--margin-cap: a number, or 'none'/'uncapped' for no cap."""
+    return None if value.strip().lower() in ("none", "uncapped") else float(value)
+
+
 def season_games(season_year: int, as_of: date, d1_ids: set) -> list:
     """(team_id, opponent_id, site, team_pts, opp_pts) per side, D-I v D-I that season, on or before as_of."""
     qs = (Game.objects.filter(season_year=season_year, status="final", game_date__lte=as_of,
@@ -55,7 +60,7 @@ def solve_as_of(season_year: int, as_of: date, no_bpr_prior: bool = False) -> tu
 
 
 def resume_as_of(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_rank: int = None, gv_rank: int = 5,
-                 margin_cap: float = 15.0, no_bpr_prior: bool = False) -> dict:
+                 margin_cap=15.0, no_bpr_prior: bool = False) -> dict:
     """Résumé rows (one per D-I team that season) and everything they were built from.
 
     bubble_rank None -> default_bubble_rank(season_year).
@@ -98,7 +103,8 @@ class Command(BaseCommand):
         parser.add_argument("--bubble-rank", type=int, default=None,
                             help="WAB bubble: as-of AdjEM rank (default 61; 70 from 2027)")
         parser.add_argument("--gv-rank", type=int, default=5, help="Game value benchmark rank (default 5)")
-        parser.add_argument("--margin-cap", type=float, default=15.0, help="Game value margin cap C (default 15)")
+        parser.add_argument("--margin-cap", type=margin_cap_arg, default=15.0,
+                            help="Game value margin cap C (default 15; 'none' = uncapped)")
         parser.add_argument("--no-bpr-prior", action="store_true", default=False,
                             help="Solve the ratings without the BPR prior")
 

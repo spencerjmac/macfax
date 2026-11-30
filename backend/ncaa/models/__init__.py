@@ -47,7 +47,11 @@ from .players import (
 
 from .scenarios import ScenarioSnapshot
 
+from .power30 import PowerRanking, PowerRankingRun
+
 __all__ = [
+    "PowerRanking",
+    "PowerRankingRun",
     "PlayerMarketValue",
     # base
     "Season",
