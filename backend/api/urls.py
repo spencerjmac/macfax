@@ -30,6 +30,7 @@ from .outlook_views import RosterOutlookView, ScenarioProjectionView, PlayerSear
 from .market_value_views import MarketValuePlayerListView, MarketValueTeamView
 from .validation_views import ValidationSummaryView, ValidationWeeklyView, ValidationRecentGamesView
 from .game_detail_views import ncaa_game_detail
+from .power30_views import Power30View, Power30DatesView
 
 router = DefaultRouter()
 router.register(r"seasons", SeasonViewSet, basename="season")
@@ -84,4 +85,7 @@ urlpatterns = [
     path("validation/recent-games/",  ValidationRecentGamesView.as_view(),  name="validation-recent-games"),
     # Game detail
     path("games/<int:game_id>/detail/", ncaa_game_detail, name="ncaa-game-detail"),
+    # Power 30 (stored by compute_power_rankings)
+    path("ncaa/power30/", Power30View.as_view(), name="ncaa-power30"),
+    path("ncaa/power30/dates/", Power30DatesView.as_view(), name="ncaa-power30-dates"),
 ]
