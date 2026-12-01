@@ -90,7 +90,12 @@ def compute(season, as_of: date) -> dict:
                  .exclude(home_score=0, away_score=0).order_by("game_date", "id"))
     since = defaultdict(list)
     pair = defaultdict(list)
+    overall = defaultdict(lambda: [0, 0])          # all final games, incl. non-D-I opponents (public record)
     for g in games:
+        win, lose = ((g.home_team_id, g.away_team_id) if g.home_score > g.away_score
+                     else (g.away_team_id, g.home_team_id))
+        overall[win][0] += 1
+        overall[lose][1] += 1
         pair[frozenset((g.home_team_id, g.away_team_id))].append(g)
         if prev_date and g.game_date > prev_date:
             since[g.home_team_id].append(g)
@@ -116,7 +121,8 @@ def compute(season, as_of: date) -> dict:
                     "wab_value": d["wab"], "wab_z": r["z_wab"], "wab_rank": wab_rank[t],
                     "gv_value": d["game_value"], "gv_z": r["z_gv"], "gv_rank": gv_rank[t],
                     "power_rank": power_rank[t], "adj_em": d["adj_em_prior"],
-                    "wins": d["wins"], "losses": d["losses"], "q1_wins": d["q1_w"], "q1_losses": d["q1_l"],
+                    "overall_wins": overall[t][0], "overall_losses": overall[t][1],
+                    "di_wins": d["wins"], "di_losses": d["losses"], "q1_wins": d["q1_w"], "q1_losses": d["q1_l"],
                     "eligible": t not in inel, "ineligible_reason": inel.get(t, ""), "in_pool": r["in_pool"],
                     "prev_rank": prev.get(t),
                     "games_since_prev": [_game_entry(g, t, names) for g in since.get(t, [])] if prev_date else [],
@@ -173,11 +179,12 @@ class Command(BaseCommand):
         w(f"config: {res['config']}")
         w(f"data fingerprint {res['data_fingerprint']}; previous stored date: {res['prev_date'] or 'none'}")
         w(f"{'rk':>3} {'prev':>4}  {'team':24} {'score':>6}  {'SOR':>4} {'WAB':>4} {'GV':>4}  "
-          f"{'record':>6} {'Q1':>5}  {'pow':>4}  note")
+          f"{'overall':>7} {'D-I':>6} {'Q1':>5}  {'pow':>4}  note")
         for r in res["rows"][:opt["show"]]:
             note = "" if r["eligible"] else f"ineligible: {r['ineligible_reason']}"
             w(f"{r['rank']:>3} {r['prev_rank'] or '—':>4}  {names.get(r['team_id'], '')[:24]:24} {r['score']:6.3f}  "
-              f"{r['sor_rank']:>4} {r['wab_rank']:>4} {r['gv_rank']:>4}  {r['wins']:>3}-{r['losses']:<2} "
+              f"{r['sor_rank']:>4} {r['wab_rank']:>4} {r['gv_rank']:>4}  "
+              f"{r['overall_wins']:>4}-{r['overall_losses']:<2} {r['di_wins']:>3}-{r['di_losses']:<2} "
               f"{r['q1_wins']:>2}-{r['q1_losses']:<2}  {r['power_rank']:>4}  {note}")
         m = res["qa_metrics"]
         if m.get("compared"):

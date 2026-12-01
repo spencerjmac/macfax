@@ -19,7 +19,8 @@ def make_rows(season, as_of, teams, prev=None, flags=()):
         PowerRanking.objects.create(
             season=season, as_of_date=as_of, team=t, rank=i, score=10.0 - i, sor_value=0.01 * i, sor_z=1.0,
             sor_rank=i, wab_value=5.0 - i, wab_z=1.0, wab_rank=i, gv_value=3.0, gv_z=0.5, gv_rank=i,
-            power_rank=i + 1, adj_em=20.0 - i, wins=20 - i, losses=i, q1_wins=5, q1_losses=i % 3,
+            power_rank=i + 1, adj_em=20.0 - i, overall_wins=21 - i, overall_losses=i, di_wins=20 - i, di_losses=i,
+            q1_wins=5, q1_losses=i % 3,
             eligible=i != 3, ineligible_reason="" if i != 3 else "self_imposed", prev_rank=(i + 1) if prev else None,
             games_since_prev=[{"date": "2026-11-25", "opponent_id": 1, "opponent": "X", "site": "H",
                                "result": "W", "score": "70-60"}] if prev else [],
@@ -48,10 +49,11 @@ class Power30ApiTests(TestCase):
         self.assertEqual(len(d["rankings"]), 30)
         self.assertEqual(d["qa"]["flags"], ["top-30 turnover = 9 > 8"])
         row = d["rankings"][0]
-        for k in ("rank", "prev_rank", "team", "record", "q1_record", "score", "sor_rank", "wab_rank", "gv_rank",
+        for k in ("rank", "prev_rank", "team", "record", "overall_record", "di_record", "q1_record", "score", "sor_rank", "wab_rank", "gv_rank",
                   "power_rank", "eligible", "games_since_prev", "series_vs_neighbors"):
             self.assertIn(k, row)
-        self.assertEqual((row["rank"], row["prev_rank"], row["record"], row["q1_record"]), (1, 2, "19-1", "5-1"))
+        self.assertEqual((row["rank"], row["prev_rank"], row["record"], row["q1_record"]), (1, 2, "20-1", "5-1"))
+        self.assertEqual((row["overall_record"], row["di_record"]), ("20-1", "19-1"))
         self.assertEqual(row["team"]["slug"], "team-1")
         self.assertEqual(d["rankings"][2]["ineligible_reason"], "self_imposed")
         self.assertFalse(d["rankings"][2]["eligible"])

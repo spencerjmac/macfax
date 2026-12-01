@@ -1,5 +1,7 @@
 """
 Power 30 API (read-only), serving the rows compute_power_rankings stores.
+"record" is the overall record (all final games, incl. non-D-I, as ESPN shows it); "di_record" is the D-I v
+D-I record the model uses.
 
 GET /api/ncaa/power30/?season=&date=&limit=
     season: ending year (default: the latest season with stored rankings)
@@ -75,7 +77,8 @@ class Power30View(APIView):
         for r in rows:
             data.append({
                 "rank": r.rank, "prev_rank": r.prev_rank, "team": _team(r.team),
-                "record": f"{r.wins}-{r.losses}", "wins": r.wins, "losses": r.losses,
+                "record": f"{r.overall_wins}-{r.overall_losses}",
+                "overall_record": f"{r.overall_wins}-{r.overall_losses}", "di_record": f"{r.di_wins}-{r.di_losses}",
                 "q1_record": f"{r.q1_wins}-{r.q1_losses}", "score": r.score,
                 "sor_rank": r.sor_rank, "wab_rank": r.wab_rank, "gv_rank": r.gv_rank,
                 "sor": r.sor_value, "wab": r.wab_value, "game_value": r.gv_value,

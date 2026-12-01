@@ -34,8 +34,11 @@ class PowerRanking(models.Model):
                                      help_text="As-of AdjEM rank (with BPR prior); information only")
     adj_em = models.FloatField(null=True, blank=True)
 
-    wins = models.IntegerField(help_text="D-I v D-I wins through as_of_date")
-    losses = models.IntegerField()
+    overall_wins = models.IntegerField(default=0,
+                                       help_text="All final games through as_of_date, incl. non-D-I (public record)")
+    overall_losses = models.IntegerField(default=0)
+    di_wins = models.IntegerField(help_text="D-I v D-I wins through as_of_date (the model's games)")
+    di_losses = models.IntegerField()
     q1_wins = models.IntegerField()
     q1_losses = models.IntegerField()
 

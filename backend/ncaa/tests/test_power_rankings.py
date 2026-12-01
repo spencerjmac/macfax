@@ -6,6 +6,7 @@ Invariants pinned here:
 - One row per team with games per (season, date); rerunning a date replaces its rows.
 - prev_rank comes from the previous stored date; QA alerts compare with it and never block.
 - Bubble rank 61 through 2026, 70 from 2027.
+- Overall record counts every final game (incl. non-D-I); the D-I record only D-I v D-I games.
 - Uncapped game value = plain point difference.
 The synthetic league has 6 teams, so the benchmark ranks are patched down (v1 uses SOR 25 / bubble 61 / GV 5).
 """
@@ -118,7 +119,8 @@ class CommandTests(TestCase):
         self.assertEqual(sorted(rows.values_list("rank", flat=True)), list(range(1, 7)))
         self.assertEqual(PowerRankingRun.objects.count(), 1)
         alpha = rows.get(team__slug="alpha")
-        self.assertEqual((alpha.wins, alpha.losses), (3, 0))
+        self.assertEqual((alpha.di_wins, alpha.di_losses), (3, 0))           # D-I v D-I only (the model)
+        self.assertEqual((alpha.overall_wins, alpha.overall_losses), (4, 0))  # + the win over non-D-I Exie
         self.assertTrue(alpha.eligible)
 
     def test_dry_run_writes_nothing(self):
@@ -135,6 +137,7 @@ class CommandTests(TestCase):
         for r in second:
             self.assertEqual(r.prev_rank, first[r.team_id])
         alpha = second.get(team__slug="alpha")
+        self.assertEqual((alpha.overall_wins, alpha.overall_losses, alpha.di_wins, alpha.di_losses), (4, 1, 3, 1))
         self.assertEqual(alpha.games_since_prev, [{"date": "2010-03-01", "opponent_id": self.t[5].id,
                                                    "opponent": "Zeta", "site": "A", "result": "L", "score": "50-90"}])
         self.assertEqual(second.get(team__slug="beta").games_since_prev, [])
