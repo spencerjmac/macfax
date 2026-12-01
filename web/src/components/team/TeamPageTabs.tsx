@@ -12,7 +12,7 @@ import { isHiddenRoute } from '@macfax/core/lib/hiddenRoutes';
 import OverviewTab from './OverviewTab';
 import TeamStatsTab from './TeamStatsTab';
 import ResumeTab from './ResumeTab';
-import GameLogTab from './GameLogTab';
+import ScheduleTab from './ScheduleTab';
 import PlayersTab from './PlayersTab';
 import { seasonYearFromDisplay } from './format';
 import { parseTab, tabQuery, type TabId } from './tabs';
@@ -64,7 +64,7 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, statR
     { id: 'overview' as TabId, label: 'Overview' },
     { id: 'team-stats' as TabId, label: 'Team Stats' },
     { id: 'resume' as TabId, label: 'Resume' },
-    { id: 'schedule' as TabId, label: 'Game Log' },
+    { id: 'schedule' as TabId, label: 'Schedule' },
     { id: 'players' as TabId, label: 'Players' },
   ];
   
@@ -113,7 +113,7 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, statR
         {activeTab === 'overview' && <OverviewTab team={team} ranks={ranks} checklist={checklist} cinderella={cinderella} />}
         {activeTab === 'team-stats' && <TeamStatsTab team={team} statRanks={statRanks} />}
         {activeTab === 'resume' && <ResumeTab team={team} ranks={ranks} />}
-        {activeTab === 'schedule' && <GameLogTab team={team} />}
+        {activeTab === 'schedule' && <ScheduleTab team={team} />}
         {activeTab === 'players' && <PlayersTab players={players} loading={playersLoading} seasonDisplay={team.season} />}
       </div>
     </div>
