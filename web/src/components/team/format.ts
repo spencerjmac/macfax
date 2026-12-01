@@ -18,3 +18,11 @@ export function seasonYearFromDisplay(season: string | null | undefined): number
   const startYear = parseInt(season.split('-')[0], 10);
   return !Number.isNaN(startYear) && startYear > 0 ? startYear + 1 : undefined;
 }
+
+/** A four-factor margin (a fraction: 0.104) in percentage points with a sign: "+10.4", "-0.4", "0.0". */
+export function formatMarginPoints(value: number | null | undefined, digits = 1): string {
+  if (value == null || Number.isNaN(value)) return '—';
+  const pts = Number((value * 100).toFixed(digits));
+  if (pts === 0) return (0).toFixed(digits);
+  return `${pts > 0 ? '+' : ''}${pts.toFixed(digits)}`;
+}

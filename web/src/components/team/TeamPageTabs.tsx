@@ -6,11 +6,11 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { TeamSeason, NCAAPlayerSeasonStats } from '@macfax/core/types';
 import { TeamRanks, TeamChecklist, CinderellaIndexResult } from '@macfax/core/lib/rankings';
+import type { TeamStatRanks } from '@macfax/core/lib/teamStats';
 import { api } from '@/lib/api';
 import { isHiddenRoute } from '@macfax/core/lib/hiddenRoutes';
 import OverviewTab from './OverviewTab';
-import FourFactorsTab from './FourFactorsTab';
-import OffenseDefenseTab from './OffenseDefenseTab';
+import TeamStatsTab from './TeamStatsTab';
 import ResumeTab from './ResumeTab';
 import GameLogTab from './GameLogTab';
 import PlayersTab from './PlayersTab';
@@ -22,11 +22,12 @@ interface TeamPageTabsProps {
   ranks: TeamRanks;
   checklist: TeamChecklist | null;
   cinderella: CinderellaIndexResult;
+  statRanks: TeamStatRanks;
   /** Set when viewing a past season; current-season-only sections hide. */
   pastSeason?: number;
 }
 
-export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastSeason }: TeamPageTabsProps) {
+export default function TeamPageTabs({ team, ranks, checklist, cinderella, statRanks, pastSeason }: TeamPageTabsProps) {
   // Roster Outlook projects the next season from the current roster: current season only
   const outlookAvailable = !isHiddenRoute('/ncaa/outlook');
   const showOutlook = outlookAvailable && !pastSeason;
@@ -61,8 +62,7 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastS
   
   const tabs = [
     { id: 'overview' as TabId, label: 'Overview' },
-    { id: 'team-stats' as TabId, label: 'Four Factors' },
-    { id: 'offense-defense' as TabId, label: 'Off/Def' },
+    { id: 'team-stats' as TabId, label: 'Team Stats' },
     { id: 'resume' as TabId, label: 'Resume' },
     { id: 'schedule' as TabId, label: 'Game Log' },
     { id: 'players' as TabId, label: 'Players' },
@@ -111,8 +111,7 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, pastS
           </p>
         )}
         {activeTab === 'overview' && <OverviewTab team={team} ranks={ranks} checklist={checklist} cinderella={cinderella} />}
-        {activeTab === 'team-stats' && <FourFactorsTab team={team} ranks={ranks} />}
-        {activeTab === 'offense-defense' && <OffenseDefenseTab team={team} ranks={ranks} />}
+        {activeTab === 'team-stats' && <TeamStatsTab team={team} statRanks={statRanks} />}
         {activeTab === 'resume' && <ResumeTab team={team} ranks={ranks} />}
         {activeTab === 'schedule' && <GameLogTab team={team} />}
         {activeTab === 'players' && <PlayersTab players={players} loading={playersLoading} seasonDisplay={team.season} />}

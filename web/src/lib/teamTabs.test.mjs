@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TAB_IDS, parseTab, tabQuery } from '../components/team/tabs.ts';
 
-test('final tab ids, Charts gone', () => {
-  assert.deepEqual([...TAB_IDS].sort(), ['offense-defense', 'overview', 'players', 'resume', 'schedule', 'team-stats']);
+test('final tab ids: Charts, Four Factors and Off/Def gone', () => {
+  assert.deepEqual([...TAB_IDS].sort(), ['overview', 'players', 'resume', 'schedule', 'team-stats']);
 });
 
 test('parseTab: known ids open their tab; missing or unknown means overview', () => {
@@ -13,6 +13,7 @@ test('parseTab: known ids open their tab; missing or unknown means overview', ()
   assert.equal(parseTab(undefined), 'overview');
   assert.equal(parseTab(''), 'overview');
   assert.equal(parseTab('charts'), 'overview');
+  assert.equal(parseTab('offense-defense'), 'overview');   // folded into team-stats (1.4); never shipped
   assert.equal(parseTab('four-factors'), 'overview');
   assert.equal(parseTab('game-log'), 'overview');
   assert.equal(parseTab('RESUME'), 'overview');

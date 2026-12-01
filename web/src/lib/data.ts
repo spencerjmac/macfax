@@ -2,6 +2,7 @@ import type { TeamsData, TeamSeason, DatasetMetadata, SeasonInfo, CrystalBallDat
 import type { OutlookTopTeamsResponse, RosterOutlookData } from '@macfax/core/types/outlook';
 import { buildTeamRanks, buildCinderellaIndex } from '@macfax/core/lib/rankings';
 import type { TeamChecklist } from '@macfax/core/lib/rankings';
+import { buildTeamStatRanks, type TeamStatRanks } from '@macfax/core/lib/teamStats';
 import { createApi } from '@macfax/core/api-client';
 import {
   LOCALHOST_API_ORIGIN,
@@ -234,6 +235,7 @@ export async function getTeamWithContext(slug: string, season?: number): Promise
       ranks: ReturnType<typeof buildTeamRanks>;
       checklist: TeamChecklist | null;
       cinderella: ReturnType<typeof buildCinderellaIndex>;
+      statRanks: TeamStatRanks;
     }
   | null
 > {
@@ -251,8 +253,9 @@ export async function getTeamWithContext(slug: string, season?: number): Promise
   const ranks = buildTeamRanks(teams, team);
   const checklist = team.teamId === slug ? slugChecklist : await fetchTeamChecklist(team.teamId, season);
   const cinderella = buildCinderellaIndex(teams, team);
+  const statRanks = buildTeamStatRanks(teams, team);
 
-  return { team, ranks, checklist, cinderella };
+  return { team, ranks, checklist, cinderella, statRanks };
 }
 
 /** Projected top teams for the /ncaa/outlook landing page; null on any failure. */

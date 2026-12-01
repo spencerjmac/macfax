@@ -1,10 +1,9 @@
 // Team page tab ids, as they appear in ?tab=. No imports, so `node --test` can load it directly.
 //
 // Final ids from the start (tabs had no URLs before, so nothing maps old ids):
-//   overview, schedule (renders today's Game Log), resume, team-stats (renders today's Four Factors), players.
-// offense-defense is temporary until 1.4 folds Off/Def into team-stats.
+//   overview, schedule (renders today's Game Log), resume, team-stats (Team Stats: four factors + shooting), players.
 
-export const TAB_IDS = ['overview', 'team-stats', 'offense-defense', 'resume', 'schedule', 'players'] as const;
+export const TAB_IDS = ['overview', 'team-stats', 'resume', 'schedule', 'players'] as const;
 export type TabId = (typeof TAB_IDS)[number];
 
 export const DEFAULT_TAB: TabId = 'overview';

@@ -48,7 +48,7 @@ export default async function TeamPage({ params, searchParams }: TeamPageProps) 
     notFound();
   }
 
-  const { team, ranks, checklist, cinderella } = teamData;
+  const { team, ranks, checklist, cinderella, statRanks } = teamData;
   const currentYear = pickCurrentSeason(seasons)?.year;
   // Past season: an explicit ?season= that isn't the current one
   const pastSeason = season != null && currentYear != null && season !== currentYear ? season : undefined;
@@ -57,7 +57,7 @@ export default async function TeamPage({ params, searchParams }: TeamPageProps) 
     <div>
       <TeamHeader team={team} ranks={ranks} seasonYear={season ?? currentYear} pastSeason={pastSeason} />
       {/* keyed by season: a season switch is a client navigation, and per-season state (the loaded roster) must reset */}
-      <TeamPageTabs key={team.season} team={team} ranks={ranks} checklist={checklist} cinderella={cinderella} pastSeason={pastSeason} />
+      <TeamPageTabs key={team.season} team={team} ranks={ranks} checklist={checklist} cinderella={cinderella} statRanks={statRanks} pastSeason={pastSeason} />
     </div>
   );
 }
