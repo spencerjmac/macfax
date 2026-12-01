@@ -200,6 +200,11 @@ class RankingsSerializer(serializers.Serializer):
     fg3_pct = serializers.SerializerMethodField()
     ft_pct = serializers.SerializerMethodField()
     fg3_rate = serializers.SerializerMethodField()
+    # Opponents' shooting, from their box rows over the same games (TeamSeasonMetrics.total_opp_*)
+    fg2_pct_d = serializers.SerializerMethodField()
+    fg3_pct_d = serializers.SerializerMethodField()
+    fg3_rate_d = serializers.SerializerMethodField()
+    ft_pct_d = serializers.SerializerMethodField()
 
     # D1 games: the games TeamSeasonMetrics (and so every per-game stat) covers
     d1_games_played = serializers.IntegerField(allow_null=True, required=False)
@@ -458,6 +463,30 @@ class RankingsSerializer(serializers.Serializer):
             if (metrics.total_fga or 0) > 0
             else None
         )
+
+    @staticmethod
+    def _pct(made, att):
+        """made / att as a percentage to 1 decimal; None when there are no attempts."""
+        made, att = made or 0, att or 0
+        return round(made / att * 100, 1) if att > 0 else None
+
+    def get_fg2_pct_d(self, obj):
+        m = self._get_metrics(obj)
+        if not m:
+            return None
+        return self._pct((m.total_opp_fgm or 0) - (m.total_opp_fg3m or 0), (m.total_opp_fga or 0) - (m.total_opp_fg3a or 0))
+
+    def get_fg3_pct_d(self, obj):
+        m = self._get_metrics(obj)
+        return self._pct(m.total_opp_fg3m, m.total_opp_fg3a) if m else None
+
+    def get_fg3_rate_d(self, obj):
+        m = self._get_metrics(obj)
+        return self._pct(m.total_opp_fg3a, m.total_opp_fga) if m else None
+
+    def get_ft_pct_d(self, obj):
+        m = self._get_metrics(obj)
+        return self._pct(m.total_opp_ftm, m.total_opp_fta) if m else None
 
 
 class TeamDetailSerializer(serializers.Serializer):

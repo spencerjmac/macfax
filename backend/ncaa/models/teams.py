@@ -608,6 +608,13 @@ class TeamSeasonMetrics(models.Model):
     total_tov = models.IntegerField(default=0)
     total_pf = models.IntegerField(default=0)
     total_opp_pf = models.IntegerField(default=0, help_text="Opponent personal fouls (fouls drawn)")
+    # Opponents' shooting over the same games (their box rows): opponent 2P%, 3P%, 3PA rate, FT%
+    total_opp_fgm = models.IntegerField(default=0, db_default=0)
+    total_opp_fga = models.IntegerField(default=0, db_default=0)
+    total_opp_fg3m = models.IntegerField(default=0, db_default=0)
+    total_opp_fg3a = models.IntegerField(default=0, db_default=0)
+    total_opp_ftm = models.IntegerField(default=0, db_default=0)
+    total_opp_fta = models.IntegerField(default=0, db_default=0)
     box_games = models.IntegerField(
         default=0, help_text="Games with a box score for this team (fga > 0); divisor for per-game box stats"
     )

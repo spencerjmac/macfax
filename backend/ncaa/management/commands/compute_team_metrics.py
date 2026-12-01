@@ -159,10 +159,13 @@ class Command(BaseCommand):
             "total_reb": 0,
             "total_opp_dreb": 0,
             "total_opp_oreb": 0,
-            # Opponent offensive stats for opp_efg_pct, opp_tov_pct, opp_ftr
+            # Opponent offensive stats: opp_efg_pct, opp_tov_pct, opp_ftr, and the stored
+            # opponent shooting totals (opponent 2P%, 3P%, 3PA rate, FT%)
             "total_opp_fgm": 0,
             "total_opp_fga": 0,
             "total_opp_fg3m": 0,
+            "total_opp_fg3a": 0,
+            "total_opp_ftm": 0,
             "total_opp_fta": 0,
             "total_opp_tov": 0,
             "total_ast": 0,
@@ -228,6 +231,8 @@ class Command(BaseCommand):
                 totals["total_opp_fgm"] += opp_stats.fgm
                 totals["total_opp_fga"] += opp_stats.fga
                 totals["total_opp_fg3m"] += opp_stats.fg3m
+                totals["total_opp_fg3a"] += opp_stats.fg3a
+                totals["total_opp_ftm"] += opp_stats.ftm
                 totals["total_opp_fta"] += opp_stats.fta
                 totals["total_opp_tov"] += opp_stats.tov
                 totals["total_opp_pf"] += opp_stats.pf
@@ -448,6 +453,12 @@ class Command(BaseCommand):
             "total_tov": totals["total_tov"],
             "total_pf": totals["total_pf"],
             "total_opp_pf": totals["total_opp_pf"],
+            "total_opp_fgm": totals["total_opp_fgm"],
+            "total_opp_fga": totals["total_opp_fga"],
+            "total_opp_fg3m": totals["total_opp_fg3m"],
+            "total_opp_fg3a": totals["total_opp_fg3a"],
+            "total_opp_ftm": totals["total_opp_ftm"],
+            "total_opp_fta": totals["total_opp_fta"],
             "box_games": totals["box_games"],
             "opp_box_games": totals["opp_box_games"],
             # Per-game averages
