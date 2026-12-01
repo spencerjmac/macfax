@@ -159,7 +159,7 @@ class NetFixtureTests(SimpleTestCase):
                 self.assertEqual(n["team_id"], r["team_id"], (y, r["team_slug"]))
 
 
-INELIGIBLE_SEASONS = list(range(2012, 2027))
+INELIGIBLE_SEASONS = list(range(2012, 2028))
 INELIGIBLE_REASONS = {"apr", "ncaa_infractions", "self_imposed", "reclassifying"}
 
 
@@ -192,7 +192,8 @@ class IneligibleFixtureTests(SimpleTestCase):
     def test_known_bans(self):
         have = {(int(r["season"]), r["team_slug"]) for r in self.rows if r["reason"] != "reclassifying"}
         for key in [(2013, "connecticut"), (2015, "syracuse"), (2016, "louisville"), (2016, "smu"),
-                    (2021, "arizona"), (2021, "auburn"), (2022, "oklahoma-st")]:
+                    (2021, "arizona"), (2021, "auburn"), (2022, "oklahoma-st"), (2027, "detroit-mercy"),
+                    (2027, "alabama-am")]:
             self.assertIn(key, have)
 
     def test_no_ineligible_team_in_a_committee_field(self):

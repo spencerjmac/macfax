@@ -13,7 +13,7 @@ Fixtures for the Power 30 backtest. Use these, not DB seed columns.
   (no 2020). One row per D-I team that season (TeamSeasonMembership). Columns: season, team_id,
   team_slug, net_rank, source_url. **Baseline only: never a production input.**
 
-- `ineligible.csv`: every D-I team ineligible for the NCAA tournament that season, 2012–2026 (147 rows).
+- `ineligible.csv`: every D-I team ineligible for the NCAA tournament that season, 2012–2027 (153 rows).
   Columns: season, team_id, team_slug, reason, source_url, check_url. `reason` is `apr`,
   `ncaa_infractions`, `self_imposed` or `reclassifying`. The backtest drops these teams from at-large
   picks; ordering metrics keep them.
@@ -95,6 +95,16 @@ key; join on it if ids differ between databases.
     - North Dakota, South Dakota and Seattle (2012) rest on the DB flag alone.
     - From 2024–25, transitions from Division II take three years instead of four, so the 2022–23 cohort is
       eligible in 2026.
+
+- **2027 (2026–27) eligibility (6 rows):**
+  - **APR bans from the May 2026 report:**
+    - Detroit Mercy: the school's statement of 2026-05-04, checked against the Horizon League standings template on Wikipedia.
+    - Alabama A&M: the school's release of 2026-05-05, checked against the SWAC standings template. Its football program got a waiver; men's basketball did not.
+  - **No infractions or self-imposed bans** were found for 2026–27.
+  - **Reclassifying:** Mercyhurst and New Haven (NEC), West Florida (ASUN) and West Georgia (United Athletic Conference, formerly the WAC). All four match the DB's flags, and each conference's 2026–27 standings template marks them ineligible.
+    - West Georgia is in year 3 of an accelerated three-year transition, so it is eligible from 2027–28.
+  - **Le Moyne is eligible:** it finished an accelerated reclassification (its own release, June 2026), and the DB does not flag it.
+  - **Arkansas–Pine Bluff:** one search summary named it as 2027-ineligible, but the SWAC template marks only Alabama A&M, and no other source was found. Not listed.
 
 ## DB mapping check
 
