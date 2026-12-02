@@ -14,6 +14,9 @@ Usage:
   python manage.py update_ncaa_players --season 2021  # backfill example
   python manage.py update_ncaa_players --season 2026 --no-em-calibrate  # skip EM box BPR calibration
 
+Step 3a (compute_team_metrics --kill-shots-only) rewrites the team kill-shot columns after the
+play-by-play sync, which the team pipeline's metrics run did not yet have.
+
 Step 6 (compute_market_values) turns the new BPR into PlayerMarketValue rows; the
 player tables show W.Add to date from them (marginal_wins × GP / 30).
 
@@ -143,6 +146,17 @@ class Command(BasePipelineCommand):
                 steps,
                 "Skipped (--skip-ingest)",
             )
+
+        # Team kill shots were computed in the team pipeline, before this night's play-by-play: rewrite
+        # just those columns now that the new games have scoring events
+        self._run_step(
+            "Refresh team kill shots",
+            "compute_team_metrics",
+            {"season": season_year, "kill_shots_only": True},
+            steps,
+            fatal=False,
+            label=f"[3a/{TOTAL_STEPS}]",
+        )
 
         self._lineup_integrity_step(season_year, steps)
 

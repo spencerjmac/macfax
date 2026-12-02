@@ -51,6 +51,13 @@ class Command(BaseCommand):
             action="store_true",
             help="If set, only compute metrics for games on or before Selection Sunday.",
         )
+        parser.add_argument(
+            "--kill-shots-only",
+            action="store_true",
+            help="Rewrite only the kill-shot columns of the season's existing rows (season and, if present, "
+                 "pre-tournament; with --pre-tournament only the latter). For the nightly, after the "
+                 "play-by-play sync adds scoring events.",
+        )
 
     def handle(self, *args, **options):
         season_year = resolve_season_year(options["season"])
@@ -72,6 +79,10 @@ class Command(BaseCommand):
 
         if not teams:
             raise CommandError("No teams found to process")
+
+        if options["kill_shots_only"]:
+            self._refresh_kill_shots(season, teams, only_pre_tournament=is_pre_tournament)
+            return
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -106,6 +117,43 @@ class Command(BaseCommand):
                 f"{'='*60}\n"
             )
         )
+
+    def _refresh_kill_shots(self, season: Season, teams: List[Team], only_pre_tournament: bool):
+        """--kill-shots-only: rewrite just the kill-shot columns of the season's existing rows.
+
+        The full compute runs in the nightly team pipeline, before that night's play-by-play, so the
+        newest games have no scoring events yet; this runs after sync_ncaa_pbp. Pre-tournament rows are
+        refreshed too (their Selection Sunday cutoff applies): the March snapshot is frozen in the team
+        pipeline as well, before Sunday's play-by-play. Written with queryset update(), so no other
+        column changes, last_updated included. A team with no metrics games keeps its row, as in the
+        full compute.
+        """
+        scopes = [True] if only_pre_tournament else [False, True]
+        rows = TeamSeasonMetrics.all_objects.filter(
+            season=season, team__in=teams, is_pre_tournament__in=scopes
+        ).select_related("team")
+        updated = {False: 0, True: 0}
+        errors = 0
+        for row in rows:
+            try:
+                games = TeamGameStats.objects.filter(
+                    Q(team=row.team) & metrics_game_stats_q(season, row.is_pre_tournament)
+                )
+                if not games.exists():
+                    continue
+                data = self._compute_kill_shots(row.team, season, row.is_pre_tournament)
+                TeamSeasonMetrics.all_objects.filter(pk=row.pk).update(**self._kill_shot_fields(data))
+                updated[row.is_pre_tournament] += 1
+            except Exception as e:
+                errors += 1
+                logger.error(f"Error refreshing kill shots for {row.team.name}: {e}", exc_info=True)
+                self.stdout.write(self.style.ERROR(f"  ERROR - {row.team.name}: {e}"))
+        self.stdout.write(
+            f"Kill shots refreshed: {updated[False]} season rows, {updated[True]} pre-tournament rows; "
+            f"errors {errors}"
+        )
+        if errors:
+            raise CommandError(f"kill-shot refresh failed for {errors} rows")
 
     def _compute_team_season_metrics(self, team: Team, season: Season, is_pre_tournament: bool):
         """Compute all metrics for a team-season"""
@@ -336,6 +384,24 @@ class Command(BaseCommand):
             "kill_shots_against": kill_shots_against,
         }
 
+    @staticmethod
+    def _kill_shot_fields(kill_shots_data: Dict) -> Dict:
+        """The six kill-shot columns from _compute_kill_shots' counts. Rates are per covered game (games
+        with scoring events); none covered -> None, not 0."""
+        ks_games = kill_shots_data["kill_shot_games"]
+        if ks_games:
+            pg = kill_shots_data["kill_shots_for"] / ks_games
+            conceded_pg = kill_shots_data["kill_shots_against"] / ks_games
+            margin_pg = pg - conceded_pg
+        else:
+            pg = conceded_pg = margin_pg = None
+        return {
+            **kill_shots_data,
+            "kill_shots_pg": pg,
+            "kill_shots_conceded_pg": conceded_pg,
+            "kill_shot_margin_pg": margin_pg,
+        }
+
     def _compute_derived_metrics(self, totals: Dict, kill_shots_data: Dict) -> Dict:
         """Compute all derived metrics"""
         games = totals["games"]
@@ -409,15 +475,6 @@ class Command(BaseCommand):
         reb_edge = orb_pct - opp_orb_pct  # Correct: ORB% - Opponent ORB%
         ftr_margin = ftr - opp_ftr
 
-        # Kill Shots per covered game (games with scoring events); none covered -> None, not 0
-        ks_games = kill_shots_data["kill_shot_games"]
-        if ks_games:
-            kill_shots_pg = kill_shots_data["kill_shots_for"] / ks_games
-            kill_shots_conceded_pg = kill_shots_data["kill_shots_against"] / ks_games
-            kill_shot_margin_pg = kill_shots_pg - kill_shots_conceded_pg
-        else:
-            kill_shots_pg = kill_shots_conceded_pg = kill_shot_margin_pg = None
-
         # CBB Analytics stats
         # Box counts per game with a box (a final score without a box has no assists or blocks)
         box_games = totals["box_games"]
@@ -486,10 +543,7 @@ class Command(BaseCommand):
             "reb_edge": reb_edge,
             "ftr_margin": ftr_margin,
             # Kill Shots
-            **kill_shots_data,
-            "kill_shots_pg": kill_shots_pg,
-            "kill_shots_conceded_pg": kill_shots_conceded_pg,
-            "kill_shot_margin_pg": kill_shot_margin_pg,
+            **self._kill_shot_fields(kill_shots_data),
             # CBB Analytics
             "ast_g": ast_g,
             "ast_pct": ast_pct,
