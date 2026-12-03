@@ -1,7 +1,8 @@
 """
 Power 30 API (read-only), serving the rows compute_power_rankings stores.
 "record" is the overall record (all final games, incl. non-D-I, as ESPN shows it); "di_record" is the D-I v
-D-I record the model uses.
+D-I record the model uses. "label" is "through <as_of_date>"; a non-empty "late_games_until" (HH:MM ET) means
+next-day games that tipped before it are included.
 
 GET /api/ncaa/power30/?season=&date=&limit=
     season: ending year (default: the latest season with stored rankings)
@@ -87,6 +88,7 @@ class Power30View(APIView):
             })
         return Response({
             "season": year, "as_of_date": run.as_of_date.isoformat(),
+            "label": f"through {run.as_of_date.isoformat()}", "late_games_until": run.late_games_until,
             "prev_date": run.prev_date.isoformat() if run.prev_date else None,
             "version": run.version, "n_teams": run.n_teams, "limit": limit,
             "qa": {"flags": run.qa_flags, "metrics": run.qa_metrics},

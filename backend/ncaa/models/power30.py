@@ -75,6 +75,9 @@ class PowerRankingRun(models.Model):
     config = models.JSONField(default=dict, help_text="Constants used (power30_config)")
     n_teams = models.IntegerField()
     prev_date = models.DateField(null=True, blank=True)
+    late_games_until = models.CharField(
+        max_length=5, blank=True, default="",
+        help_text="HH:MM ET: games dated as_of_date + 1 that tipped before it are included ('' = none)")
     qa_metrics = models.JSONField(default=dict, blank=True,
                                   help_text="median_delta_top30, turnover_top30, top10_moves vs prev_date")
     qa_flags = models.JSONField(default=list, blank=True, help_text="Alerts (never block a run)")

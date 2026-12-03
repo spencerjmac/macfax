@@ -11,7 +11,7 @@ Usage:
 """
 
 import csv
-from datetime import date
+from datetime import date, time
 
 from django.core.management.base import BaseCommand, CommandError
 
@@ -31,12 +31,12 @@ FLOATS = {"composite", "resume_score", "power_score", "pillar_r", "vif", "pool_c
 
 
 def power30_inputs(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_rank: int = None, gv_rank: int = 5,
-                   margin_cap=15.0) -> dict:
+                   margin_cap=15.0, late_games_until: time = None) -> dict:
     """Everything build_power30 needs for a date: résumé inputs per team, season-series wins, and the as-of
     ratings with and without the BPR prior ({team_id: {"aor", "adr", "pace"}})."""
     res = resume_as_of(season_year, as_of, sor_rank=sor_rank, bubble_rank=bubble_rank, gv_rank=gv_rank,
-                       margin_cap=margin_cap)
-    no_prior, _ = solve_as_of(season_year, as_of, no_bpr_prior=True)
+                       margin_cap=margin_cap, late_games_until=late_games_until)
+    no_prior, _ = solve_as_of(season_year, as_of, no_bpr_prior=True, late_games_until=late_games_until)
     teams = {}
     for r in res["rows"]:
         t = r["team_id"]

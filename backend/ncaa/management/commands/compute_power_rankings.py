@@ -6,14 +6,18 @@ Uses the compute_power30 core (power30_inputs + build_power30) with the v1 const
 ncaa/analytics/power30_config.py. Replaces that date's rows; prev_rank comes from the previous stored date of
 the season; QA alerts (never blocking) compare with that date. --dry-run computes and prints, writes nothing.
 
+Weekly production run: --as-of <Sunday> --late-games-until 06:00, shown as "through <Sunday>". Late games are
+those dated the next day that tipped before that time US Eastern (west coast / Hawaii Sunday nights); games
+without a stored tip time are left out. The cutoff is stored on PowerRankingRun.
+
 Usage:
-    python manage.py compute_power_rankings --season 2026 --as-of 2026-03-15 [--dry-run]
+    python manage.py compute_power_rankings --season 2027 --as-of 2026-11-29 --late-games-until 06:00 [--dry-run]
 """
 
 import csv
 import hashlib
 from collections import defaultdict
-from datetime import date
+from datetime import date, time, timedelta
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -25,6 +29,7 @@ from ncaa.analytics.power30_qa import qa_check
 from ncaa.management.commands.backtest_power30 import (COMMITTEE_DIR, commit_sha, global_fingerprint,
                                                        season_fingerprint)
 from ncaa.management.commands.compute_power30 import power30_inputs
+from ncaa.utils.game_time import late_game_ids, through_q
 from ncaa.models import Game, PowerRanking, PowerRankingRun, Season, Team, TeamSeasonMembership
 
 INELIGIBLE_FILE = COMMITTEE_DIR / "ineligible.csv"
@@ -65,11 +70,12 @@ def _game_entry(g, team_id, names):
             "score": f"{us}-{them}"}
 
 
-def compute(season, as_of: date) -> dict:
+def compute(season, as_of: date, late_until: time = None) -> dict:
     """Everything compute_power_rankings stores for a date, without writing."""
     conf = config_snapshot(season.year)
+    late_ids = late_game_ids(season.year, as_of, late_until)
     inp = power30_inputs(season.year, as_of, sor_rank=cfg.SOR_RANK, bubble_rank=conf["bubble_rank"],
-                         gv_rank=cfg.GV_RANK, margin_cap=cfg.MARGIN_CAP)
+                         gv_rank=cfg.GV_RANK, margin_cap=cfg.MARGIN_CAP, late_games_until=late_until)
     teams = inp["teams"]
     rows, stats = build_power30(teams, inp["wins"], pool_size=cfg.POOL_SIZE, w_resume=cfg.RESUME_WEIGHT,
                                 w_sor=cfg.SOR_WEIGHT, w_wab=cfg.WAB_WEIGHT, w_gv=cfg.GV_WEIGHT, tau=cfg.TAU)
@@ -84,8 +90,13 @@ def compute(season, as_of: date) -> dict:
     prev = dict(PowerRanking.objects.filter(season=season, as_of_date=prev_date).values_list("team_id", "rank")) \
         if prev_date else {}
 
+    prev_run = PowerRankingRun.objects.filter(season=season, as_of_date=prev_date).first() if prev_date else None
+    prev_late = frozenset()
+    if prev_run and prev_run.late_games_until:
+        prev_late = late_game_ids(season.year, prev_date, time.fromisoformat(prev_run.late_games_until))
+
     names = dict(Team.objects.values_list("id", "name"))
-    games = list(Game.objects.filter(season_year=season.year, status="final", game_date__lte=as_of,
+    games = list(Game.objects.filter(through_q(as_of, late_ids), season_year=season.year, status="final",
                                      home_score__isnull=False, away_score__isnull=False)
                  .exclude(home_score=0, away_score=0).order_by("game_date", "id"))
     since = defaultdict(list)
@@ -97,7 +108,7 @@ def compute(season, as_of: date) -> dict:
         overall[win][0] += 1
         overall[lose][1] += 1
         pair[frozenset((g.home_team_id, g.away_team_id))].append(g)
-        if prev_date and g.game_date > prev_date:
+        if prev_date and g.game_date > prev_date and g.id not in prev_late:   # not in the previous run
             since[g.home_team_id].append(g)
             since[g.away_team_id].append(g)
 
@@ -132,7 +143,8 @@ def compute(season, as_of: date) -> dict:
     metrics, flags = qa_check(prev, ids, as_of)
     fp = hashlib.sha256((season_fingerprint(season) + global_fingerprint()).encode()).hexdigest()[:16]
     return {"rows": out, "stats": stats, "prev_date": prev_date, "qa_metrics": metrics, "qa_flags": flags,
-            "config": conf, "data_fingerprint": fp, "names": names, "rank_of": rank_of}
+            "config": conf, "data_fingerprint": fp, "names": names, "rank_of": rank_of,
+            "late_games": len(late_ids)}
 
 
 class Command(BaseCommand):
@@ -141,6 +153,8 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--season", type=int, required=True)
         parser.add_argument("--as-of", type=date.fromisoformat, required=True, metavar="YYYY-MM-DD")
+        parser.add_argument("--late-games-until", type=time.fromisoformat, default=None, metavar="HH:MM",
+                            help="Also count games dated the next day that tipped before HH:MM US Eastern")
         parser.add_argument("--dry-run", action="store_true")
         parser.add_argument("--show", type=int, default=30, help="Rows to print (default 30)")
 
@@ -149,7 +163,7 @@ class Command(BaseCommand):
         if not season:
             raise CommandError(f"Season {opt['season']} not found")
         as_of = opt["as_of"]
-        res = compute(season, as_of)
+        res = compute(season, as_of, opt["late_games_until"])
         names = res["names"]
         flags = [self._name_flag(f, names) for f in res["qa_flags"]]
         if not opt["dry_run"]:
@@ -161,6 +175,8 @@ class Command(BaseCommand):
                     season=season, as_of_date=as_of,
                     defaults={"version": cfg.VERSION, "commit": commit_sha(), "data_fingerprint": res["data_fingerprint"],
                               "config": res["config"], "n_teams": len(res["rows"]), "prev_date": res["prev_date"],
+                              "late_games_until": opt["late_games_until"].strftime("%H:%M")
+                              if opt["late_games_until"] else "",
                               "qa_metrics": res["qa_metrics"], "qa_flags": flags})
         self._report(season, as_of, res, flags, opt)
 
@@ -175,7 +191,10 @@ class Command(BaseCommand):
         names = res["names"]
         w = self.stdout.write
         mode = "DRY RUN (nothing written)" if opt["dry_run"] else "stored"
-        w(f"Power 30 {cfg.VERSION} — {season.year} as of {as_of} — {len(res['rows'])} teams — {mode}")
+        w(f"Power 30 {cfg.VERSION} — {season.year} through {as_of} — {len(res['rows'])} teams — {mode}")
+        if opt["late_games_until"]:
+            w(f"late games: {res['late_games']} dated {as_of + timedelta(days=1)} that tipped before "
+              f"{opt['late_games_until']:%H:%M} ET")
         w(f"config: {res['config']}")
         w(f"data fingerprint {res['data_fingerprint']}; previous stored date: {res['prev_date'] or 'none'}")
         w(f"{'rk':>3} {'prev':>4}  {'team':24} {'score':>6}  {'SOR':>4} {'WAB':>4} {'GV':>4}  "

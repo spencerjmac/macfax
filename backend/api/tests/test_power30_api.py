@@ -46,6 +46,9 @@ class Power30ApiTests(TestCase):
         self.assertEqual(r.status_code, 200)
         d = r.json()
         self.assertEqual((d["season"], d["as_of_date"], d["prev_date"]), (2027, "2026-11-30", "2026-11-23"))
+        self.assertEqual((d["label"], d["late_games_until"]), ("through 2026-11-30", ""))
+        PowerRankingRun.objects.filter(season=self.s27, as_of_date=date(2026, 11, 30)).update(late_games_until="06:00")
+        self.assertEqual(self.get("/api/ncaa/power30/").json()["late_games_until"], "06:00")
         self.assertEqual(len(d["rankings"]), 30)
         self.assertEqual(d["qa"]["flags"], ["top-30 turnover = 9 > 8"])
         row = d["rankings"][0]
