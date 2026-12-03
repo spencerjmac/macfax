@@ -55,10 +55,13 @@ PIPELINE_VERSION = "6.2"
 # top-10 changes old -> new adjacent swaps only.
 # Updated 2026-11-29: MPR centered on each season's minutes-weighted D-I mean, D-I-only, with constants
 # re-derived from 2024-25 + 2025-26 (closure slope 1.041). Sandfort and Burries in for Momcilovic and Bradley.
+# Updated 2026-12-03: box prior rates per 100 box-score possessions (team box possessions x minute share), every
+# season recomputed, constants re-derived from 2024-25 + 2025-26 (closure slope 1.039, $653M). Steinbach, Wilson,
+# Dybantsa and Toppin in for Hoiberg, Bidunga, Sandfort and Burries.
 STAGE1_TOP10_2026 = {
-    "Cameron Boozer", "Yaxel Lendeborg", "Joshua Dent", "Ja'Kobi Gillespie",
-    "Keaton Wagler", "Bennett Stirtz", "Sam Hoiberg", "Flory Bidunga",
-    "Pryce Sandfort", "Brayden Burries",
+    "Cameron Boozer", "Yaxel Lendeborg", "Keaton Wagler", "Ja'Kobi Gillespie",
+    "Joshua Dent", "Hannes Steinbach", "Bennett Stirtz", "Caleb Wilson",
+    "AJ Dybantsa", "JT Toppin",
 }
 CLOSURE_PROGRAMS = ["duke", "florida", "kansas", "gonzaga", "vermont"]
 

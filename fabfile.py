@@ -160,7 +160,8 @@ def _running_manage_commands(conn):
 
 @task
 def deploy(c, force=False, expect=None):
-    """Full deploy: git pull → docker compose build → up -d → prune old macfax images and build cache.
+    """Full deploy: git pull → docker compose build → up -d → reload swag → health check → prune old macfax
+    images and build cache.
 
     Refuses while a manage.py command runs in the backend container: `up -d` recreates the container
     when its image changes, which kills that command. --force deploys anyway.
@@ -201,8 +202,42 @@ def deploy(c, force=False, expect=None):
                 print("── docker compose up -d ──────────────────")
                 conn.run(f"{COMPOSE} up -d", pty=True)
 
+                _reload_proxy(conn)
+                _health_check(conn)
                 print("✓ Deploy complete")
                 _prune_after_deploy(conn)
+
+
+# The shared swag proxy resolves macfax_web / macfax_api once, when it loads its config; after `up -d`
+# recreates the containers they can come back on other IPs and swag answers 502 until it reloads
+# (2026-11-04, 11-15, 12-01, 12-02). Reload it, then check the site and the API answer 200.
+PROXY_RELOAD = "docker exec swag nginx -t && docker exec swag nginx -s reload"
+HEALTH_URLS = ("https://macfax.org/", "https://macfax.usu.edu/api/seasons/")
+HEALTH_TRIES, HEALTH_PAUSE = 30, 2
+
+
+def _reload_proxy(conn):
+    print("── reload swag (proxy) ───────────────────")
+    r = conn.run(PROXY_RELOAD, hide=True, warn=True)
+    if r.exited != 0:
+        raise SystemExit(f"Deployed, but the swag reload failed (exit {r.exited}): {(r.stderr or '').strip()[-300:]}")
+    print("   swag reloaded")
+
+
+def _health_check(conn):
+    """Each URL must answer 200 within HEALTH_TRIES x HEALTH_PAUSE seconds (from the server)."""
+    print("── health check ──────────────────────────")
+    bad = []
+    for url in HEALTH_URLS:
+        cmd = (f"for i in $(seq 1 {HEALTH_TRIES}); do c=$(curl -s -o /dev/null -w '%{{http_code}}' --max-time 15 {url}); "
+               f"[ \"$c\" = 200 ] && echo 200 && exit 0; sleep {HEALTH_PAUSE}; done; echo \"$c\"; exit 1")
+        r = conn.run(cmd, hide=True, warn=True)
+        code = (r.stdout or "").strip().splitlines()[-1:] or ["?"]
+        print(f"   {url} {code[0]}")
+        if r.exited != 0:
+            bad.append(f"{url} {code[0]}")
+    if bad:
+        raise SystemExit("Deployed, but the health check failed: " + ", ".join(bad))
 
 
 def _check_expect(expect):

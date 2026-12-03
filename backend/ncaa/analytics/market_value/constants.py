@@ -41,13 +41,14 @@ MV_SLOPE_DEF: float = 1.0
 # ── Replacement level, ACTUALS side (operator decision D3) ────────────────────
 # Minutes-weighted mean obpr/dbpr of D-I players outside their team's top-8
 # actual-minutes rotation (rank>8 by mpg), pooled 2024-25 + 2025-26 (the seasons
-# with real substitutions), N=1450. Re-derived 2026-11-29 on MPR centered on each
-# season's minutes-weighted D-I mean (was −0.681 / +0.312 on the uncentered scale,
-# 2025-26 only). LOYO closure slopes 0.966 (2024-25) / 1.042 (2025-26).
+# with real substitutions), N=1458. Re-derived 2026-12-03 on MPR whose box prior
+# rates are per 100 box-score possessions (d1_games.overlay_d1_box), centered on
+# each season's minutes-weighted D-I mean (was −1.724 / −0.487 with stint-possession
+# box rates, 2026-11-29). LOYO closure slopes 0.945 (2024-25) / 1.041 (2025-26).
 # NOT the projection-side REPLACEMENT_FILL constants (+0.255/+0.316): those
 # are shrunk toward the mean by the projection pipeline; actuals are not.
-REPLACEMENT_ACTUALS_OBPR: float = -1.724
-REPLACEMENT_ACTUALS_DBPR: float = -0.487
+REPLACEMENT_ACTUALS_OBPR: float = -1.666
+REPLACEMENT_ACTUALS_DBPR: float = -0.379
 
 # ── Dollar anchor (operator decision D2 — tightened range) ────────────────────
 # 2026-27 school rev-share cap, public reporting.
@@ -67,12 +68,13 @@ MBB_POOL_HIGH: float = CAP_2026_27 * MBB_SHARE_HIGH  # $4.899M
 
 # ── $/marginal-win ────────────────────────────────────────────────────────────
 # pool ÷ median power-conference roster's total positive marginal wins.
-# Median = 27.57 (n=158 power team-seasons, 2024-25 + 2025-26 actuals, centered MPR, the
-# replacement level above; was 26.74 from 2025-26 only, uncentered). 2025-26 D1 total positive
-# value (low anchor) $651M; LOYO (constants from 2024-25 only) $685M.
-MEDIAN_POWER_ROSTER_MWINS: float = 27.57
-DOLLARS_PER_WIN_LOW: float = MBB_POOL_LOW / MEDIAN_POWER_ROSTER_MWINS    # ≈ $131.3k
-DOLLARS_PER_WIN_HIGH: float = MBB_POOL_HIGH / MEDIAN_POWER_ROSTER_MWINS  # ≈ $177.7k
+# Median = 26.16 (n=158 power team-seasons, 2024-25 + 2025-26 actuals, centered MPR with box-score
+# possession box rates, the replacement level above; was 27.57 with stint-possession box rates,
+# 2026-11-29). 2025-26 D1 total positive value (low anchor) $653M; LOYO (constants from 2024-25 only)
+# $680M.
+MEDIAN_POWER_ROSTER_MWINS: float = 26.16
+DOLLARS_PER_WIN_LOW: float = MBB_POOL_LOW / MEDIAN_POWER_ROSTER_MWINS    # ≈ $138.4k
+DOLLARS_PER_WIN_HIGH: float = MBB_POOL_HIGH / MEDIAN_POWER_ROSTER_MWINS  # ≈ $187.3k
 
 # ── Anchor B — DECLINED (operator decision D4, preserved verbatim) ────────────
 # Third-party NIL multiplier: no defensible public multiplier exists (On3

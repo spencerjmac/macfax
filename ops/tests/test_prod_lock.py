@@ -163,6 +163,8 @@ class _RecordingConn:
             return SimpleNamespace(exited=1, stdout="", stderr="permission denied")
         if cmd == "git rev-parse origin/main":
             return SimpleNamespace(exited=0, stdout=self.head + "\n", stderr="")
+        if "curl" in cmd:
+            return SimpleNamespace(exited=0, stdout="200\n", stderr="")
         return SimpleNamespace(exited=0, stdout="Total reclaimed space: 1GB\n", stderr="")
 
     def cd(self, path):
@@ -207,6 +209,49 @@ class DeployPruneTests(unittest.TestCase):
         out = self.deploy(conn)
         self.assertIn("WARNING: `docker image prune", out)
         self.assertIn("docker builder prune -f --filter until=168h", conn.cmds)   # the other one still runs
+
+
+@unittest.skipUnless(importlib.util.find_spec("fabric"), "fabric is not installed for this interpreter")
+class DeployProxyHealthTests(unittest.TestCase):
+    """fab deploy reloads swag after the containers are up, then checks the site and API answer 200."""
+
+    def setUp(self):
+        self.fab = _load_fabfile()
+        self.fab._prod_lock = lambda conn, what: contextlib.nullcontext()
+        self.fab._running_manage_commands = lambda conn: []
+
+    def deploy(self, conn):
+        self.fab._conn = lambda: contextlib.nullcontext(conn)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.fab.deploy.body(None)
+        return out.getvalue()
+
+    def test_reload_then_health_after_up_before_prune(self):
+        conn = _RecordingConn()
+        out = self.deploy(conn)
+        up = max(i for i, c in enumerate(conn.cmds) if c.endswith("up -d"))
+        reload_ = conn.cmds.index(self.fab.PROXY_RELOAD)
+        curls = [i for i, c in enumerate(conn.cmds) if "curl" in c]
+        prune = next(i for i, c in enumerate(conn.cmds) if "prune" in c)
+        self.assertTrue(up < reload_ < min(curls) and max(curls) < prune, conn.cmds)
+        self.assertEqual(len(curls), len(self.fab.HEALTH_URLS))
+        for url in self.fab.HEALTH_URLS:
+            self.assertTrue(any(url in conn.cmds[i] for i in curls), url)
+        self.assertIn("Deploy complete", out)
+
+    def test_failed_reload_stops_before_health_and_prune(self):
+        conn = _RecordingConn(fail_warn="nginx -s reload")
+        with self.assertRaises(SystemExit) as cm:
+            self.deploy(conn)
+        self.assertIn("swag reload failed", str(cm.exception))
+        self.assertFalse(any("curl" in c or "prune" in c for c in conn.cmds))
+
+    def test_unhealthy_url_fails_the_deploy_and_skips_the_prune(self):
+        conn = _RecordingConn(fail_warn="curl")
+        with self.assertRaises(SystemExit) as cm:
+            self.deploy(conn)
+        self.assertIn("health check failed", str(cm.exception))
+        self.assertFalse(any("prune" in c for c in conn.cmds))
 
 
 @unittest.skipUnless(importlib.util.find_spec("fabric"), "fabric is not installed for this interpreter")
