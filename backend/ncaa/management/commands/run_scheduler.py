@@ -16,7 +16,9 @@ server-side write scripts use, as holder "nightly", so a deploy can't recreate t
 (and refuses while it runs). If another session holds the lock, the nightly waits up to
 NIGHTLY_LOCK_WAIT_MIN (default 60) minutes, then skips that day and logs the skip (rc 75, reason) to
 the pipeline run log. At startup a lock still held by "nightly" is a leftover of a killed run (this
-process is the only nightly) and is cleared.
+process is the only nightly) and is cleared. A lock whose heartbeat is over 30 minutes old belongs to
+a dead holder (prod_lock.STALE_SECONDS): the nightly breaks it, logs the holder to stdout and the run
+log (command "prod_lock_break"), and runs. While it runs, the nightly keeps its own heartbeat fresh.
 
 Catch-up: when the scheduler starts after today's slot and the pipeline run log has no update_daily
 run (completed, failed or skipped) since that slot, it runs the nightly once now (taking the lock as
@@ -132,15 +134,35 @@ class Command(BaseCommand):
             self.stdout.write(f"[scheduler] prod lock held by {held.get('holder')} ({held.get('command')}, "
                               f"since {held.get('started')}); waiting up to {wait_min:g} min")
             self.stdout.flush()
-        token, holder, waited = prod_lock.acquire_waiting(LOCK_HOLDER, "update_daily", wait_min * 60)
+        token, holder, waited = prod_lock.acquire_waiting(LOCK_HOLDER, "update_daily", wait_min * 60,
+                                                          stale_after=prod_lock.STALE_SECONDS,
+                                                          on_break=self._log_break)
         if token is None:
             self._log_skip(asked, holder or {}, waited)
             return
         try:
-            self._run_update_locked(LOCK_HOLDER, waited)
+            with prod_lock.keep_alive(token, interval=prod_lock.HEARTBEAT_SECONDS, on_lost=self._warn_lost):
+                self._run_update_locked(LOCK_HOLDER, waited)
         finally:
             if not prod_lock.release(token):
                 self.stdout.write("[scheduler] WARNING: the prod lock was no longer ours at release")
+
+    def _log_break(self, holder: dict):
+        reason = (f"broke a stale prod lock held by {holder.get('holder', '?')} ({holder.get('command', '?')}, since "
+                  f"{holder.get('started', '?')}, last heartbeat {holder.get('heartbeat_age', 0) / 60:.0f} min ago)")
+        self.stdout.write(f"[scheduler] {reason}")
+        self.stdout.flush()
+        now = datetime.now(dt_timezone.utc)
+        append_run({
+            "command": "prod_lock_break", "title": "PROD LOCK BROKEN", "options": {},
+            "started": now.isoformat(), "finished": now.isoformat(), "seconds": 0.0,
+            "rc": 0, "reason": reason, "lock_holder": holder.get("holder"), "lock_wait_seconds": None,
+            "host": os.uname().nodename, "pid": os.getpid(), "steps": [],
+        })
+
+    def _warn_lost(self):
+        self.stdout.write("[scheduler] WARNING: the prod lock is no longer ours while update_daily runs")
+        self.stdout.flush()
 
     def _log_skip(self, asked, holder: dict, waited: float):
         reason = (f"prod lock held by {holder.get('holder', '?')} ({holder.get('command', '?')}, since "

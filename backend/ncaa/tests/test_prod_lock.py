@@ -11,13 +11,17 @@ Prod write lock, container side (ncaa/prod_lock.py) and the nightly's use of it 
 - at startup a lock left by "nightly" is cleared, anyone else's is kept;
 - without PROD_LOCK_DIR the nightly runs without a lock;
 - catch-up: at startup after today's slot, with no update_daily run (any outcome) logged since the
-  slot, the nightly runs once; no run log means no catch-up.
+  slot, the nightly runs once; no run log means no catch-up;
+- heartbeat: written at acquire, refreshed only by the owner and by keep_alive while a block runs;
+  only a stale one is broken (never a lock without one, nor one re-taken meanwhile); the nightly
+  breaks a stale holder, logs it to stdout and the run log, and runs, keeping its own fresh.
 """
 import json
 import os
 import stat
 import subprocess
 import tempfile
+import time
 from io import StringIO
 from pathlib import Path
 from unittest import mock
@@ -76,6 +80,81 @@ class LockTests(SimpleTestCase):
         self.assertEqual(prod_lock.read_info(self.path)["holder"], "nightly")
 
 
+def backdate(path, seconds=prod_lock.STALE_SECONDS + 120):
+    (path / "heartbeat").write_text(f"{int(time.time()) - seconds}\n")
+
+
+def wait_for(condition, seconds=5):
+    deadline = time.time() + seconds
+    while time.time() < deadline:
+        if condition():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+class HeartbeatTests(SimpleTestCase):
+    def setUp(self):
+        self.path = Path(tempfile.mkdtemp()) / "locks" / "prod"
+
+    def test_written_at_acquire_refreshed_only_by_the_owner(self):
+        token = prod_lock.acquire("nightly", "update_daily", self.path)
+        self.assertLess(prod_lock.heartbeat_age(self.path), 5)
+        self.assertEqual(stat.S_IMODE((self.path / "heartbeat").stat().st_mode), 0o666)
+        backdate(self.path)
+        self.assertFalse(prod_lock.heartbeat("not-it", self.path))
+        self.assertGreater(prod_lock.heartbeat_age(self.path), prod_lock.STALE_SECONDS)
+        self.assertTrue(prod_lock.heartbeat(token, self.path))
+        self.assertLess(prod_lock.heartbeat_age(self.path), 5)
+        prod_lock.release(token, self.path)
+        self.assertFalse(prod_lock.heartbeat(token, self.path))
+        self.assertFalse(self.path.exists())
+
+    def test_break_only_a_stale_heartbeat(self):
+        self.assertIsNone(prod_lock.break_if_stale(path=self.path))       # free
+        prod_lock.acquire("session-A", "backfill", self.path)
+        self.assertIsNone(prod_lock.break_if_stale(path=self.path))       # fresh
+        (self.path / "heartbeat").unlink()
+        self.assertIsNone(prod_lock.break_if_stale(path=self.path))       # none: never broken
+        backdate(self.path, prod_lock.STALE_SECONDS - 60)
+        self.assertIsNone(prod_lock.break_if_stale(path=self.path))       # not old enough
+        backdate(self.path)
+        broken = prod_lock.break_if_stale(path=self.path)
+        self.assertEqual((broken["holder"], broken["command"]), ("session-A", "backfill"))
+        self.assertFalse(self.path.exists())
+        self.assertEqual(list(self.path.parent.iterdir()), [])            # nothing left behind
+
+    def test_a_lock_that_beats_or_changes_hands_during_the_break_is_put_back(self):
+        prod_lock.acquire("session-A", "backfill", self.path)
+        ages = iter([prod_lock.STALE_SECONDS + 100, 3])                   # stale when judged, fresh once claimed
+        with mock.patch.object(prod_lock, "heartbeat_age", side_effect=lambda *a, **k: next(ages)):
+            self.assertIsNone(prod_lock.break_if_stale(path=self.path))
+        self.assertEqual(prod_lock.read_info(self.path)["holder"], "session-A")
+
+    def test_keep_alive_refreshes_and_reports_a_lost_lock(self):
+        token = prod_lock.acquire("nightly", "update_daily", self.path)
+        lost = []
+        with prod_lock.keep_alive(token, self.path, interval=0.02, on_lost=lambda: lost.append(1)):
+            backdate(self.path)
+            self.assertTrue(wait_for(lambda: (prod_lock.heartbeat_age(self.path) or 1e9) < 5))
+            prod_lock.release(token, self.path)
+            self.assertTrue(wait_for(lambda: lost))
+        self.assertEqual(lost, [1])
+        self.assertFalse(self.path.exists())
+
+    def test_acquire_waiting_breaks_a_stale_holder_only_when_asked(self):
+        prod_lock.acquire("session-A", "backfill", self.path)
+        backdate(self.path)
+        token, holder, _ = prod_lock.acquire_waiting("nightly", "update_daily", 0, path=self.path)
+        self.assertIsNone(token)                                           # no stale_after: never breaks
+        broke = []
+        token, holder, _ = prod_lock.acquire_waiting("nightly", "update_daily", 0, path=self.path,
+                                                     stale_after=prod_lock.STALE_SECONDS, on_break=broke.append)
+        self.assertTrue(token)
+        self.assertEqual([b["holder"] for b in broke], ["session-A"])
+        self.assertEqual(prod_lock.read_info(self.path)["holder"], "nightly")
+
+
 class NightlyLockTests(SimpleTestCase):
     def setUp(self):
         base = Path(tempfile.mkdtemp())
@@ -115,6 +194,29 @@ class NightlyLockTests(SimpleTestCase):
         self.assertIn("prod lock held by spencer/session-A (fab deploy", rec["reason"])
         self.assertEqual((rec["lock_holder"], rec["lock_wait_seconds"]), ("spencer/session-A", 0.0))
         self.assertIn("SKIPPED update_daily", self.cmd.stdout.getvalue())
+
+    def test_breaks_a_dead_holder_logs_it_and_runs(self):
+        prod_lock.acquire("spencer/dropped-session", "recompute")
+        backdate(self.lock)
+        with mock.patch(SUB, return_value=subprocess.CompletedProcess([], 0)) as sub:
+            self.cmd._run_update()
+        sub.assert_called_once()
+        self.assertIsNone(prod_lock.read_info())
+        (rec,) = [json.loads(line) for line in (self.logdir / "pipeline_runs.jsonl").read_text().splitlines()]
+        self.assertEqual((rec["command"], rec["lock_holder"], rec["steps"]),
+                         ("prod_lock_break", "spencer/dropped-session", []))
+        self.assertIn("broke a stale prod lock held by spencer/dropped-session (recompute", rec["reason"])
+        self.assertIn("broke a stale prod lock held by spencer/dropped-session", self.cmd.stdout.getvalue())
+
+    def test_keeps_its_own_heartbeat_fresh_while_updating(self):
+        seen = []
+        def run(cmd, **kw):
+            backdate(self.lock)
+            seen.append(wait_for(lambda: (prod_lock.heartbeat_age() or 1e9) < 5))
+            return subprocess.CompletedProcess(cmd, 0)
+        with mock.patch.object(prod_lock, "HEARTBEAT_SECONDS", 0.02), mock.patch(SUB, side_effect=run):
+            self.cmd._run_update()
+        self.assertEqual(seen, [True])
 
     def test_startup_clears_only_a_stale_nightly_lock(self):
         prod_lock.acquire("nightly", "update_daily")
