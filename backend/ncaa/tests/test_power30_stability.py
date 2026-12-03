@@ -9,7 +9,7 @@ Invariants pinned here:
 """
 from datetime import date
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
 from ncaa.analytics.power30_stability import (most_volatile, period, ramp_power_weight, stability, week_moves,
                                              weekly_dates)
@@ -58,3 +58,41 @@ class StabilityTests(SimpleTestCase):
 
     def test_week_moves_skip_new_teams(self):
         self.assertEqual(week_moves([1, 2], [3, 2, 1]), [(2, 2, 2), (1, 1, 3)])
+
+
+class StabilityCommandRevealTests(TestCase):
+    """stability_power30 scores each reveal at its data cutoff, not the reveal date."""
+
+    def test_reveal_scored_at_cutoff(self):
+        import csv
+        import os
+        import tempfile
+        from io import StringIO
+        from unittest import mock
+
+        from django.core.management import call_command
+
+        from ncaa.tests.test_resume import build_league
+
+        build_league(self)
+        tmp = tempfile.mkdtemp()
+        reveals = os.path.join(tmp, "r.csv")
+        with open(reveals, "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["season", "reveal_date", "overall_seed", "team_id"])
+            for s, t in enumerate(self.t[:4], start=1):
+                w.writerow([2010, "2010-02-13", s, t.id])
+        seen = []
+        from ncaa.management.commands.backtest_power30 import Command as Backtest
+        real = Backtest._inputs
+
+        def spy(self_, season, as_of, fp, opt, **kw):
+            seen.append(as_of)
+            return real(self_, season, as_of, fp, opt, **kw)
+
+        with mock.patch.object(Backtest, "_inputs", spy):
+            call_command("stability_power30", out_dir=os.path.join(tmp, "out"), cache_dir=os.path.join(tmp, "c"),
+                         seasons="2010", reveal_file=reveals, reveal_cutoff_file="", w0="0.3", pool_size=6,
+                         sor_rank=2, bubble_rank=3, gv_rank=1, stdout=StringIO(), stderr=StringIO())
+        self.assertIn(date(2010, 2, 12), seen)          # reveal date - 1
+        self.assertNotIn(date(2010, 2, 13), seen)

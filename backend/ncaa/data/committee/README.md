@@ -106,6 +106,16 @@ key; join on it if ids differ between databases.
   - **Le Moyne is eligible:** it finished an accelerated reclassification (its own release, June 2026), and the DB does not flag it.
   - **Arkansas–Pine Bluff:** one search summary named it as 2027-ineligible, but the SWAC template marks only Alabama A&M, and no other source was found. Not listed.
 
+- `reveal_cutoffs.csv`: each February reveal's data cutoff, the as-of date for its inputs (Power 30 Task 7.5).
+  `stated` means the release gives it (2020, 2021). Otherwise it is the day before the reveal, because the reveal
+  airs early Saturday afternoon (Sunday in 2018). The old as-of, the reveal date itself, included that day's
+  afternoon games.
+  - **Game-date convention (important):** 2012-13 to 2024-25 rows come from ESPN, whose ingest stored the **UTC**
+    date of the tip-off, so most night games are dated one day late. 2025-26 and 2026-27 (NCAA feed) are US
+    Eastern dates. The tip-off timestamp is kept in `core_game.raw_json->>'date'`. Until that is fixed, a UTC-dated
+    season's "day before" cutoff also drops that day's night games (it never includes a later game). Selection
+    Sunday cutoffs are unaffected: no game tips after the bracket show.
+
 ## DB mapping check
 
 Every `team_id` resolves to a `core_team` row with the same slug. To check another database

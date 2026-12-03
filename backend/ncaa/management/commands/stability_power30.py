@@ -27,8 +27,9 @@ from ncaa.analytics.power30 import build_power30
 from ncaa.analytics.power30_backtest import reveal_metrics
 from ncaa.analytics.power30_stability import (PERIODS, most_volatile, period, ramp_power_weight, stability,
                                              weekly_dates)
-from ncaa.management.commands.backtest_power30 import (COMMITTEE_DIR, Command as Backtest, _floats, code_hash,
-                                                       commit_sha, global_fingerprint, season_fingerprint)
+from ncaa.management.commands.backtest_power30 import (COMMITTEE_DIR, CUTOFF_FILE, Command as Backtest, _floats,
+                                                       code_hash, commit_sha, global_fingerprint,
+                                                       load_reveal_cutoffs, reveal_as_of, season_fingerprint)
 from ncaa.models import Game, Season, Team
 
 
@@ -43,6 +44,8 @@ class Command(BaseCommand):
         parser.add_argument("--cache-dir", default=os.path.expanduser("~/.cache/macfax/power30"))
         parser.add_argument("--refresh", action="store_true")
         parser.add_argument("--reveal-file", default=str(COMMITTEE_DIR / "top16_reveals.csv"))
+        parser.add_argument("--reveal-cutoff-file", default=str(CUTOFF_FILE),
+                            help="Per-reveal data cutoffs (seasons not listed use reveal date - 1)")
         parser.add_argument("--margin-cap", type=float, default=1000.0, help="Game value cap C (1000 = uncapped)")
         parser.add_argument("--sor-rank", type=int, default=25)
         parser.add_argument("--bubble-rank", type=int, default=None)
@@ -81,6 +84,7 @@ class Command(BaseCommand):
                                     w_gv=opt["gv_weight"])
             return [r["team_id"] for r in rows]
 
+        cutoffs = load_reveal_cutoffs(opt["reveal_cutoff_file"])
         series = {c: {} for c, _ in configs}     # config -> season -> [(date, order)]
         weights = {c: {} for c, _ in configs}    # config -> (season, date) -> power weight
         reveal = {c: {} for c, _ in configs}
@@ -99,9 +103,10 @@ class Command(BaseCommand):
                         weights[c][(y, d)] = pw
                     except ValueError as e:
                         failures.append((c, y, d, str(e)))
-            inp = bt._inputs(s, rdate, fps[y], opt)
+            asof = reveal_as_of(y, rdate, cutoffs)                      # games known when the reveal was made
+            inp = bt._inputs(s, asof, fps[y], opt)
             for c, w0 in configs:
-                pw = ramp_power_weight(rdate, dec1, rdate, w0)
+                pw = ramp_power_weight(asof, dec1, rdate, w0)
                 reveal[c][y] = (pw, reveal_metrics(order(inp, 1.0 - pw), reveal_rows[y]))
 
         stats = {c: {y: stability(series[c][y], top=opt["top"]) for y in years} for c, _ in configs}
@@ -201,6 +206,9 @@ class Command(BaseCommand):
         for c, _ in configs:
             for k in PERIODS:
                 p = pooled(c, k)
+                if not p["weeks"]:
+                    L.append(f"| {c} | {k} | 0 | — | — | — | — |")
+                    continue
                 L.append(f"| {c} | {k} | {p['weeks']} | {p['median']:g} | {p['mean']:.2f} | "
                          f"{p['turn_mean']:.2f} / {p['turn_max']} | {mv(p['largest'])} |")
         L += ["", "## Per season (median abs Δrank / mean turnover per week)", "",
@@ -222,8 +230,8 @@ class Command(BaseCommand):
                     cells.append("—" if not m else f"{names.get(m['team'])} {m['date']:%m-%d} {m['from']}→{m['to']}")
                 L.append(f"| {y} | {c} | " + " | ".join(cells) + " |")
 
-        L += ["", "## February reveals", "", "The ramp's power weight reaches 0 on the reveal date, so the reveal "
-              "rankings of the ramp configs should equal (A). Scored here to confirm.", "",
+        L += ["", "## February reveals", "", "Scored as of each reveal's data cutoff (reveal_cutoffs.csv). The ramp's "
+              "power weight reaches 0 on the reveal date, so at the cutoff it is still slightly above 0.", "",
               "| season | reveal date | " + " | ".join(f"{c}: power weight / overlap / line MAE" for c, _ in configs) + " |",
               "|---|---|" + "---|" * len(configs)]
         for y in years:

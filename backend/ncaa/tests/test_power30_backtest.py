@@ -14,6 +14,7 @@ Invariants pinned here:
 import csv
 import os
 import tempfile
+from datetime import date
 from io import StringIO
 
 from django.core.management import call_command
@@ -22,7 +23,7 @@ from django.test import SimpleTestCase, TestCase
 
 from ncaa.analytics.power30_backtest import (aggregate_selection, head_to_head_counts, line, reveal_metrics,
                                              selection_sunday_metrics)
-from ncaa.management.commands.backtest_power30 import season_fingerprint
+from ncaa.management.commands.backtest_power30 import load_reveal_cutoffs, reveal_as_of, season_fingerprint
 from ncaa.models import Game, TeamSeasonRatings
 from ncaa.tests.test_resume import build_league
 
@@ -91,6 +92,15 @@ class MetricTests(SimpleTestCase):
         self.assertEqual((agg["hits"], agg["k"]), (63, 72))
         h = head_to_head_counts({2012: a, 2013: b}, {2012: b, 2013: a})
         self.assertEqual((h["spearman_wins"], h["spearman_ties"], h["mae_wins"], h["mae_ties"]), (1, 0, 0, 2))
+
+
+class RevealAsOfTests(SimpleTestCase):
+    def test_cutoff_else_day_before(self):
+        d = date(2024, 2, 17)
+        self.assertEqual(reveal_as_of(2024, d, {}), date(2024, 2, 16))
+        self.assertEqual(reveal_as_of(2024, d, {2024: date(2024, 2, 14)}), date(2024, 2, 14))
+        self.assertEqual(reveal_as_of(2024, d, {2024: date(2024, 2, 14)}, "reveal-date"), d)
+        self.assertEqual(load_reveal_cutoffs(""), {})
 
 
 class BacktestCommandTests(TestCase):
@@ -173,6 +183,22 @@ class BacktestCommandTests(TestCase):
         self.assertIn("| variant | objective | gap (default − variant) | seasons better | seasons worse | verdict |", text)
         self.assertIn("| variant eq |", text)
         self.assertIn("objective better than WAB", text)
+
+    def test_reveal_inputs_use_the_data_cutoff(self):
+        def reveal_dates():
+            return sorted(f.split("_")[1] for f in os.listdir(self.cache) if f.startswith("2010_2010-0"))
+        self.run_cmd(reveal_cutoff_file="")                       # no cutoff row: reveal date - 1
+        self.assertIn("2010-01-31", reveal_dates())
+        self.assertNotIn("2010-02-01", reveal_dates())
+        cuts = os.path.join(os.path.dirname(self.out), "cuts.csv")
+        with open(cuts, "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["season", "reveal_date", "data_cutoff"])
+            w.writerow([2010, "2010-02-01", "2010-01-05"])
+        self.run_cmd(reveal_cutoff_file=cuts)
+        self.assertIn("2010-01-05", reveal_dates())
+        self.run_cmd(reveal_asof="reveal-date")                    # pre-fix behaviour, for reproduction
+        self.assertIn("2010-02-01", reveal_dates())
 
     def test_data_change_during_run_is_flagged(self):
         from unittest import mock

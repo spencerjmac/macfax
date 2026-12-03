@@ -28,7 +28,7 @@ import subprocess
 import time
 from collections import defaultdict
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from statistics import mean
 
@@ -47,6 +47,24 @@ from ncaa.models import Season, Team
 
 CACHE_VERSION = 1
 COMMITTEE_DIR = Path(settings.BASE_DIR) / "ncaa" / "data" / "committee"
+CUTOFF_FILE = COMMITTEE_DIR / "reveal_cutoffs.csv"
+
+
+def load_reveal_cutoffs(path) -> dict:
+    """{season: data_cutoff} from reveal_cutoffs.csv ('' / missing file -> {})."""
+    if not path or not os.path.exists(path):
+        return {}
+    with open(path, newline="") as fh:
+        return {int(r["season"]): date.fromisoformat(r["data_cutoff"]) for r in csv.DictReader(fh)}
+
+
+def reveal_as_of(season: int, reveal_date: date, cutoffs: dict, mode: str = "cutoff") -> date:
+    """As-of date for a reveal's inputs: the committee's stated data cutoff (reveal_cutoffs.csv), else the day
+    before the reveal. The reveal airs early afternoon, so games dated on the reveal day were not known.
+    mode "reveal-date" is the pre-fix behaviour (the leaky as-of), kept to reproduce old numbers."""
+    if mode == "reveal-date":
+        return reveal_date
+    return cutoffs.get(season) or reveal_date - timedelta(days=1)
 # Files whose code turns DB rows into the cached inputs; their contents are part of the cache key.
 CODE_FILES = ["ncaa/management/commands/compute_adjusted_ratings.py", "ncaa/management/commands/compute_resume.py",
               "ncaa/management/commands/compute_power30.py", "ncaa/analytics/resume.py",
@@ -154,6 +172,10 @@ class Command(BaseCommand):
         parser.add_argument("--seasons", default="", help="Comma list of seasons (default: all in the fixtures)")
         parser.add_argument("--seed-file", default=str(COMMITTEE_DIR / "seed_lists.csv"))
         parser.add_argument("--reveal-file", default=str(COMMITTEE_DIR / "top16_reveals.csv"))
+        parser.add_argument("--reveal-cutoff-file", default=str(CUTOFF_FILE),
+                            help="Per-reveal data cutoffs (seasons not listed use reveal date - 1)")
+        parser.add_argument("--reveal-asof", choices=("cutoff", "reveal-date"), default="cutoff",
+                            help="Reveal inputs as of the data cutoff (default) or the reveal date (pre-fix)")
         parser.add_argument("--ineligible-file", default=str(COMMITTEE_DIR / "ineligible.csv"),
                             help="Teams ineligible for the tournament, dropped from at-large picks ('' = none)")
         parser.add_argument("--net-file", default=str(COMMITTEE_DIR / "net_selection_sunday.csv"),
@@ -310,9 +332,10 @@ class Command(BaseCommand):
                 if c in orders:
                     sel[c][y] = selection_sunday_metrics(orders[c], fields[y], ineligible=ineligible[y])
             date_stats.append((y, "selection", s.selection_sunday_date, stats[DEFAULT]))
+        cutoffs = load_reveal_cutoffs(opt["reveal_cutoff_file"])
         for y in rv_years:
-            d = date.fromisoformat(reveals[y][0]["reveal_date"])
             assert len({r["reveal_date"] for r in reveals[y]}) == 1, y
+            d = reveal_as_of(y, date.fromisoformat(reveals[y][0]["reveal_date"]), cutoffs, opt["reveal_asof"])
             inp = self._inputs(seasons[y], d, fps[y], opt)
             orders, stats = self._orders(inp, grid, opt)
             for c in configs:
@@ -327,6 +350,8 @@ class Command(BaseCommand):
                             f"weights SOR/WAB/GV/QS={opt['sor_weight']:g}/{opt['wab_weight']:g}/{opt['gv_weight']:g}"
                             f"/{opt['qs_weight']:g}",
                  "variants": opt["resume_variants"] or "none",
+                 "reveal_asof": opt["reveal_asof"] + (f" ({opt['reveal_cutoff_file']})" if opt["reveal_asof"] == "cutoff"
+                                                      else ""),
                  "ineligible": opt["ineligible_file"] or "none",
                  "cache": f"{self.hits} hits, {self.misses} solved ({opt['cache_dir']})",
                  "runtime_s": round(time.time() - t_start, 1)}
@@ -652,8 +677,10 @@ class Command(BaseCommand):
                     ws=tuple(_floats(opt["sweep_w"])) or Spec().ws, margin=opt["pass_margin"])
         start = Config(w=opt["resume_weight"], weights=(opt["sor_weight"], opt["wab_weight"], opt["gv_weight"]),
                        tau=opt["tau"], pool=opt["pool_size"], cap=float(opt["margin_cap"]))
+        cutoffs = load_reveal_cutoffs(opt["reveal_cutoff_file"])
         dates = {"ss": {y: seasons[y].selection_sunday_date for y in ss_years},
-                 "rv": {y: date.fromisoformat(reveals[y][0]["reveal_date"]) for y in rv_years}}
+                 "rv": {y: reveal_as_of(y, date.fromisoformat(reveals[y][0]["reveal_date"]), cutoffs,
+                                        opt["reveal_asof"]) for y in rv_years}}
         memo_in, memo = {}, {}
 
         def inputs(y, d, cap):

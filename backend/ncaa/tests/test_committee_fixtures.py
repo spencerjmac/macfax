@@ -207,3 +207,31 @@ class IneligibleFixtureTests(SimpleTestCase):
         for r in self.rows:
             if r["team_id"] in slug_by_id:
                 self.assertEqual(slug_by_id[r["team_id"]], r["team_slug"])
+
+
+class RevealCutoffFixtureTests(SimpleTestCase):
+    """Data cutoff of each February reveal (Power 30 Task 7.5): the as-of date the backtest uses."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.rows = _rows("reveal_cutoffs.csv")
+
+    def test_one_row_per_reveal_matching_the_reveal_file(self):
+        self.assertEqual([int(r["season"]) for r in self.rows], REVEAL_SEASONS)
+        dates = {r["season"]: r["reveal_date"] for r in _rows("top16_reveals.csv")}
+        for r in self.rows:
+            self.assertEqual(r["reveal_date"], dates[r["season"]], r["season"])
+
+    def test_cutoff_is_before_the_reveal_and_sourced(self):
+        for r in self.rows:
+            d, c = date.fromisoformat(r["reveal_date"]), date.fromisoformat(r["data_cutoff"])
+            self.assertTrue(1 <= (d - c).days <= 7, r)
+            self.assertIn(r["basis"], {"stated", "day_before"}, r)
+            self.assertTrue(r["source_url"].startswith("https://"), r)
+            if r["basis"] == "day_before":
+                self.assertEqual((d - c).days, 1, r)
+
+    def test_stated_cutoffs(self):
+        stated = {int(r["season"]): r["data_cutoff"] for r in self.rows if r["basis"] == "stated"}
+        self.assertEqual(stated, {2020: "2020-02-07", 2021: "2021-02-12"})
