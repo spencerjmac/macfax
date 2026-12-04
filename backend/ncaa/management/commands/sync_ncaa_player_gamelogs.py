@@ -26,7 +26,7 @@ Usage:
 
 Canceled 0-0 games are never fetched. Games stored with an ESPN event id (source 'espn', and every 2005-2008 game,
 which the NCAA ingest stored with ESPN's event id and ESPN raw data) use it directly; only other NCAA-sourced games
-are looked up on ESPN's scoreboard (by game_date, which is a UTC date for 2005-2008, so that lookup would miss them).
+are looked up on ESPN's scoreboard by game_date (the US Eastern date of tip-off).
 The lookup (ncaa/espn_event_matching.py) matches on both teams' ESPN ids, or on the one team that has an id when the
 other (usually a non-D1 opponent) has none, and tries the day before game_date for late tips; one-team and day-before
 matches must also have the final score. Games it still cannot match are printed (count, ids, reason), never skipped

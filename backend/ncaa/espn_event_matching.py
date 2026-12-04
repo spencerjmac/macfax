@@ -6,7 +6,8 @@ Used by sync_ncaa_player_gamelogs and sync_ncaa_pbp. The rules are pure: the cal
 they can be tested without the network. resolve_games and report_unresolved are the shared driver.
 
 Rules, in order, for the game's date and then the day before (late tips: Game.game_date can be the
-UTC date, a day after the date ESPN lists the game under):
+day after the date ESPN lists the game under: an NCAA-feed game that tips at or after midnight Eastern,
+which ESPN lists at 11:59 PM the day before):
   1. Both teams have an ESPN id: the event with both teams (the original rule). On the game's own
      date no score check is applied, as before.
   2. One team has an ESPN id (usually a non-D1 opponent without one): the event with that team. A

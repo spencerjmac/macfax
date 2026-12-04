@@ -19,7 +19,7 @@ from ncaa.management.commands.compute_resume import solve_as_of
 from ncaa.models import Game, PowerRanking, PowerRankingRun
 from ncaa.tests.test_power_rankings import small_config
 from ncaa.tests.test_resume import box, build_league
-from ncaa.utils.game_time import late_game_ids, tip_off
+from ncaa.utils.game_time import eastern_date, late_game_ids, tip_off
 
 ET = ZoneInfo("America/New_York")
 D = date(2010, 2, 1)
@@ -50,6 +50,15 @@ class TipOffTests(SimpleTestCase):
         for none in ({}, None, {"date": "02/04/2010"}, {"_raw": {"startTimeEpoch": "0"}},
                      {"_raw": {"startTimeEpoch": ""}}):
             self.assertIsNone(tip_off(None, none), none)
+
+
+class EasternDateTests(SimpleTestCase):
+    def test_eastern_date_of_utc_tips(self):
+        z = timezone.utc
+        self.assertEqual(eastern_date(datetime(2023, 4, 4, 1, 20, tzinfo=z)), date(2023, 4, 3))     # EDT title game
+        self.assertEqual(eastern_date(datetime(2023, 1, 15, 4, 59, tzinfo=z)), date(2023, 1, 14))   # EST 11:59 PM
+        self.assertEqual(eastern_date(datetime(2023, 1, 15, 5, 0, tzinfo=z)), date(2023, 1, 15))    # EST midnight
+        self.assertEqual(eastern_date(datetime(2023, 1, 15, 3, 0)), date(2023, 1, 15))              # naive: as is
 
 
 class LateGameIdTests(TestCase):

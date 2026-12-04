@@ -1,8 +1,9 @@
 """
 Tip-off times and the late-games window for as-of runs.
 
-game_date is the stored date (US Eastern for the NCAA feed; ESPN-sourced seasons through 2024-25 store the
-UTC date). A west-coast or Hawaii game that tips after midnight Eastern is dated the next day, so a run
+game_date is the US Eastern calendar date of tip-off, every season and source (ESPN-sourced rows through
+2024-25 stored the UTC date until data_fixes/2026-12-03_eastern_game_dates.py; eastern_date() is what the
+ingest writes now). A west-coast or Hawaii game that tips after midnight Eastern is dated the next day, so a run
 "through Sunday" misses it. late_game_ids() picks the games dated as_of + 1 that tipped before a given
 Eastern time on that day. Games without a stored tip time are never included.
 """
@@ -32,6 +33,11 @@ def tip_off(start_time_utc, raw_json):
             return None
         return parsed if parsed.tzinfo else None
     return None
+
+
+def eastern_date(tipped: datetime) -> date:
+    """US Eastern calendar date of an aware tip-off datetime (a naive one is taken as already local)."""
+    return tipped.astimezone(ET).date() if tipped.tzinfo else tipped.date()
 
 
 def late_game_ids(season_year: int, as_of: date, until: time) -> frozenset:

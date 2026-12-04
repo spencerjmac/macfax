@@ -28,6 +28,7 @@ from django.utils import timezone
 
 from ncaa.models import Season, Team, Game, TeamGameStats, TeamExternalId
 from ncaa.utils.team_mapping import TeamMapper
+from ncaa.utils.game_time import eastern_date
 from ncaa.utils.ncaa_api import NCAAAPIClient, ESPNAPIClient, NCAAAPIError
 from ncaa.seasons import resolve_season_year
 
@@ -324,7 +325,7 @@ class Command(BaseCommand):
                     "home": [ids[0], game_data["home"].get("name"), home_id], "away": [ids[1], game_data["away"].get("name"), away_id]})
                 continue
             tip = datetime.fromisoformat(game_data["date"].replace("Z", "+00:00"))
-            gdate = tip.date()
+            gdate = eastern_date(tip)   # game_date = US Eastern date of tip-off
             # The same game stored under another id: same two teams, tips < 12 h apart (same date when a time is
             # missing). A day window alone is wrong: 2021 conferences played two-game series on consecutive days.
             dupes = []
@@ -806,11 +807,12 @@ class Command(BaseCommand):
                 # Try MM/DD/YYYY format (NCAA with slashes)
                 if "/" in game_date_str:
                     game_date = datetime.strptime(game_date_str, "%m/%d/%Y").date()
-                # Try ISO format (ESPN)
+                # ISO timestamp (ESPN, UTC): game_date is the US Eastern date of tip-off, so a 9 PM ET
+                # tip (01:00Z) stays on its Eastern day. Until 2026-12-03 this took the UTC date.
                 elif "T" in game_date_str or "Z" in game_date_str:
-                    game_date = datetime.fromisoformat(
+                    game_date = eastern_date(datetime.fromisoformat(
                         game_date_str.replace("Z", "+00:00")
-                    ).date()
+                    ))
                 # Try YYYY-MM-DD
                 elif game_date_str[4:5] == "-":
                     game_date = datetime.strptime(game_date_str, "%Y-%m-%d").date()

@@ -110,11 +110,9 @@ key; join on it if ids differ between databases.
   `stated` means the release gives it (2020, 2021). Otherwise it is the day before the reveal, because the reveal
   airs early Saturday afternoon (Sunday in 2018). The old as-of, the reveal date itself, included that day's
   afternoon games.
-  - **Game-date convention (important):** 2012-13 to 2024-25 rows come from ESPN, whose ingest stored the **UTC**
-    date of the tip-off, so most night games are dated one day late. 2025-26 and 2026-27 (NCAA feed) are US
-    Eastern dates. The tip-off timestamp is kept in `core_game.raw_json->>'date'`. Until that is fixed, a UTC-dated
-    season's "day before" cutoff also drops that day's night games (it never includes a later game). Selection
-    Sunday cutoffs are unaffected: no game tips after the bracket show.
+  - **Game-date convention:** `core_game.game_date` is the US Eastern date of tip-off in every season. Rows
+    through 2024-25 stored the UTC date until `data_fixes/2026-12-03_eastern_game_dates.py` (Task 10h);
+    before that repair a "day before" cutoff also dropped that day's night games.
 
 ## DB mapping check
 
