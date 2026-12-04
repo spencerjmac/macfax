@@ -52,8 +52,9 @@ def main():
             expected = ("ncaa", date(2026, 11, 2), "detroit-mercy", "Wayne St. (MI)", 75, 82)
             if found != expected:
                 raise SystemExit(f"unexpected row {found}, expected {expected}")
+            game_id = game.pk
             _, per_model = game.delete()
-            print(f"game id {game.pk}: deleted {per_model}")
+            print(f"game id {game_id}: deleted {per_model}")
             if per_model != {"core.Game": 1, "core.TeamGameStats": 2}:
                 raise SystemExit("expected exactly 1 game and 2 team rows")
             if not args.apply:
