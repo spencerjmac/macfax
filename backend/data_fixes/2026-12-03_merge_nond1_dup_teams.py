@@ -13,6 +13,7 @@ Every row pointing at the ESPN row is re-pointed (games, box rows, player rows, 
 external id), its name and aliases are added to the kept row, and the emptied row is deleted (five rows).
 Any other referencing table, or a unique-key clash, aborts. Trinity is left alone (unconfirmed identity).
 Overall W-L records of the D-I opponents are printed before and after; they must not change.
+Not needed on prod: these five schools were already single rows there as of 2026-12-04.
 """
 
 import argparse
