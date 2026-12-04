@@ -9,6 +9,7 @@ from ncaa.models import TeamGameStats, NationalAverages, Season, TeamSeasonRatin
 import statistics
 from ncaa.seasons import resolve_season_year
 from ncaa.utils.d1 import d1_q
+from ncaa.utils.played_games import played_games_q
 
 
 class Command(BaseCommand):
@@ -52,6 +53,7 @@ class Command(BaseCommand):
         # Get all home games with valid team stats
         # True home games only: a neutral-flagged game stays out even when its rows say H (game_site)
         home_games = TeamGameStats.objects.filter(
+            played_games_q("game__"),   # canceled games' empty rows have a zero margin
             game__season_year=season_year,
             home_away='H',
             game__neutral_site=False,

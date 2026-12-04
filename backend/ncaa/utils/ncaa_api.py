@@ -25,6 +25,23 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 
+# ESPN status names for games that produced no result. They carry state "post", like a final game.
+ESPN_STATUS_BY_NAME = {
+    "STATUS_CANCELED": "canceled",
+    "STATUS_CANCELLED": "canceled",
+    "STATUS_SUSPENDED": "canceled",
+    "STATUS_POSTPONED": "postponed",
+}
+ESPN_STATUS_BY_STATE = {"pre": "scheduled", "in": "in_progress", "post": "final"}
+
+
+def espn_game_status(status: Optional[Dict[str, Any]]) -> str:
+    """Our Game.status for an ESPN competition "status" object: status.type.name first (canceled,
+    suspended, postponed), else status.type.state (pre / in / post)."""
+    stype = (status or {}).get("type") or {}
+    return ESPN_STATUS_BY_NAME.get(stype.get("name")) or ESPN_STATUS_BY_STATE.get(stype.get("state", "pre"), "scheduled")
+
+
 class NCAAAPIError(Exception):
     """Base exception for NCAA API errors"""
 
@@ -568,17 +585,10 @@ class ESPNAPIClient:
             if not home_team or not away_team:
                 return None
 
-            status = comp.get("status", {}).get("type", {}).get("state", "pre")
-            status_map = {
-                "pre": "scheduled",
-                "in": "in_progress",
-                "post": "final",
-            }
-
             return {
                 "id": game_id,
                 "date": event.get("date"),
-                "status": status_map.get(status, "scheduled"),
+                "status": espn_game_status(comp.get("status")),
                 "neutral_site": comp.get("neutralSite", False),
                 "venue": comp.get("venue", {}).get("fullName"),
                 "home": {
@@ -766,12 +776,7 @@ class ESPNAPIClient:
                  "season": header.get("season"), "_from_summary": True}
         game = self._normalize_game(event)
         if game:
-            # status from the summary's own type (scoreboard rows carry state pre/in/post)
-            state = ((comps[0].get("status") or {}).get("type") or {}).get("state", "pre")
-            game["status"] = {"pre": "scheduled", "in": "in_progress", "post": "final"}.get(state, "scheduled")
-            name = ((comps[0].get("status") or {}).get("type") or {}).get("name", "")
-            if name in ("STATUS_CANCELED", "STATUS_POSTPONED"):
-                game["status"] = "canceled" if name == "STATUS_CANCELED" else "postponed"
+            game["status"] = espn_game_status(comps[0].get("status"))
         return game
 
     @staticmethod

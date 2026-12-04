@@ -29,7 +29,8 @@ from django.utils import timezone
 from ncaa.models import Season, Team, Game, TeamGameStats, TeamExternalId
 from ncaa.utils.team_mapping import TeamMapper
 from ncaa.utils.game_time import eastern_date
-from ncaa.utils.ncaa_api import NCAAAPIClient, ESPNAPIClient, NCAAAPIError
+from ncaa.utils.played_games import NOT_PLAYED_STATUSES
+from ncaa.utils.ncaa_api import NCAAAPIClient, ESPNAPIClient, NCAAAPIError, espn_game_status
 from ncaa.seasons import resolve_season_year
 
 logger = logging.getLogger(__name__)
@@ -366,7 +367,8 @@ class Command(BaseCommand):
                 period = ((game_data["_raw"]["competitions"][0].get("status") or {}).get("period"))
                 if game.status == "final" and isinstance(period, int) and period >= 2:
                     Game.objects.filter(pk=game.pk).update(period_count=period, went_to_ot=period > 2)
-                if game.home_score is not None and game.away_score is not None:
+                if (game.status not in NOT_PLAYED_STATUSES
+                        and game.home_score is not None and game.away_score is not None):
                     self._extract_team_stats(game=game, game_data=game_data)
                 if season.year >= 2015 and game.status == "final":
                     rows = client.parse_player_box_score(data)
@@ -718,8 +720,10 @@ class Command(BaseCommand):
             source=source,
         )
 
-        # Skip stat extraction if game doesn't have final scores
-        if game_obj.home_score is None or game_obj.away_score is None:
+        # Skip stat extraction without final scores, and for canceled / postponed games: there is no
+        # box, and extraction would delete the rows already stored
+        if (game_obj.status in NOT_PLAYED_STATUSES
+                or game_obj.home_score is None or game_obj.away_score is None):
             logger.info(f"Skipping stats for incomplete game: {game_id}")
             return {
                 "created": existing_game is None,
@@ -798,7 +802,7 @@ class Command(BaseCommand):
         # Handle both string status (NCAA normalized) and nested object (ESPN)
         status_raw = game_data.get("status", "scheduled")
         if isinstance(status_raw, dict):
-            status_str = status_raw.get("type", {}).get("name", "scheduled").lower()
+            status_str = espn_game_status(status_raw)
         else:
             status_str = status_raw.lower() if status_raw else "scheduled"
 

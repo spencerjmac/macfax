@@ -14,6 +14,7 @@ Usage:
 import logging
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import Q
 
 from ncaa.models import Season, TeamSeasonRatings, TeamGameStats, NationalAverages
 from api.matchup_engine import forecast_game
@@ -47,6 +48,15 @@ class Command(BaseCommand):
         self.stdout.write(f"\n{'='*80}")
         self.stdout.write(f"Computing Game Value for {season.display_name}")
         self.stdout.write(f"{'='*80}\n")
+
+        # A game without a result has no game value: clear any left from an earlier run (canceled games
+        # were once scored as losses, and the loop below only writes games with a result)
+        no_result = (~Q(game__status="final") | Q(game__home_score__isnull=True)
+                     | Q(game__away_score__isnull=True) | Q(game__home_score=0, game__away_score=0))
+        cleared = (TeamGameStats.objects.filter(no_result, game__season_year=season_year, game_value__isnull=False)
+                   .update(game_value=None))
+        if cleared:
+            self.stdout.write(f"Cleared {cleared} game values on games without a result")
 
         # Get national averages
         nat_avg = NationalAverages.objects.filter(season=season).first()
@@ -109,7 +119,7 @@ class Command(BaseCommand):
                 
                 # Determine result from the Game's scores (box rows can be missing)
                 won = game_stat.won
-                if won is None:
+                if won is None:   # cleared above
                     games_skipped += 1
                     continue
 
