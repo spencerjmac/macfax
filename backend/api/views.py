@@ -3,6 +3,7 @@ DRF Views for CBB Analytics API
 """
 
 from ncaa.utils.d1 import d1_q
+from ncaa.utils.played_games import played_games_q
 from django.core.cache import cache
 from django.views.decorators.cache import cache_page
 from django.utils.decorators import method_decorator
@@ -430,9 +431,10 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
         else:
             season = Season.objects.filter(is_current=True).first()
 
-        # Get game stats
+        # Get game stats; canceled games (stored 'final' 0-0) are not games: the web's Game Log and
+        # Résumé read this, and counted their "-" result as a loss
         game_stats = (
-            TeamGameStats.objects.filter(team=team, game__season_year=season.year)
+            TeamGameStats.objects.filter(played_games_q("game__"), team=team, game__season_year=season.year)
             .select_related("game", "team", "opponent")
             .order_by("game__game_date")
         )
