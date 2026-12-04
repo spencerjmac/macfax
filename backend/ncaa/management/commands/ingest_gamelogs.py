@@ -40,6 +40,11 @@ NO_BOXSCORE_STATUSES = frozenset({"scheduled", "canceled", "postponed"})
 # A stored final this recent is re-processed when its scoreboard row no longer agrees with it.
 RECHECK_FINAL_DAYS = 14
 
+# Source game ids the feed lists as final games but the school counts as exhibitions: never stored.
+EXHIBITION_GAME_IDS = frozenset({
+    "6653175",  # 2026-11-02 Wayne St. (MI) 82, Detroit Mercy 75 ("Exh." on detroittitans.com)
+})
+
 
 def _init_worker():
     """Run once per worker process: ensure Django is set up (spawn) and do not reuse parent DB connection."""
@@ -584,6 +589,9 @@ class Command(BaseCommand):
         """Process a single game"""
         # Extract basic game info
         game_id = str(game_data.get("id") or game_data.get("gameID"))
+        if game_id in EXHIBITION_GAME_IDS:
+            logger.info(f"Skipping exhibition game {game_id}")
+            return {"created": False, "updated": False, "team_stats": 0}
         home_team_data = game_data.get("home", {})
         away_team_data = game_data.get("away", {})
 
@@ -738,7 +746,7 @@ class Command(BaseCommand):
     ) -> Optional[Team]:
         """Map external team to canonical Team"""
         # Filter out known non-D1 schools
-        non_d1_indicators = ["JWU", "Johnson & Wales", "NAIA", "NCAA D2", "NCAA DIII"]
+        non_d1_indicators = ["NAIA", "NCAA D2", "NCAA DIII"]
         if team_name and any(
             indicator.lower() in team_name.lower() for indicator in non_d1_indicators
         ):

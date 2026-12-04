@@ -33,7 +33,7 @@ GV_RANK = 5                 # game value benchmark
 BUBBLE_THROUGH_2026 = BUBBLE_RANK          # 61
 BUBBLE_FROM_2027 = BUBBLE_RANK_2027        # 70
 
-# QA alerts (never block a run)
+# QA alerts (never block a run); before Dec 1 a run only records them as informational
 QA_TOP = 30
 QA_TOP_SMALL = 10
 QA_MEDIAN_DELTA_DEC_JAN = 4     # median |Δrank| in the top 30 above this -> alert (Nov-Jan dates)
@@ -46,6 +46,11 @@ NEIGHBOR_TOP = 40               # season series stored against rank +/- 1 for te
 
 def bubble_rank(season_year: int) -> int:
     return default_bubble_rank(season_year)
+
+
+def qa_applies(as_of) -> bool:
+    """QA alerts apply to as-of dates on or after Dec 1 of the season (through the following spring)."""
+    return as_of.month == 12 or as_of.month <= 6
 
 
 def median_delta_limit(as_of: date) -> int:

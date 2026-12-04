@@ -5,6 +5,9 @@ Compared with the previous stored date of the season:
 - median |Δrank| over the current top 30 (teams with a previous rank) above 4 (Nov-Jan) or 3 (Feb on);
 - top-30 turnover (teams entering the top 30) above 8;
 - any move of 15+ places for a team in the top 10 of either date (into or out of the top 10).
+
+Alerts apply to as-of dates on or after Dec 1. Earlier runs raise none: metrics["informational"] is True and
+what would have fired is kept in metrics["informational_flags"].
 """
 
 from statistics import median
@@ -40,4 +43,7 @@ def qa_check(prev_ranks: dict, cur_order: list, as_of) -> tuple:
         flags.append(f"top-30 turnover = {turnover} > {cfg.QA_TURNOVER}")
     for m in moves:
         flags.append(f"top-10 move: team {m['team_id']} {m['from']}→{m['to']}")
+    metrics["informational"] = not cfg.qa_applies(as_of)
+    if metrics["informational"]:
+        metrics["informational_flags"], flags = flags, []
     return metrics, flags

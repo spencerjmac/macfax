@@ -166,6 +166,9 @@ class Command(BaseCommand):
         res = compute(season, as_of, opt["late_games_until"])
         names = res["names"]
         flags = [self._name_flag(f, names) for f in res["qa_flags"]]
+        m = res["qa_metrics"]
+        if "informational_flags" in m:
+            m["informational_flags"] = [self._name_flag(f, names) for f in m["informational_flags"]]
         if not opt["dry_run"]:
             with transaction.atomic():
                 PowerRanking.objects.filter(season=season, as_of_date=as_of).delete()
@@ -212,4 +215,8 @@ class Command(BaseCommand):
               f"top-10 moves ≥{m['top10_move_limit']}: {len(m['top10_moves'])}")
         else:
             w("QA: first stored date of the season, nothing to compare")
-        w("QA alerts: " + ("; ".join(flags) if flags else "none"))
+        if m.get("informational"):
+            would = "; ".join(m["informational_flags"]) or "nothing"
+            w(f"QA alerts: none (informational before Dec 1; would flag: {would})")
+        else:
+            w("QA alerts: " + ("; ".join(flags) if flags else "none"))

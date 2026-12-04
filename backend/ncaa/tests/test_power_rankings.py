@@ -76,6 +76,19 @@ class QATests(SimpleTestCase):
         self.assertEqual(metrics2["turnover_top30"], 9)
         self.assertTrue(any(f.startswith("top-30 turnover = 9") for f in flags2))
 
+    def test_before_dec_1_is_informational(self):
+        prev = {t: t for t in range(1, 60)}
+        cur = list(range(30, 0, -1)) + list(range(31, 60))
+        metrics, flags = qa_check(prev, cur, date(2026, 11, 29))
+        self.assertEqual(flags, [])
+        self.assertTrue(metrics["informational"])
+        self.assertTrue(any(f.startswith("median") for f in metrics["informational_flags"]))
+        for on_or_after in (date(2026, 12, 1), date(2027, 3, 14)):
+            metrics, flags = qa_check(prev, cur, on_or_after)
+            self.assertFalse(metrics["informational"])
+            self.assertNotIn("informational_flags", metrics)
+            self.assertTrue(flags)
+
     def test_feb_limit_is_three(self):
         prev = {t: t for t in range(1, 60)}
         shifted = list(range(1, 60))

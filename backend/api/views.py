@@ -1064,7 +1064,8 @@ class GameViewSet(viewsets.ReadOnlyModelViewSet):
         if status_filter:
             queryset = queryset.filter(status=status_filter)
 
-        return queryset.order_by("-game_date", "-start_time_utc")
+        # id breaks ties: without a unique order, pages repeat some games and drop others
+        return queryset.order_by("-game_date", "-start_time_utc", "-id")
 
     def retrieve(self, request, pk=None):
         """
