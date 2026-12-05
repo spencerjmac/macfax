@@ -14,7 +14,7 @@ export const TEAM_STAT_KEYS = [
   'orb', 'drb', 'reb_edge', 'raw_orb', 'raw_drb',
   'ftr', 'ftr_d', 'ftr_margin', 'raw_ftr', 'raw_ftr_d',
   'fg2_pct', 'fg3_pct', 'fg3_rate', 'ft_pct',
-  'fg2_pct_d', 'fg3_pct_d', 'fg3_rate_d',
+  'fg2_pct_d', 'fg3_pct_d', 'fg3_rate_d', 'ft_pct_d',
 ] as const;
 export type TeamStatKey = (typeof TEAM_STAT_KEYS)[number];
 
@@ -24,6 +24,7 @@ const EXTRA_BETTER: Partial<Record<TeamStatKey, Better>> = {
   fg3_rate_d: 'neutral',
   fg2_pct_d: 'lower',
   fg3_pct_d: 'lower',
+  ft_pct_d: 'lower',
 };
 
 export function statBetter(key: TeamStatKey): Better {

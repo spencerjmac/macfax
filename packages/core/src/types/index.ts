@@ -79,6 +79,7 @@ export interface TeamSeason {
   fg3_rate: number | null;
   fg3_rate_d: number | null;
   ft_pct: number | null;
+  ft_pct_d: number | null;
 
   // Traditional per-game stats (box stats over games with a box score; PTS / OPP PTS from final scores)
   d1_games_played: number | null;

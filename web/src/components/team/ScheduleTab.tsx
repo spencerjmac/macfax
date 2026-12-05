@@ -180,6 +180,7 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
                   </>
                 ) : (
                   <>
+                    <th className={`${TH} text-left`}>Result</th>
                     <th className={`${TH} text-right`}>2P%</th>
                     <th className={`${TH} text-right`}>3PM-A (3P%)</th>
                     <th className={`${TH} text-right`}>FTM-A (FT%)</th>
@@ -237,6 +238,7 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
                   )}
                   {view === 'shooting' && (
                     <>
+                      <ResultCell g={g} />
                       <td className={NUM}>{pts1(g.fg2_pct)}</td>
                       <td className={NUM}>{shotLine(g.fg3m, g.fg3a, g.fg3_pct)}</td>
                       <td className={NUM}>{shotLine(g.ftm, g.fta, g.ft_pct)}</td>

@@ -36,11 +36,11 @@ const FOUR_FACTORS: { label: string; off: TeamStatKey; def: TeamStatKey; margin:
   { label: 'FTR', off: 'ftr', def: 'ftr_d', margin: 'ftr_margin', rawOff: 'raw_ftr', rawDef: 'raw_ftr_d' },
 ];
 
-const SHOOTING: { label: string; off: TeamStatKey; def: TeamStatKey | null }[] = [
+const SHOOTING: { label: string; off: TeamStatKey; def: TeamStatKey }[] = [
   { label: '2P%', off: 'fg2_pct', def: 'fg2_pct_d' },
   { label: '3P%', off: 'fg3_pct', def: 'fg3_pct_d' },
   { label: '3PA rate', off: 'fg3_rate', def: 'fg3_rate_d' },
-  { label: 'FT%', off: 'ft_pct', def: null },
+  { label: 'FT%', off: 'ft_pct', def: 'ft_pct_d' },
 ];
 
 const TH = 'px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-text-muted whitespace-nowrap';
@@ -51,8 +51,8 @@ const ROW_TH = 'px-3 py-2 text-left text-sm font-semibold whitespace-nowrap stic
 export default function TeamStatsTab({ team, statRanks }: { team: TeamSeason; statRanks: TeamStatRanks }) {
   const ffi = value(team, 'four_factor_index_100');
   const ffiRank = statRanks.four_factor_index_100?.rank;
-  // Opponent shooting is not in the ratings API yet: show a defense column only for values that exist.
-  const hasShootingDef = SHOOTING.some((s) => s.def != null && value(team, s.def) != null);
+  // Seasons without stored opponent shooting get no defense column.
+  const hasShootingDef = SHOOTING.some((s) => value(team, s.def) != null);
 
   return (
     <div className="space-y-8">
@@ -115,7 +115,7 @@ export default function TeamStatsTab({ team, statRanks }: { team: TeamSeason; st
       <section>
         <h2 className="text-2xl font-bold mb-1">Shooting</h2>
         <p className="text-sm text-text-muted mb-3">
-          Raw season rates with D-I rank.{!hasShootingDef && ' Opponent shooting is not available yet.'}
+          Raw season rates with D-I rank; Defense is what opponents shot.{!hasShootingDef && ' Opponent shooting is not available yet.'}
         </p>
         <div className="overflow-x-auto border border-ui-border rounded-lg max-w-xl">
           <table className="w-full border-collapse">
@@ -131,7 +131,7 @@ export default function TeamStatsTab({ team, statRanks }: { team: TeamSeason; st
                 <tr key={s.label} className="border-b border-ui-border last:border-b-0">
                   <th scope="row" className={ROW_TH}>{s.label}</th>
                   <StatCell team={team} ranks={statRanks} k={s.off} />
-                  {hasShootingDef && (s.def ? <StatCell team={team} ranks={statRanks} k={s.def} /> : <td className="px-3 py-2 text-right text-sm text-text-muted">—</td>)}
+                  {hasShootingDef && <StatCell team={team} ranks={statRanks} k={s.def} />}
                 </tr>
               ))}
             </tbody>
