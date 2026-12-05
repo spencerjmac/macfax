@@ -238,8 +238,8 @@ export default async function NCAAPower30Page() {
         <Heading>Glossary</Heading>
         <ul className="list-disc pl-5 space-y-2">
           <li>
-            <strong>Q1 record:</strong> record in the toughest tier of games (home vs. top 30, neutral vs. top 50, road
-            vs. top 75) (by MacFax ratings).
+            <strong>Q1 record:</strong> record in the toughest tier of games, by MacFax ratings (home vs. top 30,
+            neutral vs. top 50, road vs. top 75).
           </li>
           <li>
             <strong>Power rank:</strong> how good a team is on a per-possession basis, independent of results. Shown,
