@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import { api } from '@/lib/api';
 import type { TrapezoidData, Conference } from '@macfax/core/types';
 import SeasonSelect from '@/components/SeasonSelect';
+import TrapezoidSocial from '@/components/social/TrapezoidSocial';
+import { useSocialMode } from '@/components/social/useSocialMode';
 
 // Dynamically import ECharts to avoid SSR issues
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
@@ -12,6 +14,11 @@ const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 const TOURNAMENT_FILTERS = new Set(['NCAA_TOURNAMENT', 'SOUTH', 'EAST', 'WEST', 'MIDWEST']);
 
 export default function TrapezoidPage() {
+  const social = useSocialMode();
+  return social ? <TrapezoidSocial {...social} /> : <TrapezoidFullPage />;
+}
+
+function TrapezoidFullPage() {
   const [data, setData] = useState<TrapezoidData | null>(null);
   const [conferences, setConferences] = useState<Conference[]>([]);
   const [loading, setLoading] = useState(true);

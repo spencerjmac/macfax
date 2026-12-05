@@ -14,7 +14,7 @@ from django.shortcuts import get_object_or_404
 
 from ncaa.models import Season, TeamSeasonRatings, TeamSeasonStats
 from ncaa.utils.d1 import d1_q
-from .viz_snapshot import use_pre_tournament_rows
+from .viz_snapshot import through_date, use_pre_tournament_rows
 from .trapezoid_config import (
     Q_BOT_EM, Q_X_LEFT_TOP, Q_X_RIGHT_TOP,
     Q_X_LEFT_BOT, Q_X_RIGHT_BOT,
@@ -372,6 +372,8 @@ class TrapezoidView(APIView):
                 'top': top_n,
                 'total_teams': len(teams),
                 'has_tournament': has_tournament,
+                'is_pre_tournament': is_pre,
+                'through_date': through_date(season, is_pre),
                 'trapezoid_basis': 'NATIONAL_D1',
                 'quantiles_used': {
                     'q_bot_em': Q_BOT_EM,

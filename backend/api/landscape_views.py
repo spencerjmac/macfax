@@ -15,7 +15,7 @@ from django.shortcuts import get_object_or_404
 
 from ncaa.models import Season, TeamSeasonRatings
 from ncaa.utils.d1 import d1_q
-from .viz_snapshot import use_pre_tournament_rows
+from .viz_snapshot import through_date, use_pre_tournament_rows
 from .landscape_lines import (
     FINAL_FOUR_DELTA,
     HIT_OR_MISS_DELTA,
@@ -193,6 +193,7 @@ class EfficiencyLandscapeView(APIView):
             'has_tournament': has_tournament,
             # False before Selection Sunday: full-season rows, which the lines weren't calibrated on
             'is_pre_tournament': is_pre,
+            'through_date': through_date(season, is_pre),
             'reference_net': round(tiers['reference'], 2),
             'lines': tiers['lines'],
             'defaults': {

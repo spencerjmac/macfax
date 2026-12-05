@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import type { EfficiencyLandscapeData, Conference } from '@macfax/core/types';
 import SeasonSelect from '@/components/SeasonSelect';
+import LandscapeSocial from '@/components/social/LandscapeSocial';
+import { useSocialMode } from '@/components/social/useSocialMode';
 import { ncaaTeamHref, useCurrentSeasonYear } from '@/lib/teamLinks';
 import {
   ResponsiveContainer,
@@ -22,6 +24,11 @@ import {
 const TOURNAMENT_FILTERS = new Set(['NCAA_TOURNAMENT', 'SOUTH', 'EAST', 'WEST', 'MIDWEST']);
 
 export default function EfficiencyLandscapePage() {
+  const social = useSocialMode();
+  return social ? <LandscapeSocial {...social} /> : <LandscapeFullPage />;
+}
+
+function LandscapeFullPage() {
   const router = useRouter();
   const [data, setData] = useState<EfficiencyLandscapeData | null>(null);
   const [conferences, setConferences] = useState<Conference[]>([]);
