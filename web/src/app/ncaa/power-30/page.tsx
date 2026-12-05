@@ -175,12 +175,13 @@ export default async function NCAAPower30Page() {
           </li>
         </ul>
         <p className="mb-3">
-          Only games between Division I teams count. Exhibitions and non-D-I opponents appear in a team&apos;s record
-          but not in its score.
+          Only games between Division I teams count. Non-D-I opponents appear in a team&apos;s record but not in its
+          score. Exhibitions don&apos;t count at all.
         </p>
         <p>
-          The ranking does <strong>not</strong>{' '}use preseason expectations, reputation, or our own power ratings. A
-          team&apos;s power rank is shown for context only.
+          A team&apos;s own power rank is not part of its score. We do use our ratings to judge how strong its
+          opponents are, and early in the season those still lean on preseason projections. A team&apos;s power rank is
+          shown for context only.
         </p>
 
         <Heading>How we know it works</Heading>
