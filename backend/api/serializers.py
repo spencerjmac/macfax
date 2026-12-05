@@ -21,6 +21,7 @@ from ncaa.models import (
     PlaceholderArchetype,
 )
 from ncaa.conf_utils import get_team_conference
+from ncaa.utils.d1 import d1_team_ids
 
 
 class SeasonSerializer(serializers.ModelSerializer):
@@ -622,7 +623,7 @@ class GameLogSerializer(serializers.ModelSerializer):
     team_name = serializers.CharField(source="team.name", read_only=True)
     opponent_name = serializers.CharField(source="opponent.name", read_only=True)
     opponent_slug = serializers.CharField(source="opponent.slug", read_only=True)
-    opponent_is_d1 = serializers.BooleanField(source="opponent.is_d1", read_only=True)
+    opponent_is_d1 = serializers.SerializerMethodField()
     opponent_rank = serializers.SerializerMethodField()
     opponent_net_rank = serializers.SerializerMethodField()
     quadrant = serializers.SerializerMethodField()
@@ -793,6 +794,14 @@ class GameLogSerializer(serializers.ModelSerializer):
         if obj.won is None:
             return 0
         return obj.score_for - obj.score_against
+
+    def get_opponent_is_d1(self, obj):
+        """Whether the opponent was D1 in the game's season (TeamSeasonMembership), not "D1 today"."""
+        by_season = self.context.setdefault("d1_ids_by_season", {})   # one lookup per season per response
+        year = obj.game.season_year
+        if year not in by_season:
+            by_season[year] = d1_team_ids(year)
+        return obj.opponent_id in by_season[year]
 
     def _opponent_ratings(self, obj):
         """(rank_adj_em, net_rank) for the opponent's live rating row, or None.
