@@ -180,8 +180,7 @@ export default async function NCAAPower30Page() {
         </p>
         <p>
           A team&apos;s own power rank is not part of its score. We do use our ratings to judge how strong its
-          opponents are, and early in the season those still lean on preseason projections. A team&apos;s power rank is
-          shown for context only.
+          opponents are, and early in the season those still lean on preseason projections.
         </p>
 
         <Heading>How we know it works</Heading>
@@ -240,7 +239,7 @@ export default async function NCAAPower30Page() {
         <ul className="list-disc pl-5 space-y-2">
           <li>
             <strong>Q1 record:</strong> record in the toughest tier of games (home vs. top 30, neutral vs. top 50, road
-            vs. top 75).
+            vs. top 75) (by MacFax ratings).
           </li>
           <li>
             <strong>Power rank:</strong> how good a team is on a per-possession basis, independent of results. Shown,
