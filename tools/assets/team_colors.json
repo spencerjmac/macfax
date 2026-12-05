@@ -1,0 +1,152 @@
+{
+ "12": {
+  "team": "arizona",
+  "color": "cc0033",
+  "alternateColor": "003366"
+ },
+ "26": {
+  "team": "ucla",
+  "color": "2774ae",
+  "alternateColor": "f2a900"
+ },
+ "30": {
+  "team": "usc",
+  "color": "9d2235",
+  "alternateColor": "ffc72c"
+ },
+ "57": {
+  "team": "florida",
+  "color": "0021a5",
+  "alternateColor": "fa4616"
+ },
+ "84": {
+  "team": "indiana",
+  "color": "970310",
+  "alternateColor": "ffffff"
+ },
+ "87": {
+  "team": "notre-dame",
+  "color": "062340",
+  "alternateColor": "c99700"
+ },
+ "97": {
+  "team": "louisville",
+  "color": "c9001f",
+  "alternateColor": "ffffff"
+ },
+ "99": {
+  "team": "lsu",
+  "color": "461d76",
+  "alternateColor": "fdd023"
+ },
+ "127": {
+  "team": "michigan-st",
+  "color": "173f35",
+  "alternateColor": "ffffff"
+ },
+ "135": {
+  "team": "minnesota",
+  "color": "5e0a2f",
+  "alternateColor": "fab41c"
+ },
+ "145": {
+  "team": "mississippi",
+  "color": "13294b",
+  "alternateColor": "cf142b"
+ },
+ "150": {
+  "team": "duke",
+  "color": "00539b",
+  "alternateColor": "ffffff"
+ },
+ "156": {
+  "team": "creighton",
+  "color": "005ca9",
+  "alternateColor": "6cadde"
+ },
+ "158": {
+  "team": "nebraska",
+  "color": "e31937",
+  "alternateColor": "ffffff"
+ },
+ "221": {
+  "team": "pittsburgh",
+  "color": "003594",
+  "alternateColor": "ffb81c"
+ },
+ "238": {
+  "team": "vanderbilt",
+  "color": "000000",
+  "alternateColor": "cfae70"
+ },
+ "245": {
+  "team": "texas-am",
+  "color": "500000",
+  "alternateColor": "ffffff"
+ },
+ "248": {
+  "team": "houston",
+  "color": "c8102e",
+  "alternateColor": "ffffff"
+ },
+ "251": {
+  "team": "texas",
+  "color": "af5c37",
+  "alternateColor": "ffffff"
+ },
+ "252": {
+  "team": "byu",
+  "color": "0047ba",
+  "alternateColor": "002e5d"
+ },
+ "258": {
+  "team": "virginia",
+  "color": "232d4b",
+  "alternateColor": "f84c1e"
+ },
+ "305": {
+  "team": "depaul",
+  "color": "2d649c",
+  "alternateColor": "ce1125"
+ },
+ "326": {
+  "team": "texas-st",
+  "color": "501214",
+  "alternateColor": "6a5638"
+ },
+ "328": {
+  "team": "utah-st",
+  "color": "0f2439",
+  "alternateColor": "ffffff"
+ },
+ "356": {
+  "team": "illinois",
+  "color": "ff5f05",
+  "alternateColor": "13294b"
+ },
+ "2305": {
+  "team": "kansas",
+  "color": "0051ba",
+  "alternateColor": "e8000d"
+ },
+ "2390": {
+  "team": "miami-fl",
+  "color": "f47423",
+  "alternateColor": "035131"
+ },
+ "2599": {
+  "team": "st-johns",
+  "color": "d10000",
+  "alternateColor": "101010"
+ },
+ "2633": {
+  "team": "tennessee",
+  "color": "ff8200",
+  "alternateColor": "ffffff"
+ },
+ "2641": {
+  "team": "texas-tech",
+  "color": "da291c",
+  "alternateColor": "000000"
+ }
+}

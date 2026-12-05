@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-from playwright.async_api import async_playwright
+from playwright.async_api import Error, async_playwright
 
 FORMATS = {
     "tiktok":    (1080, 1920),
@@ -53,13 +53,21 @@ async def selector_from_dom(page) -> str:
     sys.exit(1)
 
 
+async def launch(p):
+    """Playwright's Chromium, or the installed Google Chrome when that was never downloaded."""
+    try:
+        return await p.chromium.launch()
+    except Error:
+        return await p.chromium.launch(channel="chrome")
+
+
 async def export_format(html_path: Path, fmt: str) -> None:
     w, h = FORMATS[fmt]
     out_dir = html_path.parent / f"export-{fmt}"
     out_dir.mkdir(exist_ok=True)
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch()
+        browser = await launch(p)
         ctx = await browser.new_context(viewport={"width": w, "height": h})
         page = await ctx.new_page()
         await page.goto(f"file://{html_path.resolve()}", wait_until="networkidle")
