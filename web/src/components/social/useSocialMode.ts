@@ -7,6 +7,8 @@ export interface SocialParams {
   season?: number;
   /** ?through=YYYY-MM-DD replaces the API's through_date */
   through?: string;
+  /** ?count=N shows N teams instead of the slide's own rule */
+  count?: number;
 }
 
 const noSubscribe = () => () => {};
@@ -18,6 +20,10 @@ export function useSocialMode(): SocialParams | null {
   return useMemo(() => {
     const query = new URLSearchParams(search);
     if (query.get('social') !== '1') return null;
-    return { season: Number(query.get('season')) || undefined, through: query.get('through') ?? undefined };
+    return {
+      season: Number(query.get('season')) || undefined,
+      through: query.get('through') ?? undefined,
+      count: Number(query.get('count')) || undefined,
+    };
   }, [search]);
 }

@@ -9,10 +9,14 @@ from ncaa.management.commands import render_viz as render
 
 
 class RenderVizTests(SimpleTestCase):
-    def test_landscape_shows_teams_on_or_above_hit_or_miss(self):
-        data = {"lines": {"hit_miss": 16.7},
-                "teams": [{"net": 20.0}, {"net": 16.7}, {"net": 16.6}]}
-        self.assertEqual([t["net"] for t in render.contenders("landscape", data)], [20.0, 16.7])
+    def test_team_counts(self):
+        def landscape(above, total=60):
+            return {"lines": {"hit_miss": 16.7},
+                    "teams": [{"net": 16.7}] * above + [{"net": 16.6}] * (total - above)}
+
+        for above, count in ((37, 37), (10, 25), (50, 40)):
+            self.assertEqual(render.default_count("landscape", landscape(above)), count)
+        self.assertEqual(render.default_count("trapezoid", {"teams": [{}] * 50}), 35)
 
     def test_subtitle(self):
         data = {"meta": {"season": 2027, "is_pre_tournament": False, "through_date": "2026-12-03"}}
@@ -28,16 +32,21 @@ class RenderVizTests(SimpleTestCase):
         self.assertEqual(render.api_url_for("https://macfax.org/"), "https://macfax.org")
         self.assertEqual(render.api_url_for("http://localhost:3000", "https://macfax.org"), "https://macfax.org")
 
-    def test_covered_share_counts_only_logos_above(self):
-        logos = [{"slug": "top", "x": 100, "y": 100}, {"slug": "under", "x": 100, "y": 100},
-                 {"slug": "clear", "x": 400, "y": 400}]
-        self.assertEqual(render.covered_shares(logos, 58), {"top": 0.0, "under": 1.0, "clear": 0.0})
+    def test_unreadable_is_covered_from_above_or_too_small(self):
+        def box(slug, x, w=50, h=30):
+            return {"slug": slug, "x": x, "y": 0, "w": w, "h": h}
+
+        logos = [box("top", 0), box("half", 25), box("clear", 200), box("small", 300, w=39, h=39)]
+        self.assertEqual(render.covered_shares(logos), {"top": 0.0, "half": 0.5, "clear": 0.0, "small": 0.0})
+        self.assertEqual(render.unreadable(logos), ["half", "small"])
 
     def test_check_result(self):
-        spec = render.PAGES["trapezoid"]
+        spec = render.PAGES["landscape"]
         sub = "through December 3, 2026"
-        found = {"logos": [{"slug": "duke"}], "broken": [], "offSlide": [], "font": True, "covered": False,
-                 "text": f"{spec['title']} {sub} {spec['credit']}".split()}
+        text = [["title", spec["title"]], ["date", sub], ["tick", "110"], *(["axis", a] for a in spec["axes"]),
+                ["tier", "Final 4"]]
+        found = {"logos": [{"slug": "duke"}], "broken": [], "offSlide": [], "onLabel": [], "font": True,
+                 "covered": False, "text": text}
         self.assertEqual(render.check_result(found, ["duke"], spec, sub), [])
-        found.update(offSlide=["duke"], text=found["text"] + ["Filters"])
+        found.update(offSlide=["duke"], text=text + [["other", "Filters"]])
         self.assertEqual(len(render.check_result(found, ["duke"], spec, sub)), 2)
