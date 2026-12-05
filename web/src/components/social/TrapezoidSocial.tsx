@@ -22,7 +22,8 @@ function insidePolygon(p: Point, polygon: Point[]): boolean {
 function Chart({ data, count }: { data: TrapezoidData; count: number }) {
   const t = data.trapezoid;
   const teams = data.teams.slice(0, count);
-  const tempo = fit(teams.map((team) => team.adj_tempo));
+  // wide enough for the whole trapezoid, whose corners can lie beyond the teams shown
+  const tempo = fit([...teams.map((team) => team.adj_tempo), t.x_left_top, t.x_right_top]);
   const em = fit(teams.map((team) => team.adj_em));
   const x = scale(tempo[0], tempo[1], PLOT.left, PLOT.right);
   const y = scale(em[1], em[0], PLOT.top, PLOT.bottom);
@@ -39,7 +40,7 @@ function Chart({ data, count }: { data: TrapezoidData; count: number }) {
   return (
     <>
       <Axes x={tempo} y={[em[1], em[0]]} xTitle="Tempo (possessions per 40 min)" yTitle="Net rating (AdjEM)" />
-      {/* the ranges fit the teams, so parts of the trapezoid can lie outside them */}
+      {/* the net rating range fits the teams, so the shape is clipped should it ever reach past them */}
       <clipPath id="social-plot">
         <rect x={PLOT.left} y={PLOT.top} width={PLOT.right - PLOT.left} height={PLOT.bottom - PLOT.top} />
       </clipPath>
