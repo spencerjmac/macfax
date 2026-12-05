@@ -47,6 +47,11 @@ export function gameHref(g: Pick<GameLogEntry, 'game_id'>): string | null {
   return g.game_id != null ? `/ncaa/games/${g.game_id}` : null;
 }
 
+/** The table lists played games only: a row without a win or loss (not yet played, canceled) stays out. */
+export function isPlayed(g: Pick<GameLogEntry, 'result'>): boolean {
+  return g.result === 'W' || g.result === 'L';
+}
+
 /** Non-D1 opponent: the row is muted and left out of the team's averages. */
 export function isNonD1(g: Pick<GameLogEntry, 'opponent_is_d1'>): boolean {
   return g.opponent_is_d1 === false;
@@ -77,6 +82,11 @@ export function pts1(v: number | null | undefined): string {
 /** "24-48" (made-attempted); "—" when there were no attempts on record. */
 export function madeAttempted(made: number | null | undefined, att: number | null | undefined): string {
   return made == null || att == null ? '—' : `${made}-${att}`;
+}
+
+/** "11-28 (39.3)": made-attempted with the percentage; "—" when the counts are missing. */
+export function shotLine(made: number | null | undefined, att: number | null | undefined, pct: number | null | undefined): string {
+  return made == null || att == null ? '—' : `${madeAttempted(made, att)} (${pts1(pct)})`;
 }
 
 // ── Four Factors view: heat against the team's own average ────────────────────

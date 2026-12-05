@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  FACTOR_BETTER, factorPercentile, factorStats, factorValue, gameHref, madeAttempted, normalCdf, resultText, signed2,
+  FACTOR_BETTER, factorPercentile, factorStats, factorValue, gameHref, isPlayed, madeAttempted, normalCdf, resultText,
+  shotLine, signed2,
 } from '../components/team/schedule.ts';
 
 const g = (o) => ({ opponent_is_d1: true, game_id: 1, result: 'W', pts: 78, margin: 4, went_to_ot: false, ...o });
@@ -17,6 +18,13 @@ test('row basics', () => {
   assert.equal(signed2(0.001), '0.00');
   assert.equal(signed2(null), '—');
   assert.equal(madeAttempted(24, 48), '24-48');
+});
+
+test('shooting cell and played games', () => {
+  assert.equal(shotLine(11, 28, 39.3), '11-28 (39.3)');
+  assert.equal(shotLine(0, 0, null), '0-0 (—)');   // no attempts: no percentage
+  assert.equal(shotLine(null, null, null), '—');
+  assert.deepEqual(['W', 'L', '-', null].map((result) => isPlayed({ result })), [true, true, false, false]);
 });
 
 test('DRB is 100 - opponent ORB%', () => {

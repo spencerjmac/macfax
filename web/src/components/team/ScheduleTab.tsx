@@ -12,8 +12,8 @@ import TableTabs from '../table/TableTabs';
 import HeatLegend from '../HeatLegend';
 import { seasonYearFromDisplay } from './format';
 import {
-  FACTOR_BETTER, SITE_LABEL, factorPercentile, factorStats, factorValue, gameHref, isNonD1, madeAttempted,
-  pts1, resultText, signed2, type FactorKey, type FactorStats, type GameLogEntry,
+  FACTOR_BETTER, SITE_LABEL, factorPercentile, factorStats, factorValue, gameHref, isNonD1, isPlayed,
+  pts1, resultText, shotLine, signed2, type FactorKey, type FactorStats, type GameLogEntry,
 } from './schedule';
 
 type View = 'results' | 'four-factors' | 'shooting';
@@ -33,6 +33,10 @@ const FACTOR_PAIRS: { label: string; cols: [FactorKey, string][] }[] = [
 const TH = 'px-3 py-2 text-xs font-semibold uppercase tracking-wide text-text-muted whitespace-nowrap';
 const TD = 'px-3 py-2 text-sm whitespace-nowrap';
 const NUM = `${TD} text-right font-mono`;
+// Date and Opponent stay pinned while a phone scrolls the table sideways: Opponent starts where the
+// fixed-width Date column ends (w-[4.5rem] = left-[4.5rem]).
+const PIN_DATE = 'sticky left-0 z-10 w-[4.5rem] min-w-[4.5rem] px-2 sm:px-3';
+const PIN_OPP = 'sticky left-[4.5rem] z-10 border-r border-ui-border px-2 sm:px-3';
 
 function QuadBadge({ quad }: { quad: string | null }) {
   if (!quad) return <span className="text-text-muted">—</span>;
@@ -56,15 +60,6 @@ function ResultCell({ g }: { g: GameLogEntry }) {
   );
 }
 
-function ShotCell({ pct, made, att }: { pct: number | null; made: number | null; att: number | null }) {
-  return (
-    <td className={NUM}>
-      <span className="font-semibold">{pts1(pct)}</span>
-      <span className="block text-[11px] text-text-muted">{madeAttempted(made, att)}</span>
-    </td>
-  );
-}
-
 export default function ScheduleTab({ team }: { team: TeamSeason }) {
   const router = useRouter();
   const [view, setView] = useState<View>('results');
@@ -79,7 +74,7 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
         const response = await fetchTeamGameLog(team.teamId, seasonYearFromDisplay(team.season));
         if (!response.ok) throw new Error(`Failed to fetch game log: ${response.statusText}`);
         const data = await response.json();
-        const rows: GameLogEntry[] = data.game_log || [];
+        const rows: GameLogEntry[] = (data.game_log || []).filter(isPlayed);
         // date order (the API sends it so; sort anyway so the table never depends on that)
         rows.sort((a, b) => (a.game_date < b.game_date ? -1 : a.game_date > b.game_date ? 1 : 0));
         if (!cancelled) setGames(rows);
@@ -110,7 +105,7 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
   if (games.length === 0) {
     return (
       <div className="p-6 bg-ui-surface border border-ui-border rounded-lg text-center text-text-muted">
-        No games found for this team.
+        No games played yet.
       </div>
     );
   }
@@ -124,15 +119,18 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
 
   const lead = (g: GameLogEntry, href: string | null, muted: boolean): ReactNode => (
     <>
-      <td className={`${TD} text-text-muted`}>
+      <td className={clsx('py-2 text-sm whitespace-nowrap text-text-muted', PIN_DATE,
+        muted ? 'bg-ui-surface' : 'bg-ui-card group-hover:bg-ui-surface')}>
         {href ? <Link href={href} className="hover:text-brand">{formatGameDate(g.game_date)}</Link> : formatGameDate(g.game_date)}
       </td>
-      {/* sticky: the opponent stays in view while a phone scrolls the table sideways */}
-      <td className={clsx(TD, 'sticky left-0 z-10 font-semibold',
+      <td className={clsx('py-2 text-sm font-semibold', PIN_OPP,
         muted ? 'bg-ui-surface' : 'bg-ui-card group-hover:bg-ui-surface')}>
-        {g.opponent_rank != null && <span className="mr-1.5 font-mono text-[11px] font-normal text-text-muted">#{g.opponent_rank}</span>}
-        {g.opponent_name}
-        {muted && <span className="ml-1.5 text-[11px] font-normal text-amber-600">Non-D1</span>}
+        {/* narrow on phones (long names wrap), so the scrolling columns keep room */}
+        <div className="w-28 whitespace-normal sm:w-auto sm:whitespace-nowrap">
+          {g.opponent_rank != null && <span className="mr-1.5 font-mono text-[11px] font-normal text-text-muted">#{g.opponent_rank}</span>}
+          {g.opponent_name}
+          {muted && <span className="ml-1.5 text-[11px] font-normal text-amber-600">Non-D1</span>}
+        </div>
       </td>
     </>
   );
@@ -153,8 +151,8 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
             {view === 'four-factors' ? (
               <>
                 <tr className="border-b border-ui-border">
-                  <th className={`${TH} text-left`} rowSpan={2}>Date</th>
-                  <th className={`${TH} text-left sticky left-0 z-10 bg-ui-surface`} rowSpan={2}>Opponent</th>
+                  <th className={clsx(TH, 'text-left bg-ui-surface', PIN_DATE)} rowSpan={2}>Date</th>
+                  <th className={clsx(TH, 'text-left bg-ui-surface', PIN_OPP)} rowSpan={2}>Opponent</th>
                   <th className={`${TH} text-left`} rowSpan={2}>Result</th>
                   {FACTOR_PAIRS.map((p) => (
                     <th key={p.label} className={`${TH} text-center border-l border-ui-border`} colSpan={2}>{p.label}</th>
@@ -168,8 +166,8 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
               </>
             ) : (
               <tr className="border-b border-ui-border">
-                <th className={`${TH} text-left`}>Date</th>
-                <th className={`${TH} text-left sticky left-0 z-10 bg-ui-surface`}>Opponent</th>
+                <th className={clsx(TH, 'text-left bg-ui-surface', PIN_DATE)}>Date</th>
+                <th className={clsx(TH, 'text-left bg-ui-surface', PIN_OPP)}>Opponent</th>
                 {view === 'results' ? (
                   <>
                     <th className={`${TH} text-left`}>Site</th>
@@ -182,10 +180,9 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
                   </>
                 ) : (
                   <>
-                    <th className={`${TH} text-left`}>Result</th>
                     <th className={`${TH} text-right`}>2P%</th>
-                    <th className={`${TH} text-right`}>3P%</th>
-                    <th className={`${TH} text-right`}>FT%</th>
+                    <th className={`${TH} text-right`}>3PM-A (3P%)</th>
+                    <th className={`${TH} text-right`}>FTM-A (FT%)</th>
                     <th className={`${TH} text-right`}>3PA Rate</th>
                     <th className={`${TH} text-right`}>AST%</th>
                     <th className={`${TH} text-right`}>STL%</th>
@@ -240,10 +237,9 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
                   )}
                   {view === 'shooting' && (
                     <>
-                      <ResultCell g={g} />
-                      <ShotCell pct={g.fg2_pct} made={g.fg2m} att={g.fg2a} />
-                      <ShotCell pct={g.fg3_pct} made={g.fg3m} att={g.fg3a} />
-                      <ShotCell pct={g.ft_pct} made={g.ftm} att={g.fta} />
+                      <td className={NUM}>{pts1(g.fg2_pct)}</td>
+                      <td className={NUM}>{shotLine(g.fg3m, g.fg3a, g.fg3_pct)}</td>
+                      <td className={NUM}>{shotLine(g.ftm, g.fta, g.ft_pct)}</td>
                       <td className={NUM}>{pts1(g.fg3_rate)}</td>
                       <td className={NUM}>{pts1(g.ast_pct)}</td>
                       <td className={NUM}>{pts1(g.stl_pct)}</td>
