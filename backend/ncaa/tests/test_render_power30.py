@@ -1,14 +1,17 @@
 """render_power30: movement arrows, background choice and the slide self-checks (no browser, no network)."""
 
+import json
+import tempfile
 from datetime import date
 from io import StringIO
+from pathlib import Path
 from unittest import mock
 
 from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase
 from PIL import Image
 
-from ncaa.management.commands.render_power30 import (PROD_URL, apply_override, build_html, check_result, movement,
+from ncaa.management.commands.render_power30 import (PROD_URL, ROOT, apply_override, build_html, check_result, movement,
                                                      near_white, pick_style, season_of, tile_color)
 
 AS_OF = date(2026, 11, 29)
@@ -87,3 +90,14 @@ class RenderPower30Tests(SimpleTestCase):
     def test_as_of_must_be_a_sunday(self):
         with self.assertRaisesMessage(CommandError, "give the Sunday"):
             call_command("render_power30", as_of=date(2026, 11, 30), out="/nonexistent", stdout=StringIO())
+
+class ExportPower30WebTests(SimpleTestCase):
+    def test_committed_web_tiles_match_tools_assets(self):
+        committed = ROOT / "web" / "src" / "lib" / "power30Tiles.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            call_command("export_power30_web", web_dir=Path(tmp), stdout=StringIO())
+            fresh = json.loads((Path(tmp) / "src" / "lib" / "power30Tiles.json").read_text())
+        self.assertEqual(fresh, json.loads(committed.read_text()),
+                         "run: python manage.py export_power30_web, and commit")
+        for slug in fresh:
+            self.assertTrue((ROOT / "web" / "public" / "power30" / f"{slug}.png").exists(), slug)
