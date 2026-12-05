@@ -8,8 +8,8 @@ from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase
 from PIL import Image
 
-from ncaa.management.commands.render_power30 import (PROD_URL, build_html, check_result, movement, near_white,
-                                                     pick_style, season_of, tile_color)
+from ncaa.management.commands.render_power30 import (PROD_URL, apply_override, build_html, check_result, movement,
+                                                     near_white, pick_style, season_of, tile_color)
 
 AS_OF = date(2026, 11, 29)
 
@@ -44,6 +44,17 @@ class RenderPower30Tests(SimpleTestCase):
         self.assertEqual(style("c8102e", red, None), ("c8102e", "default", True, False))
         self.assertEqual(style("ffffff", red, white), ("000066", "default", False, True))  # never a white tile
         self.assertIsNone(style("ffffff", red, white, alternate="fafafa"))
+
+    def test_overrides_change_only_what_they_name(self):
+        auto = {"bg": "c8102e", "variant": "dark", "outline": True, "alternate": False}
+        self.assertEqual(apply_override(auto, {"outline": False}), {**auto, "outline": False})
+        got = apply_override(auto, {"color": "035131"})
+        self.assertEqual((got["bg"], got["variant"], got["outline"]), ("035131", "dark", False))
+        self.assertEqual(apply_override(None, {"color": "D10000", "logo": "white"}),
+                         {"bg": "d10000", "variant": "white", "outline": False})
+        for bad in ({"color": "ffffff"}, {"logo": "gold"}, {"colour": "000066"}):
+            with self.assertRaises(ValueError):
+                apply_override(auto, bad)
 
     def test_black_and_near_white(self):
         self.assertEqual([tile_color(c) for c in ("000000", "101010", "1a1a1a", "0f2439")],

@@ -14,7 +14,9 @@ invented: a team without an ESPN id, a logo or a usable colour stops the render 
 Tile colour: the team's main colour. If the logo does not stand out on it, ESPN's dark-background logo; if
 that does not either, a 2px white outline. The alternate colour only when the main colour cannot be used
 (near-white), and no tile is ever white or near-white. Tiles darker than #1a1a1a are drawn #1c1c1c with a
-border. tools/assets/power30_overrides.json hand-picks colour and logo variant per team slug.
+border. tools/assets/power30_overrides.json hand-picks per team slug any of "color", "logo" (default / dark /
+white) and "outline" (true / false); what an entry leaves out follows the rules above, except that picking a
+colour or logo also turns the outline off unless the entry asks for it.
 
 Writes <out>/power30_<date>.html and <out>/power30_<date>.png (tools/export_slides.py does the export).
 Self-checks: 30 tiles, ranks 1-30 once each, every logo and the font load, no text besides title, date and
@@ -81,6 +83,24 @@ def _lab(rgb: np.ndarray) -> np.ndarray:
     xyz = c @ m.T / np.array([0.95047, 1.0, 1.08883])
     f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], axis=-1)
+
+
+def apply_override(auto, override: dict) -> dict:
+    """The automatic style (None when there is none) with a hand-picked entry applied; ValueError if unusable."""
+    unknown = set(override) - {"color", "logo", "outline"}
+    style = dict(auto or {})
+    if "color" in override:
+        style["bg"] = tile_color(override["color"])
+    if "logo" in override:
+        style["variant"] = override["logo"]
+    if "color" in override or "logo" in override:
+        style["outline"] = False
+    if "outline" in override:
+        style["outline"] = bool(override["outline"])
+    if unknown or not {"bg", "variant", "outline"} <= set(style) or style["variant"] not in VARIANTS \
+            or near_white(style["bg"]):
+        raise ValueError(f"bad override {override}")
+    return style
 
 
 def _hex_lab(hex_color: str) -> np.ndarray:
@@ -334,15 +354,12 @@ class Command(BaseCommand):
                 if found:
                     colors[eid] = {"team": slug, **found}
                     fetched = True
-            override = overrides.get(slug)
-            if override:
-                style = {"bg": tile_color(override["color"]), "variant": override["logo"], "outline": False,
-                         "alternate": False}
-                if style["variant"] not in VARIANTS or near_white(override["color"]):
-                    raise CommandError(f"{OVERRIDES_FILE.name}: bad entry for {slug}: {override}")
-            else:
+            override = overrides.get(slug, {})
+            color = colors.get(eid, {}).get("color")
+            alternate = colors.get(eid, {}).get("alternateColor")
+            style = None
+            if not ("color" in override and "logo" in override):
                 default = self._logo(eid, "default")
-                color = colors.get(eid, {}).get("color")
                 if default is None or not color:
                     missing.append(f"{name} (ESPN {eid}): no {'logo' if default is None else 'colour'}")
                     continue
@@ -351,15 +368,22 @@ class Command(BaseCommand):
                     notes.append(f"{name}: ESPN has no dark logo")
                 with Image.open(default) as first:
                     second = Image.open(dark) if dark else None
-                    style = pick_style(color, colors[eid].get("alternateColor"), first, second)
-                if style is None:
+                    style = pick_style(color, alternate, first, second)
+                if style is None and "color" not in override:
                     missing.append(f"{name} (ESPN {eid}): no colour that is not near-white")
                     continue
+            if override:
+                try:
+                    style = apply_override(style, override)
+                except ValueError as err:
+                    raise CommandError(f"{OVERRIDES_FILE.name}: {slug}: {err}")
+                if "color" in override:
+                    style["alternate"] = bool(alternate) and override["color"].lower() == alternate.lower()
             logo = self._logo(eid, style["variant"])
             if logo is None:
                 missing.append(f"{name} (ESPN {eid}): no {style['variant']} logo")
                 continue
-            if style["alternate"]:
+            if style.get("alternate"):
                 alternates.append(name)
             if style["outline"]:
                 outlined.append(name)
