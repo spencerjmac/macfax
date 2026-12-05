@@ -2,20 +2,21 @@
 
 from datetime import date
 from io import StringIO
+from unittest import mock
 
 from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase
 from PIL import Image
 
-from ncaa.management.commands.render_power30 import (build_html, check_result, movement, pick_background,
-                                                     season_of)
+from ncaa.management.commands.render_power30 import (PROD_URL, build_html, check_result, movement, near_white,
+                                                     pick_style, season_of, tile_color)
 
 AS_OF = date(2026, 11, 29)
 
 
 def found(**changes):
     text = ["POWER", "30", "through", "November", "29,", "2026", *map(str, range(1, 31))]
-    return {"tiles": 30, "ranks": list(range(1, 31)), "logos": 30, "broken": 0, "font": True,
+    return {"tiles": 30, "ranks": list(range(1, 31)), "colors": ["1c1c1c"] * 30, "logos": 30, "broken": 0, "font": True,
             "asOf": "2026-11-29", "text": text, **changes}
 
 
@@ -28,16 +29,40 @@ class RenderPower30Tests(SimpleTestCase):
     def test_season_of(self):
         self.assertEqual((season_of(AS_OF), season_of(date(2027, 3, 14))), (2027, 2027))
 
-    def test_alternate_only_when_the_team_colour_hides_the_logo(self):
-        red = Image.new("RGBA", (50, 50), (200, 16, 46, 255))
-        self.assertEqual(pick_background(red, "c8102e", "ffffff")[:2], ("ffffff", "alternate"))
-        self.assertEqual(pick_background(red, "003594", "ffffff")[:2], ("003594", "color"))
-        self.assertEqual(pick_background(red, "c8102e", None)[:2], ("c8102e", "color"))
+    def test_tile_style_cascade(self):
+        def logo(rgb):
+            return Image.new("RGBA", (50, 50), (*rgb, 255))
+        red, white = logo((200, 16, 46)), logo((255, 255, 255))
+
+        def style(color, default, dark, alternate="000066"):
+            got = pick_style(color, alternate, default, dark)
+            return got and (got["bg"], got["variant"], got["outline"], got["alternate"])
+
+        self.assertEqual(style("003594", red, white), ("003594", "default", False, False))
+        self.assertEqual(style("c8102e", red, white), ("c8102e", "dark", False, False))
+        self.assertEqual(style("c8102e", red, red), ("c8102e", "dark", True, False))     # outline, not alternate
+        self.assertEqual(style("c8102e", red, None), ("c8102e", "default", True, False))
+        self.assertEqual(style("ffffff", red, white), ("000066", "default", False, True))  # never a white tile
+        self.assertIsNone(style("ffffff", red, white, alternate="fafafa"))
+
+    def test_black_and_near_white(self):
+        self.assertEqual([tile_color(c) for c in ("000000", "101010", "1a1a1a", "0f2439")],
+                         ["1c1c1c", "1c1c1c", "1a1a1a", "0f2439"])
+        self.assertEqual([near_white(c) for c in ("ffffff", "f2f2f2", "fdd023", "9aa0a6")],
+                         [True, True, False, False])
+
+    def test_prod_source_reads_macfax_org_and_reports_a_404(self):
+        response = mock.Mock(status_code=404)
+        response.json.return_value = {"detail": "No Power 30 rankings stored"}
+        with mock.patch("ncaa.management.commands.render_power30.requests.get", return_value=response) as get:
+            with self.assertRaisesMessage(CommandError, "prod /api/ncaa/power30/ 404: No Power 30"):
+                call_command("render_power30", as_of=AS_OF, out="/nonexistent", source="prod", stdout=StringIO())
+        get.assert_called_once_with(PROD_URL, params={"date": "2026-11-29"}, timeout=60)
 
     def test_self_checks(self):
         self.assertEqual(check_result(found(), AS_OF), [])
         for change in ({"tiles": 29}, {"ranks": [1] + list(range(1, 30))}, {"broken": 1}, {"font": False},
-                       {"asOf": "2026-11-22"}, {"text": found()["text"] + ["Houston"]}):
+                       {"asOf": "2026-11-22"}, {"colors": ["ffffff"] + ["1c1c1c"] * 29}, {"text": found()["text"] + ["Houston"]}):
             self.assertTrue(check_result(found(**change), AS_OF), change)
 
     def test_slide_has_one_tile_per_team_and_arrows_only_for_movers(self):

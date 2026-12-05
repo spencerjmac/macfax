@@ -1,0 +1,4 @@
+# Laptop-only tools (render_power30, tools/export_slides.py); not installed on the server.
+-r requirements.txt
+playwright==1.65.3
+Pillow==12.2.0
