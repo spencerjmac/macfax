@@ -1,0 +1,11 @@
+season,reveal_date,data_cutoff,basis,source_url,note
+2017,2017-02-11,2017-02-10,day_before,https://www.ncaa.com/news/basketball-men/bracket-beat/2017-02-11/march-madness-top-16-seeds-revealed-first-ever-season,No stated cutoff.
+2018,2018-02-11,2018-02-10,day_before,https://www.ncaa.com/news/basketball-men/article/2018-02-11/division-i-mens-basketball-committee-unveils-top-16-teams,Sunday reveal. No stated cutoff; the release says the committee counted Saturday's games.
+2019,2019-02-09,2019-02-08,day_before,https://www.ncaa.com/news/basketball-men/2019-02-09/march-madness-top-16-teams-revealed-season-look-ncaa-tournament,No stated cutoff.
+2020,2020-02-08,2020-02-07,stated,https://www.ncaa.com/news/basketball-men/article/2020-02-08/2020-ncaa-tournament-bracket-predicted-using-top-16-reveal,"Seeds 'if the season ended after Friday, Feb. 7'."
+2021,2021-02-13,2021-02-12,stated,https://texastech.com/news/2021/2/13/tech-projected-as-no-4-seed-by-di-mens-basketball-committee,Quotes NCAA.com: 'through games of February 12'.
+2022,2022-02-19,2022-02-18,day_before,https://www.ncaa.com/news/basketball-men/article/2022-02-19/gonzaga-auburn-arizona-kansas-no-1-seeds-ncaa-mens-basketball-committee-top-16,No stated cutoff; the committee met Tuesday to Thursday.
+2023,2023-02-18,2023-02-17,day_before,https://www.ncaa.com/news/basketball-men/article/2023-02-18/division-i-mens-basketball-committee-reveals-top-16-seeds-three-weeks-selection,No stated cutoff.
+2024,2024-02-17,2024-02-16,day_before,https://www.ncaa.com/news/basketball-men/article/2024-02-17/purdue-tops-season-division-i-mens-basketball-committee-rankings,No stated cutoff.
+2025,2025-02-15,2025-02-14,day_before,https://www.ncaa.com/news/basketball-men/article/2025-02-15/division-i-mens-basketball-committee-reveals-top-16-seeds-one-month-selection,No stated cutoff; the release's records (Duke 20-3) are as of Wednesday Feb 12.
+2026,2026-02-21,2026-02-20,day_before,https://www.ncaa.com/news/basketball-men/article/2026-02-21/michigan-duke-arizona-and-iowa-st-lead-division-i-mens-basketball-top-16-reveal,No stated cutoff.

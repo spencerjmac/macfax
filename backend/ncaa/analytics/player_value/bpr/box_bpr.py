@@ -7,7 +7,10 @@ trained models to generate priors for players in seasons where we lack
 on-court PBP data.
 
 Features used (per 100 offensive possessions for OBPR,
-per 100 defensive possessions for DBPR):
+per 100 defensive possessions for DBPR). The possessions are box-score
+possessions over D-I v D-I games: the team's box possessions x 5 x the
+player's share of the team's minutes (d1_games.overlay_d1_box), for the
+rated season and every training row alike:
 
   Offensive (13):
     pts100       — points
@@ -134,6 +137,13 @@ def extract_box_features(
         def_poss = def_poss_map.get(pid, 0.0)
         if off_poss < 1.0 or def_poss < 1.0:
             continue
+        # Rates per 100 box-score possessions (d1_games.overlay_d1_box: team box possessions x 5 x minute
+        # share); rows without them (injected backtest rows) divide by the stint possessions as before.
+        # The stint possessions still pick who is rated and dampen the on-off delta.
+        rate_off = p["box_off_poss"] if "box_off_poss" in p else off_poss
+        rate_def = p["box_def_poss"] if "box_def_poss" in p else def_poss
+        if rate_off < 1.0 or rate_def < 1.0:
+            continue
 
         def per100(stat_pg: float, gp: int, poss: float) -> float:
             """Convert per-game stat to per-100-possessions."""
@@ -181,20 +191,20 @@ def extract_box_features(
         else:
             on_off_delta = 0.0  # no on-court data → neutral, no signal
 
-        fga100  = per100(fga_pg,  gp, off_poss)
-        fta100  = per100(fta_pg,  gp, off_poss)
-        tov100  = per100(tov_pg,  gp, off_poss)
-        ast100  = per100(ast_pg,  gp, off_poss)
+        fga100  = per100(fga_pg,  gp, rate_off)
+        fta100  = per100(fta_pg,  gp, rate_off)
+        tov100  = per100(tov_pg,  gp, rate_off)
+        ast100  = per100(ast_pg,  gp, rate_off)
         usage_rate = fga100 + 0.44 * fta100 + tov100
         ast_rate   = ast100 / max(usage_rate, 1.0)
 
         off_feat = [
-            per100(pts_pg,  gp, off_poss),
+            per100(pts_pg,  gp, rate_off),
             ast100,
             tov100,
-            per100(oreb_pg, gp, off_poss),
+            per100(oreb_pg, gp, rate_off),
             fga100,
-            per100(fg3a_pg, gp, off_poss),
+            per100(fg3a_pg, gp, rate_off),
             fta100,
             efg_pct,
             ts_pct,
@@ -210,10 +220,10 @@ def extract_box_features(
 
         total_reb_pg = oreb_pg + dreb_pg
         def_feat = [
-            per100(stl_pg,  gp, def_poss),
-            per100(blk_pg,  gp, def_poss),
-            per100(dreb_pg, gp, def_poss),
-            per100(pf_pg,   gp, def_poss),
+            per100(stl_pg,  gp, rate_def),
+            per100(blk_pg,  gp, rate_def),
+            per100(dreb_pg, gp, rate_def),
+            per100(pf_pg,   gp, rate_def),
             min_share,
             # (v1.3: reb100 and stl_blk100 removed — collinear with existing features)
             fg3a_pg / max(fga_pg, 0.01),                                      # fg3a_share: position proxy

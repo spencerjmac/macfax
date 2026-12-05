@@ -6,6 +6,7 @@ Invariants pinned here:
 - A stored game of the same two teams tipping < 12 h apart is a duplicate (skipped); the second game of a
   two-game series on the next day is not.
 - Existing event ids are skipped; the Game and both box rows are written; period_count comes from status.period.
+- game_date is the US Eastern date of tip-off (Task 10h): a 9 PM ET tip (02:00Z next day) keeps its Eastern day.
 """
 
 import json
@@ -46,6 +47,7 @@ class EspnEventIngestTests(TestCase):
             "e2": summary("e2", "2021-01-10T19:00Z", "2", "1", 65, 64, period=3),   # next-day series game
             "e3": summary("e3", "2021-01-09T23:00Z", "1", "2", 70, 60),             # same game, other id
             "e4": summary("e4", "2021-01-12T19:00Z", "1", "999", 90, 40),           # unmapped opponent
+            "e5": summary("e5", "2021-01-15T02:00Z", "2", "1", 71, 69),             # Thu 1-14 9 PM ET
         }
 
     def ingest(self, ids):
@@ -75,3 +77,7 @@ class EspnEventIngestTests(TestCase):
         r = self.ingest(["e1"])
         self.assertEqual(r["skipped_existing"], ["e1"])
         self.assertEqual(Game.objects.filter(source_game_id="e1").count(), 1)
+
+    def test_game_date_is_the_eastern_date_of_tip_off(self):
+        self.ingest(["e5"])
+        self.assertEqual(Game.objects.get(source_game_id="e5").game_date, date(2021, 1, 14))

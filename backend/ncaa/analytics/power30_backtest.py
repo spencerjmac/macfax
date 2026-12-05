@@ -8,8 +8,9 @@ Selection Sunday, per season:
 - Top-40: the committee's seeds 1-40 ordered by the model -> Spearman(overall seed, model position);
   seed lines ceil(seed / 4) vs ceil(model position / 4) -> MAE, exact %, within-1 %.
 - All-68: Spearman over the whole field the same way.
-- Selection: auto bids fixed; the model's top k non-auto-bid teams (k = at-large count) -> hits, plus the
-  misses both ways.
+- Selection: auto bids fixed; the model's top k non-auto-bid teams (k = at-large count) that are eligible
+  for the tournament that season (ncaa/data/committee/ineligible.csv) -> hits, plus the misses both ways.
+  Ineligible teams stay in every ordering metric.
 February reveals: top-16 overlap, and for each committee team ceil(model overall rank / 4) vs its
 committee line -> MAE.
 """
@@ -40,7 +41,7 @@ def _spearman(seeds: dict, model_order: list) -> float:
     return float(spearmanr([seeds[t] for t in ids], [model_pos[t] for t in ids]).statistic)
 
 
-def selection_sunday_metrics(order: list, field: list, top_n: int = TOP_N) -> dict:
+def selection_sunday_metrics(order: list, field: list, top_n: int = TOP_N, ineligible=frozenset()) -> dict:
     seeds = {int(r["team_id"]): int(r["overall_seed"]) for r in field}
     top = {t: s for t, s in seeds.items() if s <= top_n}
     top_order = _ordered(order, top)
@@ -49,7 +50,7 @@ def selection_sunday_metrics(order: list, field: list, top_n: int = TOP_N) -> di
     auto = {int(r["team_id"]) for r in field if str(r["auto_bid"]) == "1"}
     at_large = set(seeds) - auto
     k = len(at_large)
-    picks = [t for t in order if t not in auto][:k]
+    picks = [t for t in order if t not in auto and t not in ineligible][:k]
     return {
         "top40_spearman": _spearman(top, top_order),
         "line_mae": sum(errs) / len(errs),

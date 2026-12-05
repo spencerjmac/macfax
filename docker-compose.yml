@@ -5,6 +5,7 @@ services:
       web:
         aliases:
           - macfax_redis
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -21,6 +22,7 @@ services:
       web:
         aliases:
           - macfax_db 
+    restart: unless-stopped
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -54,6 +56,7 @@ services:
       web:
         aliases:
           - macfax_api
+    restart: unless-stopped
     volumes:
       - macfax_static:/app/staticfiles
       - macfax_nba_cache:/cache/nba
@@ -126,6 +129,7 @@ services:
       web:
         aliases:
           - macfax_web
+    restart: unless-stopped
 
 networks:
   web:

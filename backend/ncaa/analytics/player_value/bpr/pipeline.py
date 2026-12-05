@@ -93,10 +93,9 @@ logger = logging.getLogger(__name__)
 
 
 def _d1_only(rows: list[dict], year: int | None = None) -> list[dict]:
-    """Prior-season training rows with box rates and possessions over D-I v D-I games only, box totals over
-    the games the player's stints cover, still meeting the possession minimums (the queryset filtered on
-    the stored, every-game values)."""
-    rows = overlay_d1_box(rows, year=year, replace_poss=True, stint_games_only=True)
+    """Prior-season training rows with box rates and possessions over D-I v D-I games only, still
+    meeting the possession minimums (the queryset filtered on the stored, every-game values)."""
+    rows = overlay_d1_box(rows, year=year, replace_poss=True)
     return [r for r in rows if r["off_poss"] >= MIN_OFF_POSS_BPR and r["def_poss"] >= MIN_DEF_POSS_BPR]
 
 
@@ -310,9 +309,8 @@ def run_bpr_season(
             "on_court_tov_edge",
             "on_court_reb_edge",
         )
-        # Box rates over D-I v D-I games only, like the RAPM dataset, and only the games the player's stints
-        # cover: the per-100 rates divide by stint possessions (ncaa/analytics/player_value/d1_games.py)
-        player_season_stats = overlay_d1_box(list(pss_qs), year=season_year, stint_games_only=True)
+        # Box rates over D-I v D-I games only, like the RAPM dataset (ncaa/analytics/player_value/d1_games.py)
+        player_season_stats = overlay_d1_box(list(pss_qs), year=season_year)
     summary["phases"]["player_season_stats"] = {"n_records": len(player_season_stats)}
 
     opp_quality_map = (opp_quality_map_override

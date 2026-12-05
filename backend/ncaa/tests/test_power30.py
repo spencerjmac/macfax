@@ -20,7 +20,7 @@ import numpy as np
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
 
-from ncaa.analytics.power30 import build_power30, head_to_head, series_wins
+from ncaa.analytics.power30 import build_power30, head_to_head, quadrant_score, series_wins
 from ncaa.models import TeamSeasonRatings
 from ncaa.tests.test_resume import build_league
 
@@ -123,6 +123,30 @@ class BuildPower30Tests(SimpleTestCase):
         moved = {r["team_id"]: r["h2h_over"] for r in rows2 if r["h2h_moved"]}
         self.assertEqual(moved, {c: d})
 
+    def test_quadrant_score(self):
+        self.assertEqual(quadrant_score({"q1_w": 3, "q2_w": 4, "q3_l": 1, "q4_l": 2}), 3 + 2 - 1 - 4)
+
+    def test_qs_enters_only_with_weight(self):
+        teams = league()
+        plain, _ = build_power30(teams, {}, pool_size=10, tau=0.0)
+        for i, t in enumerate(sorted(teams)):
+            q = len(teams) - i
+            teams[t].update(q1_w=q, q2_w=q % 3, q3_l=i % 2, q4_l=1 if i > 7 else 0)
+        same, _ = build_power30(teams, {}, pool_size=10, tau=0.0)
+        self.assertEqual([r["composite"] for r in same], [r["composite"] for r in plain])   # w_qs = 0
+        rows, _ = build_power30(teams, {}, pool_size=10, tau=0.0, w_sor=0.3, w_wab=0.25, w_gv=0.25, w_qs=0.2)
+        by = {r["team_id"]: r for r in rows}
+        qs = np.array([quadrant_score(teams[t]) for t in sorted(teams)])
+        t = 4
+        z_qs = (quadrant_score(teams[t]) - qs.mean()) / qs.std()
+        self.assertAlmostEqual(by[t]["z_qs"], z_qs)
+        z = by[t]
+        self.assertAlmostEqual(z["resume_score"], 0.3 * z["z_sor"] + 0.25 * z["z_wab"] + 0.25 * z["z_gv"] + 0.2 * z_qs)
+
+    def test_qs_weight_needs_quadrants(self):
+        with self.assertRaisesRegex(ValueError, "quadrant"):
+            build_power30(league(), {}, pool_size=10, w_qs=0.2)
+
     def test_direction_and_finite_asserts(self):
         bad = league()
         for t in bad:
@@ -151,4 +175,5 @@ class ComputePower30CommandTests(TestCase):
         r0 = rows[0]
         self.assertAlmostEqual(float(r0["vif"]), 1 / (1 - float(r0["pillar_r"]) ** 2), places=4)
         self.assertEqual(r0["bubble_rank"], "3")
+        self.assertNotEqual(r0["qs"], "")                                      # quadrant score carried through
         self.assertIn("VIF", out.getvalue())

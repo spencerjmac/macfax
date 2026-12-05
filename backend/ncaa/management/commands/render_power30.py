@@ -1,0 +1,424 @@
+"""
+Management command: render_power30
+One 1080x1350 slide of the stored Power 30 for a Sunday: a 5x6 grid of team tiles.
+
+Usage (laptop only; needs backend/requirements-dev.txt and Google Chrome or playwright's Chromium):
+    python manage.py render_power30 --as-of 2026-11-29 --out ~/macfax-runs/s1 [--source prod]
+
+Rankings come from GET /api/ncaa/power30/: the local database through Django's test client (default), or
+https://macfax.org with --source prod. ESPN ids always come from the local database, matched by team slug.
+Logos are cached in tools/assets/logos/ (dark/ and white/ for the variants) and team colours in
+tools/assets/team_colors.json; anything missing is fetched from ESPN once (commit the new files). Nothing is
+invented: a team without an ESPN id, a logo or a usable colour stops the render and is listed.
+
+Tile colour: the team's main colour. If the logo does not stand out on it, ESPN's dark-background logo; if
+that does not either, a 2px white outline. The alternate colour only when the main colour cannot be used
+(near-white), and no tile is ever white or near-white. Tiles darker than #1a1a1a are drawn #1c1c1c with a
+border. tools/assets/power30_overrides.json hand-picks colour and logo variant per team slug.
+
+Writes <out>/power30_<date>.html and <out>/power30_<date>.png (tools/export_slides.py does the export).
+Self-checks: 30 tiles, ranks 1-30 once each, every logo and the font load, no text besides title, date and
+ranks, and the served as-of date equals --as-of.
+"""
+
+import asyncio
+import base64
+import io
+import json
+import shutil
+import sys
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import requests
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+from django.test import Client
+from PIL import Image
+
+from ncaa.models import TeamExternalId
+
+ROOT = Path(settings.BASE_DIR).parent
+TOOLS = ROOT / "tools"
+LOGO_DIR = TOOLS / "assets" / "logos"
+COLORS_FILE = TOOLS / "assets" / "team_colors.json"
+OVERRIDES_FILE = TOOLS / "assets" / "power30_overrides.json"
+FONT_FILE = TOOLS / "assets" / "fonts" / "Oswald.ttf"
+BRAND_LOGO = ROOT / "web" / "public" / "brand" / "macfax-logo-v4.png"
+
+LOGO_URL = "https://a.espncdn.com/i/teamlogos/ncaa/500/{}.png"
+DARK_LOGO_URL = "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/{}.png"
+TEAM_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{}"
+PROD_URL = "https://macfax.org/api/ncaa/power30/"
+VARIANTS = ("default", "dark", "white")
+
+SIZE = 30
+UP_COLOR, DOWN_COLOR = "#2dd4bf", "#e5484d"
+# A logo "shows up" on a colour when at least this share of its opaque pixels differs clearly from it.
+MIN_VISIBLE, MIN_DELTA_E = 0.5, 30.0
+BLACK_BELOW, BLACK_TILE = "1a1a1a", "1c1c1c"
+NEAR_WHITE_L, NEAR_WHITE_CHROMA = 88.0, 15.0
+
+
+def season_of(as_of: date) -> int:
+    return as_of.year + 1 if as_of.month >= 7 else as_of.year
+
+
+def movement(rank: int, prev_rank, has_previous: bool) -> str:
+    """'up', 'down' or '' (unchanged, or no earlier ranking at all). New to the 30 is 'up'."""
+    if not has_previous:
+        return ""
+    if prev_rank is None or prev_rank > SIZE or prev_rank > rank:
+        return "up"
+    return "down" if prev_rank < rank else ""
+
+
+def _lab(rgb: np.ndarray) -> np.ndarray:
+    c = rgb / 255.0
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    m = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    xyz = c @ m.T / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], axis=-1)
+
+
+def _hex_lab(hex_color: str) -> np.ndarray:
+    return _lab(np.array([int(hex_color[i:i + 2], 16) for i in (0, 2, 4)], dtype=float))
+
+
+def visible_share(logo: Image.Image, hex_color: str) -> float:
+    px = np.asarray(logo.convert("RGBA").resize((200, 200)), dtype=float)
+    opaque = px[..., :3][px[..., 3] > 128]
+    if not len(opaque):
+        return 0.0
+    delta = np.linalg.norm(_lab(opaque) - _hex_lab(hex_color), axis=-1)
+    return float((delta > MIN_DELTA_E).mean())
+
+
+def near_white(hex_color: str) -> bool:
+    lightness, a, b = _hex_lab(hex_color)
+    return bool(lightness >= NEAR_WHITE_L and np.hypot(a, b) <= NEAR_WHITE_CHROMA)
+
+
+def tile_color(hex_color: str) -> str:
+    """Near-black colours (every channel below #1a1a1a's) would vanish into the black slide: draw them #1c1c1c.
+    By channel, not brightness, so a deep navy keeps its colour."""
+    channels = [int(hex_color[i:i + 2], 16) for i in (0, 2, 4)]
+    return BLACK_TILE if max(channels) < int(BLACK_BELOW[:2], 16) else hex_color.lower()
+
+
+def pick_style(color: str, alternate, default: Image.Image, dark) -> dict:
+    """{bg, variant, outline, alternate} for a team, or None when neither colour can be used.
+
+    Main colour with the default logo, else the dark-background logo, else whichever of the two stands out
+    more with a white outline. The alternate colour only when the main one is near-white."""
+    for hex_color, is_alternate in ((color, False), (alternate, True)):
+        if not hex_color or near_white(hex_color):
+            continue
+        bg = tile_color(hex_color)
+        shares = {"default": visible_share(default, bg)}
+        if dark is not None:
+            shares["dark"] = visible_share(dark, bg)
+        variant = next((v for v, share in shares.items() if share >= MIN_VISIBLE), None)
+        outline = variant is None
+        if outline:
+            variant = max(reversed(list(shares)), key=shares.get)
+        return {"bg": bg, "variant": variant, "outline": outline, "alternate": is_alternate}
+    return None
+
+
+def _data_uri(data: bytes, mime: str = "image/png") -> str:
+    return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+
+
+def _arrow(direction: str) -> str:
+    if not direction:
+        return ""
+    points, fill = ("12,4 21,19 3,19", UP_COLOR) if direction == "up" else ("3,5 21,5 12,20", DOWN_COLOR)
+    return (f'<span class="chip move" data-move="{direction}"><svg viewBox="0 0 24 24">'
+            f'<polygon points="{points}" fill="{fill}"/></svg></span>')
+
+
+def build_html(tiles: list, as_of: date, brand_png: bytes, font_ttf: bytes) -> str:
+    """tiles: dicts with rank, move, bg (hex without '#'), logo (PNG bytes) and optionally outline."""
+    cells = "\n".join(
+        f'<div class="tile{" black" if t["bg"] == BLACK_TILE else ""}" data-rank="{t["rank"]}" '
+        f'data-bg="{t["bg"]}" style="background:#{t["bg"]}">'
+        f'<span class="chip rank">{t["rank"]}</span>{_arrow(t["move"])}'
+        f'<img class="logo{" outline" if t.get("outline") else ""}" src="{_data_uri(t["logo"])}" alt=""></div>'
+        for t in tiles)
+    through = f"through {as_of:%B} {as_of.day}, {as_of.year}"
+    return f"""<!DOCTYPE html>
+<!-- slides: .slide -->
+<html><head><meta charset="utf-8"><style>
+@font-face {{ font-family: 'OswaldLocal'; font-weight: 200 700;
+  src: url({_data_uri(font_ttf, "font/ttf")}) format('truetype'); }}
+* {{ margin: 0; padding: 0; box-sizing: border-box; }}
+body {{ background: #000; }}
+.slide {{ position: relative; width: 1080px; height: 1350px; overflow: hidden; background: #000;
+  font-family: 'OswaldLocal'; color: #fff; }}
+.brand {{ position: absolute; top: 36px; left: 40px; width: 96px; }}
+h1 {{ position: absolute; top: 30px; width: 100%; text-align: center; font-size: 96px; line-height: 1.15;
+  font-weight: 700; letter-spacing: 4px; }}
+.through {{ position: absolute; top: 146px; width: 100%; text-align: center; font-size: 26px; font-weight: 300;
+  letter-spacing: 2px; color: #9aa0a6; }}
+.grid {{ position: absolute; top: 204px; left: 80px; display: grid; grid-template-columns: repeat(5, 176px);
+  grid-auto-rows: 176px; gap: 10px; }}
+.tile {{ position: relative; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); }}
+.tile.black {{ box-shadow: inset 0 0 0 1px #333; }}
+.logo {{ position: absolute; left: 28px; top: 32px; width: 120px; height: 120px; object-fit: contain; }}
+.logo.outline {{ filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff)
+  drop-shadow(0 -2px 0 #fff); }}
+.chip {{ position: absolute; top: 8px; height: 30px; min-width: 30px; border-radius: 6px; z-index: 1;
+  background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; }}
+.rank {{ left: 8px; padding: 0 6px; font-size: 20px; font-weight: 500; }}
+.move {{ right: 8px; }}
+.move svg {{ width: 20px; height: 20px; }}
+</style></head><body>
+<div class="slide" data-as-of="{as_of.isoformat()}">
+<img class="brand" src="{_data_uri(brand_png)}" alt="">
+<h1>POWER 30</h1>
+<div class="through">{through}</div>
+<div class="grid">
+{cells}
+</div>
+</div>
+</body></html>
+"""
+
+
+async def check_page(html_path: Path) -> dict:
+    """What the browser actually loaded."""
+    from playwright.async_api import async_playwright
+
+    export_slides = _export_slides()
+    async with async_playwright() as p:
+        browser = await export_slides.launch(p)
+        page = await browser.new_page(viewport={"width": 1080, "height": 1350})
+        await page.goto(html_path.resolve().as_uri(), wait_until="networkidle")
+        found = await page.evaluate("""async () => {
+          await document.fonts.ready;
+          const images = [...document.querySelectorAll('img')];
+          await Promise.all(images.map(i => i.decode().catch(() => null)));
+          return {
+            tiles: document.querySelectorAll('.tile').length,
+            ranks: [...document.querySelectorAll('.tile')].map(t => Number(t.dataset.rank)),
+            colors: [...document.querySelectorAll('.tile')].map(t => t.dataset.bg),
+            broken: images.filter(i => !(i.complete && i.naturalWidth > 0)).length,
+            logos: document.querySelectorAll('.tile img.logo').length,
+            font: [...document.fonts].some(f => f.family.includes('OswaldLocal') && f.status === 'loaded'),
+            asOf: document.querySelector('.slide').dataset.asOf,
+            text: document.body.innerText.split(/\\s+/).filter(Boolean),
+          };
+        }""")
+        await browser.close()
+    return found
+
+
+def check_result(found: dict, as_of: date) -> list:
+    """Failed self-checks as messages ([] when the slide is good)."""
+    bad = []
+    expected = list(range(1, SIZE + 1))
+    if found["tiles"] != SIZE:
+        bad.append(f"{found['tiles']} tiles, expected {SIZE}")
+    if found["ranks"] != expected:
+        bad.append(f"ranks are not 1..{SIZE} once each, in order: {found['ranks']}")
+    if found["logos"] != SIZE or found["broken"]:
+        bad.append(f"{found['logos']} logos, {found['broken']} images failed to load")
+    white = [c for c in found["colors"] if near_white(c)]
+    if white:
+        bad.append(f"white or near-white tiles: {white}")
+    if not found["font"]:
+        bad.append("Oswald did not load")
+    if found["asOf"] != as_of.isoformat():
+        bad.append(f"slide is as of {found['asOf']}, --as-of is {as_of}")
+    through = ["through", f"{as_of:%B}", f"{as_of.day},", str(as_of.year)]
+    wanted = ["POWER", "30", *through, *map(str, expected)]
+    if [w.lower() for w in found["text"]] != [w.lower() for w in wanted]:
+        bad.append(f"unexpected text on the slide: {found['text']}")
+    return bad
+
+
+def _export_slides():
+    if str(TOOLS) not in sys.path:
+        sys.path.insert(0, str(TOOLS))
+    import export_slides
+    return export_slides
+
+
+class Command(BaseCommand):
+    help = "Render the stored Power 30 for a Sunday as a 1080x1350 PNG"
+
+    def add_arguments(self, parser):
+        parser.add_argument("--as-of", type=date.fromisoformat, required=True, metavar="YYYY-MM-DD")
+        parser.add_argument("--out", type=Path, required=True, help="Output directory")
+        parser.add_argument("--source", choices=("local", "prod"), default="local",
+                            help="Where the rankings come from (default: the local database)")
+
+    def handle(self, *args, **opt):
+        as_of, out = opt["as_of"], Path(opt["out"]).expanduser().resolve()
+        if as_of.weekday() != 6:
+            raise CommandError(f"--as-of {as_of} is a {as_of:%A}; give the Sunday")
+        source = opt.get("source") or "local"
+        data = self._rankings(as_of, source)
+        tiles, notes = self._tiles(data)
+        out.mkdir(parents=True, exist_ok=True)
+        html_path = out / f"power30_{as_of}.html"
+        html_path.write_text(build_html(tiles, as_of, self._brand(), FONT_FILE.read_bytes()), encoding="utf-8")
+
+        failed = check_result(asyncio.run(check_page(html_path)), as_of)
+        if failed:
+            raise CommandError("Self-check failed: " + "; ".join(failed))
+        asyncio.run(_export_slides().export_format(html_path, "instagram"))
+        png = out / f"power30_{as_of}.png"
+        export_dir = out / "export-instagram"
+        shutil.move(str(export_dir / "slide-01.png"), png)
+        export_dir.rmdir()
+        with Image.open(png) as im:
+            if im.size != (1080, 1350):
+                raise CommandError(f"{png} is {im.size}, expected 1080x1350")
+
+        self.stdout.write(f"rankings: {source}")
+        for line in notes:
+            self.stdout.write(line)
+        self.stdout.write(f"brand logo: {BRAND_LOGO.relative_to(ROOT)}")
+        self.stdout.write(f"self-checks passed; wrote {png}")
+
+    def _rankings(self, as_of: date, source: str) -> dict:
+        if source == "prod":
+            response = requests.get(PROD_URL, params={"date": as_of.isoformat()}, timeout=60)
+        else:
+            response = Client(SERVER_NAME="localhost").get(
+                "/api/ncaa/power30/", {"season": season_of(as_of), "date": as_of.isoformat(), "limit": SIZE})
+        if response.status_code != 200:
+            try:
+                detail = response.json().get("detail")
+            except ValueError:
+                detail = "not JSON"
+            raise CommandError(f"{source} /api/ncaa/power30/ {response.status_code}: {detail}")
+        data = response.json()
+        if data["as_of_date"] != as_of.isoformat():
+            raise CommandError(f"API served {data['as_of_date']}, --as-of is {as_of}")
+        ranks = [r["rank"] for r in data["rankings"]]
+        if ranks != list(range(1, SIZE + 1)):
+            raise CommandError(f"API ranks are not 1..{SIZE}: {ranks}")
+        return data
+
+    def _brand(self) -> bytes:
+        """The site's navigation logo, cropped to its mark."""
+        with Image.open(BRAND_LOGO) as im:
+            im = im.convert("RGBA")
+            box = im.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+            buf = io.BytesIO()
+            im.crop(box).save(buf, "PNG")
+        return buf.getvalue()
+
+    def _tiles(self, data: dict) -> tuple:
+        rows = data["rankings"]
+        # by slug: team ids differ between databases
+        slugs = [r["team"]["slug"] for r in rows]
+        espn = {slug: (name, eid) for slug, name, eid in TeamExternalId.objects
+                .filter(source="espn", team__slug__in=slugs).values_list("team__slug", "team__name", "external_id")}
+        colors = json.loads(COLORS_FILE.read_text()) if COLORS_FILE.exists() else {}
+        overrides = json.loads(OVERRIDES_FILE.read_text()) if OVERRIDES_FILE.exists() else {}
+        tiles, notes, missing, fetched, alternates, outlined, dark_used = [], [], [], False, [], [], []
+        for r in rows:
+            name, slug = r["team"]["name"], r["team"]["slug"]
+            local_name, eid = espn.get(slug, (None, None))
+            if not eid or local_name != name:
+                missing.append(f"{name} ({slug}): no ESPN id for this slug and name in the local database")
+                continue
+            if eid not in colors:
+                found = self._fetch_colors(eid)
+                if found:
+                    colors[eid] = {"team": slug, **found}
+                    fetched = True
+            override = overrides.get(slug)
+            if override:
+                style = {"bg": tile_color(override["color"]), "variant": override["logo"], "outline": False,
+                         "alternate": False}
+                if style["variant"] not in VARIANTS or near_white(override["color"]):
+                    raise CommandError(f"{OVERRIDES_FILE.name}: bad entry for {slug}: {override}")
+            else:
+                default = self._logo(eid, "default")
+                color = colors.get(eid, {}).get("color")
+                if default is None or not color:
+                    missing.append(f"{name} (ESPN {eid}): no {'logo' if default is None else 'colour'}")
+                    continue
+                dark = self._logo(eid, "dark")
+                if dark is None:
+                    notes.append(f"{name}: ESPN has no dark logo")
+                with Image.open(default) as first:
+                    second = Image.open(dark) if dark else None
+                    style = pick_style(color, colors[eid].get("alternateColor"), first, second)
+                if style is None:
+                    missing.append(f"{name} (ESPN {eid}): no colour that is not near-white")
+                    continue
+            logo = self._logo(eid, style["variant"])
+            if logo is None:
+                missing.append(f"{name} (ESPN {eid}): no {style['variant']} logo")
+                continue
+            if style["alternate"]:
+                alternates.append(name)
+            if style["outline"]:
+                outlined.append(name)
+            if style["variant"] == "dark":
+                dark_used.append(name)
+            tiles.append({"rank": r["rank"], "bg": style["bg"], "outline": style["outline"],
+                          "logo": logo.read_bytes(),
+                          "move": movement(r["rank"], r["prev_rank"], data["prev_date"] is not None)})
+        if fetched:
+            COLORS_FILE.write_text(json.dumps(dict(sorted(colors.items(), key=lambda kv: int(kv[0]))), indent=1) + "\n")
+        if missing:
+            raise CommandError("Not rendering; missing:\n  " + "\n  ".join(missing))
+        for label, names in (("alternate colour", alternates), ("dark logo", dark_used),
+                             ("white outline", outlined),
+                             ("override", [r["team"]["name"] for r in rows if r["team"]["slug"] in overrides])):
+            notes.append(f"{label}: {len(names)}" + (f" ({', '.join(names)})" if names else ""))
+        return tiles, notes
+
+    def _logo(self, eid: str, variant: str):
+        """Cached logo path for a variant, fetching it from ESPN when absent; None if ESPN has none."""
+        folder = LOGO_DIR if variant == "default" else LOGO_DIR / variant
+        path = folder / f"{eid}.png"
+        if path.exists():
+            return path
+        if variant == "white":
+            url = self._white_logo_url(eid)
+        else:
+            url = (LOGO_URL if variant == "default" else DARK_LOGO_URL).format(int(eid))
+        if not url:
+            return None
+        response = requests.get(url, timeout=60)
+        if response.status_code != 200 or not response.content.startswith(b"\x89PNG"):
+            return None
+        folder.mkdir(parents=True, exist_ok=True)
+        with Image.open(io.BytesIO(response.content)) as im:
+            if max(im.size) > 500:      # the white variants come at 4096 px
+                im = im.convert("RGBA")
+                im.thumbnail((500, 500))
+                im.save(path, "PNG")
+            else:
+                path.write_bytes(response.content)
+        self.stdout.write(f"fetched logo {path.relative_to(ROOT)}")
+        return path
+
+    def _white_logo_url(self, eid: str):
+        response = requests.get(TEAM_URL.format(int(eid)), timeout=30)
+        if response.status_code != 200:
+            return None
+        for logo in (response.json().get("team") or {}).get("logos", []):
+            if "primary_logo_white" in logo.get("rel", []) or logo.get("href", "").endswith("/primary_logo_white.png"):
+                url = logo["href"]
+                return url if url.startswith("https://a.espncdn.com/") else None
+        return None
+
+    def _fetch_colors(self, eid: str):
+        response = requests.get(TEAM_URL.format(int(eid)), timeout=30)
+        if response.status_code != 200:
+            return None
+        team = response.json().get("team") or {}
+        if not team.get("color"):
+            return None
+        return {"color": team["color"], "alternateColor": team.get("alternateColor")}

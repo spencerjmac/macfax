@@ -25,6 +25,23 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 
+# ESPN status names for games that produced no result. They carry state "post", like a final game.
+ESPN_STATUS_BY_NAME = {
+    "STATUS_CANCELED": "canceled",
+    "STATUS_CANCELLED": "canceled",
+    "STATUS_SUSPENDED": "canceled",
+    "STATUS_POSTPONED": "postponed",
+}
+ESPN_STATUS_BY_STATE = {"pre": "scheduled", "in": "in_progress", "post": "final"}
+
+
+def espn_game_status(status: Optional[Dict[str, Any]]) -> str:
+    """Our Game.status for an ESPN competition "status" object: status.type.name first (canceled,
+    suspended, postponed), else status.type.state (pre / in / post)."""
+    stype = (status or {}).get("type") or {}
+    return ESPN_STATUS_BY_NAME.get(stype.get("name")) or ESPN_STATUS_BY_STATE.get(stype.get("state", "pre"), "scheduled")
+
+
 class NCAAAPIError(Exception):
     """Base exception for NCAA API errors"""
 
@@ -568,17 +585,10 @@ class ESPNAPIClient:
             if not home_team or not away_team:
                 return None
 
-            status = comp.get("status", {}).get("type", {}).get("state", "pre")
-            status_map = {
-                "pre": "scheduled",
-                "in": "in_progress",
-                "post": "final",
-            }
-
             return {
                 "id": game_id,
                 "date": event.get("date"),
-                "status": status_map.get(status, "scheduled"),
+                "status": espn_game_status(comp.get("status")),
                 "neutral_site": comp.get("neutralSite", False),
                 "venue": comp.get("venue", {}).get("fullName"),
                 "home": {
@@ -766,12 +776,7 @@ class ESPNAPIClient:
                  "season": header.get("season"), "_from_summary": True}
         game = self._normalize_game(event)
         if game:
-            # status from the summary's own type (scoreboard rows carry state pre/in/post)
-            state = ((comps[0].get("status") or {}).get("type") or {}).get("state", "pre")
-            game["status"] = {"pre": "scheduled", "in": "in_progress", "post": "final"}.get(state, "scheduled")
-            name = ((comps[0].get("status") or {}).get("type") or {}).get("name", "")
-            if name in ("STATUS_CANCELED", "STATUS_POSTPONED"):
-                game["status"] = "canceled" if name == "STATUS_CANCELED" else "postponed"
+            game["status"] = espn_game_status(comps[0].get("status"))
         return game
 
     @staticmethod
@@ -943,6 +948,13 @@ class ESPNAPIClient:
         The plays' homeScore/awayScore are ESPN's home and away. For an NCAA-sourced game ESPN's home
         can be our away team (neutral sites), so callers need ESPN's home team id to read them.
         The id is None when the summary header does not name a home competitor."""
+        plays, home, _ = self.get_pbp_summary(game_id)
+        return plays, home
+
+    def get_pbp_summary(self, game_id: str) -> tuple:
+        """(plays, ESPN home team id, starters {ESPN athlete id: ESPN team id}) from one summary request;
+        ([], None, {}) on failure. Starters come from the same summary's box score, so they are in the plays'
+        athlete-id space (ESPN has given some players a second id; our box rows may carry the other one)."""
         self._rate_limit()
         url = f"{self.BASE_URL}/summary"
         try:
@@ -953,8 +965,21 @@ class ESPNAPIClient:
             data = response.json()
         except Exception as e:  # noqa: BLE001
             logger.error("ESPN summary fetch failed for %s: %s", game_id, e)
-            return [], None
-        return data.get("plays", []), self.home_team_id(data)
+            return [], None, {}
+        return data.get("plays", []), self.home_team_id(data), self.summary_starters(data)
+
+    @staticmethod
+    def summary_starters(data: Dict[str, Any]) -> Dict[str, str]:
+        """{ESPN athlete id: ESPN team id} of the starters in a summary's box score ({} when it has none)."""
+        out: Dict[str, str] = {}
+        for team in (data.get("boxscore") or {}).get("players") or []:
+            tid = str((team.get("team") or {}).get("id") or "")
+            for group in team.get("statistics") or []:
+                for entry in group.get("athletes") or []:
+                    aid = str((entry.get("athlete") or {}).get("id") or "")
+                    if entry.get("starter") and aid and tid:
+                        out[aid] = tid
+        return out
 
     @staticmethod
     def home_team_id(data: Dict[str, Any]) -> Optional[str]:

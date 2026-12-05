@@ -9,6 +9,15 @@ Fixtures for the Power 30 backtest. Use these, not DB seed columns.
   16 rows per reveal. Columns: season, reveal_date, overall_seed, team_id, team_slug, school,
   source_url, check_url.
 
+- `net_selection_sunday.csv`: the NCAA NET ranking at the end of each Selection Sunday, 2019–2026
+  (no 2020). One row per D-I team that season (TeamSeasonMembership). Columns: season, team_id,
+  team_slug, net_rank, source_url. **Baseline only: never a production input.**
+
+- `ineligible.csv`: every D-I team ineligible for the NCAA tournament that season, 2012–2027 (153 rows).
+  Columns: season, team_id, team_slug, reason, source_url, check_url. `reason` is `apr`,
+  `ncaa_infractions`, `self_imposed` or `reclassifying`. The backtest drops these teams from at-large
+  picks; ordering metrics keep them.
+
 `team_id` is the `core_team` primary key in the local DB as of 2026-11-28. `team_slug` is the stable
 key; join on it if ids differ between databases.
 
@@ -33,6 +42,77 @@ key; join on it if ids differ between databases.
   - Checked against `check_url`, which is either the NCAA release or a second outlet.
   - Only the 2026 seed lines 3–4 rest on SI's ranked table alone; those lines agree with the AP's
     line groupings.
+
+- **NET (`net_selection_sunday.csv`):**
+  - The primary source is NCAA.com's NET page, as captured by archive.org. Each season uses a capture
+    whose "Through Games" date is Selection Sunday; `source_url` names it.
+  - Every ranked team maps to a team that was D-I that season, and every D-I team is ranked, except
+    the eight Ivy League teams in 2021. They did not play, so `net_rank` is blank for them.
+  - **Cross-check:** the top 25 of each season was compared with a second publication of the same
+    list. 2019 has one disagreement outside the top 25: Mount St. Mary's is 319 at NCAA.com and 336 at
+    Warren Nolan. The NCAA value is kept.
+
+    | season | second source | top 25 | full list equal |
+    |---|---|---|---|
+    | 2019 | Warren Nolan NET (archive.org, through Mar 17) | match | 338/339 |
+    | 2021 | Massey compare, NET column (archive.org, Mar 17) | match | 278/278 |
+    | 2022 | Warren Nolan nitty gritty (archive.org, Mar 14) | match | 124/124 |
+    | 2023 | Warren Nolan NET (frozen at Selection Sunday) | match | 349/349 |
+    | 2024 | Warren Nolan NET (frozen at Selection Sunday) | match | 349/349 |
+    | 2025 | second NCAA.com capture (Mar 18) | match | 364/364 |
+    | 2026 | Warren Nolan NET (frozen at Selection Sunday) | match | 351/351 |
+
+  - **2025:** no independent copy of the Sunday-night NET was found. Torvik's team sheets (archive.org,
+    "as of March 16 11:04 am") equal NCAA.com's Saturday NET in the top 25. They differ from the final
+    list only where Sunday's games moved teams: Wisconsin/Kentucky 14↔15, and Michigan 25→23, which
+    pushed Louisville and BYU down one each.
+  - Raw pages and the build script are kept outside the repo (`~/macfax-runs/power30-net`).
+
+- **Eligibility (`ineligible.csv`):**
+  - **Bans (62 rows: 46 APR, 5 NCAA infractions, 11 self-imposed):** APR postseason bans, NCAA infractions bans and self-imposed bans.
+    - `source_url` is the list or story the ban comes from: Wikipedia season pages, NCAA releases, or
+      ESPN/NBC/CBS stories.
+    - `check_url` is an independent second source, usually the Wikipedia page for that conference's
+      tournament, which records that the team was ineligible or sat out.
+  - **Left out on purpose:**
+    - Hawaii 2017: it won its appeal before the tournament.
+    - Savannah State 2018: it got a waiver.
+    - Cal State Bakersfield 2013: it was cleared on review.
+    - Conference-only bans, such as Stony Brook 2022 and the CAA's 2013 bans on departing members: the
+      team could still get an at-large bid.
+  - **2020** is listed for completeness; there was no tournament.
+  - **APR deferrals in 2020–21:**
+    - Stephen F. Austin moved its ban back to 2020–21. It is absent from the 2021 Southland bracket and
+      present in the 2022 WAC bracket.
+    - Delaware State is absent from the 2021 MEAC bracket.
+  - **No APR bans 2022–2025:** APR penalties were suspended through 2023–24. Every team that would have
+    lost 2024–25 access got a waiver.
+  - **Reclassifying (85 rows):**
+    - These come from `core_teamseasonmembership.is_reclassifying`. Presbyterian 2012 is added because
+      Wikipedia says it was given an extra transition year; the DB does not flag it.
+    - `source_url` is a Wikipedia page that names the team as ineligible during its transition when one
+      exists. Otherwise it is that season's page.
+    - North Dakota, South Dakota and Seattle (2012) rest on the DB flag alone.
+    - From 2024–25, transitions from Division II take three years instead of four, so the 2022–23 cohort is
+      eligible in 2026.
+
+- **2027 (2026–27) eligibility (6 rows):**
+  - **APR bans from the May 2026 report:**
+    - Detroit Mercy: the school's statement of 2026-05-04, checked against the Horizon League standings template on Wikipedia.
+    - Alabama A&M: the school's release of 2026-05-05, checked against the SWAC standings template. Its football program got a waiver; men's basketball did not.
+  - **No infractions or self-imposed bans** were found for 2026–27.
+  - **Reclassifying:** Mercyhurst and New Haven (NEC), West Florida (ASUN) and West Georgia (United Athletic Conference, formerly the WAC). All four match the DB's flags, and each conference's 2026–27 standings template marks them ineligible.
+    - West Georgia is in year 3 of an accelerated three-year transition, so it is eligible from 2027–28.
+  - **Le Moyne is eligible:** it finished an accelerated reclassification (its own release, June 2026), and the DB does not flag it.
+  - **Arkansas–Pine Bluff:** one search summary named it as 2027-ineligible, but the SWAC template marks only Alabama A&M, and no other source was found. Not listed.
+
+- `reveal_cutoffs.csv`: each February reveal's data cutoff, the as-of date for its inputs (Power 30 Task 7.5).
+  `stated` means the release gives it (2020, 2021). Otherwise it is the day before the reveal, because the reveal
+  airs early Saturday afternoon (Sunday in 2018). The old as-of, the reveal date itself, included that day's
+  afternoon games.
+  - **Game-date convention:** `core_game.game_date` is the US Eastern date of tip-off in every season. Rows
+    through 2024-25 stored the UTC date until `data_fixes/2026-12-03_eastern_game_dates.py` (Task 10h);
+    before that repair a "day before" cutoff also dropped that day's night games.
 
 ## DB mapping check
 

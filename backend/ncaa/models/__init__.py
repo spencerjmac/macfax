@@ -32,6 +32,7 @@ from .games import (
 
 from .players import (
     Player,
+    PlayerEspnAlias,
     PlayerRecruitingProfile,
     PlayerGameStats,
     MissingPlayerGameStats,
@@ -46,7 +47,11 @@ from .players import (
 
 from .scenarios import ScenarioSnapshot
 
+from .power30 import PowerRanking, PowerRankingRun
+
 __all__ = [
+    "PowerRanking",
+    "PowerRankingRun",
     "PlayerMarketValue",
     # base
     "Season",
@@ -76,6 +81,7 @@ __all__ = [
     "PlayerSeasonStats",
     "PlayerSeasonProjection",
     "PlayerGameStint",
+    "PlayerEspnAlias",
     "BPRModelArtifact",
     "PlaceholderArchetype",
     "PlayerAvailability",

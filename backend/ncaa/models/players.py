@@ -1,5 +1,5 @@
 """
-Player-centric models: Player, PlayerRecruitingProfile, PlayerGameStats, MissingPlayerGameStats,
+Player-centric models: Player, PlayerEspnAlias, PlayerRecruitingProfile, PlayerGameStats, MissingPlayerGameStats,
 PlayerSeasonStats, PlayerSeasonProjection, PlayerGameStint,
 BPRModelArtifact, PlaceholderArchetype
 """
@@ -30,6 +30,25 @@ class Player(models.Model):
 
     def __str__(self):
         return self.display_name
+
+
+class PlayerEspnAlias(models.Model):
+    """
+    Another ESPN athlete id for a Player (the canonical one is Player.espn_athlete_id).
+
+    ESPN has given some players a second athlete id: 2025-26 High Point's Terry Anderson had box rows under
+    5241590 while ESPN's summary (box and plays) later used 5108084, which became a second Player with only
+    stints. merge_ncaa_players folds such a duplicate into the player with box rows and keeps the duplicate's
+    id here; the box and play-by-play syncs resolve ESPN ids through it (ncaa/utils/player_ids.py).
+    """
+
+    espn_athlete_id = models.CharField(max_length=20, unique=True, db_index=True)
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="espn_aliases")
+    note = models.CharField(max_length=200, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.espn_athlete_id} -> {self.player_id}"
 
 
 class PlayerRecruitingProfile(models.Model):

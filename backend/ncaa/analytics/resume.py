@@ -7,7 +7,8 @@ Every metric scores a team's games against a benchmark team picked by as-of AdjE
   tail over its per-game win probabilities. Lower is a better résumé; sor_logit = ln(p / (1 - p)).
 - WAB: sum over games of (result - the rank-`bubble_rank` team's win probability).
 - Game value: per game (clip(margin, ±C) - clip(the rank-`gv_rank` team's expected margin, ±C)) / 2C,
-  averaged over games, so it runs from -1 to +1.
+  averaged over games, so it runs from -1 to +1. margin_cap None = uncapped: mean points above the
+  benchmark's expected margin.
 - Quadrants: W-L by opponent as-of rank and site, with the NCAA's NET ranges.
 
 Inputs are plain dicts so the math is testable without a DB. Ratings are {team_id: {"aor", "adr", "pace"}}
@@ -69,7 +70,11 @@ def clip(x: float, cap: float) -> float:
     return max(-cap, min(cap, x))
 
 
-def game_value(margin: float, bench_margin: float, cap: float) -> float:
+def game_value(margin: float, bench_margin: float, cap) -> float:
+    """Per game: (clip(margin, ±C) - clip(benchmark margin, ±C)) / 2C. cap None = uncapped: the plain point
+    difference margin - benchmark margin (scale differs, but game value is z-scored downstream)."""
+    if cap is None:
+        return margin - bench_margin
     return (clip(margin, cap) - clip(bench_margin, cap)) / (2.0 * cap)
 
 
@@ -93,7 +98,7 @@ def _rank_desc(values: dict, reverse: bool) -> dict:
 
 def build_resume(games, ratings: dict, team_ids, *, nat_avg_ortg: float, hca_points: float, sigma: float,
                  sor_rank: int = 25, bubble_rank: int = BUBBLE_RANK, gv_rank: int = 5,
-                 margin_cap: float = 15.0) -> tuple:
+                 margin_cap=15.0) -> tuple:
     """Résumé rows, one per team in `team_ids`, and a dict of benchmark team ids.
 
     A game counts only when both teams are in `team_ids` and rated (caller passes D-I-that-season teams).

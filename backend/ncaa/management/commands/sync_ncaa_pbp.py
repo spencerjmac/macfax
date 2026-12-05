@@ -19,6 +19,10 @@ Algorithm per game:
        for the next period.
      - End Game (402):   close all remaining stints.
   4. For every completed stint, upsert a PlayerGameStint row.
+  5. Scoring events: every scoring play where exactly one side's running score rises becomes a ScoringEvent
+     (points = the rise), read in the orientation espn_sides settles, stored with the running score in
+     our Game's home/away order. Replaced per game on every write. compute_team_metrics turns them into
+     kill shots (10-0 runs).
 
 Stint scoring:
   homeScore / awayScore on every ESPN play reflects the cumulative score at
@@ -37,6 +41,7 @@ Usage:
     python manage.py sync_ncaa_pbp --season 2026 --workers 4
     python manage.py sync_ncaa_pbp --season 2026 --limit 50 --dry-run
     python manage.py sync_ncaa_pbp --season 2026 --force
+    python manage.py sync_ncaa_pbp --season 2026 --scoring-events-only   # backfill events, stints untouched
 """
 
 import logging
@@ -53,11 +58,13 @@ from ncaa.models import (
     Player,
     PlayerGameStats,
     PlayerGameStint,
+    ScoringEvent,
     Team,
     TeamExternalId,
 )
 from ncaa.espn_event_matching import report_unresolved, resolve_games, scoreboard_day_entries
 from ncaa.utils.ncaa_api import ESPNAPIClient
+from ncaa.utils.player_ids import espn_player_map
 from ncaa.seasons import resolve_season_year
 
 logger = logging.getLogger(__name__)
@@ -148,6 +155,86 @@ def _classify_play(play: dict) -> tuple[str, str] | None:
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+def play_seq_key(p):
+    """Play order. sequenceNumber arrives as a string; lexicographic sort misorders plays
+    ("1000" < "999") -> clock jumps -> overlapping stints (audit bug 1.3). Sort numerically,
+    tolerating non-numeric values."""
+    raw = p.get("sequenceNumber", "0")
+    try:
+        return (0, float(raw))
+    except (TypeError, ValueError):
+        return (1, 0.0)
+
+
+def _clock_remaining(clock_str) -> float:
+    """Seconds left in the period from "16:43", "0:45", "45.3" or "0:45.3"; -1 when unreadable (sorts last)."""
+    try:
+        parts = str(clock_str).split(":")
+        return float(parts[0]) * 60 + float(parts[1]) if len(parts) == 2 else float(parts[0])
+    except (TypeError, ValueError, IndexError):
+        return -1.0
+
+
+def scoring_play_key(p):
+    """Scoring-play order: period, then game clock (counting down), then sequenceNumber. ESPN's
+    sequenceNumber alone misplaces late-entered plays; the clock puts them back."""
+    period = int((p.get("period") or {}).get("number") or 0)
+    return (period, -_clock_remaining((p.get("clock") or {}).get("displayValue")), play_seq_key(p))
+
+
+def scoring_events_from_plays(plays: list, home_espn: str, away_espn: str) -> tuple[list[dict], dict]:
+    """(events, anomalies) from ESPN plays, homeScore/awayScore read as home_espn's / away_espn's score
+    (pass the ids espn_sides returns).
+
+    Only scoring plays (scoringPlay true) count, in game-clock order (scoring_play_key). ESPN appends
+    late-entered plays with a high sequenceNumber but the score at their real, earlier moment: reading
+    every play's score in sequence order turned each into a fake drop and a fake basket (2025-26: 13,224
+    drops), and sequence order alone still misplaced late-entered scoring plays (20 short games: 70 points
+    missing in sequence order, 15 in clock order). One event per scoring play: side = the running score
+    that rose, points = the rise. A scoring play where both scores move or one falls (a correction) makes
+    no event and resets the running score. Anomalies count those, rises above 3, rises that differ from
+    the play's scoreValue, and plays whose team id is the other side.
+    Each event: seq (1..n), period, clock, espn_team_id, points, home_score, away_score (plays' orientation).
+    """
+    events: list[dict] = []
+    anomalies = {"both_changed": 0, "score_fell": 0, "rise_over_3": 0, "value_mismatch": 0, "team_mismatch": 0}
+    prev_h = prev_a = 0
+    for play in sorted((p for p in plays if p.get("scoringPlay")), key=scoring_play_key):
+        try:
+            h, a = int(play.get("homeScore")), int(play.get("awayScore"))
+        except (TypeError, ValueError):
+            continue
+        dh, da = h - prev_h, a - prev_a
+        prev_h, prev_a = h, a
+        if dh == 0 and da == 0:
+            continue
+        if dh < 0 or da < 0:
+            anomalies["score_fell"] += 1
+            continue
+        if dh > 0 and da > 0:
+            anomalies["both_changed"] += 1
+            continue
+        side, pts = (home_espn, dh) if dh > 0 else (away_espn, da)
+        if pts > 3:
+            anomalies["rise_over_3"] += 1
+        value = play.get("scoreValue")
+        if isinstance(value, int) and value != pts:
+            anomalies["value_mismatch"] += 1
+        team = str((play.get("team") or {}).get("id", ""))
+        if team in (home_espn, away_espn) and team != side:
+            anomalies["team_mismatch"] += 1
+        events.append({
+            "seq": len(events) + 1,
+            "period": int((play.get("period") or {}).get("number") or 1),
+            "clock": str((play.get("clock") or {}).get("displayValue") or "")[:10],
+            "espn_team_id": side,
+            "points": pts,
+            "home_score": h,
+            "away_score": a,
+        })
+    return events, anomalies
+
+
 def _clock_to_secs(clock_str: str) -> int:
     """'16:43' → 1003 (seconds remaining in period)."""
     try:
@@ -163,9 +250,47 @@ def _period_start_secs(period: int) -> int:
 
 
 def _fetch_plays(espn_game_id: str, sleep: float) -> tuple:
-    """(plays, ESPN home team id) for one ESPN game (run in thread pool)."""
+    """(plays, ESPN home team id, summary starters) for one ESPN game (run in thread pool)."""
     client = ESPNAPIClient(rate_limit_delay=sleep)
-    return client.get_plays_with_home(espn_game_id)
+    return client.get_pbp_summary(espn_game_id)
+
+
+def renumber_stint_indexes(stints: list) -> list:
+    """
+    stint_index 0.. per resolved player, in game order (period, then clock counting down).
+
+    reconstruct_stints numbers stints per ESPN athlete id; two ids that resolve to one Player (PlayerEspnAlias)
+    would both start at 0 and collide on (player, game, stint_index).
+    """
+    def pk(st):
+        return st["player"].pk if st.get("player") is not None else None
+
+    order = sorted(range(len(stints)), key=lambda i: (pk(stints[i]) or 0, stints[i]["period"], -stints[i]["clock_start_secs"]))
+    nxt: dict = defaultdict(int)
+    out = [dict(st) for st in stints]
+    for i in order:
+        p = pk(out[i])
+        out[i]["stint_index"] = nxt[p]
+        nxt[p] += 1
+    return out
+
+
+def choose_starters(summary_starters: dict, box_starters: dict, home_espn: str, away_espn: str) -> tuple:
+    """
+    (starters {ESPN athlete id: ESPN team id}, "summary" | "box").
+
+    Starters and substitutions must be in one athlete-id space: the plays name ESPN's current ids, and our box
+    rows can carry an older id ESPN has since replaced (2025-26 High Point's Terry Anderson: box rows under
+    5241590, plays under 5108084), so a starter from the box rows never subbed out and a sixth player came on.
+    The summary that holds the plays also lists the starters: use them when they give five per side, else the
+    box rows' starters (older summaries without starters).
+    """
+    per_team: dict[str, int] = defaultdict(int)
+    for tid in summary_starters.values():
+        per_team[tid] += 1
+    if per_team.get(home_espn) == 5 and per_team.get(away_espn) == 5:
+        return {a: t for a, t in summary_starters.items() if t in (home_espn, away_espn)}, "summary"
+    return box_starters, "box"
 
 
 def drop_athlete_team_conflicts(game, stints: list) -> tuple[list, list[dict]]:
@@ -396,15 +521,7 @@ def reconstruct_stints(
     # Open initial stints for starters at game start (period 1, clock 1200, score 0-0)
     _open_stints_for_players(on_court, 1, HALF_SECS, 0, 0)
 
-    def _seq_key(p):
-        # sequenceNumber arrives as a string; lexicographic sort misorders
-        # plays ("1000" < "999") → clock jumps → overlapping stints (audit
-        # bug 1.3). Sort numerically, tolerating non-numeric values.
-        raw = p.get("sequenceNumber", "0")
-        try:
-            return (0, float(raw))
-        except (TypeError, ValueError):
-            return (1, 0.0)
+    _seq_key = play_seq_key
 
     # Deferred period reopen: END_PERIOD closes all stints, but the next
     # period's stints must only open if another period actually happens.
@@ -572,6 +689,11 @@ class Command(BaseCommand):
             "--dry-run", action="store_true",
             help="Fetch plays and print stats but do not write to database",
         )
+        parser.add_argument(
+            "--scoring-events-only", action="store_true",
+            help="Write only ScoringEvent rows (backfill): games without events, starters not required, "
+                 "stints untouched. With --force, every game's events are rewritten.",
+        )
 
     def handle(self, *args, **options):
         season_year: int = resolve_season_year(options["season"])
@@ -581,11 +703,13 @@ class Command(BaseCommand):
         batch_size: int  = max(10, options["batch_size"])
         force: bool      = options["force"]
         dry_run: bool    = options["dry_run"]
+        events_only: bool = options["scoring_events_only"]
 
         self.stdout.write(
             f"[sync_ncaa_pbp] season={season_year}  workers={workers}"
             + (" [DRY RUN]" if dry_run else "")
             + (" [FORCE]" if force else "")
+            + (" [SCORING EVENTS ONLY]" if events_only else "")
         )
 
         # ── Build lookup maps ─────────────────────────────────────────────────
@@ -595,11 +719,8 @@ class Command(BaseCommand):
 
         team_pk_to_espn: dict[int, str] = {v.pk: k for k, v in espn_team_map.items()}
 
-        # espn_athlete_id → Player
-        player_map: dict[str, Player] = {
-            p.espn_athlete_id: p
-            for p in Player.objects.all()
-        }
+        # espn_athlete_id (canonical or PlayerEspnAlias) → Player (stints only)
+        player_map: dict[str, Player] = {} if events_only else espn_player_map()
 
         # ── Resolve ESPN event IDs ────────────────────────────────────────────
         games_qs = (
@@ -612,24 +733,26 @@ class Command(BaseCommand):
         all_games = list(games_qs)
 
         if not force:
+            done_model = ScoringEvent if events_only else PlayerGameStint
             done_game_ids = set(
-                PlayerGameStint.objects.filter(
+                done_model.objects.filter(
                     game__season_year=season_year
                 ).values_list("game_id", flat=True).distinct()
             )
             all_games = [g for g in all_games if g.pk not in done_game_ids]
 
+        if not events_only:
+            # Stints need starters: only games that have PlayerGameStats
+            has_player_stats = set(
+                PlayerGameStats.objects.filter(
+                    game__season_year=season_year,
+                    starter=True,
+                ).values_list("game_id", flat=True).distinct()
+            )
+            all_games = [g for g in all_games if g.pk in has_player_stats]
+
         if limit:
             all_games = all_games[:limit]
-
-        # Also only process games that have PlayerGameStats (so we have starters)
-        has_player_stats = set(
-            PlayerGameStats.objects.filter(
-                game__season_year=season_year,
-                starter=True,
-            ).values_list("game_id", flat=True).distinct()
-        )
-        all_games = [g for g in all_games if g.pk in has_player_stats]
 
         # Resolve ESPN event IDs: the shared matcher (ncaa/espn_event_matching.py), as in
         # sync_ncaa_player_gamelogs
@@ -688,10 +811,15 @@ class Command(BaseCommand):
                 starters_by_game[row.game_id][ath_id] = espn_tid
 
         stints_created = 0
+        events_created = 0
+        event_games = 0
+        event_final_mismatch: list[int] = []
+        event_anomalies: dict[str, int] = defaultdict(int)
         games_processed = 0
         games_skipped = 0
         team_mismatches = 0
         stint_conflicts: list[dict] = []
+        starter_sources: dict[str, int] = {"summary": 0, "box": 0}
 
         def _fetch(game_pk, espn_id):
             return game_pk, _fetch_plays(espn_id, sleep)
@@ -709,24 +837,21 @@ class Command(BaseCommand):
             # ── Fetch plays for this batch in parallel ────────────────────────
             fetched: dict[int, list] = {}
             fetched_home: dict[int, Optional[str]] = {}
+            fetched_starters: dict[int, dict] = {}
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 futures = {
                     pool.submit(_fetch, g.pk, eid): g.pk for g, eid in batch
                 }
                 for fut in as_completed(futures):
-                    gid, (plays, espn_home) = fut.result()
+                    gid, (plays, espn_home, summary_starters) = fut.result()
                     fetched[gid] = plays
                     fetched_home[gid] = espn_home
+                    fetched_starters[gid] = summary_starters
 
             # ── Reconstruct + write stints for this batch ─────────────────────
             for game_obj, _ in batch:
                 plays = fetched.get(game_obj.pk, [])
                 if not plays:
-                    games_skipped += 1
-                    continue
-
-                starters = starters_by_game.get(game_obj.pk, {})
-                if len(starters) < 5:
                     games_skipped += 1
                     continue
 
@@ -752,6 +877,33 @@ class Command(BaseCommand):
                     continue
                 home_espn, away_espn = espn_sides(home_espn, away_espn, fetched_home.get(game_obj.pk), plays)
 
+                # ── Scoring events (kill shots) ───────────────────────────
+                event_team_map = {
+                    home_espn: espn_team_map.get(home_espn),
+                    away_espn: espn_team_map.get(away_espn),
+                }
+                if side:
+                    event_team_map[side[0]] = side[1]
+                n_events = self._write_scoring_events(
+                    game_obj, plays, home_espn, away_espn, event_team_map, dry_run,
+                    event_final_mismatch, event_anomalies)
+                if n_events:
+                    events_created += n_events
+                    event_games += 1
+                if events_only:
+                    if n_events:
+                        games_processed += 1
+                    else:
+                        games_skipped += 1
+                    continue
+
+                starters, starter_source = choose_starters(
+                    fetched_starters.get(game_obj.pk, {}), starters_by_game.get(game_obj.pk, {}), home_espn, away_espn)
+                if len(starters) < 5:
+                    games_skipped += 1
+                    continue
+                starter_sources[starter_source] += 1
+
                 local_team_map: dict[str, Optional[Team]] = {
                     home_espn: espn_team_map.get(home_espn),
                     away_espn: espn_team_map.get(away_espn),
@@ -769,6 +921,7 @@ class Command(BaseCommand):
                 )
 
                 stints, conflicts = drop_athlete_team_conflicts(game_obj, stints)
+                stints = renumber_stint_indexes(stints)
                 for c in conflicts:
                     stint_conflicts.append(c)
                     self.stdout.write(self.style.WARNING(
@@ -851,7 +1004,55 @@ class Command(BaseCommand):
                 f"Done.  games_processed={games_processed}  "
                 f"games_skipped={games_skipped}  team_mismatches={team_mismatches}  "
                 f"athlete_team_conflicts={len(stint_conflicts)}  "
-                f"stints={'created' if not dry_run else 'would-create'}={stints_created}"
+                f"starters_summary={starter_sources['summary']}  starters_box={starter_sources['box']}  "
+                f"stints={'created' if not dry_run else 'would-create'}={stints_created}  "
+                f"scoring_events={events_created} in {event_games} games  "
+                f"final_score_mismatches={len(event_final_mismatch)}  "
+                f"event_anomalies={dict(event_anomalies)}"
                 + (" [DRY RUN]" if dry_run else "")
             )
         )
+        if event_final_mismatch:
+            self.stdout.write(self.style.WARNING(
+                f"  events' last score != Game final in games {event_final_mismatch[:30]}"
+                + (" ..." if len(event_final_mismatch) > 30 else "")))
+
+    def _write_scoring_events(self, game_obj, plays, home_espn, away_espn, team_map, dry_run,
+                              final_mismatch: list, anomalies: dict) -> int:
+        """Replace this game's ScoringEvent rows from its plays; returns the number written (0 = none).
+
+        home_espn/away_espn: the plays' orientation (espn_sides). Teams must be exactly this game's two;
+        the running score is stored in the Game's home/away order."""
+        events, anom = scoring_events_from_plays(plays, home_espn, away_espn)
+        for k, v in anom.items():
+            anomalies[k] += v
+        home_team, away_team = team_map.get(home_espn), team_map.get(away_espn)
+        if not events or home_team is None or away_team is None:
+            return 0
+        if {home_team.pk, away_team.pk} != {game_obj.home_team_id, game_obj.away_team_id}:
+            return 0
+        same = home_team.pk == game_obj.home_team_id
+        by_espn = {home_espn: home_team, away_espn: away_team}
+        rows = [
+            ScoringEvent(
+                game=game_obj,
+                seq=e["seq"],
+                period=e["period"],
+                clock=e["clock"],
+                scoring_team=by_espn[e["espn_team_id"]],
+                points=e["points"],
+                home_score=e["home_score"] if same else e["away_score"],
+                away_score=e["away_score"] if same else e["home_score"],
+                raw_json=None,   # most of the table's size; the plays can be re-fetched
+            )
+            for e in events
+        ]
+        last = rows[-1]
+        if (game_obj.home_score is not None and game_obj.away_score is not None
+                and (last.home_score, last.away_score) != (game_obj.home_score, game_obj.away_score)):
+            final_mismatch.append(game_obj.pk)
+        if not dry_run:
+            with transaction.atomic():
+                ScoringEvent.objects.filter(game=game_obj).delete()
+                ScoringEvent.objects.bulk_create(rows)
+        return len(rows)

@@ -51,6 +51,13 @@ class Command(BaseCommand):
             action="store_true",
             help="If set, only compute metrics for games on or before Selection Sunday.",
         )
+        parser.add_argument(
+            "--kill-shots-only",
+            action="store_true",
+            help="Rewrite only the kill-shot columns of the season's existing rows (season and, if present, "
+                 "pre-tournament; with --pre-tournament only the latter). For the nightly, after the "
+                 "play-by-play sync adds scoring events.",
+        )
 
     def handle(self, *args, **options):
         season_year = resolve_season_year(options["season"])
@@ -72,6 +79,10 @@ class Command(BaseCommand):
 
         if not teams:
             raise CommandError("No teams found to process")
+
+        if options["kill_shots_only"]:
+            self._refresh_kill_shots(season, teams, only_pre_tournament=is_pre_tournament)
+            return
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -106,6 +117,43 @@ class Command(BaseCommand):
                 f"{'='*60}\n"
             )
         )
+
+    def _refresh_kill_shots(self, season: Season, teams: List[Team], only_pre_tournament: bool):
+        """--kill-shots-only: rewrite just the kill-shot columns of the season's existing rows.
+
+        The full compute runs in the nightly team pipeline, before that night's play-by-play, so the
+        newest games have no scoring events yet; this runs after sync_ncaa_pbp. Pre-tournament rows are
+        refreshed too (their Selection Sunday cutoff applies): the March snapshot is frozen in the team
+        pipeline as well, before Sunday's play-by-play. Written with queryset update(), so no other
+        column changes, last_updated included. A team with no metrics games keeps its row, as in the
+        full compute.
+        """
+        scopes = [True] if only_pre_tournament else [False, True]
+        rows = TeamSeasonMetrics.all_objects.filter(
+            season=season, team__in=teams, is_pre_tournament__in=scopes
+        ).select_related("team")
+        updated = {False: 0, True: 0}
+        errors = 0
+        for row in rows:
+            try:
+                games = TeamGameStats.objects.filter(
+                    Q(team=row.team) & metrics_game_stats_q(season, row.is_pre_tournament)
+                )
+                if not games.exists():
+                    continue
+                data = self._compute_kill_shots(row.team, season, row.is_pre_tournament)
+                TeamSeasonMetrics.all_objects.filter(pk=row.pk).update(**self._kill_shot_fields(data))
+                updated[row.is_pre_tournament] += 1
+            except Exception as e:
+                errors += 1
+                logger.error(f"Error refreshing kill shots for {row.team.name}: {e}", exc_info=True)
+                self.stdout.write(self.style.ERROR(f"  ERROR - {row.team.name}: {e}"))
+        self.stdout.write(
+            f"Kill shots refreshed: {updated[False]} season rows, {updated[True]} pre-tournament rows; "
+            f"errors {errors}"
+        )
+        if errors:
+            raise CommandError(f"kill-shot refresh failed for {errors} rows")
 
     def _compute_team_season_metrics(self, team: Team, season: Season, is_pre_tournament: bool):
         """Compute all metrics for a team-season"""
@@ -159,10 +207,13 @@ class Command(BaseCommand):
             "total_reb": 0,
             "total_opp_dreb": 0,
             "total_opp_oreb": 0,
-            # Opponent offensive stats for opp_efg_pct, opp_tov_pct, opp_ftr
+            # Opponent offensive stats: opp_efg_pct, opp_tov_pct, opp_ftr, and the stored
+            # opponent shooting totals (opponent 2P%, 3P%, 3PA rate, FT%)
             "total_opp_fgm": 0,
             "total_opp_fga": 0,
             "total_opp_fg3m": 0,
+            "total_opp_fg3a": 0,
+            "total_opp_ftm": 0,
             "total_opp_fta": 0,
             "total_opp_tov": 0,
             "total_ast": 0,
@@ -228,6 +279,8 @@ class Command(BaseCommand):
                 totals["total_opp_fgm"] += opp_stats.fgm
                 totals["total_opp_fga"] += opp_stats.fga
                 totals["total_opp_fg3m"] += opp_stats.fg3m
+                totals["total_opp_fg3a"] += opp_stats.fg3a
+                totals["total_opp_ftm"] += opp_stats.ftm
                 totals["total_opp_fta"] += opp_stats.fta
                 totals["total_opp_tov"] += opp_stats.tov
                 totals["total_opp_pf"] += opp_stats.pf
@@ -264,6 +317,11 @@ class Command(BaseCommand):
         """
         Compute Kill Shots from scoring events
 
+        Over the same games as every other metric in the row (metrics_game_stats_q: final games vs
+        D1 opponents, canceled 0-0 games out, Selection Sunday cutoff for the snapshot), and of those
+        only the games that have scoring events: kill_shot_games is their number (the per-game rates'
+        denominator). With none, the totals are None (unknown), not 0.
+
         Kill Shot: When a team goes on a run of 10+ points before opponent scores
         Algorithm:
         - Iterate through scoring events in order
@@ -271,33 +329,22 @@ class Command(BaseCommand):
         - When run first reaches >=10, count 1 kill shot
         - Reset run when opponent scores
         """
+        opponent_of = dict(
+            TeamGameStats.objects.filter(Q(team=team) & metrics_game_stats_q(season, is_pre_tournament))
+            .values_list("game_id", "opponent_id")
+        )
+        events_by_game: Dict[int, List[Tuple[int, int]]] = defaultdict(list)
+        for game_id, scorer, points in (
+            ScoringEvent.objects.filter(game_id__in=list(opponent_of))
+            .order_by("game_id", "seq")
+            .values_list("game_id", "scoring_team_id", "points")
+        ):
+            events_by_game[game_id].append((scorer, points))
+
         kill_shots_for = 0
         kill_shots_against = 0
-
-        # Base filters
-        filters = Q(home_team=team) | Q(away_team=team)
-        
-        games_qs = Game.objects.filter(
-            filters,
-            season_year=season.year,
-            status="final",
-        )
-        
-        if is_pre_tournament and season.selection_sunday_date:
-            games_qs = games_qs.filter(game_date__lte=season.selection_sunday_date)
-
-        # Get all games for this team
-        games = games_qs
-
-        for game in games:
-            # Get scoring events in order
-            events = ScoringEvent.objects.filter(game=game).order_by("seq")
-
-            if not events.exists():
-                continue
-
-            # Determine opponent
-            opponent = game.away_team if game.home_team == team else game.home_team
+        for game_id, events in events_by_game.items():
+            opponent_id = opponent_of[game_id]
 
             # Track runs
             team_run = 0
@@ -305,10 +352,10 @@ class Command(BaseCommand):
             team_kill_shot_awarded = False
             opp_kill_shot_awarded = False
 
-            for event in events:
-                if event.scoring_team == team:
+            for scorer, points in events:
+                if scorer == team.pk:
                     # Team scores
-                    team_run += event.points
+                    team_run += points
                     opp_run = 0  # Reset opponent run
                     opp_kill_shot_awarded = False  # Reset opponent flag
 
@@ -317,9 +364,9 @@ class Command(BaseCommand):
                         kill_shots_for += 1
                         team_kill_shot_awarded = True
 
-                elif event.scoring_team == opponent:
+                elif scorer == opponent_id:
                     # Opponent scores
-                    opp_run += event.points
+                    opp_run += points
                     team_run = 0  # Reset team run
                     team_kill_shot_awarded = False  # Reset team flag
 
@@ -328,9 +375,31 @@ class Command(BaseCommand):
                         kill_shots_against += 1
                         opp_kill_shot_awarded = True
 
+        covered_games = len(events_by_game)
+        if covered_games == 0:
+            return {"kill_shot_games": 0, "kill_shots_for": None, "kill_shots_against": None}
         return {
+            "kill_shot_games": covered_games,
             "kill_shots_for": kill_shots_for,
             "kill_shots_against": kill_shots_against,
+        }
+
+    @staticmethod
+    def _kill_shot_fields(kill_shots_data: Dict) -> Dict:
+        """The six kill-shot columns from _compute_kill_shots' counts. Rates are per covered game (games
+        with scoring events); none covered -> None, not 0."""
+        ks_games = kill_shots_data["kill_shot_games"]
+        if ks_games:
+            pg = kill_shots_data["kill_shots_for"] / ks_games
+            conceded_pg = kill_shots_data["kill_shots_against"] / ks_games
+            margin_pg = pg - conceded_pg
+        else:
+            pg = conceded_pg = margin_pg = None
+        return {
+            **kill_shots_data,
+            "kill_shots_pg": pg,
+            "kill_shots_conceded_pg": conceded_pg,
+            "kill_shot_margin_pg": margin_pg,
         }
 
     def _compute_derived_metrics(self, totals: Dict, kill_shots_data: Dict) -> Dict:
@@ -406,11 +475,6 @@ class Command(BaseCommand):
         reb_edge = orb_pct - opp_orb_pct  # Correct: ORB% - Opponent ORB%
         ftr_margin = ftr - opp_ftr
 
-        # Kill Shots per game
-        kill_shots_pg = kill_shots_data["kill_shots_for"] / games
-        kill_shots_conceded_pg = kill_shots_data["kill_shots_against"] / games
-        kill_shot_margin_pg = kill_shots_pg - kill_shots_conceded_pg
-
         # CBB Analytics stats
         # Box counts per game with a box (a final score without a box has no assists or blocks)
         box_games = totals["box_games"]
@@ -446,6 +510,12 @@ class Command(BaseCommand):
             "total_tov": totals["total_tov"],
             "total_pf": totals["total_pf"],
             "total_opp_pf": totals["total_opp_pf"],
+            "total_opp_fgm": totals["total_opp_fgm"],
+            "total_opp_fga": totals["total_opp_fga"],
+            "total_opp_fg3m": totals["total_opp_fg3m"],
+            "total_opp_fg3a": totals["total_opp_fg3a"],
+            "total_opp_ftm": totals["total_opp_ftm"],
+            "total_opp_fta": totals["total_opp_fta"],
             "box_games": totals["box_games"],
             "opp_box_games": totals["opp_box_games"],
             # Per-game averages
@@ -473,10 +543,7 @@ class Command(BaseCommand):
             "reb_edge": reb_edge,
             "ftr_margin": ftr_margin,
             # Kill Shots
-            **kill_shots_data,
-            "kill_shots_pg": kill_shots_pg,
-            "kill_shots_conceded_pg": kill_shots_conceded_pg,
-            "kill_shot_margin_pg": kill_shot_margin_pg,
+            **self._kill_shot_fields(kill_shots_data),
             # CBB Analytics
             "ast_g": ast_g,
             "ast_pct": ast_pct,

@@ -608,6 +608,13 @@ class TeamSeasonMetrics(models.Model):
     total_tov = models.IntegerField(default=0)
     total_pf = models.IntegerField(default=0)
     total_opp_pf = models.IntegerField(default=0, help_text="Opponent personal fouls (fouls drawn)")
+    # Opponents' shooting over the same games (their box rows): opponent 2P%, 3P%, 3PA rate, FT%
+    total_opp_fgm = models.IntegerField(default=0, db_default=0)
+    total_opp_fga = models.IntegerField(default=0, db_default=0)
+    total_opp_fg3m = models.IntegerField(default=0, db_default=0)
+    total_opp_fg3a = models.IntegerField(default=0, db_default=0)
+    total_opp_ftm = models.IntegerField(default=0, db_default=0)
+    total_opp_fta = models.IntegerField(default=0, db_default=0)
     box_games = models.IntegerField(
         default=0, help_text="Games with a box score for this team (fga > 0); divisor for per-game box stats"
     )
@@ -647,13 +654,19 @@ class TeamSeasonMetrics(models.Model):
     ftr_margin = models.FloatField(default=0.0)
 
     # ==================== Kill Shots ====================
-    kill_shots_for = models.IntegerField(default=0, help_text="Total kill shots scored")
-    kill_shots_against = models.IntegerField(
-        default=0, help_text="Total kill shots allowed"
+    # 10-0 runs from play-by-play (ScoringEvent). Counted only over games that have scoring events:
+    # kill_shot_games is that count, and the per-game rates divide by it. No covered game -> all null
+    # (unknown, shown as "—"), never 0. Null kill_shot_games: not computed since coverage counting.
+    kill_shot_games = models.IntegerField(
+        null=True, blank=True, help_text="Games with scoring events (play-by-play) the kill-shot fields cover"
     )
-    kill_shots_pg = models.FloatField(default=0.0, help_text="Kill shots per game")
-    kill_shots_conceded_pg = models.FloatField(default=0.0)
-    kill_shot_margin_pg = models.FloatField(default=0.0)
+    kill_shots_for = models.IntegerField(null=True, blank=True, help_text="Total kill shots scored (covered games)")
+    kill_shots_against = models.IntegerField(
+        null=True, blank=True, help_text="Total kill shots allowed (covered games)"
+    )
+    kill_shots_pg = models.FloatField(null=True, blank=True, help_text="Kill shots per covered game")
+    kill_shots_conceded_pg = models.FloatField(null=True, blank=True)
+    kill_shot_margin_pg = models.FloatField(null=True, blank=True)
 
     # ==================== CBB Analytics Stats ====================
     ast_g = models.FloatField(default=0.0, help_text="Assists per game")

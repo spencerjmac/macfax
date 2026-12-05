@@ -11,7 +11,7 @@ import csv
 import logging
 import math
 from collections import defaultdict
-from datetime import date
+from datetime import date, time
 from django.core.cache import cache
 
 from django.core.management.base import BaseCommand
@@ -30,6 +30,7 @@ from ncaa.models import (
 from ncaa.seasons import resolve_season_year
 from ncaa.models.games import game_minutes_for, game_site
 from ncaa.utils.d1 import d1_q
+from ncaa.utils.game_time import late_game_ids, through_q
 
 logger = logging.getLogger(__name__)
 
@@ -156,6 +157,14 @@ class Command(BaseCommand):
                  "starts from raw ORtg / DRtg / Pace over those same games. Implies --no-write.",
         )
         parser.add_argument(
+            "--late-games-until",
+            type=time.fromisoformat,
+            default=None,
+            metavar="HH:MM",
+            help="With --as-of: also use games dated the next day that tipped before HH:MM US Eastern "
+                 "(games without a stored tip time are left out)",
+        )
+        parser.add_argument(
             "--out",
             default=None,
             metavar="FILE",
@@ -190,6 +199,10 @@ class Command(BaseCommand):
         if as_of and is_pre_tournament:
             self.stderr.write("--as-of and --pre-tournament are exclusive (--as-of <Selection Sunday> is the same cutoff)")
             return
+        late_until = options.get("late_games_until")
+        if late_until and not as_of:
+            self.stderr.write("--late-games-until needs --as-of")
+            return
         no_write = bool(options.get("no_write") or as_of or out_path)
 
         # --- Importance weight constants ---
@@ -217,6 +230,8 @@ class Command(BaseCommand):
 
         # Last game date that counts: --as-of, else Selection Sunday for --pre-tournament, else none
         cutoff = as_of or (season.selection_sunday_date if is_pre_tournament else None)
+        # --late-games-until: games dated the next day that tipped before that time ET count too
+        late_ids = late_game_ids(season_year, as_of, late_until) if late_until else frozenset()
 
         self.stdout.write(f"\nComputing Adjusted Ratings for {season.display_name}")
         if as_of:
@@ -289,7 +304,7 @@ class Command(BaseCommand):
             game__status="final",
         ) & d1_q(season, "opponent") & d1_q(season, "team")
         if cutoff:
-            team_games_filters &= Q(game__game_date__lte=cutoff)
+            team_games_filters &= through_q(cutoff, late_ids, "game__")
 
         team_games_count = TeamGameStats.objects.filter(team_games_filters).count()
 
@@ -337,7 +352,7 @@ class Command(BaseCommand):
             # today, which would give ~zero weight to all games in historical seasons).
             last_game_qs = Game.objects.filter(season_year=season_year, status="final")
             if cutoff:
-                last_game_qs = last_game_qs.filter(game_date__lte=cutoff)
+                last_game_qs = last_game_qs.filter(through_q(cutoff, late_ids))
 
             last_game = (
                 last_game_qs
@@ -346,10 +361,12 @@ class Command(BaseCommand):
                 .first()
             )
             today = last_game["game_date"] if last_game else date.today()
+            if cutoff:
+                today = min(today, cutoff)     # a late game (dated cutoff + 1) counts as played on the cutoff
 
             game_qs = Game.objects.filter(season_year=season_year, status="final")
             if cutoff:
-                game_qs = game_qs.filter(game_date__lte=cutoff)
+                game_qs = game_qs.filter(through_q(cutoff, late_ids))
 
             # Exponential decay weight per game
             for g in game_qs.values("id", "game_date"):
@@ -370,7 +387,7 @@ class Command(BaseCommand):
                 game__status="final",
             )
             if cutoff:
-                tgs_qs = tgs_qs.filter(game__game_date__lte=cutoff)
+                tgs_qs = tgs_qs.filter(through_q(cutoff, late_ids, "game__"))
 
             for row in tgs_qs.values("team_id", "game_id", "fga", "oreb", "tov", "fta"):
                 poss = row["fga"] - row["oreb"] + row["tov"] + 0.44 * (row["fta"] or 0)
@@ -401,7 +418,7 @@ class Command(BaseCommand):
         )
         _tgs_d1 = d1_q(season, "team") & d1_q(season, "opponent")
         if cutoff:
-            _tgs_filter["game__game_date__lte"] = cutoff
+            _tgs_d1 &= through_q(cutoff, late_ids, "game__")
 
         _all_tgs_rows = list(
             TeamGameStats.objects.filter(_tgs_d1, **_tgs_filter).values(

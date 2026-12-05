@@ -26,6 +26,8 @@ Usage
 
 Prod write lock: every task that changes prod (pull, build, up, deploy, restart, migrate, manage,
 shell, db-push) takes the lock in ops/prod-lock.sh and refuses to run while another session holds it.
+The task keeps the lock's heartbeat fresh while it runs; lock-status shows its age. The nightly may
+break a lock whose heartbeat is over 30 minutes old (a dead holder).
 Set PROD_LOCK_HOLDER to name your session (default user@host:pid). Ad-hoc writes on the server take
 the same lock: /opt/macfax/ops/prod-lock.sh run "<holder>" -- <command...>
 """
@@ -35,6 +37,7 @@ import io
 import os
 import shlex
 import socket
+import threading
 import time
 from contextlib import contextmanager
 
@@ -71,6 +74,7 @@ def _conn():
 LOCK_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ops", "prod-lock.sh")
 # Under .locks/ so the scheduler container can mount the parent (the nightly takes the same lock)
 LOCK_DIR = f"{APP_DIR}/.locks/prod"
+HEARTBEAT_EVERY = 120   # seconds; the nightly breaks a lock after 30 minutes without one
 
 
 def _lock_holder() -> str:
@@ -83,6 +87,34 @@ def _lock_run(conn, args: str, **kw):
         script = f.read()
     return conn.run(f"PROD_LOCK_DIR={shlex.quote(LOCK_DIR)} bash -s -- {args}",
                     in_stream=io.StringIO(script), hide=True, warn=True, **kw)
+
+
+@contextmanager
+def _heartbeat(token: str):
+    """Keep the lock's heartbeat fresh while the block runs: a thread, over its own SSH connection."""
+    stop = threading.Event()
+
+    def beat():
+        while not stop.wait(HEARTBEAT_EVERY):
+            try:
+                with _conn() as hb:
+                    r = _lock_run(hb, f"heartbeat {shlex.quote(token)}")
+            except Exception as e:   # a network blip: try again next time
+                print(f"── prod lock heartbeat failed (will retry): {e}")
+                continue
+            if r.exited == 4:
+                print(f"── WARNING: the prod lock is no longer ours: {r.stderr.strip()}")
+                return
+            if r.exited != 0:
+                print(f"── prod lock heartbeat failed (will retry): {r.stderr.strip()}")
+
+    thread = threading.Thread(target=beat, name="prod-lock-heartbeat", daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join(timeout=30)
 
 
 @contextmanager
@@ -99,7 +131,8 @@ def _prod_lock(conn, command: str):
     token = r.stdout.strip().splitlines()[-1]
     print(f"── prod lock taken ({_lock_holder()})")
     try:
-        yield token
+        with _heartbeat(token):
+            yield token
     finally:
         rel = _lock_run(conn, f"release {shlex.quote(token)}")
         print("── prod lock released" if rel.exited == 0 else f"── prod lock NOT released: {rel.stderr.strip()}")
@@ -160,7 +193,8 @@ def _running_manage_commands(conn):
 
 @task
 def deploy(c, force=False, expect=None):
-    """Full deploy: git pull → docker compose build → up -d → prune old macfax images and build cache.
+    """Full deploy: git pull → docker compose build → up -d → reload swag → health check → prune old macfax
+    images and build cache.
 
     Refuses while a manage.py command runs in the backend container: `up -d` recreates the container
     when its image changes, which kills that command. --force deploys anyway.
@@ -201,8 +235,42 @@ def deploy(c, force=False, expect=None):
                 print("── docker compose up -d ──────────────────")
                 conn.run(f"{COMPOSE} up -d", pty=True)
 
+                _reload_proxy(conn)
+                _health_check(conn)
                 print("✓ Deploy complete")
                 _prune_after_deploy(conn)
+
+
+# The shared swag proxy resolves macfax_web / macfax_api once, when it loads its config; after `up -d`
+# recreates the containers they can come back on other IPs and swag answers 502 until it reloads
+# (2026-11-04, 11-15, 12-01, 12-02). Reload it, then check the site and the API answer 200.
+PROXY_RELOAD = "docker exec swag nginx -t && docker exec swag nginx -s reload"
+HEALTH_URLS = ("https://macfax.org/", "https://macfax.usu.edu/api/seasons/")
+HEALTH_TRIES, HEALTH_PAUSE = 30, 2
+
+
+def _reload_proxy(conn):
+    print("── reload swag (proxy) ───────────────────")
+    r = conn.run(PROXY_RELOAD, hide=True, warn=True)
+    if r.exited != 0:
+        raise SystemExit(f"Deployed, but the swag reload failed (exit {r.exited}): {(r.stderr or '').strip()[-300:]}")
+    print("   swag reloaded")
+
+
+def _health_check(conn):
+    """Each URL must answer 200 within HEALTH_TRIES x HEALTH_PAUSE seconds (from the server)."""
+    print("── health check ──────────────────────────")
+    bad = []
+    for url in HEALTH_URLS:
+        cmd = (f"for i in $(seq 1 {HEALTH_TRIES}); do c=$(curl -s -o /dev/null -w '%{{http_code}}' --max-time 15 {url}); "
+               f"[ \"$c\" = 200 ] && echo 200 && exit 0; sleep {HEALTH_PAUSE}; done; echo \"$c\"; exit 1")
+        r = conn.run(cmd, hide=True, warn=True)
+        code = (r.stdout or "").strip().splitlines()[-1:] or ["?"]
+        print(f"   {url} {code[0]}")
+        if r.exited != 0:
+            bad.append(f"{url} {code[0]}")
+    if bad:
+        raise SystemExit("Deployed, but the health check failed: " + ", ".join(bad))
 
 
 def _check_expect(expect):

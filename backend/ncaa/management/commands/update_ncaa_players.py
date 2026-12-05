@@ -14,6 +14,9 @@ Usage:
   python manage.py update_ncaa_players --season 2021  # backfill example
   python manage.py update_ncaa_players --season 2026 --no-em-calibrate  # skip EM box BPR calibration
 
+Step 3a (compute_team_metrics --kill-shots-only) rewrites the team kill-shot columns after the
+play-by-play sync, which the team pipeline's metrics run did not yet have.
+
 Step 6 (compute_market_values) turns the new BPR into PlayerMarketValue rows; the
 player tables show W.Add to date from them (marginal_wins × GP / 30).
 
@@ -23,6 +26,8 @@ improve calibration on future runs.  Use --no-em-calibrate to disable.
 """
 
 import sys
+
+import time
 
 from django.core.management.base import CommandError
 from django.utils import timezone
@@ -66,6 +71,22 @@ class Command(BasePipelineCommand):
             default=False,
             help="Disable EM calibration for Box BPR (falls back to multi-year RAPM targets).",
         )
+
+    def _lineup_integrity_step(self, season_year: int, steps: list):
+        """Run-log line: team-games whose stints can't give 5v5 lineups (never fails the run)."""
+        from ncaa.analytics.player_value.lineup_integrity import integrity_note, lineup_integrity
+
+        name = "Lineup integrity (stints)"
+        self.stdout.write(f"[--] {name}...")
+        t0 = time.monotonic()
+        try:
+            note = integrity_note(lineup_integrity(season_year))
+            steps.append((name, True, note))
+            self.stdout.write(f"     {note}")
+        except Exception as e:  # noqa: BLE001
+            steps.append((name, False, str(e)))
+            self.stderr.write(self.style.ERROR(f"[FAIL] {name}: {e}"))
+        self._time_step(steps, t0)
 
     def handle(self, *args, **options):
         start_time = timezone.now()
@@ -125,6 +146,19 @@ class Command(BasePipelineCommand):
                 steps,
                 "Skipped (--skip-ingest)",
             )
+
+        # Team kill shots were computed in the team pipeline, before this night's play-by-play: rewrite
+        # just those columns now that the new games have scoring events
+        self._run_step(
+            "Refresh team kill shots",
+            "compute_team_metrics",
+            {"season": season_year, "kill_shots_only": True},
+            steps,
+            fatal=False,
+            label=f"[3a/{TOTAL_STEPS}]",
+        )
+
+        self._lineup_integrity_step(season_year, steps)
 
         self._run_step(
             "Compute NCAA player impact",

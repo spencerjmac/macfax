@@ -15,7 +15,11 @@ Run from the repo root with the interpreter fab uses:
 - the nightly's Python lock (backend/ncaa/prod_lock.py) and the bash script are the same lock: each
   sees and respects the other's holder, a token works in either, and a deploy refuses while the
   nightly holds it;
-- fab deploy --expect <sha> refuses (before any change) unless origin/main's HEAD is that commit.
+- fab deploy --expect <sha> refuses (before any change) unless origin/main's HEAD is that commit;
+- heartbeat: acquire writes one, status shows its age (STALE over the limit, none for a lock taken by
+  an older script), only the owner refreshes it; run and keepalive refresh it while the process lives
+  and stop when it dies; fab's task thread refreshes it and warns if the lock is lost; the nightly's
+  Python side breaks only a lock whose heartbeat is stale.
 """
 import contextlib
 import importlib.util
@@ -23,12 +27,101 @@ import io
 import os
 import subprocess
 import tempfile
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCRIPT = os.path.join(ROOT, "ops", "prod-lock.sh")
+
+
+def _backdate(lock, seconds=3600):
+    with open(os.path.join(lock, "heartbeat"), "w") as f:
+        f.write(f"{int(time.time()) - seconds}\n")
+
+
+def _age(lock):
+    with open(os.path.join(lock, "heartbeat")) as f:
+        return time.time() - int(f.read())
+
+
+def _wait_for(condition, seconds=5):
+    deadline = time.time() + seconds
+    while time.time() < deadline:
+        if condition():
+            return True
+        time.sleep(0.05)
+    return False
+
+
+class HeartbeatScriptTests(unittest.TestCase):
+    def setUp(self):
+        self.lock = os.path.join(tempfile.mkdtemp(), "prod-lock")
+        self.env = {**os.environ, "PROD_LOCK_DIR": self.lock, "PROD_LOCK_HEARTBEAT_SEC": "0.1"}
+
+    def sh(self, *args):
+        return subprocess.run(["bash", SCRIPT, *args], capture_output=True, text=True, env=self.env, timeout=60)
+
+    def test_acquire_writes_it_and_status_shows_age_stale_and_none(self):
+        self.sh("acquire", "A", "x")
+        self.assertLess(_age(self.lock), 5)
+        self.assertRegex(self.sh("status").stdout, r"heartbeat_age=\d+s\n")
+        _backdate(self.lock)
+        self.assertIn("STALE", self.sh("status").stdout)
+        os.remove(os.path.join(self.lock, "heartbeat"))              # a lock taken by an older script
+        self.assertIn("heartbeat=none", self.sh("status").stdout)
+
+    def test_only_the_owner_refreshes_it(self):
+        token = self.sh("acquire", "A", "x").stdout.strip()
+        _backdate(self.lock)
+        self.assertEqual(self.sh("heartbeat", "not-the-token").returncode, 4)
+        self.assertGreater(_age(self.lock), 3000)
+        self.assertEqual(self.sh("heartbeat", token).returncode, 0)
+        self.assertLess(_age(self.lock), 5)
+        self.sh("release", token)
+        self.assertEqual(self.sh("heartbeat", token).returncode, 4)  # free: nothing created
+        self.assertFalse(os.path.exists(self.lock))
+
+    def test_run_keeps_it_fresh_and_leaves_nothing_behind(self):
+        inner = (f'echo $(( $(date +%s) - 3600 )) > {self.lock}/heartbeat; sleep 1.5; '
+                 f'PROD_LOCK_DIR={self.lock} bash {SCRIPT} status | grep heartbeat')
+        start = time.time()
+        r = self.sh("run", "A", "--", "bash", "-c", inner)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertRegex(r.stdout, r"heartbeat_age=[0-3]s")            # refreshed while the command ran
+        self.assertLess(time.time() - start, 10)                       # the keeper holds no pipe open
+        self.assertEqual(self.sh("status").stdout.strip(), "free")
+
+    def test_keepalive_follows_the_watched_process(self):
+        token = self.sh("acquire", "A", "x").stdout.strip()
+        job = subprocess.Popen(["sleep", "30"])
+        keeper = subprocess.Popen(["bash", SCRIPT, "keepalive", token, str(job.pid)], env=self.env)
+        try:
+            _backdate(self.lock)
+            self.assertTrue(_wait_for(lambda: _age(self.lock) < 5))
+            job.kill()
+            job.wait()
+            self.assertEqual(keeper.wait(timeout=10), 0)               # stops once the job is gone
+            _backdate(self.lock)
+            time.sleep(0.5)
+            self.assertGreater(_age(self.lock), 3000)
+        finally:
+            for p in (job, keeper):
+                if p.poll() is None:
+                    p.kill()
+
+    def test_keepalive_stops_when_the_lock_is_no_longer_its_own(self):
+        token = self.sh("acquire", "A", "x").stdout.strip()
+        keeper = subprocess.Popen(["bash", SCRIPT, "keepalive", token, str(os.getpid())], env=self.env)
+        try:
+            self.sh("break", "--yes")
+            self.sh("acquire", "B", "y")
+            self.assertEqual(keeper.wait(timeout=10), 0)
+            self.assertIn("holder=B", self.sh("status").stdout)
+        finally:
+            if keeper.poll() is None:
+                keeper.kill()
 
 
 class ScriptTests(unittest.TestCase):
@@ -142,6 +235,17 @@ class FabWrapperTests(unittest.TestCase):
         self.assertIn("lock is held", str(ctx.exception))
         self.assertIn("holder=other-session", self.status())
 
+    def test_task_keeps_the_heartbeat_fresh_and_warns_if_the_lock_is_lost(self):
+        self.fab.HEARTBEAT_EVERY = 0.1
+        self.fab._conn = lambda: contextlib.nullcontext(LocalConn())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            with self.fab._prod_lock(self.conn, "fab deploy"):
+                _backdate(self.fab.LOCK_DIR)
+                self.assertTrue(_wait_for(lambda: _age(self.fab.LOCK_DIR) < 5))
+                self.fab._lock_run(self.conn, "break --yes")          # e.g. broken as stale
+                self.assertTrue(_wait_for(lambda: "no longer ours" in out.getvalue()))
+
     def test_releases_when_the_task_fails(self):
         with self.assertRaises(RuntimeError):
             with self.fab._prod_lock(self.conn, "fab migrate"):
@@ -163,6 +267,8 @@ class _RecordingConn:
             return SimpleNamespace(exited=1, stdout="", stderr="permission denied")
         if cmd == "git rev-parse origin/main":
             return SimpleNamespace(exited=0, stdout=self.head + "\n", stderr="")
+        if "curl" in cmd:
+            return SimpleNamespace(exited=0, stdout="200\n", stderr="")
         return SimpleNamespace(exited=0, stdout="Total reclaimed space: 1GB\n", stderr="")
 
     def cd(self, path):
@@ -207,6 +313,49 @@ class DeployPruneTests(unittest.TestCase):
         out = self.deploy(conn)
         self.assertIn("WARNING: `docker image prune", out)
         self.assertIn("docker builder prune -f --filter until=168h", conn.cmds)   # the other one still runs
+
+
+@unittest.skipUnless(importlib.util.find_spec("fabric"), "fabric is not installed for this interpreter")
+class DeployProxyHealthTests(unittest.TestCase):
+    """fab deploy reloads swag after the containers are up, then checks the site and API answer 200."""
+
+    def setUp(self):
+        self.fab = _load_fabfile()
+        self.fab._prod_lock = lambda conn, what: contextlib.nullcontext()
+        self.fab._running_manage_commands = lambda conn: []
+
+    def deploy(self, conn):
+        self.fab._conn = lambda: contextlib.nullcontext(conn)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.fab.deploy.body(None)
+        return out.getvalue()
+
+    def test_reload_then_health_after_up_before_prune(self):
+        conn = _RecordingConn()
+        out = self.deploy(conn)
+        up = max(i for i, c in enumerate(conn.cmds) if c.endswith("up -d"))
+        reload_ = conn.cmds.index(self.fab.PROXY_RELOAD)
+        curls = [i for i, c in enumerate(conn.cmds) if "curl" in c]
+        prune = next(i for i, c in enumerate(conn.cmds) if "prune" in c)
+        self.assertTrue(up < reload_ < min(curls) and max(curls) < prune, conn.cmds)
+        self.assertEqual(len(curls), len(self.fab.HEALTH_URLS))
+        for url in self.fab.HEALTH_URLS:
+            self.assertTrue(any(url in conn.cmds[i] for i in curls), url)
+        self.assertIn("Deploy complete", out)
+
+    def test_failed_reload_stops_before_health_and_prune(self):
+        conn = _RecordingConn(fail_warn="nginx -s reload")
+        with self.assertRaises(SystemExit) as cm:
+            self.deploy(conn)
+        self.assertIn("swag reload failed", str(cm.exception))
+        self.assertFalse(any("curl" in c or "prune" in c for c in conn.cmds))
+
+    def test_unhealthy_url_fails_the_deploy_and_skips_the_prune(self):
+        conn = _RecordingConn(fail_warn="curl")
+        with self.assertRaises(SystemExit) as cm:
+            self.deploy(conn)
+        self.assertIn("health check failed", str(cm.exception))
+        self.assertFalse(any("prune" in c for c in conn.cmds))
 
 
 @unittest.skipUnless(importlib.util.find_spec("fabric"), "fabric is not installed for this interpreter")
@@ -291,6 +440,25 @@ class NightlyInteropTests(unittest.TestCase):
         self.sh("acquire", "session-A", "backfill")
         self.assertIsNone(self.py.acquire("nightly", "update_daily", Path(self.lock)))
         self.assertEqual(self.py.read_info(Path(self.lock))["holder"], "session-A")
+
+    def test_nightly_breaks_only_a_stale_heartbeat_and_bash_reads_its_heartbeat(self):
+        from pathlib import Path
+        path = Path(self.lock)
+        self.sh("acquire", "session-A", "backfill")
+        self.assertIsNone(self.py.break_if_stale(path=path))           # fresh
+        os.remove(os.path.join(self.lock, "heartbeat"))
+        self.assertIsNone(self.py.break_if_stale(path=path))           # none: an older script's lock
+        _backdate(self.lock, self.py.STALE_SECONDS + 60)
+        broken = self.py.break_if_stale(path=path)
+        self.assertEqual(broken["holder"], "session-A")
+        self.assertGreater(broken["heartbeat_age"], self.py.STALE_SECONDS)
+        self.assertEqual(self.sh("status").stdout.strip(), "free")
+        self.py.acquire("nightly", "update_daily", path)
+        self.assertRegex(self.sh("status").stdout, r"heartbeat_age=\d+s")
+
+    def test_stale_limits_agree(self):
+        with open(SCRIPT) as f:
+            self.assertIn(f"PROD_LOCK_STALE_SEC:-{self.py.STALE_SECONDS}}}", f.read())
 
     @unittest.skipUnless(importlib.util.find_spec("fabric"), "fabric is not installed for this interpreter")
     def test_deploy_refuses_while_the_nightly_runs(self):

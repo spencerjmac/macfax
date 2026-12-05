@@ -13,6 +13,18 @@ Last checked: 2026-11-25. Prod checks were read-only.
   the nightly jobs run inside the scheduler container's own process, so the guard cannot see them. Deploys
   still stay outside 02:00-04:30 MST (the nightly starts at 03:00 MST, 10:00 UTC).
 
+## NCAA game dates
+
+### Prod stores the UTC date for 2004-05 to 2024-25 night games
+
+- **Where:** prod only (local repaired 2026-12-03). 73,266 of the games the live API returned (2005-2025) show
+  the UTC date of tip-off, one day late; e.g. the 2023 title game (Mon 2023-04-03) shows 2023-04-04. 2025-26 and
+  2026-27 are right.
+- **Cause:** the ingest stored `.date()` of ESPN's UTC timestamp; fixed in the ingest (`eastern_date`).
+- **Fix:** deploy, then run `data_fixes/2026-12-03_eastern_game_dates.py` on prod (rehearsal, then `--apply`)
+  through `prod-lock.sh run`. Pre-tournament scope and tournament outcomes do not change; stored ratings need no
+  recompute.
+
 ## NBA
 
 ### Two neutral-site games store the opposite home team from NBA.com

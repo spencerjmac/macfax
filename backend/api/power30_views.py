@@ -1,0 +1,107 @@
+"""
+Power 30 API (read-only), serving the rows compute_power_rankings stores.
+"record" is the overall record (all final games, incl. non-D-I, as ESPN shows it); "di_record" is the D-I v
+D-I record the model uses. "label" is "through <as_of_date>"; a non-empty "late_games_until" (HH:MM ET) means
+next-day games that tipped before it are included.
+
+GET /api/ncaa/power30/?season=&date=&limit=
+    season: ending year (default: the latest season with stored rankings)
+    date:   YYYY-MM-DD stored as-of date (default: the latest stored date of the season)
+    limit:  rows from rank 1 (default 30, max 365)
+GET /api/ncaa/power30/dates/?season=
+    stored as-of dates of the season, oldest first, with team counts and QA alert counts
+"""
+
+from datetime import date
+
+from django.db.models import Max
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from ncaa.models import PowerRanking, PowerRankingRun
+
+DEFAULT_LIMIT = 30
+MAX_LIMIT = 365
+
+
+def _bad(msg):
+    return Response({"detail": msg}, status=400)
+
+
+def _season_year(request):
+    """(year, error response). Default: the latest season with a stored run."""
+    raw = request.query_params.get("season")
+    if raw in (None, ""):
+        year = PowerRankingRun.objects.aggregate(y=Max("season__year"))["y"]
+        if year is None:
+            return None, Response({"detail": "No Power 30 rankings stored"}, status=404)
+        return year, None
+    try:
+        return int(raw), None
+    except ValueError:
+        return None, _bad("season must be an integer year")
+
+
+def _team(t):
+    return {"id": t.id, "slug": t.slug, "name": t.name, "logo_url": t.logo_url}
+
+
+class Power30View(APIView):
+    def get(self, request):
+        year, err = _season_year(request)
+        if err:
+            return err
+        raw_limit = request.query_params.get("limit", DEFAULT_LIMIT)
+        try:
+            limit = int(raw_limit)
+        except (TypeError, ValueError):
+            return _bad("limit must be an integer")
+        if not 1 <= limit <= MAX_LIMIT:
+            return _bad(f"limit must be between 1 and {MAX_LIMIT}")
+        runs = PowerRankingRun.objects.filter(season__year=year)
+        raw_date = request.query_params.get("date")
+        if raw_date:
+            try:
+                as_of = date.fromisoformat(raw_date)
+            except ValueError:
+                return _bad("date must be YYYY-MM-DD")
+            run = runs.filter(as_of_date=as_of).first()
+        else:
+            run = runs.order_by("-as_of_date").first()
+        if run is None:
+            return Response({"detail": f"No Power 30 rankings stored for season {year}"
+                                       + (f" as of {raw_date}" if raw_date else "")}, status=404)
+
+        rows = (PowerRanking.objects.filter(season=run.season, as_of_date=run.as_of_date, rank__lte=limit)
+                .select_related("team").order_by("rank"))
+        data = []
+        for r in rows:
+            data.append({
+                "rank": r.rank, "prev_rank": r.prev_rank, "team": _team(r.team),
+                "record": f"{r.overall_wins}-{r.overall_losses}",
+                "overall_record": f"{r.overall_wins}-{r.overall_losses}", "di_record": f"{r.di_wins}-{r.di_losses}",
+                "q1_record": f"{r.q1_wins}-{r.q1_losses}", "score": r.score,
+                "sor_rank": r.sor_rank, "wab_rank": r.wab_rank, "gv_rank": r.gv_rank,
+                "sor": r.sor_value, "wab": r.wab_value, "game_value": r.gv_value,
+                "power_rank": r.power_rank, "eligible": r.eligible, "ineligible_reason": r.ineligible_reason,
+                "games_since_prev": r.games_since_prev, "series_vs_neighbors": r.series_vs_neighbors,
+            })
+        return Response({
+            "season": year, "as_of_date": run.as_of_date.isoformat(),
+            "label": f"through {run.as_of_date.isoformat()}", "late_games_until": run.late_games_until,
+            "prev_date": run.prev_date.isoformat() if run.prev_date else None,
+            "version": run.version, "n_teams": run.n_teams, "limit": limit,
+            "qa": {"flags": run.qa_flags, "metrics": run.qa_metrics},
+            "rankings": data,
+        })
+
+
+class Power30DatesView(APIView):
+    def get(self, request):
+        year, err = _season_year(request)
+        if err:
+            return err
+        runs = PowerRankingRun.objects.filter(season__year=year).order_by("as_of_date")
+        return Response({"season": year, "dates": [
+            {"as_of_date": r.as_of_date.isoformat(), "n_teams": r.n_teams, "qa_alerts": len(r.qa_flags or [])}
+            for r in runs]})

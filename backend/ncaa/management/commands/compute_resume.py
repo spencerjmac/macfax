@@ -12,7 +12,7 @@ Usage:
 
 import csv
 import io
-from datetime import date
+from datetime import date, time
 
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
@@ -20,6 +20,7 @@ from django.core.management.base import BaseCommand, CommandError
 from ncaa.analytics.resume import build_resume, default_bubble_rank
 from ncaa.models import Game, NationalAverages, PipelineConfig, Season, Team
 from ncaa.utils.d1 import d1_team_ids
+from ncaa.utils.game_time import late_game_ids, through_q
 
 COLUMNS = [
     "season", "as_of", "team_id", "team_slug", "adj_em", "rank_adj_em", "games", "wins", "losses",
@@ -30,9 +31,15 @@ COLUMNS = [
 ]
 
 
-def season_games(season_year: int, as_of: date, d1_ids: set) -> list:
-    """(team_id, opponent_id, site, team_pts, opp_pts) per side, D-I v D-I that season, on or before as_of."""
-    qs = (Game.objects.filter(season_year=season_year, status="final", game_date__lte=as_of,
+def margin_cap_arg(value: str):
+    """--margin-cap: a number, or 'none'/'uncapped' for no cap."""
+    return None if value.strip().lower() in ("none", "uncapped") else float(value)
+
+
+def season_games(season_year: int, as_of: date, d1_ids: set, late_ids=frozenset()) -> list:
+    """(team_id, opponent_id, site, team_pts, opp_pts) per side, D-I v D-I that season, on or before as_of
+    (plus late_ids, see ncaa.utils.game_time)."""
+    qs = (Game.objects.filter(through_q(as_of, late_ids), season_year=season_year, status="final",
                               home_score__isnull=False, away_score__isnull=False,
                               home_team_id__in=d1_ids, away_team_id__in=d1_ids)
           .exclude(home_score=0, away_score=0))
@@ -44,18 +51,19 @@ def season_games(season_year: int, as_of: date, d1_ids: set) -> list:
     return out
 
 
-def solve_as_of(season_year: int, as_of: date, no_bpr_prior: bool = False) -> tuple:
+def solve_as_of(season_year: int, as_of: date, no_bpr_prior: bool = False, late_games_until: time = None) -> tuple:
     """compute_adjusted_ratings --as-of, in memory: ({team_id: rating}, use_bpr_prior)."""
     from ncaa.management.commands.compute_adjusted_ratings import Command as Solver
 
     solver = Solver()
     call_command(solver, season=season_year, as_of=as_of, no_bpr_prior=no_bpr_prior,
+                 late_games_until=late_games_until,
                  stdout=io.StringIO(), stderr=io.StringIO())
     return getattr(solver, "solved", None) or {}, bool(solver.use_bpr_prior)
 
 
 def resume_as_of(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_rank: int = None, gv_rank: int = 5,
-                 margin_cap: float = 15.0, no_bpr_prior: bool = False) -> dict:
+                 margin_cap=15.0, no_bpr_prior: bool = False, late_games_until: time = None) -> dict:
     """Résumé rows (one per D-I team that season) and everything they were built from.
 
     bubble_rank None -> default_bubble_rank(season_year).
@@ -72,9 +80,9 @@ def resume_as_of(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_ra
     if bubble_rank is None:
         bubble_rank = default_bubble_rank(season_year)
 
-    ratings, use_bpr_prior = solve_as_of(season_year, as_of, no_bpr_prior)
+    ratings, use_bpr_prior = solve_as_of(season_year, as_of, no_bpr_prior, late_games_until)
     d1_ids = d1_team_ids(season)
-    games = season_games(season_year, as_of, d1_ids)
+    games = season_games(season_year, as_of, d1_ids, late_game_ids(season_year, as_of, late_games_until))
     rows, bench = build_resume(games, ratings, sorted(d1_ids), nat_avg_ortg=nat.avg_ortg, hca_points=hca,
                                sigma=sigma, sor_rank=sor_rank, bubble_rank=bubble_rank, gv_rank=gv_rank,
                                margin_cap=margin_cap)
@@ -98,7 +106,8 @@ class Command(BaseCommand):
         parser.add_argument("--bubble-rank", type=int, default=None,
                             help="WAB bubble: as-of AdjEM rank (default 61; 70 from 2027)")
         parser.add_argument("--gv-rank", type=int, default=5, help="Game value benchmark rank (default 5)")
-        parser.add_argument("--margin-cap", type=float, default=15.0, help="Game value margin cap C (default 15)")
+        parser.add_argument("--margin-cap", type=margin_cap_arg, default=15.0,
+                            help="Game value margin cap C (default 15; 'none' = uncapped)")
         parser.add_argument("--no-bpr-prior", action="store_true", default=False,
                             help="Solve the ratings without the BPR prior")
 
