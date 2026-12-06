@@ -2,16 +2,17 @@ import { NBA_METRIC_DEFINITIONS } from '@macfax/core/config/nba';
 import { computeRanks, type RankData } from '@macfax/core/lib/rankingUtils';
 import { type ColumnDef } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { DataTable } from '@/src/components/DataTable';
 import { MetricCell } from '@/src/components/MetricCell';
 import { SeasonSelect } from '@/src/components/SeasonSelect';
 import { Container } from '@/src/components/ui/Screen';
+import { SegmentedControl } from '@/src/components/ui/SegmentedControl';
 import { AsyncView } from '@/src/components/ui/StateViews';
 import { TeamLogo } from '@/src/components/ui/TeamLogo';
 import { fetchNbaRankings, fetchNbaSeasons, type NbaRankingRow, type NbaSeasonType } from '@/src/lib/api';
-import { formatUpdated } from '@/src/lib/format';
+import { formatUpdated, nbaNoDataMessage } from '@/src/lib/format';
 import { useAsync } from '@/src/lib/useAsync';
 
 /** The metric columns of web's NBARankingsTable "Overview" tab, in order. Keys index core's NBA_METRIC_DEFINITIONS. */
@@ -93,28 +94,6 @@ const SEASON_TYPES: { id: NbaSeasonType; label: string }[] = [
   { id: 'playoffs', label: 'Playoffs' },
 ];
 
-/** Regular season / Playoffs switch: the app's stand-in for the <select> in web's NBARankingsTable. */
-function SeasonTypeToggle({ value, onChange }: { value: NbaSeasonType; onChange: (type: NbaSeasonType) => void }) {
-  return (
-    <View className="h-10 flex-row overflow-hidden rounded-lg border border-ink-line bg-ink-2">
-      {SEASON_TYPES.map((type, i) => {
-        const active = type.id === value;
-        return (
-          <Pressable
-            key={type.id}
-            onPress={() => onChange(type.id)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            className={`justify-center px-3 ${i > 0 ? 'border-l border-ink-line' : ''} ${active ? 'bg-brand/20' : 'active:bg-ink-3'}`}
-          >
-            <Text className={`font-sans-medium text-sm ${active ? 'text-brand2' : 'text-ink-fg'}`}>{type.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 /**
  * NBA team ratings: the Overview columns of web's /nba/ratings, with season
  * and regular season / playoffs pickers. Rows do not open a team page yet.
@@ -143,12 +122,11 @@ export function NbaRankings() {
   const seasonLabel = rankings.status === 'ready' ? rankings.data.season : '';
   const updated = rankings.status === 'ready' ? formatUpdated(rankings.data.lastUpdated) : null;
 
-  // Same wording as noDataMessage in web/src/lib/nbaNoData.ts.
   const seasonName =
     seasons.status === 'ready'
       ? (seasons.data.find((s) => (season ? s.year === season : s.is_current)) ?? seasons.data[0])?.display_name
       : undefined;
-  const noData = `No ${seasonType === 'playoffs' ? 'playoff' : 'regular season'} data for ${seasonName ?? 'this season'} yet.`;
+  const noData = nbaNoDataMessage(seasonType, seasonName);
 
   return (
     <View className="flex-1 bg-bg">
@@ -177,7 +155,7 @@ export function NbaRankings() {
         {/* Above the table, not in its toolbar: a season with no playoff games shows an empty state, and the way back must stay on screen. */}
         <View className="flex-row flex-wrap items-center gap-3 pb-3">
           {seasons.status === 'ready' ? <SeasonSelect seasons={seasons.data} value={season} onChange={setSeason} /> : null}
-          <SeasonTypeToggle value={seasonType} onChange={setSeasonType} />
+          <SegmentedControl value={seasonType} options={SEASON_TYPES} onChange={setSeasonType} />
         </View>
         <AsyncView
           state={rankings}

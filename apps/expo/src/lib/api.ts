@@ -2,7 +2,7 @@ import { createApi, unwrapResults } from '@macfax/core/api-client';
 import { getSport } from '@macfax/core/config/sports';
 import type { SeasonInfo, TeamSeason } from '@macfax/core/types';
 import type { GameDetailResponse, GameTeamRef, WPPoint } from '@macfax/core/types/games';
-import type { NBASeasonInfo, NBATeamSeasonRatings } from '@macfax/core/types/nba';
+import type { NBASeasonInfo, NBATeamSeasonRatings, RatingScale } from '@macfax/core/types/nba';
 
 /** Used when EXPO_PUBLIC_API_BASE_URL is unset, so phones always reach a real host. */
 const DEFAULT_API_ORIGIN = 'https://macfax.usu.edu';
@@ -217,6 +217,127 @@ export async function fetchNbaHubRankings(options: { force?: boolean } = {}): Pr
       tournament_seed: null,
       logoUrl: t.logoUrl,
     }));
+}
+
+/**
+ * The fields the player tables use from one /api/players/ (NCAA) or
+ * /api/nba/players/ (NBA) row. The API sends about 100 fields per player and
+ * the NCAA list has thousands of players, so the rest are dropped here.
+ * Field names are the API's, so core's helpers (meetsAttemptFloor,
+ * nbaRowMeetsPlayingTime) can read the row directly.
+ */
+export interface PlayerRow {
+  /** Unique per row: NCAA player_id, NBA row id. */
+  rowId: string;
+  player_name: string;
+  team_name: string | null;
+  team_slug: string | null;
+  team_abbreviation: string | null;
+  /** Absolute URL, or null when the team has no logo. */
+  logoUrl: string | null;
+  position: string | null;
+  age: number | null;
+  gp: number;
+  mpg: number | null;
+  bpr: number | null;
+  obpr: number | null;
+  dbpr: number | null;
+  wins_added: number | null;
+  /** Possessions: NCAA off_poss, NBA on_court_poss. */
+  poss: number | null;
+  on_court_poss: number | null;
+  /** NCAA: 'rapm' when MPR comes from lineup data, anything else is a box-score estimate. */
+  bpr_source: string | null;
+  rating_scale?: RatingScale;
+  nba_archetype: string | null;
+  pts: number | null;
+  reb: number | null;
+  ast: number | null;
+  stl: number | null;
+  blk: number | null;
+  tov: number | null;
+  fg_pct: number | null;
+  fg3_pct: number | null;
+  ft_pct: number | null;
+  ts_pct: number | null;
+  fg3a_pg: number | null;
+  fta_pg: number | null;
+}
+
+function mapPlayerRow(raw: Record<string, unknown>, sport: 'ncaa' | 'nba'): PlayerRow {
+  const num = (v: unknown): number | null => (typeof v === 'number' ? v : null);
+  const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
+  const nba = sport === 'nba';
+  return {
+    rowId: String(nba ? raw.id : raw.player_id),
+    player_name: str(raw.player_name) ?? '',
+    team_name: str(raw.team_name),
+    team_slug: str(raw.team_slug),
+    team_abbreviation: str(raw.team_abbreviation),
+    logoUrl: resolveLogoUrl(str(nba ? raw.team_logo_url : raw.team_logo)),
+    position: str(raw.position),
+    age: num(raw.age),
+    gp: num(raw.gp) ?? 0,
+    mpg: num(raw.mpg),
+    bpr: num(raw.bpr),
+    obpr: num(raw.obpr),
+    dbpr: num(raw.dbpr),
+    wins_added: num(raw.wins_added),
+    poss: num(nba ? raw.on_court_poss : raw.off_poss),
+    on_court_poss: num(raw.on_court_poss),
+    bpr_source: str(raw.bpr_source),
+    rating_scale: (str(raw.rating_scale) ?? undefined) as RatingScale | undefined,
+    nba_archetype: str(raw.nba_archetype),
+    pts: num(raw.pts),
+    reb: num(raw.reb),
+    ast: num(raw.ast),
+    stl: num(raw.stl),
+    blk: num(raw.blk),
+    tov: num(raw.tov),
+    fg_pct: num(raw.fg_pct),
+    fg3_pct: num(raw.fg3_pct),
+    ft_pct: num(raw.ft_pct),
+    ts_pct: num(raw.ts_pct),
+    fg3a_pg: num(raw.fg3a_pg),
+    fta_pg: num(raw.fta_pg),
+  };
+}
+
+const playersCache = new Map<string, Promise<PlayerRow[]>>();
+
+function fetchPlayers(sport: 'ncaa' | 'nba', path: string, key: string, force: boolean | undefined): Promise<PlayerRow[]> {
+  const cached = playersCache.get(key);
+  if (cached && !force) return cached;
+  const request = api
+    .getJson<unknown>(api.rawUrl(path))
+    .then((json) => unwrapResults<Record<string, unknown>>(json).map((raw) => mapPlayerRow(raw, sport)));
+  playersCache.set(key, request);
+  request.catch(() => playersCache.delete(key));
+  return request;
+}
+
+/**
+ * Every NCAA player with at least one game for a season (the current one when
+ * omitted), same call as the website's players page (getLeaguePlayers in
+ * web/src/lib/api.ts). The response is large (about 11 MB for a full
+ * season), so it is cached per season. Pass `force` to bypass the cache.
+ */
+export function fetchNcaaPlayers(season?: number, options: { force?: boolean } = {}): Promise<PlayerRow[]> {
+  const params = [...(season ? [`season=${season}`] : []), 'ordering=-pts', 'min_gp=1'];
+  return fetchPlayers('ncaa', `${getSport('ncaa').apiPrefix}/players/?${params.join('&')}`, `ncaa:${season ?? 'current'}`, options.force);
+}
+
+/**
+ * Every NBA player with at least one game for a season and season type, same
+ * call as the website's players page (getLeaguePlayers in web/src/lib/nba-api.ts).
+ */
+export function fetchNbaPlayers(
+  season: number | undefined,
+  seasonType: NbaSeasonType,
+  options: { force?: boolean } = {},
+): Promise<PlayerRow[]> {
+  const params = [...(season ? [`season=${season}`] : []), 'ordering=-pts', 'min_gp=1', `season_type=${seasonType}`];
+  return fetchPlayers('nba', `${NBA_API_PATH}/players/?${params.join('&')}`, `nba:${season ?? 'current'}:${seasonType}`, options.force);
 }
 
 /**

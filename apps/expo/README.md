@@ -67,7 +67,7 @@ npx expo export --clear --platform web      # also ios, android
 | Route | File | What it is |
 | --- | --- | --- |
 | `/` | `app/(tabs)/index.tsx` | Home: the selected sport's hub (NCAA, NBA) |
-| `/ratings` | `app/(tabs)/ratings.tsx` | Rankings tab: team ratings table for the selected sport |
+| `/ratings` | `app/(tabs)/ratings.tsx` | Rankings tab: Teams \| Players switch (`?view=teams\|players`) for the selected sport |
 | `/viz` | `app/(tabs)/viz.tsx` | Viz tab: placeholder |
 | `/matchup` | `app/(tabs)/matchup.tsx` | Matchup tab: placeholder |
 | `/more` | `app/(tabs)/more.tsx` | More tab: link to Methodology |
@@ -99,8 +99,9 @@ npx expo export --clear --platform web      # also ios, android
   rankings four-factor views, conference/tournament filter, pre-tournament
   toggle and player rankings; matchup, outlook, visualizations, glossary and
   model health (these open the website); typeset formulas (shown as LaTeX
-  source); NBA beyond Home and Rankings (team pages, players, Four Factors and
-  Traditional tabs, conference filter).
+  source); NBA beyond Home and Rankings (team pages, player pages, Four Factors and
+  Traditional tabs, conference filter); player table tabs (Traditional, Advanced,
+  Four Factors), conference, position and minutes filters.
 
 ## Layout
 
@@ -135,6 +136,14 @@ npx expo export --clear --platform web      # also ios, android
   team links open the website), and `NbaRankings` shows the Overview columns of
   web's `NBARankingsTable` with a season picker and a Regular season / Playoffs
   toggle. NBA rows do not open a team page yet, and My Teams stays NCAA-only.
+  The Rankings tab also has a Players view for both sports (`PlayerRankings`):
+  the default view of web's `NCAAPlayerRankingsTable` / `NBAPlayerRankingsTable`
+  (MPR impact with Poss and W.Add, and the box stats where web opens on
+  Traditional: a season with no MPR yet, and NBA playoffs), with the "Auto"
+  playing-time filter, search, season, and for NBA a regular / playoffs toggle.
+  Player rows do not open a page yet. The NCAA player list is about 11 MB per
+  season, so it is cached after the first load and trimmed to the fields the
+  table uses.
 - `src/charts/` holds chart components, which take data as props.
   `src/charts/experimental/` is unverified on devices.
 - `src/theme/tokens.ts` holds the design tokens, copied by hand from

@@ -1,7 +1,7 @@
 import { METRIC_DEFINITIONS } from '@macfax/core/lib/metricMetadata';
 import { computeRanks, type RankData } from '@macfax/core/lib/rankingUtils';
 import { type ColumnDef } from '@tanstack/react-table';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
@@ -9,9 +9,11 @@ import { DataTable } from '@/src/components/DataTable';
 import { FavoriteStar } from '@/src/components/FavoriteButton';
 import { MetricCell } from '@/src/components/MetricCell';
 import { NbaRankings } from '@/src/components/rankings/NbaRankings';
+import { PlayerRankings } from '@/src/components/rankings/PlayerRankings';
 import { SeasonSelect } from '@/src/components/SeasonSelect';
 import { Container } from '@/src/components/ui/Screen';
-import { SportGate } from '@/src/components/ui/ComingSoon';
+import { ComingSoon } from '@/src/components/ui/ComingSoon';
+import { SegmentedControl } from '@/src/components/ui/SegmentedControl';
 import { AsyncView } from '@/src/components/ui/StateViews';
 import { TeamLogo } from '@/src/components/ui/TeamLogo';
 import { fetchRankings, fetchSeasons, type RankingRow } from '@/src/lib/api';
@@ -83,17 +85,49 @@ function buildColumns(ranks: MetricRanks): ColumnDef<RankingRow, any>[] {
 const getRowId = (row: RankingRow) => row.teamId;
 const INITIAL_SORTING = [{ id: 'rank', desc: false }];
 
+const RANKING_VIEWS = [
+  { id: 'teams', label: 'Teams', screen: 'teamRankings' },
+  { id: 'players', label: 'Players', screen: 'playerRankings' },
+] as const;
+
 /**
- * Rankings tab: team rankings for the selected sport. NCAA is the "Efficiency"
- * view of web's /ncaa/ratings; NBA is the Overview of web's /nba/ratings.
- * A sport without the screen shows ComingSoon.
+ * Rankings tab, for the selected sport: a Teams | Players switch over the team
+ * ratings (NCAA: the "Efficiency" view of web's /ncaa/ratings; NBA: the
+ * Overview of /nba/ratings) and the player ratings. The switch shows only the
+ * views the sport has built; with none, ComingSoon. The chosen view lives in
+ * the `view` route param, so links such as the hub's Player Ratings card can
+ * open it directly.
  */
 export default function RankingsScreen() {
   const sport = useSelectedSport();
+  const { view } = useLocalSearchParams<{ view?: string }>();
+
+  const views = RANKING_VIEWS.filter((v) => sport.screens[v.screen]);
+  const active = views.find((v) => v.id === view) ?? views[0];
+  if (!active) return <ComingSoon label="Rankings" />;
+
   return (
-    <SportGate screen="teamRankings" label="Rankings">
-      {sport.id === 'nba' ? <NbaRankings /> : <NcaaRankings />}
-    </SportGate>
+    <View className="flex-1 bg-bg">
+      {views.length > 1 ? (
+        <View className="border-b border-ink-line bg-ink">
+          <Container className="py-3">
+            <SegmentedControl
+              fill
+              value={active.id}
+              options={views.map(({ id, label }) => ({ id, label }))}
+              onChange={(id) => router.setParams({ view: id })}
+            />
+          </Container>
+        </View>
+      ) : null}
+      {active.id === 'players' ? (
+        <PlayerRankings key={sport.id} sportId={sport.id} />
+      ) : sport.id === 'nba' ? (
+        <NbaRankings />
+      ) : (
+        <NcaaRankings />
+      )}
+    </View>
   );
 }
 

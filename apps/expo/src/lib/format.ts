@@ -25,3 +25,9 @@ export function formatUpdated(iso: string | null): string | null {
   if (Number.isNaN(date.getTime())) return null;
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
+
+/** One-line empty message for NBA tables when a season / season type has no rows yet (web: noDataMessage in lib/nbaNoData.ts). */
+export function nbaNoDataMessage(seasonType: string | undefined, seasonDisplay: string | undefined): string {
+  const kind = seasonType === 'playoffs' ? 'playoff' : 'regular season';
+  return `No ${kind} data for ${seasonDisplay ?? 'this season'} yet.`;
+}

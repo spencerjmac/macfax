@@ -9,7 +9,9 @@ import type { LinkTarget } from '@/src/lib/links';
  * far, so every other tool, and every team, opens its page on the website.
  */
 
-const RANKINGS: LinkTarget = { kind: 'app', href: '/ratings' };
+// The Rankings tab opens on the view in its `view` param.
+const RANKINGS: LinkTarget = { kind: 'app', href: { pathname: '/ratings', params: { view: 'teams' } } };
+const PLAYER_RANKINGS: LinkTarget = { kind: 'app', href: { pathname: '/ratings', params: { view: 'players' } } };
 
 const NBA_HUB_ALL: HubConfig = {
   label: 'NBA',
@@ -24,7 +26,7 @@ const NBA_HUB_ALL: HubConfig = {
   showMyTeams: false,
   tools: [
     { icon: Trophy, title: 'Team Ratings', body: 'Net-rating table for all 30 teams with offense and defense splits, sortable by any column.', target: RANKINGS },
-    { icon: Users, title: 'Player Ratings', body: 'Player leaderboards across MPR impact and traditional production, by season and season type.', target: web('/nba/players') },
+    { icon: Users, title: 'Player Ratings', body: 'Player leaderboards across MPR impact and traditional production, by season and season type.', target: PLAYER_RANKINGS },
     { icon: ScatterChart, title: 'Visualizations', body: 'Efficiency Landscape and team-trend charts built on the NBA model.', target: web('/nba/viz') },
     { icon: Gauge, title: 'Model Health', body: 'Calibration and accuracy for the NBA model this season.', target: web('/nba/model-health') },
     // Web marks this one "Soon"; it is a hidden route, so it is dropped below.
