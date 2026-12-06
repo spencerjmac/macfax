@@ -102,6 +102,8 @@ export interface TeamSeason {
   net_rank: number | null;
   sos_rank: number | null;
   sos_win_pct: number | null;
+  /** Non-conference schedule-strength rank (1 = hardest) */
+  nc_sos_rank: number | null;
   ap_poll_week6: number | null;
   sor: number | null;
   luck: number | null;

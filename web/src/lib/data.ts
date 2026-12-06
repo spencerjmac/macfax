@@ -99,6 +99,7 @@ function mapApiRowToTeamSeason(team: Record<string, unknown>): TeamSeason {
     net_rank: num(team.net_rank),
     sos_rank: num(team.sos_rank),
     sos_win_pct: num(team.sos_win_pct),
+    nc_sos_rank: num(team.nc_sos_rank),
     ap_poll_week6: (team.ap_poll_week6 as number) ?? null,
     tournament_seed: (team.tournament_seed as number) ?? null,
     tournament_region: (team.tournament_region as string) ?? null,

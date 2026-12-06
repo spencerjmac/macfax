@@ -31,9 +31,13 @@ export function statBetter(key: TeamStatKey): Better {
   return METRIC_DEFINITIONS[key]?.better ?? EXTRA_BETTER[key] ?? 'higher';
 }
 
-/** Heat only where the ratings tables shade the metric. */
+/** Keys the ratings tables don't show but the team page shades: opponent 2P% and 3P% (lower is better).
+ *  FT% allowed and 3PA rate allowed stay unshaded: neither is something a defense controls. */
+const EXTRA_HEAT: ReadonlySet<TeamStatKey> = new Set<TeamStatKey>(['fg2_pct_d', 'fg3_pct_d']);
+
+/** Heat only where the ratings tables shade the metric (plus EXTRA_HEAT). */
 export function statHeat(key: TeamStatKey): boolean {
-  return METRIC_DEFINITIONS[key]?.heatmap ?? false;
+  return METRIC_DEFINITIONS[key]?.heatmap ?? EXTRA_HEAT.has(key);
 }
 
 export type TeamStatRanks = Record<TeamStatKey, RankData>;
