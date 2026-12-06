@@ -9,6 +9,7 @@ import { DataTable } from '@/src/components/DataTable';
 import { FavoriteStar } from '@/src/components/FavoriteButton';
 import { SeasonSelect } from '@/src/components/SeasonSelect';
 import { Container } from '@/src/components/ui/Screen';
+import { SportGate } from '@/src/components/ui/ComingSoon';
 import { AsyncView } from '@/src/components/ui/StateViews';
 import { TeamLogo } from '@/src/components/ui/TeamLogo';
 import { fetchRankings, fetchSeasons, type RankingRow } from '@/src/lib/api';
@@ -106,8 +107,16 @@ function formatUpdated(iso: string | null): string | null {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-/** Rankings tab: NCAA team rankings (the "Efficiency" view of web's /ncaa/ratings). */
+/** Rankings tab: NCAA team rankings (the "Efficiency" view of web's /ncaa/ratings). Other sports show ComingSoon. */
 export default function RankingsScreen() {
+  return (
+    <SportGate screen="teamRankings" label="Rankings">
+      <NcaaRankings />
+    </SportGate>
+  );
+}
+
+function NcaaRankings() {
   // undefined = the API's current season, same as web without ?season=.
   const [season, setSeason] = useState<number | undefined>(undefined);
 

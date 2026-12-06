@@ -14,6 +14,7 @@ export { default as Check } from 'lucide-react-native/icons/check';
 export { default as ChevronDown } from 'lucide-react-native/icons/chevron-down';
 export { default as ChevronLeft } from 'lucide-react-native/icons/chevron-left';
 export { default as Clock } from 'lucide-react-native/icons/clock';
+export { default as Ellipsis } from 'lucide-react-native/icons/ellipsis';
 export { default as ExternalLink } from 'lucide-react-native/icons/external-link';
 export { default as Gauge } from 'lucide-react-native/icons/gauge';
 export { default as House } from 'lucide-react-native/icons/house';

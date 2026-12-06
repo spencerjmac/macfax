@@ -20,9 +20,10 @@ import { Provider } from 'react-redux';
 
 import { AppHeader } from '@/src/components/ui/AppHeader';
 import { store } from '@/src/store';
+import { useAppSelector } from '@/src/store/hooks';
 import { palette } from '@/src/theme/tokens';
 
-// Keep the splash screen up until the fonts are ready.
+// Keep the splash screen up until the fonts and the saved sport choice are ready (see AppShell).
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -40,19 +41,30 @@ export default function RootLayout() {
     Oswald_700Bold,
   });
 
-  useEffect(() => {
-    if (loaded || error) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded, error]);
-
-  if (!loaded && !error) {
-    return null;
-  }
-
   return (
     // The Redux store is available to every screen below this Provider.
     <Provider store={store}>
+      <AppShell fontsReady={loaded || Boolean(error)} />
+    </Provider>
+  );
+}
+
+/**
+ * The navigation stack. Waits (splash screen up) for the fonts and for the
+ * saved sport choice, so an NBA user never sees an NCAA screen flash first.
+ */
+function AppShell({ fontsReady }: { fontsReady: boolean }) {
+  const sportLoaded = useAppSelector((state) => state.sport.hasLoaded);
+  const ready = fontsReady && sportLoaded;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+
+  return (
+    <>
       {/* Tabs are the root screen; detail screens push on top of them with a back button. */}
       <Stack
         screenOptions={{
@@ -62,10 +74,11 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="team/[slug]" options={{ title: 'Team' }} />
+        <Stack.Screen name="methodology/index" options={{ title: 'Methodology' }} />
         <Stack.Screen name="methodology/[slug]" options={{ title: 'Methodology' }} />
         <Stack.Screen name="gate" options={{ title: 'Dev gate' }} />
       </Stack>
       <StatusBar style="light" />
-    </Provider>
+    </>
   );
 }

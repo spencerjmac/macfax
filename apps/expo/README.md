@@ -67,8 +67,11 @@ npx expo export --clear --platform web      # also ios, android
 | Route | File | What it is |
 | --- | --- | --- |
 | `/` | `app/(tabs)/index.tsx` | Home: the NCAA hub |
-| `/ratings` | `app/(tabs)/ratings.tsx` | Team ratings table |
-| `/methodology` | `app/(tabs)/methodology.tsx` | Methodology index |
+| `/ratings` | `app/(tabs)/ratings.tsx` | Rankings tab: team ratings table |
+| `/viz` | `app/(tabs)/viz.tsx` | Viz tab: placeholder |
+| `/matchup` | `app/(tabs)/matchup.tsx` | Matchup tab: placeholder |
+| `/more` | `app/(tabs)/more.tsx` | More tab: link to Methodology |
+| `/methodology` | `app/methodology/index.tsx` | Methodology index |
 | `/team/[slug]?season=2025` | `app/team/[slug].tsx` | Team: Overview and Game log tabs |
 | `/methodology/[slug]` | `app/methodology/[slug].tsx` | Methodology article |
 | `/gate` | `app/gate.tsx` | Developer test bench |
@@ -118,6 +121,15 @@ npx expo export --clear --platform web      # also ios, android
   (load still running, or failed offline) are recorded in `pendingChanges`
   and replayed on top of the server's list, which is then saved. My Teams
   shows the sync status, with Retry when a request fails.
+- **Sports.** `packages/core/src/config/sports.ts` is the sport registry (id,
+  label, `apiPrefix`, and a `screens` flag per screen: hub, teamRankings,
+  playerRankings, viz, matchup). `sportSlice.ts` holds the selected sport id
+  (default `ncaa`), saved to AsyncStorage (`macfax.selectedSport`) and loaded at
+  launch; the splash stays up until it is read. The header's sport chip
+  (`SportChip`) opens a bottom sheet over the registry. Each tab screen wraps
+  its content in `SportGate`, which shows `ComingSoon` when the selected
+  sport's flag is false. To port a screen for a sport, build it, then set its
+  flag to true in `sports.ts`. Nothing is ported for NBA yet.
 - `src/charts/` holds chart components, which take data as props.
   `src/charts/experimental/` is unverified on devices.
 - `src/theme/tokens.ts` holds the design tokens, copied by hand from

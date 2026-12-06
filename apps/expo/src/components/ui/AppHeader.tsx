@@ -3,6 +3,7 @@ import { ChevronLeft } from '@/src/components/ui/icons';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SportChip } from '@/src/components/ui/SportChip';
 import { palette } from '@/src/theme/tokens';
 
 interface AppHeaderProps {
@@ -10,15 +11,17 @@ interface AppHeaderProps {
   title?: string;
   /** Show a back button (stack screens). */
   showBack?: boolean;
+  /** Show the sport picker chip beside the wordmark (tab screens). */
+  showSportChip?: boolean;
 }
 
 /**
  * The one header used by every screen: dark ink band with the teal rule from
- * the website's navigation. Tab screens show the wordmark; stack screens show
- * a back button, which falls back to Home when there is no history (for
+ * the website's navigation. Tab screens show the wordmark and the sport chip;
+ * stack screens show a back button, which falls back to Home when there is no history (for
  * example after opening a deep link).
  */
-export function AppHeader({ title, showBack = false }: AppHeaderProps) {
+export function AppHeader({ title, showBack = false, showSportChip = false }: AppHeaderProps) {
   const insets = useSafeAreaInsets();
 
   const goBack = () => {
@@ -38,6 +41,7 @@ export function AppHeader({ title, showBack = false }: AppHeaderProps) {
             mac<Text className="text-brand">fax</Text>
           </Text>
         )}
+        {showSportChip ? <SportChip /> : null}
         {title ? (
           <Text
             numberOfLines={1}
