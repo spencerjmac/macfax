@@ -107,6 +107,13 @@ interface NCAAPlayerRankingsTableProps {
   selectedSeason?: number;
   /** Seasons from the API (`getAllSeasons`); the dropdown lists those with player data. */
   seasons?: SeasonInfo[];
+  /**
+   * One team's roster on its team page: no season select (the page's own select drives the season), no team
+   * column, no conference filter. It opens on the same Auto minutes floor as /ncaa/players (an "All players"
+   * choice lists the whole roster). Heat shades against this roster, so rank superscripts (roster ranks; the Rk
+   * column already says it) are off.
+   */
+  teamMode?: boolean;
 }
 
 // ── Column sets ───────────────────────────────────────────────────────────────
@@ -143,10 +150,13 @@ const PAGE_SIZE = 100;
 // Rank superscripts only for the top 100 (heat still covers everyone); team tables show every rank
 const MAX_SUPERSCRIPT_RANK = 100;
 
+// Team mode's extra "no minutes floor" choice (AUTO_THRESHOLD is 0, so a distinct sentinel)
+const ALL_PLAYERS = -1;
+
 // Values a season with incomplete lineup data never shows (NCAA_LINEUP_INCOMPLETE_SEASONS)
 const LINEUP_MASKED_KEYS = ['bpr', 'obpr', 'dbpr', 'wins_added'] as const;
 
-export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason, seasons = [] }: NCAAPlayerRankingsTableProps) {
+export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason, seasons = [], teamMode = false }: NCAAPlayerRankingsTableProps) {
   // Seasons whose lineup data can't support MPR or W.Add: the values are dropped here, so cells show "—"
   // and no sort or heat can rank by them
   const lineupIncomplete = selectedSeason != null && NCAA_LINEUP_INCOMPLETE_SEASONS.includes(selectedSeason);
@@ -305,7 +315,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
               : raw == null ? null : formatPlayerMetric(raw, meta.format)}
             heat={hs}
             rank={rankData?.rank}
-            showRank={graded && meta.showRank}
+            showRank={graded && meta.showRank && !teamMode}
             column={info.column}
             maxRank={MAX_SUPERSCRIPT_RANK}
             variant={variant}
@@ -435,7 +445,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
       sortDescFirst: true,
     };
 
-    const base = [rankCol, playerCol, teamCol, posCol, gpCol, mpgCol];
+    const base = teamMode ? [rankCol, playerCol, posCol, gpCol, mpgCol] : [rankCol, playerCol, teamCol, posCol, gpCol, mpgCol];
     // BPR pinned right after MPG on the other tabs, when the season has it
     const pinnedBpr = hasBpr ? [withMeta(createMetricColumn('bpr'), { divider: true })] : [];
 
@@ -471,7 +481,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
       })),
     ];
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, metricRanks, pagination.pageIndex, sorting, allMetaMaps, hasBpr, hasWinsAdded, selectedSeason, currentSeason, lineupIncomplete, noSubstitutions]);
+  }, [activeTab, metricRanks, pagination.pageIndex, sorting, allMetaMaps, hasBpr, hasWinsAdded, selectedSeason, currentSeason, lineupIncomplete, noSubstitutions, teamMode]);
 
   // ── Table ─────────────────────────────────────────────────────────────────
   // Missing values sort last in both directions
@@ -499,7 +509,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
     <div className="space-y-4">
       {/* ── Filter bar (team-table order) ──────────────────────────────────── */}
       <div className="flex flex-wrap gap-4 items-center">
-        {playerSeasons.length > 1 && (
+        {!teamMode && playerSeasons.length > 1 && (
           <div>
             <select
               value={seasonValue}
@@ -525,10 +535,11 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
               setGlobalFilter(e.target.value);
               setPagination((p) => ({ ...p, pageIndex: 0 }));
             }}
-            placeholder="Search players or teams..."
+            placeholder={teamMode ? 'Search players...' : 'Search players or teams...'}
             className="w-full px-3 py-2 bg-ui-surface border border-ui-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand/50"
           />
         </div>
+        {!teamMode && (
         <div>
           <select
             value={conferenceFilter}
@@ -544,6 +555,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
             ))}
           </select>
         </div>
+        )}
         <div>
           <select
             value={positionFilter}
@@ -567,6 +579,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
             }}
             className="px-3 py-2 bg-ui-surface border border-ui-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand/50"
           >
+            {teamMode && <option value={ALL_PLAYERS}>All players</option>}
             <option value={AUTO_THRESHOLD}>Auto · min {autoMinMinutes} min</option>
             {[10, 25, 50, 100, 200, 300, 400, 600].map((n) => (
               <option key={n} value={n}>
@@ -583,7 +596,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
       {/* ── Tabs ────────────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <TableTabs tabs={tabs} active={activeTab} onChange={switchTab} />
-        <HeatLegend basis="qualified players" note="PPG/RPG/APG shade above avg only" />
+        <HeatLegend basis={teamMode ? 'this roster' : 'qualified players'} note="PPG/RPG/APG shade above avg only" />
       </div>
 
       {lineupIncomplete ? (
@@ -611,6 +624,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
       )}
 
       {/* ── Table ───────────────────────────────────────────────────────────── */}
+      {!(teamMode && table.getFilteredRowModel().rows.length === 0) && (
       <div className="overflow-x-auto border border-ui-border rounded-lg">
         <table className="w-full">
           <GroupedTableHead headerGroups={table.getHeaderGroups()} tone="ink" />
@@ -634,10 +648,11 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
           </tbody>
         </table>
       </div>
+      )}
 
       {table.getFilteredRowModel().rows.length === 0 && (
         <div className="text-center py-8 text-text-muted">
-          No players found. Try adjusting the filters.
+          {teamMode ? 'No players to show here. Try another tab or the filters.' : 'No players found. Try adjusting the filters.'}
         </div>
       )}
 

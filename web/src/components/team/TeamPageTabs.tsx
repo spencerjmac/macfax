@@ -114,7 +114,7 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, statR
         {activeTab === 'team-stats' && <TeamStatsTab team={team} statRanks={statRanks} />}
         {activeTab === 'resume' && <ResumeTab team={team} ranks={ranks} />}
         {activeTab === 'schedule' && <ScheduleTab team={team} />}
-        {activeTab === 'players' && <PlayersTab players={players} loading={playersLoading} seasonDisplay={team.season} />}
+        {activeTab === 'players' && <PlayersTab players={players} loading={playersLoading} seasonDisplay={team.season} season={seasonYearFromDisplay(team.season)} />}
       </div>
     </div>
   );
