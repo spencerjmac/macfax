@@ -35,7 +35,7 @@ export const SPORTS: readonly SportConfig[] = [
     id: 'nba',
     label: 'NBA',
     apiPrefix: '/api/nba',
-    screens: { hub: false, teamRankings: false, playerRankings: false, viz: false, matchup: false },
+    screens: { hub: true, teamRankings: true, playerRankings: false, viz: false, matchup: false },
   },
 ];
 

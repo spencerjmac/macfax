@@ -1,6 +1,6 @@
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import type { HubViz } from '@/src/config/ncaaHub';
+import type { HubViz } from '@/src/config/hubTypes';
 import { palette } from '@/src/theme/tokens';
 
 const COLOR = palette.brand2;

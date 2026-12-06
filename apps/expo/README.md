@@ -66,8 +66,8 @@ npx expo export --clear --platform web      # also ios, android
 
 | Route | File | What it is |
 | --- | --- | --- |
-| `/` | `app/(tabs)/index.tsx` | Home: the NCAA hub |
-| `/ratings` | `app/(tabs)/ratings.tsx` | Rankings tab: team ratings table |
+| `/` | `app/(tabs)/index.tsx` | Home: the selected sport's hub (NCAA, NBA) |
+| `/ratings` | `app/(tabs)/ratings.tsx` | Rankings tab: team ratings table for the selected sport |
 | `/viz` | `app/(tabs)/viz.tsx` | Viz tab: placeholder |
 | `/matchup` | `app/(tabs)/matchup.tsx` | Matchup tab: placeholder |
 | `/more` | `app/(tabs)/more.tsx` | More tab: link to Methodology |
@@ -99,7 +99,8 @@ npx expo export --clear --platform web      # also ios, android
   rankings four-factor views, conference/tournament filter, pre-tournament
   toggle and player rankings; matchup, outlook, visualizations, glossary and
   model health (these open the website); typeset formulas (shown as LaTeX
-  source); everything NBA.
+  source); NBA beyond Home and Rankings (team pages, players, Four Factors and
+  Traditional tabs, conference filter).
 
 ## Layout
 
@@ -129,7 +130,11 @@ npx expo export --clear --platform web      # also ios, android
   (`SportChip`) opens a bottom sheet over the registry. Each tab screen wraps
   its content in `SportGate`, which shows `ComingSoon` when the selected
   sport's flag is false. To port a screen for a sport, build it, then set its
-  flag to true in `sports.ts`. Nothing is ported for NBA yet.
+  flag to true in `sports.ts`. NBA has Home and Rankings: its hub reuses `SportHub`
+  with `src/config/nbaHub.ts` (copy from web's `NBA_CONFIG`; tools, viz and
+  team links open the website), and `NbaRankings` shows the Overview columns of
+  web's `NBARankingsTable` with a season picker and a Regular season / Playoffs
+  toggle. NBA rows do not open a team page yet, and My Teams stays NCAA-only.
 - `src/charts/` holds chart components, which take data as props.
   `src/charts/experimental/` is unverified on devices.
 - `src/theme/tokens.ts` holds the design tokens, copied by hand from

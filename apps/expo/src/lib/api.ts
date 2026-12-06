@@ -1,6 +1,8 @@
-import { createApi } from '@macfax/core/api-client';
+import { createApi, unwrapResults } from '@macfax/core/api-client';
+import { getSport } from '@macfax/core/config/sports';
 import type { SeasonInfo, TeamSeason } from '@macfax/core/types';
 import type { GameDetailResponse, GameTeamRef, WPPoint } from '@macfax/core/types/games';
+import type { NBASeasonInfo, NBATeamSeasonRatings } from '@macfax/core/types/nba';
 
 /** Used when EXPO_PUBLIC_API_BASE_URL is unset, so phones always reach a real host. */
 const DEFAULT_API_ORIGIN = 'https://macfax.usu.edu';
@@ -127,6 +129,94 @@ export async function fetchSeasons(): Promise<SeasonInfo[]> {
     api.rawUrl(`${API_SEASONS_PATH}?has_ratings=true`),
   );
   return Array.isArray(json) ? json : (json.results ?? []);
+}
+
+const NBA_API_PATH = getSport('nba').apiPrefix;
+
+export type NbaSeasonType = 'regular' | 'playoffs';
+
+/** One /api/nba/rankings/ row (core's NBATeamSeasonRatings, snake_case as the API sends it) plus an absolute logo URL. */
+export type NbaRankingRow = NBATeamSeasonRatings & {
+  /** Absolute URL, or null when the team has no logo. */
+  logoUrl: string | null;
+};
+
+export interface NbaRankingsData {
+  /** Season label such as "2025-26"; empty when there are no rows. */
+  season: string;
+  /** Latest ratings timestamp across the rows, or null if there are none. */
+  lastUpdated: string | null;
+  teams: NbaRankingRow[];
+}
+
+// Same idea as rankingsCache: one request per season and season type, shared by Home and Rankings.
+const nbaRankingsCache = new Map<string, Promise<NbaRankingsData>>();
+
+/**
+ * NBA team ratings for a season (the current one when omitted) and season
+ * type (the API's default when omitted). Same endpoint as getRankings in
+ * web/src/lib/nba-api.ts; a failed request throws so screens can show it.
+ * Pass `force` to bypass the cache.
+ */
+export function fetchNbaRankings(
+  season?: number,
+  seasonType?: NbaSeasonType,
+  options: { force?: boolean } = {},
+): Promise<NbaRankingsData> {
+  const key = `${season ?? 'current'}:${seasonType ?? 'default'}`;
+  const cached = nbaRankingsCache.get(key);
+  if (cached && !options.force) return cached;
+
+  const params: string[] = [];
+  if (season) params.push(`season=${season}`);
+  if (seasonType) params.push(`season_type=${seasonType}`);
+  const query = params.length ? `?${params.join('&')}` : '';
+
+  const request = api.getJson<unknown>(api.rawUrl(`${NBA_API_PATH}/rankings/${query}`)).then((json): NbaRankingsData => {
+    const teams = unwrapResults<NBATeamSeasonRatings>(json).map((t): NbaRankingRow => ({ ...t, logoUrl: resolveLogoUrl(t.team_logo_url) }));
+    const timestamps = teams.map((t) => t.updated_at).filter(Boolean);
+    return {
+      season: teams[0]?.season_display ?? '',
+      lastUpdated: timestamps.length ? timestamps.reduce((a, b) => (a > b ? a : b)) : null,
+      teams,
+    };
+  });
+
+  nbaRankingsCache.set(key, request);
+  request.catch(() => nbaRankingsCache.delete(key));
+  return request;
+}
+
+/** NBA seasons, newest first (same call as getSeasons in web/src/lib/nba-api.ts). */
+export async function fetchNbaSeasons(): Promise<NBASeasonInfo[]> {
+  return unwrapResults<NBASeasonInfo>(await api.getJson<unknown>(api.rawUrl(`${NBA_API_PATH}/seasons/`)));
+}
+
+/**
+ * The NBA Home screen's data: the current regular season's teams as hub rows
+ * (the shape SportHub shows), best adjusted net rating first, like the web hub.
+ * The ratings endpoint has no win-loss record, so `record` carries "N GP",
+ * as the web hub's meta line does.
+ */
+export async function fetchNbaHubRankings(options: { force?: boolean } = {}): Promise<RankingRow[]> {
+  const { teams } = await fetchNbaRankings(undefined, undefined, options);
+  return [...teams]
+    .sort((a, b) => (a.rank_adj_net ?? 999) - (b.rank_adj_net ?? 999))
+    .map((t) => ({
+      teamId: t.team_slug,
+      teamName: t.team_name,
+      conference: t.team_conference,
+      record: `${t.games} GP`,
+      season: t.season_display,
+      rank: t.rank_adj_net ?? 0,
+      adjEM: t.adj_net ?? 0,
+      adjO: t.adj_off ?? 0,
+      adjD: t.adj_def ?? 0,
+      adjTempo: t.pace ?? 0,
+      four_factor_index_100: null,
+      tournament_seed: null,
+      logoUrl: t.logoUrl,
+    }));
 }
 
 /**

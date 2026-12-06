@@ -1,5 +1,5 @@
-import { METRIC_DEFINITIONS, type MetricMeta } from '@macfax/core/lib/metricMetadata';
-import { computeRanks, heatStyleFromPercentile, type RankData } from '@macfax/core/lib/rankingUtils';
+import { METRIC_DEFINITIONS } from '@macfax/core/lib/metricMetadata';
+import { computeRanks, type RankData } from '@macfax/core/lib/rankingUtils';
 import { type ColumnDef } from '@tanstack/react-table';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
@@ -7,35 +7,22 @@ import { Text, View } from 'react-native';
 
 import { DataTable } from '@/src/components/DataTable';
 import { FavoriteStar } from '@/src/components/FavoriteButton';
+import { MetricCell } from '@/src/components/MetricCell';
+import { NbaRankings } from '@/src/components/rankings/NbaRankings';
 import { SeasonSelect } from '@/src/components/SeasonSelect';
 import { Container } from '@/src/components/ui/Screen';
 import { SportGate } from '@/src/components/ui/ComingSoon';
 import { AsyncView } from '@/src/components/ui/StateViews';
 import { TeamLogo } from '@/src/components/ui/TeamLogo';
 import { fetchRankings, fetchSeasons, type RankingRow } from '@/src/lib/api';
+import { formatUpdated } from '@/src/lib/format';
 import { useAsync } from '@/src/lib/useAsync';
+import { useSelectedSport } from '@/src/store/hooks';
 
 /** The metric columns of web's "Efficiency" view, in order. Keys index core's METRIC_DEFINITIONS. */
 const METRIC_KEYS = ['adjEM', 'adjO', 'adjD', 'adjTempo', 'four_factor_index_100'] as const;
 type MetricKey = (typeof METRIC_KEYS)[number];
 type MetricRanks = Map<MetricKey, Map<string, RankData>>;
-
-function formatValue(value: number, format: MetricMeta['format']): string {
-  switch (format) {
-    case 'number1':
-      return value.toFixed(1);
-    case 'number2':
-      return value.toFixed(2);
-    case 'percent1':
-      return `${(value * 100).toFixed(1)}%`;
-    case 'number1pct':
-      return `${value.toFixed(1)}%`;
-    case 'int':
-      return Math.round(value).toString();
-    default:
-      return value.toString();
-  }
-}
 
 /** A metric cell: value, small national rank, and the teal/slate heat background from core. */
 function metricColumn(key: MetricKey, ranks: MetricRanks): ColumnDef<RankingRow, any> {
@@ -46,20 +33,16 @@ function metricColumn(key: MetricKey, ranks: MetricRanks): ColumnDef<RankingRow,
     sortDescFirst: meta.better === 'higher',
     enableGlobalFilter: false,
     meta: { width: 92, custom: true },
-    cell: (info) => {
-      const value = info.getValue() as number | null;
-      if (value == null) return <Text className="px-2 font-mono text-sm text-ink-fg2">-</Text>;
-      const rankData = ranks.get(key)?.get(info.row.original.teamId);
-      const heat = meta.heatmap ? heatStyleFromPercentile(rankData?.percentile ?? null, meta.better, 'dark').background : undefined;
-      return (
-        <View style={heat ? { backgroundColor: heat } : undefined} className="flex-row items-start rounded px-2 py-1">
-          <Text className="font-mono text-sm text-text-onDark">{formatValue(value, meta.format)}</Text>
-          {meta.showRank && rankData?.rank ? (
-            <Text className={`ml-0.5 font-sans-medium text-[9px] ${heat ? 'text-ink-fg' : 'text-ink-fg2'}`}>{rankData.rank}</Text>
-          ) : null}
-        </View>
-      );
-    },
+    cell: (info) => (
+      <MetricCell
+        value={info.getValue() as number | null}
+        format={meta.format}
+        better={meta.better}
+        heatmap={meta.heatmap}
+        showRank={meta.showRank}
+        rankData={ranks.get(key)?.get(info.row.original.teamId)}
+      />
+    ),
   };
 }
 
@@ -100,18 +83,16 @@ function buildColumns(ranks: MetricRanks): ColumnDef<RankingRow, any>[] {
 const getRowId = (row: RankingRow) => row.teamId;
 const INITIAL_SORTING = [{ id: 'rank', desc: false }];
 
-function formatUpdated(iso: string | null): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-/** Rankings tab: NCAA team rankings (the "Efficiency" view of web's /ncaa/ratings). Other sports show ComingSoon. */
+/**
+ * Rankings tab: team rankings for the selected sport. NCAA is the "Efficiency"
+ * view of web's /ncaa/ratings; NBA is the Overview of web's /nba/ratings.
+ * A sport without the screen shows ComingSoon.
+ */
 export default function RankingsScreen() {
+  const sport = useSelectedSport();
   return (
     <SportGate screen="teamRankings" label="Rankings">
-      <NcaaRankings />
+      {sport.id === 'nba' ? <NbaRankings /> : <NcaaRankings />}
     </SportGate>
   );
 }

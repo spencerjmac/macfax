@@ -1,44 +1,14 @@
-import { BookOpen, Gauge, ScatterChart, Sparkles, Swords, Trophy, type LucideIcon } from '@/src/components/ui/icons';
+import { BookOpen, Gauge, ScatterChart, Sparkles, Swords, Trophy } from '@/src/components/ui/icons';
 
+import { webTarget as web, withoutHiddenTools, type HubConfig } from '@/src/config/hubTypes';
 import type { LinkTarget } from '@/src/lib/links';
-import { isHiddenRoute } from '@macfax/core/lib/hiddenRoutes';
 
 /**
- * Content for the Home screen. Copy is taken from NCAA_CONFIG in
+ * Content for the NCAA Home screen. Copy is taken from NCAA_CONFIG in
  * web/src/app/ncaa/page.tsx. Links differ: only Rankings exists in the app so
  * far, so every other tool opens its page on the website.
  */
 
-export interface HubTool {
-  icon: LucideIcon;
-  title: string;
-  body: string;
-  target: LinkTarget;
-}
-
-export interface HubViz {
-  art: 'trapezoid' | 'landscape' | 'crystal';
-  kick: string;
-  title: string;
-  body: string;
-  target: LinkTarget;
-}
-
-export interface HubConfig {
-  label: string;
-  eyebrow: string;
-  title: string;
-  teamCount: number;
-  lede: string;
-  rankingsTarget: LinkTarget;
-  secondaryCta: string;
-  secondaryCtaTarget: LinkTarget;
-  allVizTarget: LinkTarget;
-  tools: HubTool[];
-  viz: HubViz[];
-}
-
-const web = (path: string): LinkTarget => ({ kind: 'web', path });
 const RANKINGS: LinkTarget = { kind: 'app', href: '/ratings' };
 
 const NCAA_HUB_ALL: HubConfig = {
@@ -51,6 +21,8 @@ const NCAA_HUB_ALL: HubConfig = {
   secondaryCta: 'Matchup tool',
   secondaryCtaTarget: web('/ncaa/matchup'),
   allVizTarget: web('/ncaa/viz'),
+  teamTarget: (teamId) => ({ kind: 'app', href: `/team/${teamId}` }),
+  showMyTeams: true,
   tools: [
     { icon: Trophy, title: 'Ratings', body: 'Complete NCAA team and player ratings with AdjEM, adjusted efficiency, four factors, sorting, search, season, conference, and tournament filters.', target: RANKINGS },
     { icon: Swords, title: 'Matchup', body: 'Head-to-head forecasts for any two teams, including projected score, margin, win probability, four-factor edges, key drivers, volatility, and recent form.', target: web('/ncaa/matchup') },
@@ -66,8 +38,7 @@ const NCAA_HUB_ALL: HubConfig = {
   ],
 };
 
-/** Web-only tools whose page is hidden (packages/core/src/config/hidden-routes.json) are dropped. */
 export const NCAA_HUB: HubConfig = {
   ...NCAA_HUB_ALL,
-  tools: NCAA_HUB_ALL.tools.filter((t) => t.target.kind !== 'web' || !isHiddenRoute(t.target.path)),
+  tools: withoutHiddenTools(NCAA_HUB_ALL.tools),
 };

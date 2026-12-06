@@ -6,7 +6,7 @@ import { VizArt } from '@/src/components/hub/VizArt';
 import { Container } from '@/src/components/ui/Screen';
 import { AsyncView } from '@/src/components/ui/StateViews';
 import { TeamLogo } from '@/src/components/ui/TeamLogo';
-import type { HubConfig } from '@/src/config/ncaaHub';
+import type { HubConfig } from '@/src/config/hubTypes';
 import type { RankingRow } from '@/src/lib/api';
 import { openLink, type LinkTarget } from '@/src/lib/links';
 import type { AsyncResult } from '@/src/lib/useAsync';
@@ -48,14 +48,14 @@ function Stat({ label, value, valueClassName = 'text-text-onDark' }: { label: st
   );
 }
 
-function LeaderCard({ leader, label }: { leader: RankingRow; label: string }) {
+function LeaderCard({ leader, label, teamTarget }: { leader: RankingRow; label: string; teamTarget: LinkTarget }) {
   return (
     <View className="w-full rounded-2xl border border-ink-line bg-ink-2 p-5 md:w-[360px]">
       <View className="mb-4 flex-row items-center gap-2">
         <View className="h-[7px] w-[7px] rounded-full bg-brand2" />
         <Text className="font-mono-semibold text-[11px] uppercase tracking-widest text-brand2">#1 in the model</Text>
       </View>
-      <Pressable onPress={() => openLink({ kind: 'app', href: `/team/${leader.teamId}` })} className="mb-4 flex-row items-center gap-4">
+      <Pressable onPress={() => openLink(teamTarget)} className="mb-4 flex-row items-center gap-4">
         <TeamLogo uri={leader.logoUrl} name={leader.teamName} size={60} />
         <View className="flex-1">
           <Text className="font-mono-semibold text-xs uppercase tracking-wider text-brand2">{label} · No. 1</Text>
@@ -81,13 +81,13 @@ function LeaderCard({ leader, label }: { leader: RankingRow; label: string }) {
   );
 }
 
-function TopFive({ teams }: { teams: RankingRow[] }) {
+function TopFive({ teams, teamTarget }: { teams: RankingRow[]; teamTarget: (teamId: string) => LinkTarget }) {
   return (
     <View className="overflow-hidden rounded-[14px] border border-ink-line bg-ink-2">
       {teams.map((team, i) => (
         <Pressable
           key={team.teamId}
-          onPress={() => openLink({ kind: 'app', href: `/team/${team.teamId}` })}
+          onPress={() => openLink(teamTarget(team.teamId))}
           accessibilityRole="link"
           className={`flex-row items-center gap-3 px-4 py-4 active:bg-ink-3 md:gap-4 md:px-6 ${i > 0 ? 'border-t border-ink-line' : ''}`}
         >
@@ -137,10 +137,12 @@ export function SportHub({ config, rankings }: SportHubProps) {
       <View className="border-b border-ink-line bg-ink">
         <Container className="flex-col gap-8 py-10 md:flex-row md:items-center md:gap-12 md:py-14">
           <View className="flex-1 items-start gap-4">
-            <View className="flex-row items-center gap-3">
-              <View className="h-1.5 w-1.5 rounded-full bg-brand2" />
-              <Kicker className="text-brand2">{config.eyebrow}</Kicker>
-            </View>
+            {config.eyebrow ? (
+              <View className="flex-row items-center gap-3">
+                <View className="h-1.5 w-1.5 rounded-full bg-brand2" />
+                <Kicker className="text-brand2">{config.eyebrow}</Kicker>
+              </View>
+            ) : null}
             <Text className="font-display text-5xl uppercase leading-[1] text-text-onDark md:text-6xl">{config.title}</Text>
             <Text className="max-w-[520px] font-sans text-base leading-6 text-ink-fg md:text-[17px]">{config.lede}</Text>
             <View className="flex-row flex-wrap gap-3">
@@ -162,14 +164,16 @@ export function SportHub({ config, rankings }: SportHubProps) {
               </Pressable>
             </View>
           </View>
-          {leader ? <LeaderCard leader={leader} label={config.label} /> : null}
+          {leader ? <LeaderCard leader={leader} label={config.label} teamTarget={config.teamTarget(leader.teamId)} /> : null}
         </Container>
       </View>
 
       {/* My Teams (starred teams, from the Redux store) */}
-      <Container className="pt-10 md:pt-14">
-        <MyTeams rankings={rankings} />
-      </Container>
+      {config.showMyTeams ? (
+        <Container className="pt-10 md:pt-14">
+          <MyTeams rankings={rankings} />
+        </Container>
+      ) : null}
 
       {/* Top 5 */}
       <Container className="py-10 md:py-14">
@@ -186,7 +190,7 @@ export function SportHub({ config, rankings }: SportHubProps) {
           emptyTitle="No ratings yet"
           emptyMessage="Ratings for this season have not been computed."
         >
-          {(teams) => <TopFive teams={teams.slice(0, 5)} />}
+          {(teams) => <TopFive teams={teams.slice(0, 5)} teamTarget={config.teamTarget} />}
         </AsyncView>
       </Container>
 
