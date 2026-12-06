@@ -60,7 +60,7 @@ class SlideTests(SimpleTestCase):
 
 
 class ScheduleTests(TestCase):
-    def test_unplayed_d1_games_with_a_set_time(self):
+    def test_unplayed_d1_games_with_the_ncaa_time_when_it_has_one(self):
         home, away = (Team.objects.create(slug=s, name=s, is_d1=True) for s in ("home", "away"))
         other = Team.objects.create(slug="other", name="other", is_d1=False)
 
@@ -75,7 +75,46 @@ class ScheduleTests(TestCase):
         add("non-d1", opponent=other)
         add("played", status="final")
         add("later", day=date(2026, 12, 20))
-        games, untimed = render.schedule(2027, date(2026, 12, 6), date(2026, 12, 12))
-        self.assertEqual(untimed, 1)
-        self.assertEqual([(g["home"], g["away"], g["neutral"], g["tip"].hour) for g in games],
-                         [("home", "away", True, 19)])
+        games = render.schedule(2027, date(2026, 12, 6), date(2026, 12, 12))
+        self.assertEqual([(g["home"], g["away"], g["neutral"], g["ncaa_tip"] and g["ncaa_tip"].hour) for g in games],
+                         [("home", "away", True, 19), ("home", "away", False, None)])
+
+
+def _event(home_id, away_id, stamp, valid=True, detail="Tue, December 8th at 7:00 PM EST"):
+    return {"date": stamp, "_raw": {"status": {"type": {"detail": detail}}, "competitions": [
+        {"timeValid": valid, "competitors": [{"team": {"id": home_id}}, {"team": {"id": away_id}}]}]}}
+
+
+class TipTimeTests(SimpleTestCase):
+    ids = {"home": "1", "away": "2", "other": "3"}
+
+    def _game(self, ncaa_hour=1, day=date(2026, 12, 8), away="away"):
+        ncaa = datetime(2026, 12, 8, ncaa_hour, tzinfo=ET) if ncaa_hour is not None else None
+        return {"home": "home", "away": away, "date": day, "ncaa_tip": ncaa}
+
+    def test_espn_time_wins_over_the_ncaa_time(self):
+        game = self._game()
+        render.resolve_tips([game], self.ids, {date(2026, 12, 8): [_event("1", "2", "2026-12-09T00:00Z")]})
+        self.assertEqual((game["tip"].hour, game["tip_source"]), (19, "espn"))
+
+    def test_espn_row_a_day_off_still_matches_and_the_same_day_wins(self):
+        game = self._game()
+        boards = {date(2026, 12, 7): [_event("1", "2", "2026-12-07T23:00Z")]}
+        render.resolve_tips([game], self.ids, boards)
+        self.assertEqual(game["tip"].day, 7)
+        boards[date(2026, 12, 8)] = [_event("1", "2", "2026-12-09T00:00Z")]
+        render.resolve_tips([game], self.ids, boards)
+        self.assertEqual(game["tip"].day, 8)
+
+    def test_falls_back_to_the_ncaa_time_when_espn_has_no_valid_time(self):
+        for boards in ({}, {date(2026, 12, 8): [_event("1", "3", "2026-12-09T00:00Z")]},
+                       {date(2026, 12, 8): [_event("1", "2", "2026-12-09T04:00Z", valid=False)]},
+                       {date(2026, 12, 8): [_event("1", "2", "2026-12-09T04:00Z", detail="TBD")]}):
+            game = self._game(ncaa_hour=20)
+            render.resolve_tips([game], self.ids, boards)
+            self.assertEqual((game["tip"].hour, game["tip_source"]), (20, "ncaa"))
+
+    def test_no_time_from_either(self):
+        game = self._game(ncaa_hour=None)
+        render.resolve_tips([game], self.ids, {})
+        self.assertEqual((game["tip"], game["tip_source"]), (None, None))

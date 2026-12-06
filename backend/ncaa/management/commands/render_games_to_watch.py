@@ -6,7 +6,11 @@ Usage (laptop only; needs backend/requirements-dev.txt and Google Chrome or play
     python manage.py render_games_to_watch --start 2026-12-06 --days 7 --out ~/macfax-runs/gtw \\
         [--api-url https://macfax.org]
 
-The schedule (games, tip times, neutral sites) always comes from the local database. The daily job does
+The schedule (games, neutral sites) always comes from the local database. Tip times come from ESPN's
+scoreboard when it lists the same two teams (within a day of the game date) with a valid time; only
+when ESPN has none is the NCAA feed's time used, and those games are listed in the output and in the
+CSV. The NCAA feed gets some times badly wrong (evening games at 1-3 AM ET); a game with no valid time
+from either is left out. The daily job does
 not load future games; load the window first:
     python manage.py ingest_gamelogs --season 2027 --start 2026-12-06 --end 2026-12-12
     python manage.py backfill_neutral_flags --season 2027 --start 2026-12-06 --end 2026-12-12
@@ -15,8 +19,7 @@ Re-run both before rendering: games get moved and times get set.
 AdjEM and win probability come from the local ratings and forecast_game_unrounded, or with --api-url
 from that site's /api/rankings/ and /api/matchup/ (the same forecast, rounded to 0.1%).
 
-The 8 best games by watchability, at most 2 per team, listed by tip time. Games without a set tip time
-("TBA") are left out. Logos are render_power30's cache (tools/assets/logos, light-background variant);
+The 8 best games by watchability, at most 2 per team, listed by tip time. Logos are render_power30's cache (tools/assets/logos, light-background variant);
 missing ones are fetched from ESPN, cached and listed.
 
 Writes <out>/games_to_watch_<start>.html, .png and _top20.csv. Self-checks: exactly 8 games, no team in
@@ -28,7 +31,7 @@ NCAA feed error) unless Hawaii hosts it. Other wrong times would not be caught: 
 import asyncio
 import csv
 import shutil
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -44,6 +47,7 @@ from ncaa.management.commands.render_viz import trimmed_png
 from ncaa.models import Game, NationalAverages, Season, TeamSeasonRatings
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.game_time import ET, tip_off
+from ncaa.utils.ncaa_api import ESPNAPIClient
 
 LIST_SIZE = 20
 # The NCAA feed lists some evening games at 1-3 AM ET. No game tips then, except in Hawaii.
@@ -63,22 +67,64 @@ def listed_tip(game):
     return tip_off(game.start_time_utc, raw)
 
 
-def schedule(season_year: int, start: date, end: date) -> tuple:
-    """(unplayed D-I v D-I games with a set tip time, how many had none)."""
+def schedule(season_year: int, start: date, end: date) -> list:
+    """Unplayed D-I v D-I games; ncaa_tip is the NCAA feed's time (None when it has none)."""
     rows = Game.objects.filter(d1_q(season_year, "home_team"), d1_q(season_year, "away_team"),
                                season_year=season_year, status="scheduled",
                                game_date__gte=start, game_date__lte=end) \
         .select_related("home_team", "away_team").order_by("game_date", "id")
-    games, untimed = [], 0
+    games = []
     for row in rows:
         tip = listed_tip(row)
-        if tip is None:
-            untimed += 1
-            continue
-        games.append({"id": row.id, "tip": tip.astimezone(ET), "neutral": row.neutral_site,
-                      "home": row.home_team.slug, "away": row.away_team.slug,
+        games.append({"id": row.id, "date": row.game_date, "ncaa_tip": tip.astimezone(ET) if tip else None,
+                      "neutral": row.neutral_site, "home": row.home_team.slug, "away": row.away_team.slug,
                       "home_name": row.home_team.name, "away_name": row.away_team.name})
-    return games, untimed
+    return games
+
+
+def espn_time(event):
+    """Aware tip-off of an ESPN scoreboard row, None when ESPN has no valid time for it."""
+    raw = event.get("_raw") or {}
+    comps = raw.get("competitions") or [{}]
+    detail = str(((raw.get("status") or {}).get("type") or {}).get("detail", "")).upper()
+    if comps[0].get("timeValid") is False or "TBD" in detail or "TBA" in detail:
+        return None
+    stamp = event.get("date")
+    if not isinstance(stamp, str) or "T" not in stamp:
+        return None
+    try:
+        tip = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return tip.astimezone(ET) if tip.tzinfo else None
+
+
+def resolve_tips(games: list, espn_by_slug: dict, boards: dict) -> None:
+    """Sets tip and tip_source on each game: ESPN's time when a scoreboard row on the game's date or a day
+    either side lists the same two teams (the one on the game's own date first), else the NCAA time.
+    tip is None when neither has one. boards: {date: ESPN scoreboard rows}; espn_by_slug: {slug: ESPN id}."""
+    for game in games:
+        pair = {espn_by_slug.get(game["home"]), espn_by_slug.get(game["away"])}
+        found = []
+        for offset in (0, -1, 1):
+            for event in boards.get(game["date"] + timedelta(days=offset), []):
+                comps = (event.get("_raw") or {}).get("competitions") or [{}]
+                ids = {str(c.get("team", {}).get("id")) for c in comps[0].get("competitors", [])}
+                if ids == pair:
+                    found.append(event)
+            if found:
+                break
+        tip = espn_time(found[0]) if found else None
+        game["tip"], game["tip_source"] = (tip, "espn") if tip else (game["ncaa_tip"], "ncaa")
+        if game["tip"] is None:
+            game["tip_source"] = None
+
+
+def espn_boards(start: date, end: date, client=None) -> dict:
+    """{date: ESPN scoreboard rows} for the window and a day either side."""
+    client = client or ESPNAPIClient()
+    return {day: client.get_scoreboard(day)
+            for day in (start + timedelta(days=i) for i in range(-1, (end - start).days + 2))}
 
 
 def local_numbers(season_year: int, games: list) -> dict:
@@ -278,10 +324,16 @@ class Command(BaseCommand):
         end = start + timedelta(days=days - 1)
         season_year, api_url = season_of(start), opt.get("api_url")
 
-        games, untimed = schedule(season_year, start, end)
-        if not games:
-            raise CommandError(f"No unplayed D-I v D-I games with a tip time stored for {start}..{end}; "
+        scheduled = schedule(season_year, start, end)
+        if not scheduled:
+            raise CommandError(f"No unplayed D-I v D-I games stored for {start}..{end}; "
                                "load the schedule first (see this command's docstring)")
+        espn = {slug: eid for slug, (_, eid) in espn_ids({s for g in scheduled for s in (g["home"], g["away"])}).items()}
+        resolve_tips(scheduled, espn, espn_boards(start, end))
+        games = [g for g in scheduled if g["tip"] is not None]
+        untimed = len(scheduled) - len(games)
+        if not games:
+            raise CommandError(f"No game in {start}..{end} has a valid tip time")
         adj_em = api_numbers(api_url, season_year, games) if api_url \
             else local_numbers(season_year, games)
         rated = [g for g in games if "home_prob" in g]
@@ -290,6 +342,7 @@ class Command(BaseCommand):
         failed = check_games(picked, start, end)
         if failed:
             raise CommandError("Self-check failed: " + "; ".join(failed))
+        on_slide = {g["id"] for g in picked}
 
         out = Path(opt["out"]).expanduser().resolve()
         out.mkdir(parents=True, exist_ok=True)
@@ -312,8 +365,14 @@ class Command(BaseCommand):
             if image.size != (1080, 1350):
                 raise CommandError(f"{png} is {image.size}, expected 1080x1350")
 
+        ncaa_timed = [g for g in games if g["tip_source"] == "ncaa"]
         self.stdout.write(f"ratings: {api_url or 'local database'}; games {start}..{end}: {len(games)} with a "
-                          f"time, {untimed} without (left out), {len(games) - len(rated)} with an unrated team")
+                          f"time, {untimed} without one from ESPN or NCAA (left out), "
+                          f"{len(games) - len(rated)} with an unrated team")
+        self.stdout.write(f"tip time from ESPN: {len(games) - len(ncaa_timed)}; from NCAA (ESPN has none): "
+                          f"{len(ncaa_timed)}" + "".join(
+                              f"\n  NCAA time: {g['away_name']} @ {g['home_name']} {g['tip']:%Y-%m-%d} {tip_label(g['tip'])}"
+                              f"{'  <- on the slide' if g['id'] in on_slide else ''}" for g in ncaa_timed))
         self.stdout.write(f"self-checks passed; wrote {png}")
 
     def _write_list(self, path: Path, ranked: list, picked: list) -> None:
@@ -321,11 +380,11 @@ class Command(BaseCommand):
         with open(path, "w", newline="") as fh:
             writer = csv.writer(fh)
             writer.writerow(["rank", "on_slide", "tip_et", "away", "site", "home", "home_win_prob", "quality",
-                             "closeness", "score"])
+                             "closeness", "score", "tip_source"])
             for rank, g in enumerate(ranked, 1):
                 row = [rank, "yes" if g["id"] in chosen else "", f"{g['tip']:%Y-%m-%d} {tip_label(g['tip'])}",
                        g["away_name"], "vs" if g["neutral"] else "@", g["home_name"], f"{g['home_prob']:.3f}",
-                       f"{g['quality']:.3f}", f"{g['closeness']:.3f}", f"{g['score']:.3f}"]
+                       f"{g['quality']:.3f}", f"{g['closeness']:.3f}", f"{g['score']:.3f}", g["tip_source"]]
                 writer.writerow(row)
                 self.stdout.write("  ".join(str(v) for v in row))
 
