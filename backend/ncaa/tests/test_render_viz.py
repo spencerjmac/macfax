@@ -50,3 +50,85 @@ class RenderVizTests(SimpleTestCase):
         self.assertEqual(render.check_result(found, ["duke"], spec, sub), [])
         found.update(offSlide=["duke"], text=text + [["other", "Filters"]])
         self.assertEqual(len(render.check_result(found, ["duke"], spec, sub)), 2)
+
+
+def _rows():
+    def row(slug, adj_o, adj_d, efg=50.0, tov=18.0, orb=30.0, ftr=33.0):
+        return {"team_slug": slug, "adj_o": adj_o, "adj_d": adj_d, "efg_pct": efg, "tov_pct": tov,
+                "orb_pct": orb, "ftr": ftr}
+    return [row("a", 120, 90), row("b", 110, 95, tov=16.0), row("c", 130, 99)]
+
+
+class MatchupSlideTests(SimpleTestCase):
+    def test_whole_percents_sum_to_100_and_round_halves_up(self):
+        for prob in (0, 0.004, 0.495, 0.5, 0.505, 0.552, 0.9996, 1):
+            self.assertEqual(sum(render.whole_percents(prob)), 100)
+        self.assertEqual(render.whole_percents(0.552), (55, 45))
+        self.assertEqual(render.whole_percents(0.545), (55, 45))
+
+    def test_whole_scores_never_tie(self):
+        self.assertEqual(render.whole_scores(74.1, 72.7, 1.4), (74, 73))
+        self.assertEqual(render.whole_scores(73.4, 73.1, 0.3), (74, 73))
+        self.assertEqual(render.whole_scores(73.1, 73.4, -0.3), (73, 74))
+
+    def test_stat_lines_rank_among_all_teams_and_pick_the_better_side(self):
+        lines = render.stat_lines(_rows(), "a", "b")
+        self.assertEqual(len(lines), 6)
+        self.assertEqual(lines[0], ("Adjusted offense", "120.0", 2, "110.0", 3, "a"))
+        self.assertEqual(lines[1], ("Adjusted defense", "90.0", 1, "95.0", 2, "a"))  # low is better
+        self.assertEqual(lines[2][5], None)  # same eFG% -> same rank
+        self.assertEqual(lines[3], ("Turnover rate", "18.0%", 2, "16.0%", 1, "b"))  # low is better
+
+    def test_stat_lines_need_every_value(self):
+        rows = _rows()
+        rows[1]["ftr"] = None
+        with self.assertRaises(CommandError):
+            render.stat_lines(rows, "a", "b")
+        with self.assertRaises(CommandError):
+            render.stat_lines(_rows(), "a", "zzz")
+
+    def test_when_label(self):
+        from datetime import datetime
+        from ncaa.utils.game_time import ET
+        self.assertEqual(render.when_label(datetime(2026, 12, 12, 17, 30, tzinfo=ET)),
+                         "Saturday, December 12 · 5:30 PM ET")
+        self.assertEqual(render.when_label(datetime(2026, 12, 6, 12, 0, tzinfo=ET)), "Sunday, December 6 · 12:00 PM ET")
+
+    def _found(self, expected):
+        text = [("title", "MATCHUP"), ("date", expected["when"]), ("site", expected["site"])]
+        text += [("record", r) for r in expected["records"]] + [("prob", f"{p}%") for p in expected["percents"]]
+        text += [("score", str(s)) for s in expected["scores"]] + [("label", "Win probability"),
+                                                                    ("label", "Projected score")]
+        for label, ta, ra, tb, rb, _ in expected["stats"]:
+            text += [("label", label), ("stat", ta), ("rank", f"#{ra}"), ("stat", tb), ("rank", f"#{rb}")]
+        # DOM order: all the stat values of a row, then ranks, as the slide writes them per side
+        return {"broken": [], "images": [{}, {}], "overflow": [], "font": True, "covered": False, "text": text,
+                "highlighted": [line[5] for line in expected["stats"]]}
+
+    def _expected(self):
+        return {"when": "Saturday, December 12 · 5:30 PM ET", "site": "vs", "records": ["8-2", "9-0"],
+                "percents": (55, 45), "scores": (74, 73), "stats": render.stat_lines(_rows(), "a", "b")}
+
+    def test_check_matchup(self):
+        expected = self._expected()
+        found = self._found(expected)
+        # the page writes each side as rank + value (A) and value + rank (B), per row
+        stats = [t for k, t in found["text"] if k == "stat"]
+        ranks = [t for k, t in found["text"] if k == "rank"]
+        self.assertEqual(stats[:2], [expected["stats"][0][1], expected["stats"][0][3]])
+        self.assertEqual(render.check_matchup(found, expected), [])
+
+        broken = {**found, "broken": ["x.png"], "overflow": ["stat: 1"], "images": [{}]}
+        messages = " ".join(render.check_matchup(broken, expected))
+        self.assertIn("failed to load", messages)
+        self.assertIn("overflows", messages)
+        self.assertIn("expected 2", messages)
+
+        expected_bad = {**expected, "percents": (55, 44)}
+        self.assertIn("sum to 100", " ".join(render.check_matchup(found, expected_bad)))
+
+        wrong = {**found, "highlighted": ["b"] * 6}
+        self.assertIn("highlighted", " ".join(render.check_matchup(wrong, expected)))
+        extra = {**found, "text": found["text"] + [("other", "footer")]}
+        self.assertIn("unexpected text", " ".join(render.check_matchup(extra, expected)))
+        self.assertTrue(ranks)

@@ -6,6 +6,8 @@ import { api } from '@/lib/api';
 import { getTeamColors, withOpacity, DEFAULT_A, DEFAULT_B, type TeamColors } from '@macfax/core/lib/team-colors';
 import { extractDominantColor } from '@/lib/color-extract';
 import type { MatchupResult, TopDriver, Team } from '@macfax/core/types';
+import MatchupSocial from '@/components/social/MatchupSocial';
+import { useSocialMode } from '@/components/social/useSocialMode';
 
 export const dynamic = 'force-dynamic';
 
@@ -367,6 +369,8 @@ function MatchupPageInner() {
 }
 
 export default function MatchupPage() {
+  const social = useSocialMode();
+  if (social) return <MatchupSocial {...social} />;
   return (
     <Suspense fallback={<div className="max-w-[1240px] mx-auto px-8 py-8">Loading…</div>}>
       <MatchupPageInner />

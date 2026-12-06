@@ -75,6 +75,12 @@ export const api = {
     );
   },
 
+  /** Every D-I team's ratings and season stats for a season (default: the current season). */
+  async getRankings(season?: number): Promise<Record<string, unknown>[]> {
+    const data = await fetchJson<unknown>(buildUrl('/rankings/', { season }));
+    return unwrapResults<Record<string, unknown>>(data);
+  },
+
   /** Conferences with teams in a season (default: the current season). */
   async getConferences(season?: number): Promise<Conference[]> {
     const data = await fetchJson<any>(buildUrl('/conferences/', { season }));

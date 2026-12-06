@@ -9,6 +9,11 @@ export interface SocialParams {
   through?: string;
   /** ?count=N shows N teams instead of the slide's own rule */
   count?: number;
+  /** Matchup slide: ?teamA=&teamB=&site= (as the matchup page) and ?when= the line under the title */
+  teamA?: string;
+  teamB?: string;
+  site?: 'neutral' | 'home' | 'away';
+  when?: string;
 }
 
 const noSubscribe = () => () => {};
@@ -24,6 +29,11 @@ export function useSocialMode(): SocialParams | null {
       season: Number(query.get('season')) || undefined,
       through: query.get('through') ?? undefined,
       count: Number(query.get('count')) || undefined,
+      teamA: query.get('teamA') ?? undefined,
+      teamB: query.get('teamB') ?? undefined,
+      site: (['neutral', 'home', 'away'].includes(query.get('site') ?? '') ? query.get('site') : undefined) as
+        SocialParams['site'],
+      when: query.get('when') ?? undefined,
     };
   }, [search]);
 }

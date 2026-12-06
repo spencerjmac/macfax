@@ -2,6 +2,7 @@
 
 import io
 from datetime import date, datetime
+from unittest import mock
 
 from django.core.management.base import CommandError
 from django.test import SimpleTestCase, TestCase
@@ -135,6 +136,30 @@ class ScheduleTests(TestCase):
         games = render.schedule(2027, date(2026, 12, 6), date(2026, 12, 12))
         self.assertEqual([(g["home"], g["away"], g["neutral"], g["ncaa_tip"] and g["ncaa_tip"].hour) for g in games],
                          [("home", "away", True, 19), ("home", "away", False, None)])
+
+
+class SingleGameTests(TestCase):
+    def test_only_a_scheduled_d1_game_with_a_valid_tip_time(self):
+        home, away = (Team.objects.create(slug=s, name=s, is_d1=True) for s in ("h", "a"))
+        other = Team.objects.create(slug="o", name="o", is_d1=False)
+
+        def add(key, status="scheduled", opponent=away):
+            return Game.objects.create(season_year=2027, game_date=date(2026, 12, 8), home_team=home,
+                                       away_team=opponent, status=status, source="ncaa", source_game_id=key,
+                                       raw_json={"_raw": {"startTime": "7:00 PM ET", "startTimeEpoch": str(
+                                           int(datetime(2026, 12, 8, 19, tzinfo=ET).timestamp()))}})
+
+        with self.assertRaisesMessage(CommandError, "No game with id"):
+            render.single_game(999999)
+        with self.assertRaisesMessage(CommandError, "not scheduled"):
+            render.single_game(add("played", status="final").id)
+        with self.assertRaisesMessage(CommandError, "not a D-I v D-I"):
+            render.single_game(add("non-d1", opponent=other).id)
+
+        game = add("ok")
+        with mock.patch.object(render, "espn_boards", return_value={}):
+            found = render.single_game(game.id)
+        self.assertEqual((found["home"], found["away"], found["tip_source"]), ("h", "a", "ncaa"))
 
 
 def _event(home_id, away_id, stamp, valid=True, detail="Tue, December 8th at 7:00 PM EST"):

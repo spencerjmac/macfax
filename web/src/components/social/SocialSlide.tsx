@@ -88,18 +88,22 @@ export default function SocialSlide({
   credit,
   error,
   children,
+  body,
 }: {
   title: string;
   subtitle: string;
   credit?: string;
   error?: string | null;
-  children: ReactNode;
+  /** Chart drawn in slide pixels (SVG) */
+  children?: ReactNode;
+  /** HTML content instead of a chart: fills the white area under the header */
+  body?: ReactNode;
 }) {
   return (
     <div className="fixed inset-0 z-[9999] overflow-auto bg-white">
       <div
         data-social-slide
-        data-ready={children ? '1' : undefined}
+        data-ready={children || body ? '1' : undefined}
         data-error={error || undefined}
         className="relative overflow-hidden bg-white"
         style={{ width: SLIDE.width, height: SLIDE.height, fontFamily: 'var(--font-display)' }}
@@ -125,10 +129,18 @@ export default function SocialSlide({
             {subtitle}
           </div>
         </div>
-        <svg className="absolute left-0 top-0" width={SLIDE.width} height={SLIDE.height}
-          style={{ pointerEvents: 'none' }}>
-          {children}
-        </svg>
+        {children && (
+          <svg className="absolute left-0 top-0" width={SLIDE.width} height={SLIDE.height}
+            style={{ pointerEvents: 'none' }}>
+            {children}
+          </svg>
+        )}
+        {body && (
+          <div className="absolute left-0" style={{ top: HEADER_HEIGHT, width: SLIDE.width,
+            height: SLIDE.height - HEADER_HEIGHT }}>
+            {body}
+          </div>
+        )}
         {credit && (
           <div data-text="credit" className="absolute" style={{ right: 30, bottom: 14, fontSize: 20, color: '#555' }}>
             {credit}

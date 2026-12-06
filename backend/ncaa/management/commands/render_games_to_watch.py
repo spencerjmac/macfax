@@ -359,6 +359,50 @@ def check_result(found: dict, rows: list, start: date, end: date) -> list:
     return bad
 
 
+def week_games(start: date, days: int = 7, api_url: str = None) -> dict:
+    """The week's Games to Watch: the games with a tip time, their ratings, the ranked list and the picked
+    games in tip order (CommandError when there is nothing to pick from or the picks fail the checks)."""
+    if days < 1:
+        raise CommandError("--days must be 1 or greater")
+    end = start + timedelta(days=days - 1)
+    season_year = season_of(start)
+    scheduled = schedule(season_year, start, end)
+    if not scheduled:
+        raise CommandError(f"No unplayed D-I v D-I games stored for {start}..{end}; "
+                           "load the schedule first (see this command's docstring)")
+    espn = {slug: eid for slug, (_, eid) in espn_ids({s for g in scheduled for s in (g["home"], g["away"])}).items()}
+    resolve_tips(scheduled, espn, espn_boards(start, end))
+    games = [g for g in scheduled if g["tip"] is not None]
+    if not games:
+        raise CommandError(f"No game in {start}..{end} has a valid tip time")
+    adj_em, records = api_numbers(api_url, season_year, games) if api_url else local_numbers(season_year, games)
+    rated = [g for g in games if "home_prob" in g]
+    ranked = rank_games(rated, adj_em)
+    picked = sorted(pick_games(ranked), key=lambda g: (g["tip"], -g["score"]))
+    failed = check_games(picked, start, end)
+    if failed:
+        raise CommandError("Self-check failed: " + "; ".join(failed))
+    return {"season_year": season_year, "end": end, "games": games, "untimed": len(scheduled) - len(games),
+            "adj_em": adj_em, "records": records, "rated": rated, "ranked": ranked, "picked": picked}
+
+
+def single_game(game_id: int) -> dict:
+    """One unplayed D-I v D-I game, as schedule() lists it, with its tip time (ESPN first, as the slide)."""
+    row = Game.objects.filter(id=game_id).first()
+    if row is None:
+        raise CommandError(f"No game with id {game_id} in the local database")
+    if row.status != "scheduled":
+        raise CommandError(f"Game {game_id} is {row.status}, not scheduled")
+    games = [g for g in schedule(row.season_year, row.game_date, row.game_date) if g["id"] == game_id]
+    if not games:
+        raise CommandError(f"Game {game_id} is not a D-I v D-I game")
+    espn = {slug: eid for slug, (_, eid) in espn_ids({games[0]["home"], games[0]["away"]}).items()}
+    resolve_tips(games, espn, espn_boards(row.game_date, row.game_date))
+    if games[0]["tip"] is None:
+        raise CommandError(f"Game {game_id} has no valid tip time from ESPN or NCAA")
+    return games[0]
+
+
 class Command(BaseCommand):
     help = "Render the week's most watchable games as a 1080x1350 PNG"
 
@@ -372,30 +416,12 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opt):
         start, days = opt["start"], opt.get("days") or 7
-        if days < 1:
-            raise CommandError("--days must be 1 or greater")
-        end = start + timedelta(days=days - 1)
-        season_year, api_url = season_of(start), opt.get("api_url")
-
-        scheduled = schedule(season_year, start, end)
-        if not scheduled:
-            raise CommandError(f"No unplayed D-I v D-I games stored for {start}..{end}; "
-                               "load the schedule first (see this command's docstring)")
-        espn = {slug: eid for slug, (_, eid) in espn_ids({s for g in scheduled for s in (g["home"], g["away"])}).items()}
-        resolve_tips(scheduled, espn, espn_boards(start, end))
-        games = [g for g in scheduled if g["tip"] is not None]
-        untimed = len(scheduled) - len(games)
-        if not games:
-            raise CommandError(f"No game in {start}..{end} has a valid tip time")
-        adj_em, records = api_numbers(api_url, season_year, games) if api_url \
-            else local_numbers(season_year, games)
+        api_url = opt.get("api_url")
+        week = week_games(start, days, api_url)
+        end, season_year = week["end"], week["season_year"]
+        games, untimed, adj_em, records = week["games"], week["untimed"], week["adj_em"], week["records"]
+        rated, ranked, picked = week["rated"], week["ranked"], week["picked"]
         ranks = power30_ranks(season_year, api_url) if opt.get("show_ranks") else {}
-        rated = [g for g in games if "home_prob" in g]
-        ranked = rank_games(rated, adj_em)
-        picked = sorted(pick_games(ranked), key=lambda g: (g["tip"], -g["score"]))
-        failed = check_games(picked, start, end)
-        if failed:
-            raise CommandError("Self-check failed: " + "; ".join(failed))
         on_slide = {g["id"] for g in picked}
 
         out = Path(opt["out"]).expanduser().resolve()
