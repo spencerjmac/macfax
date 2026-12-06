@@ -256,11 +256,11 @@ def build_html(rows: list, start: date, end: date, brand_png: bytes, font_ttf: b
 body {{ background: #fff; }}
 .slide {{ position: relative; width: 1080px; height: 1350px; overflow: hidden; background: #fff;
   font-family: 'OswaldLocal'; color: #111827; }}
-.head {{ position: absolute; top: 0; left: 0; width: 100%; height: 200px; background: #000; color: #fff; }}
+.head {{ position: absolute; top: 0; left: 0; width: 100%; height: 176px; background: #000; color: #fff; }}
 .brand {{ position: absolute; top: 36px; left: 40px; width: 96px; }}
-h1 {{ position: absolute; top: 26px; left: 150px; right: 150px; text-align: center; font-size: 84px;
+h1 {{ position: absolute; top: 20px; left: 150px; right: 150px; text-align: center; font-size: 84px;
   line-height: 110px; font-weight: 700; letter-spacing: 3px; white-space: nowrap; }}
-.range {{ position: absolute; top: 142px; width: 100%; text-align: center; font-size: 26px; font-weight: 400;
+.range {{ position: absolute; top: 128px; width: 100%; text-align: center; font-size: 26px; font-weight: 400;
   letter-spacing: 2px; color: #9aa0a6; }}
 .rows {{ position: absolute; top: 200px; left: 0; width: 1080px; height: 1150px; }}
 .row {{ display: flex; align-items: center; justify-content: center; height: 143.75px;
