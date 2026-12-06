@@ -1,11 +1,12 @@
 /**
- * Plain data the efficiency landscape chart takes as props. No imports, so the
- * DOM component can use it without pulling in the app's modules.
+ * Plain data the efficiency landscape chart takes as props. Type-only imports,
+ * so the DOM component pulls in no app modules.
  * Every value is serializable, because props cross into the DOM bridge.
  */
 
-/** How a team is drawn: a logo, a small dot, or not at all. */
-export type TeamDisplay = 'logo' | 'dot' | 'hidden';
+import type { TeamDisplay } from '@/src/lib/chartFilter';
+
+export type { TeamDisplay };
 
 export interface LandscapeTeam {
   slug: string;
@@ -26,14 +27,18 @@ export interface LandscapeTeam {
   logoUrl: string | null;
   /** Tournament or playoff result, or null. */
   finish: string | null;
+  /** The filter's verdict: drawn as a logo or dot, or not in the set (hidden). */
   display: TeamDisplay;
-  /** Starred teams are always drawn as logos with a ring, whatever `display` says. */
+  /** Starred. Gets a ring and a logo only when it is in the filter's set (`display` is not hidden). */
   starred: boolean;
 }
 
 /** One tier line: teams on or above `net` are in that tier. */
 export interface LandscapeTier {
-  label: string;
+  /** Legend chip text. */
+  short: string;
+  /** How the takeaway names a count of teams in this tier ("1 Title Favorite", "2 Title Favorites"). */
+  noun: { one: string; many: string };
   net: number;
   color: string;
   width: number;

@@ -26,3 +26,4 @@ export { default as Star } from 'lucide-react-native/icons/star';
 export { default as Swords } from 'lucide-react-native/icons/swords';
 export { default as Trophy } from 'lucide-react-native/icons/trophy';
 export { default as Users } from 'lucide-react-native/icons/users';
+export { default as X } from 'lucide-react-native/icons/x';

@@ -1,16 +1,22 @@
 import type { NBALuckChartData } from '@macfax/core/types/nba';
-import { useCallback, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Text } from 'react-native';
 
+import { withEmptyFilter } from '@/src/charts/ChartFrame';
 import { LuckChart } from '@/src/charts/LuckChart';
-import type { LuckPoint } from '@/src/charts/luckOption';
+import { QUADRANT_LABELS, type LuckPoint } from '@/src/charts/luckOption';
+import { useChartData } from '@/src/charts/useChartData';
 import { SeasonSelect } from '@/src/components/SeasonSelect';
-import { Container, ScrollScreen } from '@/src/components/ui/Screen';
 import { SegmentedControl } from '@/src/components/ui/SegmentedControl';
-import { AsyncView } from '@/src/components/ui/StateViews';
+import { ErrorState } from '@/src/components/ui/StateViews';
+import { ChartScreen } from '@/src/components/viz/ChartScreen';
+import type { TeamCardData } from '@/src/components/viz/ChartTeamCard';
+import { TeamSearch, type SearchableTeam } from '@/src/components/viz/TeamSearch';
 import { fetchNbaLuckChart, fetchNbaSeasons } from '@/src/lib/api';
 import { openTeam } from '@/src/lib/openTeam';
 import { useAsync } from '@/src/lib/useAsync';
+import { useChartPick } from '@/src/lib/useChartPick';
+import { luckSummary } from '@/src/lib/vizSummary';
 
 type Conf = 'All' | 'East' | 'West';
 const CONFS: { id: Conf; label: string }[] = [
@@ -18,8 +24,16 @@ const CONFS: { id: Conf; label: string }[] = [
   { id: 'East', label: 'East' },
   { id: 'West', label: 'West' },
 ];
+const EMPTY_TEAMS: LuckPoint[] = [];
+const STATUS_TEXTS = { error: 'Could not load the luck chart.', empty: 'Ratings have not been computed for this season.' };
+const isEmptyLoad = (d: NBALuckChartData) => d.teams.length === 0;
+const signed = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
 
-/** The NBA Luck chart: Net Rating against Wins Above Expected, with web's conference filter. */
+/**
+ * The NBA Luck chart: Net Rating against Wins Above Expected, with web's
+ * conference filter. The chart is rendered on every path, so its WebView
+ * mounts once for the screen; seasons and filters only send new data.
+ */
 export default function LuckChartScreen() {
   // undefined = the API's current season, same as web without ?season=.
   const [season, setSeason] = useState<number | undefined>(undefined);
@@ -27,64 +41,87 @@ export default function LuckChartScreen() {
 
   const seasons = useAsync(() => fetchNbaSeasons(), []);
   const luck = useAsync<NBALuckChartData>(() => fetchNbaLuckChart(season), [season]);
-  const onTeamPress = useCallback(async (slug: string) => openTeam('nba', slug), []);
+  const { data, status } = useChartData(luck, isEmptyLoad, STATUS_TEXTS);
+
+  // Strict: only the chosen conference is in the set. A searched team outside it is added below, as the one exception.
+  const inFilterTeams = useMemo(() => (data ? data.teams.filter((t) => conf === 'All' || t.conference === conf) : []), [data, conf]);
+  const inFilter = useMemo(() => new Set(inFilterTeams.map((t) => t.team_slug)), [inFilterTeams]);
+  const pick = useChartPick((slug) => inFilter.has(slug));
+
+  const points: LuckPoint[] = useMemo(() => {
+    if (!data) return EMPTY_TEAMS;
+    return data.teams
+      .filter((t) => inFilter.has(t.team_slug) || t.team_slug === pick.slug)
+      .map((t) => ({
+        slug: t.team_slug,
+        name: t.team_name,
+        conference: t.conference,
+        logoUrl: t.logo_url,
+        netRating: t.net_rating,
+        expectedWins: t.expected_wins,
+        winsAboveExpected: t.wins_above_expected,
+        wins: t.actual_wins,
+        losses: t.actual_losses,
+        quadrant: t.quadrant,
+      }));
+  }, [data, inFilter, pick.slug]);
+
+  // The takeaway and legend describe the filter's set, not the searched exception.
+  const summary = useMemo(() => luckSummary(points.filter((p) => inFilter.has(p.slug))), [points, inFilter]);
+  const searchable: SearchableTeam[] = useMemo(
+    () => (data?.teams ?? []).map((t) => ({ slug: t.team_slug, name: t.team_name, subtitle: t.conference, logoUrl: t.logo_url })),
+    [data],
+  );
+
+  const picked = data?.teams.find((t) => t.team_slug === pick.slug) ?? null;
+  const card: TeamCardData | null = picked
+    ? {
+        slug: picked.team_slug,
+        name: picked.team_name,
+        logoUrl: picked.logo_url,
+        subtitle: `${picked.actual_wins}–${picked.actual_losses} · ${picked.conference} · ${QUADRANT_LABELS[picked.quadrant]}`,
+        stats: [
+          { label: 'Net Rtg', value: signed(picked.net_rating) },
+          { label: 'ORtg', value: picked.ortg.toFixed(1) },
+          { label: 'DRtg', value: picked.drtg.toFixed(1) },
+          { label: 'Wins +/-', value: signed(picked.wins_above_expected) },
+        ],
+      }
+    : null;
 
   return (
-    <ScrollScreen>
-      <Container className="gap-4 py-6">
-        <View className="flex-row flex-wrap items-center gap-3">
-          {seasons.status === 'ready' ? <SeasonSelect seasons={seasons.data} value={season} onChange={setSeason} /> : null}
-          <SegmentedControl value={conf} options={CONFS} onChange={setConf} />
-        </View>
-        <Text className="font-sans text-[15px] text-ink-fg2">Net Rating vs. Wins Above Expected: who is playing above or below their true quality.</Text>
-        <AsyncView
-          state={luck}
-          loadingLabel="Loading the luck chart…"
-          errorTitle="Could not load the luck chart"
-          isEmpty={(data) => data.teams.length === 0}
-          emptyTitle="No ratings for this season"
-          emptyMessage="Ratings have not been computed for the selected season."
-        >
-          {(data) => <LuckBody data={data} conf={conf} onTeamPress={onTeamPress} />}
-        </AsyncView>
-      </Container>
-    </ScrollScreen>
-  );
-}
-
-function LuckBody({ data, conf, onTeamPress }: { data: NBALuckChartData; conf: Conf; onTeamPress: (slug: string) => Promise<void> }) {
-  const teams: LuckPoint[] = useMemo(
-    () =>
-      data.teams
-        .filter((t) => conf === 'All' || t.conference === conf)
-        .map((t) => ({
-          slug: t.team_slug,
-          name: t.team_name,
-          conference: t.conference,
-          logoUrl: t.logo_url,
-          netRating: t.net_rating,
-          expectedWins: t.expected_wins,
-          winsAboveExpected: t.wins_above_expected,
-          wins: t.actual_wins,
-          losses: t.actual_losses,
-          quadrant: t.quadrant,
-        })),
-    [data, conf],
-  );
-  const avg = data.league_avg_net_rating;
-
-  return (
-    <View className="gap-4">
-      <LuckChart teams={teams} leagueAvgNet={avg} onTeamPress={onTeamPress} />
-      <View className="gap-1">
-        <Text className="font-mono text-xs text-ink-fg2">
-          {teams.length} teams · {data.season_display}
-        </Text>
-        <Text className="font-sans text-xs leading-5 text-ink-fg2">
-          Pythagorean expected wins (exponent 14). The vertical line is the league average net rating ({avg >= 0 ? '+' : ''}
-          {avg}); the horizontal line is zero wins above expected.
-        </Text>
-      </View>
-    </View>
+    <ChartScreen
+      season={
+        <>
+          {seasons.status === 'ready' ? (
+            <SeasonSelect
+              seasons={seasons.data}
+              value={season}
+              onChange={(year) => {
+                setSeason(year);
+                pick.clear();
+              }}
+            />
+          ) : null}
+          {data ? <Text className="font-mono text-xs text-ink-fg2">{data.season_display}</Text> : null}
+        </>
+      }
+      filter={<SegmentedControl fill value={conf} options={CONFS} onChange={setConf} />}
+      search={<TeamSearch teams={searchable} onSelect={pick.fromSearch} />}
+      takeaway={summary.takeaway}
+      chart={
+        <LuckChart
+          teams={points}
+          leagueAvgNet={data?.league_avg_net_rating ?? 0}
+          highlightSlug={pick.slug}
+          status={withEmptyFilter(status, points.length)}
+          onTeamPress={pick.fromTap}
+        />
+      }
+      error={luck.status === 'error' ? <ErrorState title="Could not load the luck chart" message={luck.message} onRetry={luck.retry} /> : null}
+      card={card ? { team: card, opensWebsite: true, onOpen: () => openTeam('nba', card.slug), onClose: pick.clear } : null}
+      legend={summary.legend}
+      caption="Above the dashed line a team wins more than its net rating predicts; right of the vertical line it is better than the league average."
+    />
   );
 }

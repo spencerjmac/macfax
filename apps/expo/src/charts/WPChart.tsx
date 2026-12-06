@@ -1,10 +1,14 @@
+import { memo } from 'react';
 import { Text, View } from 'react-native';
 
 import type { GameTeamRef, WPPoint } from '@macfax/core/types/games';
 
 import WPChartDom from '@/src/charts/WPChartDom';
+import { useDomTrace } from '@/src/lib/domTrace';
 
 const CHART_HEIGHT = 220;
+// One object for the life of the app: a new `dom` object each render makes Expo re-send every prop to the WebView.
+const DOM_PROPS = { style: { height: CHART_HEIGHT }, scrollEnabled: false } as const;
 
 interface WPChartProps {
   curve: WPPoint[];
@@ -16,8 +20,11 @@ interface WPChartProps {
  * Win-probability chart. Takes data as props: the screen fetches through
  * src/lib/api.ts and passes the result in. Rendering is delegated to a DOM
  * component so the web chart code runs unchanged on every platform.
+ * Memoized with a constant `dom` prop, so parent re-renders do not re-send
+ * props to the WebView.
  */
-export function WPChart({ curve, homeTeam, awayTeam }: WPChartProps) {
+export const WPChart = memo(function WPChart({ curve, homeTeam, awayTeam }: WPChartProps) {
+  useDomTrace('wp', { curve, homeTeam, awayTeam });
   if (!curve.length) {
     return (
       <View className="rounded-md border border-ink-line bg-ink-2 p-6">
@@ -37,7 +44,7 @@ export function WPChart({ curve, homeTeam, awayTeam }: WPChartProps) {
           homeTeam={homeTeam}
           awayTeam={awayTeam}
           height={CHART_HEIGHT}
-          dom={{ style: { height: CHART_HEIGHT }, scrollEnabled: false }}
+          dom={DOM_PROPS}
         />
       </View>
       <View className="mt-1 flex-row justify-between px-1">
@@ -46,4 +53,4 @@ export function WPChart({ curve, homeTeam, awayTeam }: WPChartProps) {
       </View>
     </View>
   );
-}
+});

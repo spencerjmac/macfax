@@ -1,52 +1,47 @@
-import { Text, View } from 'react-native';
+import { memo } from 'react';
+import { View } from 'react-native';
 
-import type { LandscapeTeam, LandscapeTier } from '@/src/charts/landscapeTypes';
+import { ChartFrame, type ChartStatus } from '@/src/charts/ChartFrame';
 import LandscapeChartDom from '@/src/charts/LandscapeChartDom';
+import type { LandscapeTeam, LandscapeTier } from '@/src/charts/landscapeTypes';
 import { palette } from '@/src/theme/tokens';
+import { useDomTrace } from '@/src/lib/domTrace';
 
 const CHART_HEIGHT = 460;
+// One object for the life of the app: a new `dom` object each render makes Expo re-send every prop to the WebView.
+const DOM_PROPS = { style: { height: CHART_HEIGHT }, scrollEnabled: false } as const;
+const DOT_COLOR = '#ED713A';
 
 interface LandscapeChartProps {
   teams: LandscapeTeam[];
   tiers: LandscapeTier[];
-  /** Opens a team: called with its slug when a tooltip's "Open team" link is tapped. */
+  highlightSlug: string | null;
+  status: ChartStatus;
+  /** Called with the team slug when a team is tapped. Must be stable (useCallback). */
   onTeamPress: (slug: string) => Promise<void>;
 }
 
 /**
- * The efficiency landscape: a fixed-height chart plus the tier legend. The
- * screen builds the data and passes it in; the chart itself is a DOM component.
+ * The efficiency landscape: a fixed-height chart (the legend is under it, in ChartScreen).
+ * Memoized, and the DOM component is rendered on every path, so the WebView
+ * mounts once per screen and only receives new data.
  */
-export function LandscapeChart({ teams, tiers, onTeamPress }: LandscapeChartProps) {
+export const LandscapeChart = memo(function LandscapeChart({ teams, tiers, highlightSlug, status, onTeamPress }: LandscapeChartProps) {
+  useDomTrace('landscape', { teams, tiers, highlightSlug, status, onTeamPress });
   return (
     <View>
-      <View style={{ height: CHART_HEIGHT }} className="overflow-hidden rounded-lg border border-ink-line bg-ink-2">
+      <ChartFrame height={CHART_HEIGHT} status={status}>
         <LandscapeChartDom
           teams={teams}
           tiers={tiers}
-          dotColor="#ED713A"
+          dotColor={DOT_COLOR}
           ringColor={palette.brand}
+          highlightSlug={highlightSlug}
           height={CHART_HEIGHT}
           onTeamPress={onTeamPress}
-          dom={{ style: { height: CHART_HEIGHT }, scrollEnabled: false }}
+          dom={DOM_PROPS}
         />
-      </View>
-      <Text className="mt-2 font-sans text-xs text-ink-fg2">Tap a team, then Open team. Pinch to zoom; Reset returns to the full view.</Text>
-      <View className="mt-3 flex-row flex-wrap gap-x-5 gap-y-2">
-        {tiers.map((tier) => (
-          <View key={tier.label} className="flex-row items-center gap-2">
-            <View
-              style={{
-                width: 24,
-                borderTopWidth: tier.width,
-                borderTopColor: tier.color,
-                borderStyle: tier.dashed ? 'dashed' : 'solid',
-              }}
-            />
-            <Text className="font-sans text-xs text-ink-fg">{tier.label}</Text>
-          </View>
-        ))}
-      </View>
+      </ChartFrame>
     </View>
   );
-}
+});

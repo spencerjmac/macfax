@@ -1,12 +1,4 @@
-import {
-  AXIS_TEXT,
-  TOOLTIP_STYLE,
-  escapeHtml,
-  openTeamLink,
-  padRange,
-  signed,
-  valueAxis,
-} from '@/src/charts/chartTheme';
+import { AXIS_TEXT, GRID, fitRange, highlightSeries, logoLayers, logoSize, refLineLabel, valueAxis } from '@/src/charts/chartTheme';
 
 export type LuckQuadrant = 'hot' | 'overachieving' | 'hidden_value' | 'struggling';
 
@@ -24,6 +16,14 @@ export interface LuckPoint {
   quadrant: LuckQuadrant;
 }
 
+/** Corner-label and legend colours, one per quadrant. */
+export const QUADRANT_COLORS: Record<LuckQuadrant, string> = {
+  hot: '#70c070',
+  overachieving: '#fbbf24',
+  hidden_value: '#30A2DA',
+  struggling: '#fb7185',
+};
+
 export const QUADRANT_LABELS: Record<LuckQuadrant, string> = {
   hot: 'Running Hot',
   overachieving: 'Overachieving',
@@ -32,35 +32,20 @@ export const QUADRANT_LABELS: Record<LuckQuadrant, string> = {
 };
 
 const BRAND = '#70c070';
-const LOGO_SIZE = 26;
-const GOOD = '#4ade80';
-const BAD = '#fb7185';
-
-function tooltipHtml(team: LuckPoint): string {
-  const wae = team.winsAboveExpected;
-  const waeColor = wae > 1 ? GOOD : wae < -1 ? BAD : '#f8fafc';
-  return `<div style="line-height:1.5;min-width:170px">
-      <div style="font-weight:700;font-size:14px">${escapeHtml(team.name)}</div>
-      <div style="color:${AXIS_TEXT};font-size:11px">${team.wins}–${team.losses} · ${escapeHtml(team.conference)}</div>
-      <div style="display:grid;grid-template-columns:auto auto;gap:0 14px;margin-top:6px;font-family:monospace;font-size:12px">
-        <span style="color:${AXIS_TEXT}">Net Rtg</span><span style="color:${team.netRating >= 0 ? BRAND : BAD}">${signed(team.netRating)}</span>
-        <span style="color:${AXIS_TEXT}">Exp W</span><span>${team.expectedWins.toFixed(1)}</span>
-        <span style="color:${AXIS_TEXT}">Wins +/-</span><span style="color:${waeColor}">${signed(wae)}</span>
-        <span style="color:${AXIS_TEXT}">Quadrant</span><span>${QUADRANT_LABELS[team.quadrant]}</span>
-      </div>
-      ${openTeamLink(team.slug)}
-    </div>`;
-}
 
 /**
  * The NBA Luck chart: Net Rating (x) against Wins Above Expected (y), with a
  * vertical line at the league's average net rating (not 0) and a horizontal
- * line at 0 wins above expected. Same axes, lines and tooltip fields as the
- * website's chart; every team is a logo.
+ * line at 0 wins above expected. Same axes and lines as the
+ * website's chart; every team is a logo. No tooltip or zoom components: a tap
+ * reports the team's slug and the screen shows a native card.
  */
-export function buildLuckOption(teams: LuckPoint[], leagueAvgNet: number) {
-  const [xLo, xHi] = padRange([...teams.map((t) => t.netRating), leagueAvgNet]);
-  const [yLo, yHi] = padRange([...teams.map((t) => t.winsAboveExpected), 0]);
+export function buildLuckOption(teams: LuckPoint[], leagueAvgNet: number, highlightSlug: string | null, ringColor = BRAND) {
+  // Fit the teams, and keep both reference lines in view.
+  const [xLo, xHi] = fitRange([...teams.map((t) => t.netRating), leagueAvgNet], [-10, 10]);
+  const [yLo, yHi] = fitRange([...teams.map((t) => t.winsAboveExpected), 0], [-5, 5]);
+  const size = logoSize(teams.length);
+  const highlighted = teams.find((t) => t.slug === highlightSlug) ?? null;
 
   const corner = (text: string, position: { left?: number; right?: number; top?: number; bottom?: number }, color: string) => ({
     type: 'text' as const,
@@ -73,7 +58,7 @@ export function buildLuckOption(teams: LuckPoint[], leagueAvgNet: number) {
     symbol: 'none',
     silent: true,
     animation: false,
-    label: label ? { show: true, formatter: label, position: 'insideEndTop' as const, color: AXIS_TEXT, fontSize: 10 } : { show: false },
+    label: label ? refLineLabel(label) : { show: false },
     lineStyle: { color: AXIS_TEXT, width: 1.5, type: 'dashed' as const },
     data: [data],
   });
@@ -81,20 +66,16 @@ export function buildLuckOption(teams: LuckPoint[], leagueAvgNet: number) {
   return {
     backgroundColor: 'transparent',
     animation: false,
-    grid: { left: 52, right: 16, top: 16, bottom: 48 },
-    dataZoom: [{ type: 'inside', xAxisIndex: 0, yAxisIndex: 0, filterMode: 'none' }],
+    grid: GRID,
     // Quadrant names in the corners of the plot area (grid is fixed, so these are offsets from the chart's edges).
     graphic: [
-      corner('OVERACHIEVING', { left: 60, top: 22 }, AXIS_TEXT),
-      corner('RUNNING HOT', { right: 24, top: 22 }, BRAND),
-      corner('STRUGGLING', { left: 60, bottom: 56 }, AXIS_TEXT),
-      corner('HIDDEN VALUE', { right: 24, bottom: 56 }, '#30A2DA'),
+      corner('OVERACHIEVING', { left: 60, top: 36 }, QUADRANT_COLORS.overachieving),
+      corner('RUNNING HOT', { right: 24, top: 36 }, QUADRANT_COLORS.hot),
+      corner('STRUGGLING', { left: 60, bottom: 56 }, QUADRANT_COLORS.struggling),
+      corner('HIDDEN VALUE', { right: 24, bottom: 56 }, QUADRANT_COLORS.hidden_value),
     ],
-    tooltip: {
-      ...TOOLTIP_STYLE,
-      formatter: (params: { data?: { team?: LuckPoint } }) => (params.data?.team ? tooltipHtml(params.data.team) : ''),
-    },
-    xAxis: valueAxis('Net Rating (Adj Off − Adj Def)', xLo, xHi, { gap: 30 }),
+    // No gridline at 0: it would sit right next to the league-average line.
+    xAxis: valueAxis('Net Rating (Adj Off − Adj Def)', xLo, xHi, { gap: 30, hideZeroGridline: true }),
     yAxis: valueAxis('Wins Above Expected', yLo, yHi, { gap: 36 }),
     series: [
       {
@@ -103,18 +84,24 @@ export function buildLuckOption(teams: LuckPoint[], leagueAvgNet: number) {
         markLine: refLine({ xAxis: leagueAvgNet }, 'League Avg'),
       },
       { type: 'line', data: [], markLine: refLine({ yAxis: 0 }) },
-      {
-        type: 'scatter',
-        z: 4,
-        emphasis: { scale: 1.3 },
-        data: teams.map((team) => ({
-          value: [team.netRating, team.winsAboveExpected],
-          symbol: team.logoUrl ? `image://${team.logoUrl}` : 'circle',
-          symbolSize: team.logoUrl ? LOGO_SIZE : 10,
-          itemStyle: { color: BRAND, opacity: 0.92 },
-          team,
+      ...logoLayers(
+        teams.map((t) => ({
+          value: [t.netRating, t.winsAboveExpected] as [number, number],
+          slug: t.slug,
+          logoUrl: t.logoUrl,
+          // No starred teams on the NBA charts.
+          starred: false,
+          fallbackColor: BRAND,
         })),
-      },
+        ringColor,
+        size,
+      ),
+      highlightSeries(
+        highlighted ? [highlighted.netRating, highlighted.winsAboveExpected] : null,
+        highlighted?.name ?? '',
+        size,
+        !!highlighted?.logoUrl,
+      ),
     ],
   };
 }
