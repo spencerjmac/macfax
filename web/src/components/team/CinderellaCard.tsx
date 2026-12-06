@@ -32,7 +32,6 @@ export default function CinderellaCard({ team, cin }: { team: TeamSeason; cin: C
       <div className="flex items-start justify-between mb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-lg">🥿</span>
             <h2 className="text-lg font-bold">Cinderella Index</h2>
           </div>
           <p className="text-xs text-text-muted">
@@ -53,7 +52,7 @@ export default function CinderellaCard({ team, cin }: { team: TeamSeason; cin: C
             : 'bg-slate-50 border-slate-200 text-slate-500',
         )}>
           {cin.seedResidual > 0
-            ? `⚠ Seeded ${cin.seedResidual} spot${cin.seedResidual !== 1 ? 's' : ''} worse than AdjEM suggests — underseeded!`
+            ? `Seeded ${cin.seedResidual} spot${cin.seedResidual !== 1 ? 's' : ''} worse than AdjEM suggests — underseeded!`
             : cin.seedResidual < 0
             ? `AdjEM-to-seed is ${Math.abs(cin.seedResidual)} spot${Math.abs(cin.seedResidual) !== 1 ? 's' : ''} better than seed — correctly or overseeded.`
             : 'Seeded exactly where AdjEM expects.'}

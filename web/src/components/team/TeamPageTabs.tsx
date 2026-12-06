@@ -51,12 +51,13 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, statR
   const [playersLoaded, setPlayersLoaded] = useState(false);
 
   useEffect(() => {
-    if (activeTab === 'players' && !playersLoaded) {
+    // Overview's Top Players and the Players tab share one roster fetch
+    if ((activeTab === 'players' || activeTab === 'overview') && !playersLoaded) {
       setPlayersLoading(true);
       api.getTeamRoster(team.teamId, seasonYearFromDisplay(team.season))
-        .then((data) => { setPlayers(data); setPlayersLoaded(true); })
+        .then((data) => setPlayers(data))
         .catch(() => setPlayers([]))
-        .finally(() => setPlayersLoading(false));
+        .finally(() => { setPlayersLoaded(true); setPlayersLoading(false); });
     }
   }, [activeTab, playersLoaded, team.teamId, team.season]);
   
@@ -110,7 +111,18 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, statR
             Viewing {team.season}. Roster Outlook covers the current season only, so it is hidden here.
           </p>
         )}
-        {activeTab === 'overview' && <OverviewTab team={team} ranks={ranks} checklist={checklist} cinderella={cinderella} />}
+        {activeTab === 'overview' && (
+          <OverviewTab
+            team={team}
+            ranks={ranks}
+            statRanks={statRanks}
+            checklist={checklist}
+            cinderella={cinderella}
+            players={players}
+            playersLoading={playersLoading || !playersLoaded}
+            onSelectTab={selectTab}
+          />
+        )}
         {activeTab === 'team-stats' && <TeamStatsTab team={team} statRanks={statRanks} />}
         {activeTab === 'resume' && <ResumeTab team={team} ranks={ranks} />}
         {activeTab === 'schedule' && <ScheduleTab team={team} />}

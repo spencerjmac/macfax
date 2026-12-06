@@ -9,6 +9,8 @@ import { computeRanks, type RankData } from './rankingUtils';
 
 export const TEAM_STAT_KEYS = [
   'four_factor_index_100',
+  // Team Profile on the Overview tab: neutral keys, so rank 1 is the fastest and the luckiest
+  'adjTempo', 'luck_wins',
   'eFG', 'eFG_d', 'eFG_margin', 'raw_eFG', 'raw_eFG_d',
   'tov', 'tov_d', 'tov_edge', 'raw_tov', 'raw_tov_d',
   'orb', 'drb', 'reb_edge', 'raw_orb', 'raw_drb',

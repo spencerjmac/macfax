@@ -11,7 +11,7 @@ function value(team: TeamSeason, key: TeamStatKey): number | null {
 }
 
 /** One cell: the value on the ratings tables' heat colour, its rank underneath when shown. */
-function StatCell({ team, ranks, k, fmt = 'pct', showRank = true, className = '' }: {
+export function StatCell({ team, ranks, k, fmt = 'pct', showRank = true, className = '' }: {
   team: TeamSeason; ranks: TeamStatRanks; k: TeamStatKey; fmt?: Fmt; showRank?: boolean; className?: string;
 }) {
   const v = value(team, k);
@@ -29,7 +29,7 @@ function StatCell({ team, ranks, k, fmt = 'pct', showRank = true, className = ''
   );
 }
 
-const FOUR_FACTORS: { label: string; off: TeamStatKey; def: TeamStatKey; margin: TeamStatKey; rawOff: TeamStatKey; rawDef: TeamStatKey; offLabel?: string; defLabel?: string }[] = [
+export const FOUR_FACTORS: { label: string; off: TeamStatKey; def: TeamStatKey; margin: TeamStatKey; rawOff: TeamStatKey; rawDef: TeamStatKey; offLabel?: string; defLabel?: string }[] = [
   { label: 'eFG%', off: 'eFG', def: 'eFG_d', margin: 'eFG_margin', rawOff: 'raw_eFG', rawDef: 'raw_eFG_d' },
   { label: 'TOV%', off: 'tov', def: 'tov_d', margin: 'tov_edge', rawOff: 'raw_tov', rawDef: 'raw_tov_d' },
   { label: 'Rebounding', offLabel: 'ORB%', defLabel: 'DRB%', off: 'orb', def: 'drb', margin: 'reb_edge', rawOff: 'raw_orb', rawDef: 'raw_drb' },

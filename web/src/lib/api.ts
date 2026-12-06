@@ -46,6 +46,15 @@ import {
 const API_BASE_URL = stripTrailingSlash(webApiOrigin(LOCAL_API_ORIGIN));
 const client = createApi({ baseUrl: `${API_BASE_URL}/api`, fetchOptions: WEB_FETCH_OPTIONS });
 
+export interface TeamSeasonStatsResponse {
+  metrics: {
+    kill_shot_games: number | null;
+    kill_shots_for: number | null;
+    kill_shots_against: number | null;
+    kill_shot_margin_pg: number | null;
+  } | null;
+}
+
 function buildUrl(path: string, params?: QueryParams): string {
   return client.url(path, params);
 }
@@ -152,6 +161,13 @@ export const api = {
   async getVizScatter(params: { season?: number; x: string; y: string; colorBy?: string }): Promise<VizScatterData> {
     return fetchJson<VizScatterData>(
       buildUrl('/viz/scatter', { season: params.season, x: params.x, y: params.y, colorBy: params.colorBy })
+    );
+  },
+
+  /** Season metrics for one team (kill shots live here); `metrics` is null when the season has none. */
+  async getTeamSeasonStats(slug: string, season?: number): Promise<TeamSeasonStatsResponse> {
+    return fetchJson<TeamSeasonStatsResponse>(
+      buildUrl(`/teams/${slug}/season-stats/`, { season })
     );
   },
 
