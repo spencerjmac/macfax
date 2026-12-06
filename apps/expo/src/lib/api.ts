@@ -179,7 +179,7 @@ export async function fetchTeamGameLog(teamId: string, seasonYear: number): Prom
 
 const API_FAVORITES_PATH = '/api/favorites/';
 
-/** /api/favorites/ response for GET and POST. team_slugs are newest first. */
+/** /api/favorites/ response for GET and PUT. team_slugs are newest first. */
 interface FavoritesResponse {
   device_id: string;
   team_slugs: string[];
@@ -197,12 +197,12 @@ export async function fetchFavoriteTeamIds(deviceId: string): Promise<string[]> 
 }
 
 /**
- * Replace the device's whole My Teams list (newest first) and return the list
- * the server saved. The ids are team slugs, the same value as RankingRow.teamId.
+ * Replace the device's whole My Teams list (newest first) with PUT
+ * /api/favorites/ and return the list the server saved. The ids are team slugs, the same value as RankingRow.teamId.
  * Throws with the server's message on a bad request (unknown slug, more than 50, ...).
  */
 export async function saveFavoriteTeamIds(deviceId: string, teamIds: string[]): Promise<string[]> {
-  const json = await api.postJson<FavoritesResponse>(api.rawUrl(API_FAVORITES_PATH), {
+  const json = await api.putJson<FavoritesResponse>(api.rawUrl(API_FAVORITES_PATH), {
     device_id: deviceId,
     team_slugs: teamIds,
   });

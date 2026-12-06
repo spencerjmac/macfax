@@ -67,7 +67,7 @@ npx expo export --clear --platform web      # also ios, android
 | Route | File | What it is |
 | --- | --- | --- |
 | `/` | `app/(tabs)/index.tsx` | Home: the NCAA hub |
-| `/rankings` | `app/(tabs)/rankings.tsx` | Team rankings table |
+| `/ratings` | `app/(tabs)/ratings.tsx` | Team ratings table |
 | `/methodology` | `app/(tabs)/methodology.tsx` | Methodology index |
 | `/team/[slug]?season=2025` | `app/team/[slug].tsx` | Team: Overview and Game log tabs |
 | `/methodology/[slug]` | `app/methodology/[slug].tsx` | Methodology article |
@@ -113,7 +113,7 @@ npx expo export --clear --platform web      # also ios, android
   Starred teams are kept on the backend, keyed by an anonymous per-install id
   (`src/lib/deviceId.ts`, not an account): `loadFavorites` fetches them at
   launch (GET `/api/favorites/`), and a listener in `src/store/index.ts` runs
-  `saveFavorites` 400 ms after each change (POST, which replaces the whole
+  `saveFavorites` 400 ms after each change (PUT, which replaces the whole
   list). Nothing is saved until a load has succeeded: taps made before then
   (load still running, or failed offline) are recorded in `pendingChanges`
   and replayed on top of the server's list, which is then saved. My Teams
