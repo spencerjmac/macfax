@@ -1,12 +1,15 @@
 """Watchability score and render_games_to_watch's schedule query and self-checks (no browser, no network)."""
 
+import io
 from datetime import date, datetime
 
+from django.core.management.base import CommandError
 from django.test import SimpleTestCase, TestCase
+from PIL import Image
 
 from ncaa.analytics import watchability as w
 from ncaa.management.commands import render_games_to_watch as render
-from ncaa.models import Game, Team
+from ncaa.models import Game, PowerRanking, PowerRankingRun, Season, Team
 from ncaa.utils.game_time import ET
 
 
@@ -57,6 +60,60 @@ class SlideTests(SimpleTestCase):
         overnight = good[:7] + [_game("h7", "a7", hour=1)]
         self.assertIn("overnight", render.check_games(overnight, start, end)[0])
         self.assertEqual(render.check_games(good[:7] + [_game("hawaii", "a7", hour=1)], start, end), [])
+
+
+def _png(width, height, filled=1.0):
+    """Opaque PNG whose left `filled` share of the width is opaque, the rest transparent."""
+    image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    image.paste((200, 0, 0, 255), (0, 0, max(1, round(width * filled)), height))
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return out.getvalue()
+
+
+class LogoAndRecordTests(SimpleTestCase):
+    def test_record_label_puts_the_rank_before_the_record(self):
+        self.assertEqual(render.record_label("7-1"), "7-1")
+        self.assertEqual(render.record_label("7-1", 12), "#12 7-1")
+
+    def test_logo_size_gives_equal_visible_area(self):
+        areas = []
+        for width, height in [(100, 100), (200, 80), (80, 120)]:
+            w_, h_ = render.logo_size(_png(width, height), ink_area=4000, max_size=(500, 500))
+            areas.append(w_ * h_)
+        for area in areas:
+            self.assertAlmostEqual(area, 4000, delta=120)
+
+    def test_logo_size_counts_only_opaque_pixels(self):
+        full = render.logo_size(_png(100, 100), ink_area=4000, max_size=(500, 500))
+        half = render.logo_size(_png(100, 100, filled=0.5), ink_area=4000, max_size=(500, 500))
+        self.assertGreater(half[0] * half[1], full[0] * full[1] * 1.8)
+
+    def test_logo_size_is_capped_and_keeps_the_aspect_ratio(self):
+        width, height = render.logo_size(_png(400, 100), ink_area=1e6, max_size=(190, 108))
+        self.assertEqual((width, height), (190, 48))
+        width, height = render.logo_size(_png(100, 400), ink_area=1e6, max_size=(190, 108))
+        self.assertEqual((width, height), (27, 108))
+
+
+class Power30RanksTests(TestCase):
+    def test_top_30_of_the_latest_run_only(self):
+        season = Season.objects.create(year=2027)
+        teams = [Team.objects.create(slug=f"t{i}", name=f"t{i}", is_d1=True) for i in range(1, 33)]
+        old, new = date(2026, 11, 29), date(2026, 12, 6)
+        self.assertRaises(CommandError, render.power30_ranks, 2027)
+        for as_of in (old, new):
+            PowerRankingRun.objects.create(season=season, as_of_date=as_of, version="t", n_teams=32)
+        for rank, team in enumerate(teams, 1):
+            for as_of, shift in ((old, 1), (new, 0)):
+                PowerRanking.objects.create(
+                    season=season, as_of_date=as_of, team=team, rank=rank + shift if as_of == old else rank,
+                    score=0, sor_value=0, sor_z=0, sor_rank=1, wab_value=0, wab_z=0, wab_rank=1,
+                    gv_value=0, gv_z=0, gv_rank=1, di_wins=0, di_losses=0, q1_wins=0, q1_losses=0)
+        ranks = render.power30_ranks(2027)
+        self.assertEqual(len(ranks), 30)
+        self.assertEqual((ranks["t1"], ranks["t30"]), (1, 30))
+        self.assertNotIn("t31", ranks)
 
 
 class ScheduleTests(TestCase):

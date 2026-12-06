@@ -22,14 +22,21 @@ from that site's /api/rankings/ and /api/matchup/ (the same forecast, rounded to
 The 8 best games by watchability, at most 2 per team, listed by tip time. Logos are render_power30's cache (tools/assets/logos, light-background variant);
 missing ones are fetched from ESPN, cached and listed.
 
+Each team shows its overall record (all games, as the rankings pages show it) under its logo. With
+--show-ranks, a team in the latest stored Power 30 run's top 30 shows "#n" before the record; the ranks
+come from the local database, or from --api-url's /api/ncaa/power30/. Off by default.
+
+Logos are sized by visible area, so a thin wide logo is no smaller to the eye than a blocky one.
+
 Writes <out>/games_to_watch_<start>.html, .png and _top20.csv. Self-checks: exactly 8 games, no team in
 more than 2, every tip inside the date range, every logo and the font load, no text besides title, date
-range, "@" / "vs", tip times and probabilities; and no chosen game tips between 1 and 9 AM ET (a known
+range, "@" / "vs", records (and ranks) and tip times; and no chosen game tips between 1 and 9 AM ET (a known
 NCAA feed error) unless Hawaii hosts it. Other wrong times would not be caught: check the slide.
 """
 
 import asyncio
 import csv
+import io
 import shutil
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -44,7 +51,7 @@ from ncaa.analytics.watchability import MAX_PER_TEAM, TOP_N, pick_games, rank_ga
 from ncaa.management.commands.render_power30 import (FONT_FILE, ROOT, AssetCache, Command as Power30Command,
                                                      _data_uri, _export_slides, espn_ids, season_of)
 from ncaa.management.commands.render_viz import trimmed_png
-from ncaa.models import Game, NationalAverages, Season, TeamSeasonRatings
+from ncaa.models import Game, NationalAverages, PowerRanking, PowerRankingRun, Season, TeamSeasonRatings
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.game_time import ET, tip_off
 from ncaa.utils.ncaa_api import ESPNAPIClient
@@ -127,8 +134,9 @@ def espn_boards(start: date, end: date, client=None) -> dict:
             for day in (start + timedelta(days=i) for i in range(-1, (end - start).days + 2))}
 
 
-def local_numbers(season_year: int, games: list) -> dict:
-    """Adds home_prob to the games from the local ratings; returns {slug: AdjEM} of the D-I teams."""
+def local_numbers(season_year: int, games: list) -> tuple:
+    """Adds home_prob to the games from the local ratings; returns ({slug: AdjEM}, {slug: "W-L"}) of the
+    D-I teams."""
     season = Season.objects.get(year=season_year)
     ratings = {r.team.slug: r for r in TeamSeasonRatings.all_objects.filter(
         d1_q(season, "team"), season=season, is_pre_tournament=False, games_played__gt=0).select_related("team")}
@@ -146,7 +154,8 @@ def local_numbers(season_year: int, games: list) -> dict:
             # the fallbacks the matchup endpoint uses
             hca_points=national.hca_points or 3.20, sigma=national.prediction_sigma or 11.08,
             site="neutral" if game["neutral"] else "home")["prob_a"]
-    return {slug: r.adj_em for slug, r in ratings.items()}
+    return ({slug: r.adj_em for slug, r in ratings.items()},
+            {slug: f"{r.wins}-{r.losses}" for slug, r in ratings.items()})
 
 
 def _api_json(session, url: str, params: dict) -> dict:
@@ -159,12 +168,13 @@ def _api_json(session, url: str, params: dict) -> dict:
     return response.json()
 
 
-def api_numbers(api_url: str, season_year: int, games: list) -> dict:
+def api_numbers(api_url: str, season_year: int, games: list) -> tuple:
     """local_numbers from a site's rankings and matchup endpoints (team slugs match across databases)."""
     session = requests.Session()
     base = api_url.rstrip("/") + "/api"
     rows = _api_json(session, f"{base}/rankings/", {"season": season_year})["results"]
     adj_em = {r["team_slug"]: r["adj_em"] for r in rows}
+    records = {r["team_slug"]: r["record"] for r in rows}
     for game in games:
         if game["home"] not in adj_em or game["away"] not in adj_em:
             continue
@@ -172,7 +182,21 @@ def api_numbers(api_url: str, season_year: int, games: list) -> dict:
             "teamA": game["home"], "teamB": game["away"], "season": season_year,
             "site": "neutral" if game["neutral"] else "home"})
         game["home_prob"] = data["forecast"]["prob_a"]
-    return adj_em
+    return adj_em, records
+
+
+def power30_ranks(season_year: int, api_url: str = None) -> dict:
+    """{team slug: rank} for the top 30 of the latest stored Power 30 run of the season (CommandError when
+    there is none)."""
+    if api_url:
+        data = _api_json(requests.Session(), api_url.rstrip("/") + "/api/ncaa/power30/",
+                         {"season": season_year, "limit": 30})
+        return {r["team"]["slug"]: r["rank"] for r in data["rankings"] if r["rank"] <= 30}
+    run = PowerRankingRun.objects.filter(season__year=season_year).order_by("-as_of_date").first()
+    if run is None:
+        raise CommandError(f"--show-ranks: no Power 30 run stored for season {season_year}")
+    return {slug: rank for slug, rank in PowerRanking.objects.filter(
+        season=run.season, as_of_date=run.as_of_date, rank__lte=30).values_list("team__slug", "rank")}
 
 
 def date_range_label(start: date, end: date) -> str:
@@ -189,18 +213,38 @@ def tip_label(tip) -> str:
     return f"{tip:%a}".upper() + f" {tip.hour % 12 or 12}:{tip:%M} {tip:%p} ET"
 
 
-def percent_label(prob: float) -> str:
-    return f"{round(prob * 100)}%"
+def record_label(record: str, rank=None) -> str:
+    """"7-1", or "#3 7-1" for a ranked team."""
+    return f"#{rank} {record}" if rank else record
+
+
+# Logo size. The slide's 8 rows leave about 108 px of height for a logo above its record line. Logos are
+# scaled until their visible (opaque) area is INK_AREA, then capped to MAX_LOGO. INK_AREA is 1.3 x the mean
+# visible area of the 16 logos of the 2026-12-06 week at the first design's size (fit in a 104 px square).
+INK_AREA = 6670  # 1.3 x 5131 px² (measured)
+MAX_LOGO = (190, 108)
+
+
+def logo_size(png: bytes, ink_area: float = INK_AREA, max_size: tuple = MAX_LOGO) -> tuple:
+    """(width, height) in px for a trimmed logo: equal visible area, within max_size."""
+    with Image.open(io.BytesIO(png)) as image:
+        alpha = image.convert("RGBA").getchannel("A")
+        width, height = alpha.size
+        ink = sum(1 for a in alpha.getdata() if a > 40) / (width * height)
+    scale = min((ink_area / (ink * width * height)) ** 0.5, max_size[0] / width, max_size[1] / height)
+    return max(1, round(width * scale)), max(1, round(height * scale))
 
 
 def build_html(rows: list, start: date, end: date, brand_png: bytes, font_ttf: bytes) -> str:
-    """rows: picked games in tip order, with home_logo and away_logo (PNG bytes)."""
+    """rows: picked games in tip order, with home_logo / away_logo (PNG bytes), their sizes (logo_size) and
+    home_label / away_label (record, with the rank when shown)."""
+    def side(row, which):
+        width, height = row[f"{which}_size"]
+        return (f'<div class="cell"><img class="logo" width="{width}" height="{height}" '
+                f'src="{_data_uri(row[f"{which}_logo"])}" alt=""><span class="rec">{row[f"{which}_label"]}</span></div>')
+
     lines = "\n".join(
-        f'<div class="row">'
-        f'<img class="logo away" src="{_data_uri(r["away_logo"])}" alt="">'
-        f'<span class="at">{"vs" if r["neutral"] else "@"}</span>'
-        f'<img class="logo home" src="{_data_uri(r["home_logo"])}" alt="">'
-        f'<span class="prob">{percent_label(r["home_prob"])}</span>'
+        f'<div class="row">{side(r, "away")}<span class="at">{"vs" if r["neutral"] else "@"}</span>{side(r, "home")}'
         f'<span class="tip">{tip_label(r["tip"])}</span></div>'
         for r in rows)
     return f"""<!DOCTYPE html>
@@ -218,13 +262,17 @@ h1 {{ position: absolute; top: 26px; left: 150px; right: 150px; text-align: cent
   line-height: 110px; font-weight: 700; letter-spacing: 3px; white-space: nowrap; }}
 .range {{ position: absolute; top: 142px; width: 100%; text-align: center; font-size: 26px; font-weight: 400;
   letter-spacing: 2px; color: #9aa0a6; }}
-.rows {{ position: absolute; top: 212px; left: 60px; width: 960px; }}
-.row {{ display: flex; align-items: center; height: 140px; border-bottom: 1px solid #e5e7eb; }}
+.rows {{ position: absolute; top: 200px; left: 0; width: 1080px; height: 1150px; }}
+.row {{ display: flex; align-items: center; justify-content: center; height: 143.75px;
+  border-bottom: 1px solid #e5e7eb; margin: 0 60px; }}
 .row:last-child {{ border-bottom: none; }}
-.logo {{ width: 104px; height: 104px; object-fit: contain; }}
-.at {{ width: 100px; text-align: center; font-size: 34px; font-weight: 300; color: #6b7280; }}
-.prob {{ margin-left: 18px; width: 90px; font-size: 26px; font-weight: 400; color: #6b7280; }}
-.tip {{ margin-left: auto; font-size: 44px; font-weight: 500; letter-spacing: 1px; }}
+.cell {{ width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; }}
+.logo {{ display: block; }}
+.rec {{ margin-top: 1px; font-size: 22px; line-height: 26px; font-weight: 400; color: #6b7280;
+  white-space: nowrap; }}
+.at {{ width: 90px; text-align: center; font-size: 34px; font-weight: 300; color: #6b7280; }}
+.tip {{ width: 230px; margin-left: 40px; text-align: right; font-size: 31px; font-weight: 500;
+  letter-spacing: 1px; white-space: nowrap; }}
 </style></head><body>
 <div class="slide">
 <div class="head">
@@ -256,6 +304,7 @@ async def check_page(html_path: Path) -> dict:
           return {
             rows: document.querySelectorAll('.row').length,
             logos: document.querySelectorAll('.row img.logo').length,
+            tallest: Math.max(...[...document.querySelectorAll('.row')].map(r => r.scrollHeight - r.clientHeight)),
             broken: images.filter(i => !(i.complete && i.naturalWidth > 0)).length,
             outside: [...document.querySelectorAll('.row *, .head *')].filter(e => {
               const box = e.getBoundingClientRect();
@@ -299,10 +348,12 @@ def check_result(found: dict, rows: list, start: date, end: date) -> list:
         bad.append(f"{found['logos']} logos, {found['broken']} images failed to load")
     if found["outside"]:
         bad.append(f"{found['outside']} elements cut off")
+    if found["tallest"] > 2:  # px; 1 px is the font box rounding
+        bad.append("a row's contents are taller than the row")
     if not found["font"]:
         bad.append("Oswald did not load")
     wanted = f"{TITLE} {date_range_label(start, end)} " + " ".join(
-        f"{'vs' if r['neutral'] else '@'} {percent_label(r['home_prob'])} {tip_label(r['tip'])}" for r in rows)
+        f"{r['away_label']} {'vs' if r['neutral'] else '@'} {r['home_label']} {tip_label(r['tip'])}" for r in rows)
     if [w.lower() for w in found["text"]] != [w.lower() for w in wanted.split()]:
         bad.append(f"unexpected text on the slide: {found['text']}")
     return bad
@@ -315,7 +366,9 @@ class Command(BaseCommand):
         parser.add_argument("--start", type=date.fromisoformat, required=True, metavar="YYYY-MM-DD")
         parser.add_argument("--days", type=int, default=7)
         parser.add_argument("--out", type=Path, required=True, help="Output directory")
-        parser.add_argument("--api-url", help="Take AdjEM and win probability from this site's API")
+        parser.add_argument("--api-url", help="Take AdjEM, records and win probability from this site's API")
+        parser.add_argument("--show-ranks", action="store_true",
+                            help='Put "#n" before the record of teams in the latest Power 30 top 30')
 
     def handle(self, *args, **opt):
         start, days = opt["start"], opt.get("days") or 7
@@ -334,8 +387,9 @@ class Command(BaseCommand):
         untimed = len(scheduled) - len(games)
         if not games:
             raise CommandError(f"No game in {start}..{end} has a valid tip time")
-        adj_em = api_numbers(api_url, season_year, games) if api_url \
+        adj_em, records = api_numbers(api_url, season_year, games) if api_url \
             else local_numbers(season_year, games)
+        ranks = power30_ranks(season_year, api_url) if opt.get("show_ranks") else {}
         rated = [g for g in games if "home_prob" in g]
         ranked = rank_games(rated, adj_em)
         picked = sorted(pick_games(ranked), key=lambda g: (g["tip"], -g["score"]))
@@ -350,6 +404,10 @@ class Command(BaseCommand):
         self._write_list(out / f"{stem}_top20.csv", ranked[:LIST_SIZE], picked)
 
         rows = self._with_logos(picked)
+        for row in rows:
+            for which in ("away", "home"):
+                row[f"{which}_label"] = record_label(records[row[which]], ranks.get(row[which]))
+                row[f"{which}_size"] = logo_size(row[f"{which}_logo"])
         html_path = out / f"{stem}.html"
         html_path.write_text(build_html(rows, start, end, Power30Command()._brand(), FONT_FILE.read_bytes()),
                              encoding="utf-8")
