@@ -181,11 +181,7 @@ def run_team_projection_pipeline(
     log.info("Engine ran for %d teams", len(team_results))
 
     # ── Assign ranks from the D1-only distribution (Phase 3 D4) ───────────────
-    from ncaa.models import Team
-    d1_team_ids = set(
-        Team.objects.filter(id__in=players_by_team.keys(), is_d1=True)
-        .values_list("id", flat=True)
-    )
+    d1_team_ids = ranked_team_ids(season_year, projected_year, players_by_team.keys())
     _assign_ranks(team_results, d1_team_ids)
 
     # ── Rebuild summaries now that ranks are assigned ─────────────────────────
@@ -217,6 +213,21 @@ def run_team_projection_pipeline(
 
 
 # ── Rank assignment ───────────────────────────────────────────────────────────
+
+
+def ranked_team_ids(season_year: int, projected_year: int, team_ids) -> set[int]:
+    """The projected teams that get ranks: those that are D1 in the season being projected.
+
+    Season membership, not Team.is_d1 ("D1 today", which wrongly includes a team that is not D1 that season,
+    such as Saint Francis (PA) in 2026-27). The projected season's own membership is used when it exists
+    (backfills, past seasons); a season not yet synced has none, so the source season's membership stands in
+    (D1 last season = D1 going into this one). A team with no membership row is not D1.
+    """
+    from ncaa.models import TeamSeasonMembership  # noqa: PLC0415
+    from ncaa.utils.d1 import d1_team_ids  # noqa: PLC0415
+
+    pool_year = projected_year if TeamSeasonMembership.objects.filter(season__year=projected_year).exists() else season_year
+    return d1_team_ids(pool_year) & set(team_ids)
 
 
 def _assign_ranks(
@@ -320,7 +331,10 @@ def _get_d1_averages(season: Season) -> tuple[float, float]:
     """
     from django.db.models import Avg  # noqa: PLC0415
 
-    agg = TeamSeasonRatings.objects.filter(season=season).aggregate(
+    from ncaa.utils.d1 import d1_q  # noqa: PLC0415
+
+    # D1 teams that season only: a stray rating row of a non-D1 team (all zeros) would pull both means down
+    agg = TeamSeasonRatings.objects.filter(d1_q(season, "team"), season=season).aggregate(
         mean_o=Avg("adj_o"),
         mean_d=Avg("adj_d"),
     )
