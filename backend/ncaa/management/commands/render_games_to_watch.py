@@ -38,7 +38,7 @@ import asyncio
 import csv
 import io
 import shutil
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 import requests
@@ -53,7 +53,8 @@ from ncaa.management.commands.render_power30 import (FONT_FILE, ROOT, AssetCache
 from ncaa.management.commands.render_viz import trimmed_png
 from ncaa.models import Game, NationalAverages, PowerRanking, PowerRankingRun, Season, TeamSeasonRatings
 from ncaa.utils.d1 import d1_q
-from ncaa.utils.game_time import ET, tip_off
+from ncaa.management.commands.backfill_neutral_flags import espn_tip
+from ncaa.utils.game_time import ET, listed_tip as game_tip
 from ncaa.utils.ncaa_api import ESPNAPIClient
 
 LIST_SIZE = 20
@@ -64,14 +65,8 @@ TITLE = "GAMES TO WATCH"
 
 
 def listed_tip(game):
-    """Aware tip-off time, or None when the schedule has no set time (NCAA "TBA" carries a midnight
-    placeholder; ESPN marks it timeValid false)."""
-    raw = game.raw_json or {}
-    if str((raw.get("_raw") or {}).get("startTime", "")).strip().upper() in ("TBA", "TBD"):
-        return None
-    if any(c.get("timeValid") is False for c in (raw.get("_raw") or {}).get("competitions", [])):
-        return None
-    return tip_off(game.start_time_utc, raw)
+    """Aware tip-off time, or None when the schedule has no set time (game_time.listed_tip)."""
+    return game_tip(game.start_time_utc, game.raw_json)
 
 
 def schedule(season_year: int, start: date, end: date) -> list:
@@ -90,20 +85,9 @@ def schedule(season_year: int, start: date, end: date) -> list:
 
 
 def espn_time(event):
-    """Aware tip-off of an ESPN scoreboard row, None when ESPN has no valid time for it."""
-    raw = event.get("_raw") or {}
-    comps = raw.get("competitions") or [{}]
-    detail = str(((raw.get("status") or {}).get("type") or {}).get("detail", "")).upper()
-    if comps[0].get("timeValid") is False or "TBD" in detail or "TBA" in detail:
-        return None
-    stamp = event.get("date")
-    if not isinstance(stamp, str) or "T" not in stamp:
-        return None
-    try:
-        tip = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return tip.astimezone(ET) if tip.tzinfo else None
+    """Aware tip-off of an ESPN scoreboard row in Eastern time, None when ESPN has no valid time for it."""
+    tip = espn_tip(event)
+    return tip.astimezone(ET) if tip else None
 
 
 def resolve_tips(games: list, espn_by_slug: dict, boards: dict) -> None:

@@ -35,6 +35,21 @@ def tip_off(start_time_utc, raw_json):
     return None
 
 
+def listed_tip(start_time_utc, raw_json):
+    """Aware tip-off time, or None when the schedule has no set time. A stored start_time_utc (ESPN's time,
+    backfill_neutral_flags, or a correction) wins; else None for NCAA "TBA" (a midnight placeholder epoch)
+    and ESPN timeValid false; else tip_off()."""
+    if start_time_utc:
+        return start_time_utc
+    raw = raw_json or {}
+    inner = raw.get("_raw") or {}
+    if str(inner.get("startTime", "")).strip().upper() in ("TBA", "TBD"):
+        return None
+    if any(c.get("timeValid") is False for c in inner.get("competitions", []) or []):
+        return None
+    return tip_off(start_time_utc, raw)
+
+
 def eastern_date(tipped: datetime) -> date:
     """US Eastern calendar date of an aware tip-off datetime (a naive one is taken as already local)."""
     return tipped.astimezone(ET).date() if tipped.tzinfo else tipped.date()

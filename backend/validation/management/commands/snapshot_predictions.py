@@ -1,25 +1,58 @@
 """
 Management command: snapshot_predictions
 
-Saves locked pregame PredictionSnapshot rows for upcoming games.
-Must be run BEFORE games tip off. Snapshots are immutable once locked.
+Saves locked pregame PredictionSnapshot rows (the forecast log) for upcoming D-I v D-I games, from the
+current ratings. A forecast is saved only before tip-off, and one saved is never replaced once the game has
+started: --force replaces only forecasts of games that have not started.
+
+Tip-off: game_time.listed_tip (ESPN's time stored in start_time_utc by backfill_neutral_flags, else the NCAA
+feed's; None for TBA). A game without a time counts as started from NO_TIP_START_ET on its date (no D-I game
+tips earlier); a game dated before today (Eastern) has started.
+
+The nightly (update_ncaa_teams) runs --next-hours 24: every game tipping in the next 24 hours, plus today's
+games without a time. It runs at about 06:00 ET, so each game is logged once, on the morning of its game day,
+with that morning's ratings.
 
 Usage:
-    python manage.py snapshot_predictions --season 2026
-    python manage.py snapshot_predictions --season 2026 --days-ahead 3
-    python manage.py snapshot_predictions --season 2026 --date 2026-01-15
-    python manage.py snapshot_predictions --season 2026 --force
+    python manage.py snapshot_predictions --season 2027 --next-hours 24
+    python manage.py snapshot_predictions --season 2027                     # today's games (Eastern)
+    python manage.py snapshot_predictions --season 2027 --days-ahead 3
+    python manage.py snapshot_predictions --season 2027 --date 2026-01-15
+    python manage.py snapshot_predictions --season 2027 --force             # re-forecast games not started
 """
 
-import sys
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from ncaa.models import Game, Season, NationalAverages, TeamSeasonRatings
+from ncaa.utils.d1 import d1_q
+from ncaa.utils.game_time import ET, listed_tip
 from api.matchup_engine import forecast_game
 from validation.models import PredictionSnapshot, MATCHUP_SNAPSHOT_VERSION
+
+# A game with no listed tip-off counts as started from this Eastern time on its date
+NO_TIP_START_ET = time(10, 0)
+
+
+def has_started(game, now: datetime) -> bool:
+    """True once a game may have tipped: not scheduled any more, its tip-off has passed, or (no time listed)
+    its date is before today Eastern, or it is today and past NO_TIP_START_ET."""
+    if game.status != "scheduled":
+        return True
+    tip = listed_tip(game.start_time_utc, game.raw_json)
+    if tip is not None:
+        return tip <= now
+    return now >= datetime.combine(game.game_date, NO_TIP_START_ET, ET)
+
+
+def in_next_hours(game, now: datetime, hours: float) -> bool:
+    """Tips in (now, now + hours]; a game without a time is in when it is dated today (Eastern)."""
+    tip = listed_tip(game.start_time_utc, game.raw_json)
+    if tip is None:
+        return game.game_date == now.astimezone(ET).date()
+    return now < tip <= now + timedelta(hours=hours)
 
 
 class Command(BaseCommand):
@@ -31,7 +64,7 @@ class Command(BaseCommand):
             "--date",
             type=str,
             default=None,
-            help="Specific date to snapshot (YYYY-MM-DD). Default: today.",
+            help="Specific date to snapshot (YYYY-MM-DD). Default: today (Eastern).",
         )
         parser.add_argument(
             "--days-ahead",
@@ -40,31 +73,48 @@ class Command(BaseCommand):
             help="Number of days ahead to include (default: 1 = today only).",
         )
         parser.add_argument(
+            "--next-hours",
+            type=float,
+            default=None,
+            help="Instead of dates: games tipping in the next N hours, plus today's games without a time.",
+        )
+        parser.add_argument(
             "--force",
             action="store_true",
-            help="Overwrite existing locked snapshots for the same game/model_version.",
+            help="Replace existing snapshots of games that have not started (never of a started game).",
         )
 
     def handle(self, *args, **options):
         season_year = options["season"]
         force = options["force"]
         days_ahead = options["days_ahead"]
+        next_hours = options["next_hours"]
+        now = timezone.now()
+        today = now.astimezone(ET).date()
 
-        if options["date"]:
-            try:
-                start_date = date.fromisoformat(options["date"])
-            except ValueError:
-                raise CommandError(f"Invalid date format: {options['date']}. Use YYYY-MM-DD.")
+        if next_hours is not None:
+            if next_hours <= 0:
+                raise CommandError("--next-hours must be positive")
+            start_date = today
+            end_date = (now + timedelta(hours=next_hours)).astimezone(ET).date()
         else:
-            start_date = date.today()
-
-        end_date = start_date + timedelta(days=days_ahead - 1)
+            if options["date"]:
+                try:
+                    start_date = date.fromisoformat(options["date"])
+                except ValueError:
+                    raise CommandError(f"Invalid date format: {options['date']}. Use YYYY-MM-DD.")
+            else:
+                start_date = today
+            end_date = start_date + timedelta(days=days_ahead - 1)
 
         self.stdout.write(f"\n{'='*70}")
         self.stdout.write(f"SNAPSHOT PREDICTIONS — season {season_year}")
-        self.stdout.write(f"Date range: {start_date} to {end_date}")
+        if next_hours is not None:
+            self.stdout.write(f"Window: tip-off in the next {next_hours:g} h (from {now.astimezone(ET):%Y-%m-%d %H:%M} ET)")
+        else:
+            self.stdout.write(f"Date range: {start_date} to {end_date}")
         self.stdout.write(f"Model version: {MATCHUP_SNAPSHOT_VERSION}")
-        self.stdout.write(f"Force overwrite: {force}")
+        self.stdout.write(f"Force overwrite (games not started): {force}")
         self.stdout.write(f"{'='*70}\n")
 
         # Fetch required data
@@ -82,10 +132,12 @@ class Command(BaseCommand):
         sigma = nat_avg.prediction_sigma or 11.08
         avg_ortg = nat_avg.avg_ortg or 108.0
 
-        # Find scheduled games in date range
-        games = (
+        # Scheduled D-I v D-I games in the date range (non-D-I teams have no ratings)
+        games = list(
             Game.objects
             .filter(
+                d1_q(season, "home_team"),
+                d1_q(season, "away_team"),
                 season_year=season_year,
                 status='scheduled',
                 game_date__gte=start_date,
@@ -94,9 +146,11 @@ class Command(BaseCommand):
             .select_related('home_team', 'away_team')
             .order_by('game_date', 'id')
         )
+        if next_hours is not None:
+            games = [g for g in games if in_next_hours(g, now, next_hours)]
 
-        total = games.count()
-        self.stdout.write(f"Found {total} scheduled game(s) in range.\n")
+        total = len(games)
+        self.stdout.write(f"Found {total} scheduled D-I game(s) in range.\n")
 
         if total == 0:
             self.stdout.write(self.style.WARNING("No scheduled games found. Nothing to snapshot."))
@@ -108,20 +162,26 @@ class Command(BaseCommand):
 
         saved = 0
         skipped = 0
+        started = 0
         errors = 0
 
         for game in games:
             game_label = f"{game.away_team} @ {game.home_team} ({game.game_date})"
 
+            # Never forecast, or re-forecast, a game that may have tipped
+            if has_started(game, now):
+                self.stdout.write(f"  [STARTED] {game_label} — past tip-off, not logged")
+                started += 1
+                continue
+
             # Skip if snapshot already locked (unless --force)
             existing = PredictionSnapshot.objects.filter(
                 game=game,
                 model_version=MATCHUP_SNAPSHOT_VERSION,
-                is_locked=True,
             ).first()
 
             if existing and not force:
-                self.stdout.write(f"  [SKIP] {game_label} — snapshot already locked")
+                self.stdout.write(f"  [SKIP] {game_label} — snapshot already saved")
                 skipped += 1
                 continue
 
@@ -164,7 +224,6 @@ class Command(BaseCommand):
                 continue
 
             predicted_winner = game.home_team if forecast['prob_a'] > 0.5 else game.away_team
-            now = timezone.now()
 
             if existing and force:
                 existing.delete()
@@ -204,8 +263,10 @@ class Command(BaseCommand):
             saved += 1
 
         self.stdout.write(f"\n{'='*70}")
-        self.stdout.write(f"Saved: {saved}  Skipped: {skipped}  Errors: {errors}")
+        self.stdout.write(f"Saved: {saved}  Skipped (already saved): {skipped}  Started: {started}  Errors: {errors}")
         self.stdout.write(f"{'='*70}\n")
 
+        # CommandError, not sys.exit: the nightly runs this through call_command, and SystemExit would
+        # escape its step handler and end the whole run
         if errors > 0:
-            sys.exit(1)
+            raise CommandError(f"{errors} game(s) not logged (missing ratings or forecast error)")

@@ -430,6 +430,7 @@ class Command(BaseCommand):
             "games_created": 0,
             "games_updated": 0,
             "games_skipped": 0,
+            "games_unlisted": 0,
             "team_stats_created": 0,
             "errors": 0,
             "date_errors": 0,
@@ -445,6 +446,7 @@ class Command(BaseCommand):
 
         current_date = start_date
         seen_ids: set = set()
+        listed: Dict[date, set] = {}   # date -> every game id its scoreboard listed (fetch succeeded)
 
         while current_date <= end_date:
             self.stdout.write(f"\n  Processing {current_date}...")
@@ -453,6 +455,8 @@ class Command(BaseCommand):
             try:
                 # Fetch scoreboard for this date
                 games = api_client.get_scoreboard(current_date)
+                if games:
+                    listed[current_date] = {str(g.get("id") or g.get("gameID")) for g in games}
                 if only_ids is not None:
                     games = [g for g in games if str(g.get("id") or g.get("gameID")) in only_ids]
                     seen_ids.update(str(g.get("id") or g.get("gameID")) for g in games)
@@ -576,7 +580,41 @@ class Command(BaseCommand):
                 f"--game-ids not found on the scoreboard for {start_date}..{end_date}: "
                 f"{', '.join(sorted(only_ids - seen_ids))}"
             )
+        if only_ids is None and source == "ncaa":
+            stats["games_unlisted"] = self._cancel_unlisted(season, listed, dry_run)
         return stats
+
+    def _cancel_unlisted(self, season: Season, listed: Dict[date, set], dry_run: bool) -> int:
+        """Mark canceled the stored scheduled NCAA games that their date's scoreboard no longer lists.
+
+        A canceled game drops off the NCAA scoreboard (the feed has no canceled state so far), so the
+        row would otherwise stay 'scheduled' forever. A moved game keeps its id and the upsert has
+        already moved it to its new date; one moved out of the window, or listed again later, is
+        re-listed by a later run and the upsert sets its status back from the feed. Only dates whose
+        fetch succeeded with at least one game are checked, and a date where more than half the
+        stored scheduled games are missing is left alone (a partial or broken feed, not cancellations).
+        Returns the number of games marked."""
+        every_id = set().union(*listed.values()) if listed else set()
+        marked = 0
+        for day, ids in sorted(listed.items()):
+            stored = Game.objects.filter(season_year=season.year, source="ncaa", status="scheduled", game_date=day)
+            missing = stored.exclude(source_game_id__in=every_id)
+            n_stored, n_missing = stored.count(), missing.count()
+            if not n_missing:
+                continue
+            if n_missing * 2 > n_stored:
+                self.stdout.write(self.style.WARNING(
+                    f"  {day}: {n_missing} of {n_stored} stored scheduled games not on the scoreboard; "
+                    f"left as scheduled (feed looks incomplete)"))
+                continue
+            for game in missing.select_related("home_team", "away_team"):
+                self.stdout.write(
+                    f"  {day}: {game.away_team} @ {game.home_team} ({game.source_game_id}) no longer listed"
+                    + (" [dry run]" if dry_run else " -> canceled"))
+            if not dry_run:
+                missing.update(status="canceled", updated_at=timezone.now())
+            marked += n_missing
+        return marked
 
     def _process_game(
         self,
@@ -725,9 +763,11 @@ class Command(BaseCommand):
         if (game_obj.status in NOT_PLAYED_STATUSES
                 or game_obj.home_score is None or game_obj.away_score is None):
             logger.info(f"Skipping stats for incomplete game: {game_id}")
+            # The game row was still written (created or updated from the scoreboard): count it so,
+            # not as skipped (the summary counted every re-listed scheduled game as "Skipped")
             return {
                 "created": existing_game is None,
-                "updated": False,
+                "updated": existing_game is not None,
                 "team_stats": 0,
             }
 
@@ -992,7 +1032,8 @@ class Command(BaseCommand):
                 [
                     f"Games Created:        {stats['games_created']}\n",
                     f"Games Updated:        {stats['games_updated']}\n",
-                    f"Games Skipped:        {stats['games_skipped']}\n",
+                    f"Games Skipped:        {stats['games_skipped']}  (already final, exhibition, or teams not mapped)\n",
+                    f"Games Unlisted:       {stats.get('games_unlisted', 0)}  (scheduled, dropped off the scoreboard: canceled)\n",
                     f"Team Stats Created:   {stats['team_stats_created']}\n",
                 ]
             )
