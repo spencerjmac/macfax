@@ -29,13 +29,13 @@ export const SPORTS: readonly SportConfig[] = [
     id: 'ncaa',
     label: 'NCAA',
     apiPrefix: '/api',
-    screens: { hub: true, teamRankings: true, playerRankings: true, viz: false, matchup: false },
+    screens: { hub: true, teamRankings: true, playerRankings: true, viz: true, matchup: false },
   },
   {
     id: 'nba',
     label: 'NBA',
     apiPrefix: '/api/nba',
-    screens: { hub: true, teamRankings: true, playerRankings: true, viz: false, matchup: false },
+    screens: { hub: true, teamRankings: true, playerRankings: true, viz: true, matchup: false },
   },
 ];
 

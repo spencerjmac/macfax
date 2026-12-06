@@ -34,8 +34,8 @@ const NBA_HUB_ALL: HubConfig = {
     { icon: BookOpen, title: 'Glossary', body: 'Definitions for every NBA metric — impact, efficiency, and pace.', target: web('/ncaa/glossary') },
   ],
   viz: [
-    { art: 'landscape', kick: 'Big picture', title: 'Efficiency Landscape', body: 'All 30 teams on one offense-vs-defense plane — contenders separate from the pack.', target: web('/nba/viz') },
-    { art: 'crystal', kick: 'Forecast', title: 'Crystal Ball', body: "Win-probability curves for tonight's slate.", target: web('/nba/viz') },
+    { art: 'landscape', kick: 'Big picture', title: 'Efficiency Landscape', body: 'All 30 teams on one offense-vs-defense plane — contenders separate from the pack.', target: { kind: 'app', href: '/viz/landscape' } },
+    { art: 'crystal', kick: 'Forecast', title: 'Crystal Ball', body: "Win-probability curves for tonight's slate.", target: { kind: 'app', href: '/viz/crystal-ball' } },
     { art: 'trapezoid', kick: 'Efficiency', title: 'Team Trends', body: "Rolling net-rating over the season — who's heating up and who's sliding.", target: web('/nba/viz') },
   ],
 };

@@ -74,6 +74,11 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="team/[slug]" options={{ title: 'Team' }} />
+        <Stack.Screen name="viz/landscape" options={{ title: 'Efficiency Landscape' }} />
+        <Stack.Screen name="viz/trapezoid" options={{ title: 'Trapezoid of Excellence' }} />
+        <Stack.Screen name="viz/luck-chart" options={{ title: 'Luck Chart' }} />
+        <Stack.Screen name="viz/crystal-ball" options={{ title: 'Crystal Ball' }} />
+        <Stack.Screen name="viz/cinderella" options={{ title: 'Cinderella Index' }} />
         <Stack.Screen name="methodology/index" options={{ title: 'Methodology' }} />
         <Stack.Screen name="methodology/[slug]" options={{ title: 'Methodology' }} />
         <Stack.Screen name="gate" options={{ title: 'Dev gate' }} />

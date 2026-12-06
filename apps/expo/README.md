@@ -68,7 +68,12 @@ npx expo export --clear --platform web      # also ios, android
 | --- | --- | --- |
 | `/` | `app/(tabs)/index.tsx` | Home: the selected sport's hub (NCAA, NBA) |
 | `/ratings` | `app/(tabs)/ratings.tsx` | Rankings tab: Teams \| Players switch (`?view=teams\|players`) for the selected sport |
-| `/viz` | `app/(tabs)/viz.tsx` | Viz tab: placeholder |
+| `/viz` | `app/(tabs)/viz.tsx` | Viz tab: cards for the selected sport (the website's viz lists, hidden pages dropped) |
+| `/viz/landscape` | `app/viz/landscape.tsx` | Efficiency Landscape for the selected sport, with a season picker |
+| `/viz/trapezoid` | `app/viz/trapezoid.tsx` | NCAA Trapezoid of Excellence: season and conference/tournament pickers, tap tooltips, pinch-zoom |
+| `/viz/luck-chart` | `app/viz/luck-chart.tsx` | NBA Luck chart: season picker, All / East / West |
+| `/viz/crystal-ball` | `app/viz/crystal-ball.tsx` | Crystal Ball for the selected sport (a DataTable; row tap shows the checklist) |
+| `/viz/cinderella` | `app/viz/cinderella.tsx` | NCAA Cinderella Index (a DataTable; seed filter; row tap shows the five pillars) |
 | `/matchup` | `app/(tabs)/matchup.tsx` | Matchup tab: placeholder |
 | `/more` | `app/(tabs)/more.tsx` | More tab: link to Methodology |
 | `/methodology` | `app/methodology/index.tsx` | Methodology index |
@@ -99,7 +104,7 @@ npx expo export --clear --platform web      # also ios, android
   rankings four-factor views, conference/tournament filter, pre-tournament
   toggle and player rankings; matchup, outlook, visualizations, glossary and
   model health (these open the website); typeset formulas (shown as LaTeX
-  source); NBA beyond Home and Rankings (team pages, player pages, Four Factors and
+  source); Viz charts other than the landscape, Trapezoid, Luck chart, Crystal Ball and Cinderella (they open the website); NBA beyond Home and Rankings (team pages, player pages, Four Factors and
   Traditional tabs, conference filter); player table tabs (Traditional, Advanced,
   Four Factors), conference, position and minutes filters.
 
@@ -141,7 +146,32 @@ npx expo export --clear --platform web      # also ios, android
   (MPR impact with Poss and W.Add, and the box stats where web opens on
   Traditional: a season with no MPR yet, and NBA playoffs), with the "Auto"
   playing-time filter, search, season, and for NBA a regular / playoffs toggle.
-  Player rows do not open a page yet. The NCAA player list is about 11 MB per
+  Player rows do not open a page yet.
+  The Viz tab lists the sport's visualization cards from `src/config/vizCards.ts`
+  (copy from the web viz hubs). Cards for the Efficiency Landscape, Trapezoid, Luck
+  chart, Crystal Ball and Cinderella Index open app screens; the others open the
+  website. The Trapezoid and Luck charts are `'use dom'` components too
+  (`TrapezoidChartDom`, `LuckChartDom`) on the shared `ChartHost` (chart lifecycle,
+  tooltip "Open team" link, Reset); their options are in `trapezoidOption.ts` and
+  `luckOption.ts`. The web `TrapezoidChart.tsx` is an unused placeholder and
+  `NBALuckChart.tsx` is Recharts, so both charts are ported from the web pages'
+  data and tooltip fields, not copied. The Trapezoid draws logos for teams inside
+  the trapezoid and the top 25, and dots for the rest. Crystal Ball and Cinderella
+  are `DataTable` + `MetricCell` with web's default columns; they use the same
+  `/api/viz/` endpoints as the web pages. The landscape chart is `LandscapeChartDom`
+  (a `'use dom'` component, like `WPChartDom`): it takes plain props, makes no
+  requests, and builds its ECharts option in `src/charts/landscapeOption.ts`.
+  Both sports use Adj Off on the y-axis and Adj Def on the x-axis (inverted, so
+  up-right is best). Pinch-zoom is ECharts `dataZoom` (`inside`, both axes), with a
+  Reset button. Edge axis labels are hidden. NCAA has a segmented control: Top 100
+  (default; logos for the top 100), Conference (a picker; that conference as logos,
+  the rest as dots), and All (logos for the top 25, dots for the rest). Starred teams
+  (`favoritesSlice`) are always logos with a brand-colour ring. NBA tiers come from
+  full-precision `o_rate - d_rate` midpoints, so the playoff line holds 15 teams. Tapping
+  a team opens the in-app `/team/[slug]` for NCAA and the website for NBA. Tooltips open
+  on tap (`triggerOn: 'click'`). The data is fetched in
+  `src/lib/api.ts` and mapped by `src/lib/landscape.ts`. The NBA landscape
+  endpoint lives under `/api/viz/`, not `/api/nba/`. The NCAA player list is about 11 MB per
   season, so it is cached after the first load and trimmed to the fields the
   table uses.
 - `src/charts/` holds chart components, which take data as props.

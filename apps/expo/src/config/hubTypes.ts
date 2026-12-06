@@ -41,7 +41,12 @@ export interface HubConfig {
 
 export const webTarget = (path: string): LinkTarget => ({ kind: 'web', path });
 
-/** Web-only tools whose page is hidden (packages/core/src/config/hidden-routes.json) are dropped. */
+/** Drop items whose website target is a hidden page (packages/core/src/config/hidden-routes.json). */
+export function withoutHiddenTargets<T extends { target: LinkTarget }>(items: T[]): T[] {
+  return items.filter((item) => item.target.kind !== 'web' || !isHiddenRoute(item.target.path));
+}
+
+/** Web-only tools whose page is hidden are dropped. */
 export function withoutHiddenTools(tools: HubTool[]): HubTool[] {
-  return tools.filter((t) => t.target.kind !== 'web' || !isHiddenRoute(t.target.path));
+  return withoutHiddenTargets(tools);
 }

@@ -1,8 +1,23 @@
 import { createApi, unwrapResults } from '@macfax/core/api-client';
 import { getSport } from '@macfax/core/config/sports';
-import type { SeasonInfo, TeamSeason } from '@macfax/core/types';
+import type {
+  CinderellaData,
+  Conference,
+  CrystalBallData,
+  EfficiencyLandscapeData,
+  SeasonInfo,
+  TeamSeason,
+  TrapezoidData,
+} from '@macfax/core/types';
 import type { GameDetailResponse, GameTeamRef, WPPoint } from '@macfax/core/types/games';
-import type { NBASeasonInfo, NBATeamSeasonRatings, RatingScale } from '@macfax/core/types/nba';
+import type {
+  NBACrystalBallData,
+  NBALandscapeData,
+  NBALuckChartData,
+  NBASeasonInfo,
+  NBATeamSeasonRatings,
+  RatingScale,
+} from '@macfax/core/types/nba';
 
 /** Used when EXPO_PUBLIC_API_BASE_URL is unset, so phones always reach a real host. */
 const DEFAULT_API_ORIGIN = 'https://macfax.usu.edu';
@@ -338,6 +353,73 @@ export function fetchNbaPlayers(
 ): Promise<PlayerRow[]> {
   const params = [...(season ? [`season=${season}`] : []), 'ordering=-pts', 'min_gp=1', `season_type=${seasonType}`];
   return fetchPlayers('nba', `${NBA_API_PATH}/players/?${params.join('&')}`, `nba:${season ?? 'current'}:${seasonType}`, options.force);
+}
+
+/**
+ * NCAA efficiency landscape for a season (the current one when omitted): every
+ * D-I team, with the tier lines. Same call as web's api.getLandscape with the
+ * website's default `top` (all teams).
+ */
+export function fetchNcaaLandscape(season?: number): Promise<EfficiencyLandscapeData> {
+  const params = [...(season ? [`season=${season}`] : []), 'top=365'];
+  return api.getJson<EfficiencyLandscapeData>(api.rawUrl(`/api/viz/landscape/?${params.join('&')}`));
+}
+
+/** NCAA conferences for a season (the current one when omitted), as web's api.getConferences. */
+export async function fetchConferences(season?: number): Promise<Conference[]> {
+  const query = season ? `?season=${season}` : '';
+  const json = await api.getJson<Conference[] | { results?: Conference[] }>(api.rawUrl(`/api/conferences/${query}`));
+  return Array.isArray(json) ? json : (json.results ?? []);
+}
+
+/**
+ * NBA efficiency landscape for a season (the current one when omitted). The
+ * endpoint is under the NCAA API namespace, as in web's api.getNBALandscape.
+ */
+export function fetchNbaLandscape(season?: number): Promise<NBALandscapeData> {
+  const query = season ? `?season=${season}` : '';
+  return api.getJson<NBALandscapeData>(api.rawUrl(`/api/viz/nba-landscape/${query}`));
+}
+
+/** A `?a=1&b=2` query string from the params that are set; empty when none are. */
+function query(params: Record<string, string | number | boolean | undefined>): string {
+  const parts = Object.entries(params)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`);
+  return parts.length ? `?${parts.join('&')}` : '';
+}
+
+/** NCAA Trapezoid of Excellence: same call as web's api.getTrapezoid (all teams unless `top` is given). */
+export function fetchTrapezoid(season?: number, conference?: string, top = 365): Promise<TrapezoidData> {
+  return api.getJson<TrapezoidData>(api.rawUrl(`/api/viz/trapezoid/${query({ season, conference, top })}`));
+}
+
+/** NBA Luck chart: same call as web's api.getNBALuckChart. */
+export function fetchNbaLuckChart(season?: number): Promise<NBALuckChartData> {
+  return api.getJson<NBALuckChartData>(api.rawUrl(`/api/viz/nba-luck-chart/${query({ season })}`));
+}
+
+/** NCAA Crystal Ball: same call as web's api.getCrystalBall. */
+export function fetchCrystalBall(season?: number, filter: 'all' | 'tournament' = 'all'): Promise<CrystalBallData> {
+  return api.getJson<CrystalBallData>(api.rawUrl(`/api/viz/crystal-ball/${query({ season, filter })}`));
+}
+
+/** NBA Crystal Ball: same call as web's api.getNBACrystalBall. */
+export function fetchNbaCrystalBall(season?: number): Promise<NBACrystalBallData> {
+  return api.getJson<NBACrystalBallData>(api.rawUrl(`/api/viz/nba-crystal-ball/${query({ season })}`));
+}
+
+/**
+ * NCAA Cinderella Index: same call as web's api.getCinderella. Web's page
+ * default is "Seeds 9-16" with show_all on until the season has a bracket.
+ */
+export function fetchCinderella(
+  season: number | undefined,
+  options: { minSeed: number; maxSeed: number; showAll: boolean },
+): Promise<CinderellaData> {
+  return api.getJson<CinderellaData>(
+    api.rawUrl(`/api/viz/cinderella/${query({ season, min_seed: options.minSeed, max_seed: options.maxSeed, show_all: options.showAll })}`),
+  );
 }
 
 /**

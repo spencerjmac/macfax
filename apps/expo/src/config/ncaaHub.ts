@@ -35,9 +35,9 @@ const NCAA_HUB_ALL: HubConfig = {
     { icon: Gauge, title: 'Model Health', body: 'Locked-prediction validation showing winner accuracy, spread error, score error, calibration, trends, and recent evaluated games.', target: web('/validation') },
   ],
   viz: [
-    { art: 'trapezoid', kick: 'Efficiency', title: 'Trapezoid of Excellence', body: 'Plots every D-I team by adjusted tempo and AdjEM against a season-calibrated contender zone, showing which efficiency-tempo profiles resemble historical deep-run teams.', target: web('/ncaa/viz/trapezoid') },
-    { art: 'landscape', kick: 'Big picture', title: 'Efficiency Landscape', body: 'Maps every D-I team by adjusted offense and defense with championship tier lines, separating balanced contenders from offense-first, defense-first, and lower-tier profiles.', target: web('/ncaa/viz/landscape') },
-    { art: 'crystal', kick: 'Forecast', title: 'Crystal Ball', body: 'Scores every D-I team against 15 historical championship benchmarks across efficiency, four factors, resume, shooting, and poll signals to rank contender profiles.', target: web('/ncaa/viz/crystal-ball') },
+    { art: 'trapezoid', kick: 'Efficiency', title: 'Trapezoid of Excellence', body: 'Plots every D-I team by adjusted tempo and AdjEM against a season-calibrated contender zone, showing which efficiency-tempo profiles resemble historical deep-run teams.', target: { kind: 'app', href: '/viz/trapezoid' } },
+    { art: 'landscape', kick: 'Big picture', title: 'Efficiency Landscape', body: 'Maps every D-I team by adjusted offense and defense with championship tier lines, separating balanced contenders from offense-first, defense-first, and lower-tier profiles.', target: { kind: 'app', href: '/viz/landscape' } },
+    { art: 'crystal', kick: 'Forecast', title: 'Crystal Ball', body: 'Scores every D-I team against 15 historical championship benchmarks across efficiency, four factors, resume, shooting, and poll signals to rank contender profiles.', target: { kind: 'app', href: '/viz/crystal-ball' } },
   ],
 };
 
