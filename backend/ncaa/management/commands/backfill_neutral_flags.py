@@ -15,6 +15,11 @@ Tip times: for a matched game not yet final, Game.start_time_utc is set to ESPN'
 valid time for it (not TBD) on the game's own Eastern date. The NCAA feed's time is a fallback only
 (game_time.tip_off): it lists some evening games at 1-3 AM ET and TBA games at a midnight placeholder.
 
+Conference flag: Game.is_conference is set (both ways) from ESPN's conferenceCompetition for every matched game
+whose value differs, so new and upcoming games get it nightly. A conference tournament game, which ESPN also
+marks conferenceCompetition true, is stored False: ESPN's competition type for it is TRNMNT (competitions[0].type,
+id 6), and a regular-season conference game is STD. A game ESPN does not match keeps NULL.
+
 Usage:
   python manage.py backfill_neutral_flags --season 2026 --dry-run
   python manage.py backfill_neutral_flags --season 2026
@@ -56,6 +61,17 @@ def espn_tip(event: dict) -> datetime | None:
     except ValueError:
         return None
     return tip.astimezone(timezone.utc) if tip.tzinfo else None
+
+
+def espn_is_conference(event: dict) -> bool | None:
+    """Game.is_conference for an ESPN scoreboard row: ESPN's conferenceCompetition, except that a conference
+    tournament game (competition type TRNMNT) is False. None when the row has no boolean flag."""
+    raw = event.get("_raw") or {}
+    comps = raw.get("competitions") or [{}]
+    flag = comps[0].get("conferenceCompetition")
+    if not isinstance(flag, bool):
+        return None
+    return flag and (comps[0].get("type") or {}).get("abbreviation") != "TRNMNT"
 
 
 class Command(BaseCommand):
@@ -104,7 +120,7 @@ class Command(BaseCommand):
             f"Season {season}{window}: {len(games_by_key)} games across {len(dates)} dates")
 
         client = ESPNAPIClient()
-        to_set, to_clear, timed = [], [], []
+        to_set, to_clear, timed, conf_set = [], [], [], []
         n_matched = 0
         n_fetched = 0
         for d in dates:
@@ -122,6 +138,10 @@ class Command(BaseCommand):
                         and g.start_time_utc != tip):
                     g.start_time_utc = tip
                     timed.append(g)
+                is_conference = espn_is_conference(ev)
+                if is_conference is not None and g.is_conference != is_conference:
+                    g.is_conference = is_conference
+                    conf_set.append(g)
                 neutral = bool(ev.get("neutral_site", False))
                 if neutral and not g.neutral_site:
                     g.neutral_site = True
@@ -133,11 +153,12 @@ class Command(BaseCommand):
             if n_fetched % 25 == 0:
                 self.stdout.write(
                     f"  ...{n_fetched}/{len(dates)} dates | matched {n_matched} "
-                    f"| neutral so far {len(to_set)}")
+                    f"| neutral so far {len(to_set)} | conference flags {len(conf_set)}")
 
         self.stdout.write(
             f"ESPN matched: {n_matched}/{len(games_by_key)} | "
-            f"set True: {len(to_set)} | clear: {len(to_clear)} | tip times set: {len(timed)}")
+            f"set True: {len(to_set)} | clear: {len(to_clear)} | tip times set: {len(timed)} | "
+            f"conference flag set: {len(conf_set)}")
         if dry:
             self.stdout.write("[dry-run] no writes")
             return
@@ -145,6 +166,7 @@ class Command(BaseCommand):
             Game.objects.bulk_update(to_set + to_clear, ["neutral_site"],
                                      batch_size=500)
             Game.objects.bulk_update(timed, ["start_time_utc"], batch_size=500)
+            Game.objects.bulk_update(conf_set, ["is_conference"], batch_size=500)
             # The box rows were written before the flag (the NCAA scoreboard has none): bring
             # their home_away along, 'N' on neutral games and back to H/A on cleared ones
             rows = sync_home_away_to_site([g.id for g in to_set + to_clear])
