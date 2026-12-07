@@ -1,7 +1,10 @@
-"""Watchability score and render_games_to_watch's schedule query and self-checks (no browser, no network)."""
+"""Watchability score, AP poll cache, and render_games_to_watch's schedule query and self-checks (no browser,
+no network)."""
 
 import io
+import tempfile
 from datetime import date, datetime
+from pathlib import Path
 from unittest import mock
 
 from django.core.management.base import CommandError
@@ -10,7 +13,8 @@ from PIL import Image
 
 from ncaa.analytics import watchability as w
 from ncaa.management.commands import render_games_to_watch as render
-from ncaa.models import Game, PowerRanking, PowerRankingRun, Season, Team
+from ncaa.models import Game, PowerRanking, PowerRankingRun, Season, Team, TeamExternalId
+from ncaa.utils import ap_poll
 from ncaa.utils.game_time import ET
 
 
@@ -35,10 +39,51 @@ class WatchabilityTests(SimpleTestCase):
         ranked = w.rank_games([_game("c", "b"), _game("a", "b"), _game("a", "non-d1")], ratings)
         self.assertEqual([(g["home"], g["away"]) for g in ranked], [("a", "b"), ("c", "b")])
 
-    def test_pick_takes_at_most_two_games_per_team(self):
-        ranked = [_game("a", "b"), _game("a", "c"), _game("d", "a"), _game("d", "e"), _game("f", "g")]
-        picked = w.pick_games(ranked, count=3)
-        self.assertEqual([(g["home"], g["away"]) for g in picked], [("a", "b"), ("a", "c"), ("d", "e")])
+
+class SelectionTests(SimpleTestCase):
+    # AdjEM rank = the number in the team's name; "t1".."t100" unless a test adds its own
+    ranks = {f"t{i}": i for i in range(1, 101)}
+
+    def _scored(self, home, away, score=0.1):
+        return {**_game(f"t{home}", f"t{away}"), "score": score}
+
+    def _picked(self, games, ap=()):
+        scored = sorted(games, key=lambda g: -g["score"])
+        found = w.select_games(scored, self.ranks, {f"t{i}": n for n, i in enumerate(ap, 1)})
+        return {(int(g["home"][1:]), int(g["away"][1:])): g["why"] for g in found}
+
+    def test_the_two_ways_to_qualify(self):
+        games = [self._scored(1, 75), self._scored(2, 76), self._scored(80, 90, 0.72), self._scored(81, 91, 0.719),
+                 self._scored(3, 4, 0.9), self._scored(5, 6)]
+        self.assertEqual(self._picked(games, ap=[1, 2]), {(1, 75): "a", (80, 90): "b", (3, 4): "b"})
+
+    def test_ranked_v_ranked_always_in_and_outside_the_per_team_maximum(self):
+        games = [self._scored(1, 90), self._scored(1, 91), self._scored(1, 92), self._scored(1, 10),
+                 self._scored(1, 11), self._scored(1, 12)]
+        found = self._picked(games, ap=[1, 90, 91, 92])
+        # three ranked games (opponents outside the top 75), plus two of team 1's others: they do not count
+        self.assertEqual(sorted(found), [(1, 10), (1, 11), (1, 90), (1, 91), (1, 92)])
+        self.assertEqual(found[(1, 90)], "a")
+        # ranked v ranked with neither team in the top 75 and a low score still qualifies
+        self.assertEqual(self._picked([self._scored(93, 94)] + games[3:], ap=[93, 94])[(93, 94)], "ranked")
+
+    def test_cap_cuts_by_combined_adjem_rank_and_never_ranked_v_ranked(self):
+        ranked_games = [self._scored(50 + i, 80 + i) for i in range(3)]
+        others = [self._scored(i, 30 + i, 0.72 + (0.001 * i)) for i in range(1, 25)]
+        found = self._picked(ranked_games + others, ap=[50, 51, 52, 80, 81, 82])
+        self.assertEqual(len(found), w.CAP)
+        self.assertTrue({(50, 80), (51, 81), (52, 82)} <= set(found))
+        # the three highest combined ranks are cut, although they score best
+        self.assertFalse({(22, 52), (23, 53), (24, 54)} & set(found))
+
+    def test_floor_is_filled_by_watchability(self):
+        games = [self._scored(1, 2, 0.8), self._scored(3, 4, 0.6), self._scored(5, 6, 0.7), self._scored(7, 8, 0.5)]
+        self.assertEqual(self._picked(games), {(1, 2): "b", (5, 6): "floor", (3, 4): "floor"})
+
+    def test_adjem_ranks_and_even_slides(self):
+        self.assertEqual(w.adj_ranks({"a": -1.0, "b": 5.0, "c": 2.0}), {"b": 1, "c": 2, "a": 3})
+        sizes = {n: [len(s) for s in w.split_slides(list(range(n)))] for n in (3, 8, 9, 15, 22, 24)}
+        self.assertEqual(sizes, {3: [3], 8: [8], 9: [5, 4], 15: [8, 7], 22: [8, 7, 7], 24: [8, 8, 8]})
 
 
 class SlideTests(SimpleTestCase):
@@ -52,20 +97,28 @@ class SlideTests(SimpleTestCase):
     def test_game_checks(self):
         start, end = date(2026, 12, 6), date(2026, 12, 12)
         good = [_game(f"h{i}", f"a{i}") for i in range(8)]
-        self.assertEqual(render.check_games(good, start, end), [])
-        self.assertEqual(len(render.check_games(good[:7], start, end)), 1)
+
+        def check(games, ap=()):
+            return render.check_games(games, start, end, {t: 1 for t in ap})
+
+        self.assertEqual(check(good), [])
+        self.assertIn("at least 3", check(good[:2])[0])
+        many = [_game(f"h{i}", f"a{i}") for i in range(25)]
+        self.assertIn("more than 24", check(many)[0])
+        self.assertEqual(check(many, ap=[f"{s}{i}" for s in "ha" for i in range(25)]), [])
         thrice = [_game("x", f"a{i}") for i in range(3)] + good[:5]
-        self.assertIn("more than 2", render.check_games(thrice, start, end)[0])
+        self.assertIn("more than 2", check(thrice)[0])
+        self.assertEqual(check(thrice, ap=["x", "a0"]), [])
         late = good[:7] + [_game("h7", "a7", day=13)]
-        self.assertIn("outside", render.check_games(late, start, end)[0])
+        self.assertIn("outside", check(late)[0])
         overnight = good[:7] + [_game("h7", "a7", hour=1)]
-        self.assertIn("overnight", render.check_games(overnight, start, end)[0])
-        self.assertEqual(render.check_games(good[:7] + [_game("hawaii", "a7", hour=1)], start, end), [])
+        self.assertIn("overnight", check(overnight)[0])
+        self.assertEqual(check(good[:7] + [_game("hawaii", "a7", hour=1)]), [])
         # 12:00-8:59 AM ET is wrong (the NCAA feed's midnight placeholder included); 9 AM is a real tip
         for hour in (0, 8):
-            self.assertIn("overnight", render.check_games(good[:7] + [_game("h7", "a7", hour=hour)], start, end)[0])
-        self.assertEqual(render.check_games(good[:7] + [_game("h7", "a7", hour=9)], start, end), [])
-        self.assertEqual(render.check_games(good[:7] + [_game("hawaii", "a7", hour=0)], start, end), [])
+            self.assertIn("overnight", check(good[:7] + [_game("h7", "a7", hour=hour)])[0])
+        self.assertEqual(check(good[:7] + [_game("h7", "a7", hour=9)]), [])
+        self.assertEqual(check(good[:7] + [_game("hawaii", "a7", hour=0)]), [])
 
 
 def _png(width, height, filled=1.0):
@@ -205,3 +258,42 @@ class TipTimeTests(SimpleTestCase):
         game = self._game(ncaa_hour=None)
         render.resolve_tips([game], self.ids, {})
         self.assertEqual((game["tip"], game["tip_source"]), (None, None))
+
+
+def _poll(day):
+    return {"season": 2027, "date": day, "week": "Week 5", "ranks": {"248": 1}}
+
+
+class ApPollTests(TestCase):
+    def test_parse_takes_the_ap_poll_only(self):
+        data = {"rankings": [
+            {"type": "usa", "ranks": [{"current": 1, "team": {"id": "9"}}]},
+            {"type": "ap", "date": "2026-11-30T08:00Z", "season": {"year": 2027},
+             "occurrence": {"displayValue": "Week 5"}, "ranks": [{"current": 1, "team": {"id": "248"}}]}]}
+        self.assertEqual(ap_poll.parse_poll(data), _poll("2026-11-30"))
+        self.assertIsNone(ap_poll.parse_poll({"rankings": data["rankings"][:1]}))
+
+    def test_window_uses_the_newest_poll_on_or_before_its_start_however_old(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            get = lambda day, fetched: ap_poll.poll_for(2027, day, cache, lambda: fetched)
+            self.assertIsNone(get(date(2026, 12, 7), None))
+            self.assertEqual(get(date(2026, 12, 7), _poll("2026-11-30"))["date"], "2026-11-30")
+            self.assertEqual(get(date(2026, 12, 7), _poll("2026-12-07"))["date"], "2026-12-07")
+            self.assertEqual(get(date(2026, 12, 6), None)["date"], "2026-11-30")
+            self.assertEqual(get(date(2027, 3, 29), None)["date"], "2026-12-07")
+            self.assertIsNone(get(date(2026, 11, 23), None))
+            self.assertIsNone(ap_poll.poll_for(2028, date(2027, 11, 8), cache, lambda: None))
+
+    def test_core_api_is_used_when_the_site_endpoint_has_no_poll(self):
+        core = {"type": "ap", "date": "2026-12-07T08:00Z", "season": {"year": 2027},
+                "occurrence": {"displayValue": "Week 6"},
+                "ranks": [{"current": 1, "team": {"$ref": "http://x/seasons/2027/teams/248?lang=en"}}]}
+        answers = {ap_poll.URL: {"rankings": []}, ap_poll.CORE_URL: core}
+        with mock.patch.object(ap_poll, "_get", side_effect=answers.__getitem__), self.assertLogs(ap_poll.logger):
+            self.assertEqual(ap_poll.fetch_poll()["ranks"], {"248": 1})
+
+    def test_ranks_map_through_espn_ids(self):
+        team = Team.objects.create(slug="houston", name="Houston", is_d1=True)
+        TeamExternalId.objects.create(team=team, source="espn", external_id="248")
+        self.assertEqual(ap_poll.ranks_by_slug(_poll("2026-11-30")), {"houston": 1})

@@ -1,6 +1,6 @@
 """
 Management command: render_games_to_watch
-One 1080x1350 slide of the week's most watchable unplayed D-I v D-I games (ncaa/analytics/watchability.py).
+1080x1350 slides of the week's unplayed D-I v D-I games worth watching (ncaa/analytics/watchability.py).
 
 Usage (laptop only; needs backend/requirements-dev.txt and Google Chrome or playwright's Chromium):
     python manage.py render_games_to_watch --start 2026-12-06 --days 7 --out ~/macfax-runs/gtw \\
@@ -8,10 +8,9 @@ Usage (laptop only; needs backend/requirements-dev.txt and Google Chrome or play
 
 The schedule (games, neutral sites) always comes from the local database. Tip times come from ESPN's
 scoreboard when it lists the same two teams (within a day of the game date) with a valid time; only
-when ESPN has none is the NCAA feed's time used, and those games are listed in the output and in the
-CSV. The NCAA feed gets some times badly wrong (evening games at 1-3 AM ET); a game with no valid time
-from either is left out. The daily job does
-not load future games; load the window first:
+when ESPN has none is the NCAA feed's time used, and those games are listed in the output. The NCAA feed
+gets some times badly wrong (evening games at 1-3 AM ET); a game with no valid time from either is left
+out, as is one whose tip time has passed. The daily job does not load future games; load the window first:
     python manage.py ingest_gamelogs --season 2027 --start 2026-12-06 --end 2026-12-12
     python manage.py backfill_neutral_flags --season 2027 --start 2026-12-06 --end 2026-12-12
 Re-run both before rendering: games get moved and times get set.
@@ -19,26 +18,29 @@ Re-run both before rendering: games get moved and times get set.
 AdjEM and win probability come from the local ratings and forecast_game_unrounded, or with --api-url
 from that site's /api/rankings/ and /api/matchup/ (the same forecast, rounded to 0.1%).
 
-The 8 best games by watchability, at most 2 per team, listed by tip time. Logos are render_power30's cache (tools/assets/logos, light-background variant);
-missing ones are fetched from ESPN, cached and listed.
+Selection: select_games, using AdjEM ranks and the AP poll (ncaa/utils/ap_poll.py). The games are listed by
+tip time, at most 8 a slide, split evenly. Logos are render_power30's cache (tools/assets/logos,
+light-background variant); missing ones are fetched from ESPN, cached and listed.
 
-Each team shows its overall record (all games, as the rankings pages show it) under its logo. With
---show-ranks, a team in the latest stored Power 30 run's top 30 shows "#n" before the record; the ranks
-come from the local database, or from --api-url's /api/ncaa/power30/. Off by default.
+Each team shows its overall record (all games, as the rankings pages show it) under its logo, with "#n"
+before it for a team in the AP Top 25 (no poll found: no ranks and a warning, and no game qualifies by AP
+rank). With --show-ranks the "#n" is the latest stored Power 30 run's top 30 instead; those ranks come from
+the local database, or from --api-url's /api/ncaa/power30/. The selection uses the AP poll either way.
 
 Logos are sized by visible area, so a thin wide logo is no smaller to the eye than a blocky one.
 
-Writes <out>/games_to_watch_<start>.html, .png and _top20.csv. Self-checks: exactly 8 games, no team in
-more than 2, every tip inside the date range, every logo and the font load, no text besides title, date
-range, "@" / "vs", records (and ranks) and tip times; and no chosen game tips between 12:00 and 8:59 AM ET (a known
-NCAA feed error) unless Hawaii hosts it. Other wrong times would not be caught: check the slide.
+Writes <out>/games_to_watch_<start>.html, _slide<n>.png and _list.csv (the chosen games and the 20 best by
+watchability). Self-checks: the game count and per-team maximum, every tip inside the date range, every logo
+and the font load, no text besides title, date range, "@" / "vs", records (and ranks) and tip times; and no
+chosen game tips between 12:00 and 8:59 AM ET (a known NCAA feed error) unless Hawaii hosts it. Other wrong
+times would not be caught: check the slides.
 """
 
 import asyncio
 import csv
 import io
 import shutil
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -47,11 +49,13 @@ from django.db.models import Q
 from PIL import Image
 
 from api.matchup_engine import forecast_game_unrounded
-from ncaa.analytics.watchability import MAX_PER_TEAM, TOP_N, pick_games, rank_games
+from ncaa.analytics.watchability import (CAP, FLOOR, MAX_PER_TEAM, adj_ranks, rank_games, ranked_matchup,
+                                       select_games, split_slides)
 from ncaa.management.commands.render_power30 import (FONT_FILE, ROOT, AssetCache, Command as Power30Command,
                                                      _data_uri, _export_slides, espn_ids, season_of)
 from ncaa.management.commands.render_viz import trimmed_png
 from ncaa.models import Game, NationalAverages, PowerRanking, PowerRankingRun, Season, TeamSeasonRatings
+from ncaa.utils.ap_poll import poll_for, ranks_by_slug
 from ncaa.utils.d1 import d1_q
 from ncaa.management.commands.backfill_neutral_flags import espn_tip
 from ncaa.utils.game_time import ET, listed_tip as game_tip
@@ -203,6 +207,14 @@ def record_label(record: str, rank=None) -> str:
     return f"#{rank} {record}" if rank else record
 
 
+def _label_html(label: str) -> str:
+    """The rank of a record_label in dark bold."""
+    if not label.startswith("#"):
+        return label
+    rank, record = label.split(" ", 1)
+    return f"<b>{rank}</b> {record}"
+
+
 # Logo size. The slide's 8 rows leave about 108 px of height for a logo above its record line. Logos are
 # scaled until their visible (opaque) area is INK_AREA, then capped to MAX_LOGO. INK_AREA is 1.3 x the mean
 # visible area of the 16 logos of the 2026-12-06 week at the first design's size (fit in a 104 px square).
@@ -220,18 +232,31 @@ def logo_size(png: bytes, ink_area: float = INK_AREA, max_size: tuple = MAX_LOGO
     return max(1, round(width * scale)), max(1, round(height * scale))
 
 
-def build_html(rows: list, start: date, end: date, brand_png: bytes, font_ttf: bytes) -> str:
-    """rows: picked games in tip order, with home_logo / away_logo (PNG bytes), their sizes (logo_size) and
+def build_html(slides: list, start: date, end: date, brand_png: bytes, font_ttf: bytes) -> str:
+    """slides: lists of picked games in tip order, with home_logo / away_logo (PNG bytes), their sizes (logo_size) and
     home_label / away_label (record, with the rank when shown)."""
     def side(row, which):
         width, height = row[f"{which}_size"]
         return (f'<div class="cell"><img class="logo" width="{width}" height="{height}" '
-                f'src="{_data_uri(row[f"{which}_logo"])}" alt=""><span class="rec">{row[f"{which}_label"]}</span></div>')
+                f'src="{_data_uri(row[f"{which}_logo"])}" alt=""><span class="rec">{_label_html(row[f"{which}_label"])}</span></div>')
 
-    lines = "\n".join(
-        f'<div class="row">{side(r, "away")}<span class="at">{"vs" if r["neutral"] else "@"}</span>{side(r, "home")}'
-        f'<span class="tip">{tip_label(r["tip"])}</span></div>'
-        for r in rows)
+    def slide(rows):
+        lines = "\n".join(
+            f'<div class="row">{side(r, "away")}<span class="at">{"vs" if r["neutral"] else "@"}</span>'
+            f'{side(r, "home")}<span class="tip">{tip_label(r["tip"])}</span></div>'
+            for r in rows)
+        return f"""<div class="slide">
+<div class="head">
+<img class="brand" src="{_data_uri(brand_png)}" alt="">
+<h1>{TITLE}</h1>
+<div class="range">{date_range_label(start, end)}</div>
+</div>
+<div class="rows">
+{lines}
+</div>
+</div>"""
+
+    body = "\n".join(slide(rows) for rows in slides)
     return f"""<!DOCTYPE html>
 <!-- slides: .slide -->
 <html><head><meta charset="utf-8"><style>
@@ -247,28 +272,21 @@ h1 {{ position: absolute; top: 20px; left: 150px; right: 150px; text-align: cent
   line-height: 110px; font-weight: 700; letter-spacing: 3px; white-space: nowrap; }}
 .range {{ position: absolute; top: 128px; width: 100%; text-align: center; font-size: 26px; font-weight: 400;
   letter-spacing: 2px; color: #9aa0a6; }}
-.rows {{ position: absolute; top: 200px; left: 0; width: 1080px; height: 1150px; }}
-.row {{ display: flex; align-items: center; justify-content: center; height: 143.75px;
+.rows {{ position: absolute; top: 200px; left: 0; width: 1080px; height: 1150px; display: flex;
+  flex-direction: column; justify-content: center; }}
+.row {{ display: flex; flex: 0 0 143.75px; align-items: center; justify-content: center;
   border-bottom: 1px solid #e5e7eb; margin: 0 60px; }}
 .row:last-child {{ border-bottom: none; }}
 .cell {{ width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; }}
 .logo {{ display: block; }}
 .rec {{ margin-top: 1px; font-size: 22px; line-height: 26px; font-weight: 400; color: #6b7280;
   white-space: nowrap; }}
+.rec b {{ font-weight: 600; color: #111827; }}
 .at {{ width: 90px; text-align: center; font-size: 34px; font-weight: 300; color: #6b7280; }}
 .tip {{ width: 230px; margin-left: 40px; text-align: right; font-size: 31px; font-weight: 500;
   letter-spacing: 1px; white-space: nowrap; }}
 </style></head><body>
-<div class="slide">
-<div class="head">
-<img class="brand" src="{_data_uri(brand_png)}" alt="">
-<h1>{TITLE}</h1>
-<div class="range">{date_range_label(start, end)}</div>
-</div>
-<div class="rows">
-{lines}
-</div>
-</div>
+{body}
 </body></html>
 """
 
@@ -285,16 +303,20 @@ async def check_page(html_path: Path) -> dict:
           await document.fonts.ready;
           const images = [...document.querySelectorAll('img')];
           await Promise.all(images.map(i => i.decode().catch(() => null)));
-          const frame = document.querySelector('.slide').getBoundingClientRect();
+          const slides = [...document.querySelectorAll('.slide')];
           return {
+            slides: slides.map(s => s.querySelectorAll('.row').length),
             rows: document.querySelectorAll('.row').length,
             logos: document.querySelectorAll('.row img.logo').length,
             tallest: Math.max(...[...document.querySelectorAll('.row')].map(r => r.scrollHeight - r.clientHeight)),
             broken: images.filter(i => !(i.complete && i.naturalWidth > 0)).length,
-            outside: [...document.querySelectorAll('.row *, .head *')].filter(e => {
-              const box = e.getBoundingClientRect();
-              return box.left < frame.left || box.right > frame.right || box.top < frame.top
-                || box.bottom > frame.bottom || e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0;
+            outside: slides.flatMap(s => {
+              const frame = s.getBoundingClientRect();
+              return [...s.querySelectorAll('.row *, .head *')].filter(e => {
+                const box = e.getBoundingClientRect();
+                return box.left < frame.left || box.right > frame.right || box.top < frame.top
+                  || box.bottom > frame.bottom || e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0;
+              });
             }).length,
             font: [...document.fonts].some(f => f.family.includes('OswaldLocal') && f.status === 'loaded'),
             text: document.body.innerText.split(/\\s+/).filter(Boolean),
@@ -304,12 +326,15 @@ async def check_page(html_path: Path) -> dict:
     return found
 
 
-def check_games(picked: list, start: date, end: date) -> list:
+def check_games(picked: list, start: date, end: date, ap: dict) -> list:
     """Failed self-checks on the chosen games as messages."""
     bad = []
-    if len(picked) != TOP_N:
-        bad.append(f"{len(picked)} games, expected {TOP_N}")
-    teams = [team for g in picked for team in (g["home"], g["away"])]
+    if len(picked) < FLOOR:
+        bad.append(f"{len(picked)} games, expected at least {FLOOR}")
+    others = [g for g in picked if not ranked_matchup(g, ap)]
+    if len(picked) > CAP and others:
+        bad.append(f"{len(picked)} games, more than {CAP} with games that are not ranked v ranked")
+    teams = [team for g in others for team in (g["home"], g["away"])]
     over = sorted({t for t in teams if teams.count(t) > MAX_PER_TEAM})
     if over:
         bad.append(f"teams in more than {MAX_PER_TEAM} games: {over}")
@@ -324,12 +349,13 @@ def check_games(picked: list, start: date, end: date) -> list:
     return bad
 
 
-def check_result(found: dict, rows: list, start: date, end: date) -> list:
-    """Failed self-checks on the rendered slide as messages."""
+def check_result(found: dict, slides: list, start: date, end: date) -> list:
+    """Failed self-checks on the rendered slides as messages."""
     bad = []
-    if found["rows"] != TOP_N:
-        bad.append(f"{found['rows']} rows, expected {TOP_N}")
-    if found["logos"] != 2 * TOP_N or found["broken"]:
+    count = sum(len(rows) for rows in slides)
+    if found["slides"] != [len(rows) for rows in slides]:
+        bad.append(f"rows per slide {found['slides']}, expected {[len(rows) for rows in slides]}")
+    if found["logos"] != 2 * count or found["broken"]:
         bad.append(f"{found['logos']} logos, {found['broken']} images failed to load")
     if found["outside"]:
         bad.append(f"{found['outside']} elements cut off")
@@ -337,16 +363,20 @@ def check_result(found: dict, rows: list, start: date, end: date) -> list:
         bad.append("a row's contents are taller than the row")
     if not found["font"]:
         bad.append("Oswald did not load")
-    wanted = f"{TITLE} {date_range_label(start, end)} " + " ".join(
-        f"{r['away_label']} {'vs' if r['neutral'] else '@'} {r['home_label']} {tip_label(r['tip'])}" for r in rows)
+    wanted = " ".join(
+        f"{TITLE} {date_range_label(start, end)} " + " ".join(
+            f"{r['away_label']} {'vs' if r['neutral'] else '@'} {r['home_label']} {tip_label(r['tip'])}"
+            for r in rows)
+        for rows in slides)
     if [w.lower() for w in found["text"]] != [w.lower() for w in wanted.split()]:
-        bad.append(f"unexpected text on the slide: {found['text']}")
+        bad.append(f"unexpected text on the slides: {found['text']}")
     return bad
 
 
 def week_games(start: date, days: int = 7, api_url: str = None) -> dict:
-    """The week's Games to Watch: the games with a tip time, their ratings, the ranked list and the picked
-    games in tip order (CommandError when there is nothing to pick from or the picks fail the checks)."""
+    """The week's Games to Watch: the games still to be played with a tip time, their ratings, the AP poll,
+    the list ranked by watchability and the picked games in tip order (CommandError when there is nothing to
+    pick from or the picks fail the checks)."""
     if days < 1:
         raise CommandError("--days must be 1 or greater")
     end = start + timedelta(days=days - 1)
@@ -357,18 +387,24 @@ def week_games(start: date, days: int = 7, api_url: str = None) -> dict:
                            "load the schedule first (see this command's docstring)")
     espn = {slug: eid for slug, (_, eid) in espn_ids({s for g in scheduled for s in (g["home"], g["away"])}).items()}
     resolve_tips(scheduled, espn, espn_boards(start, end))
-    games = [g for g in scheduled if g["tip"] is not None]
+    timed = [g for g in scheduled if g["tip"] is not None]
+    # a stored "scheduled" status lags the results: a game that has tipped is not to be watched
+    now = datetime.now(ET)
+    games = [g for g in timed if g["tip"] > now]
     if not games:
-        raise CommandError(f"No game in {start}..{end} has a valid tip time")
+        raise CommandError(f"No game in {start}..{end} with a valid tip time is still to be played")
     adj_em, records = api_numbers(api_url, season_year, games) if api_url else local_numbers(season_year, games)
     rated = [g for g in games if "home_prob" in g]
     ranked = rank_games(rated, adj_em)
-    picked = sorted(pick_games(ranked), key=lambda g: (g["tip"], -g["score"]))
-    failed = check_games(picked, start, end)
+    poll = poll_for(season_year, start)
+    ap = ranks_by_slug(poll) if poll else {}
+    picked = sorted(select_games(ranked, adj_ranks(adj_em), ap), key=lambda g: (g["tip"], -g["score"]))
+    failed = check_games(picked, start, end, ap)
     if failed:
         raise CommandError("Self-check failed: " + "; ".join(failed))
-    return {"season_year": season_year, "end": end, "games": games, "untimed": len(scheduled) - len(games),
-            "adj_em": adj_em, "records": records, "rated": rated, "ranked": ranked, "picked": picked}
+    return {"season_year": season_year, "end": end, "games": games, "untimed": len(scheduled) - len(timed),
+            "started": len(timed) - len(games), "adj_em": adj_em, "records": records, "rated": rated,
+            "ranked": ranked, "picked": picked, "poll": poll, "ap": ap}
 
 
 def single_game(game_id: int) -> dict:
@@ -397,65 +433,79 @@ class Command(BaseCommand):
         parser.add_argument("--out", type=Path, required=True, help="Output directory")
         parser.add_argument("--api-url", help="Take AdjEM, records and win probability from this site's API")
         parser.add_argument("--show-ranks", action="store_true",
-                            help='Put "#n" before the record of teams in the latest Power 30 top 30')
+                            help='"#n" from the latest Power 30 top 30 instead of the AP poll')
 
     def handle(self, *args, **opt):
         start, days = opt["start"], opt.get("days") or 7
         api_url = opt.get("api_url")
         week = week_games(start, days, api_url)
-        end, season_year = week["end"], week["season_year"]
-        games, untimed, adj_em, records = week["games"], week["untimed"], week["adj_em"], week["records"]
-        rated, ranked, picked = week["rated"], week["ranked"], week["picked"]
-        ranks = power30_ranks(season_year, api_url) if opt.get("show_ranks") else {}
-        on_slide = {g["id"] for g in picked}
+        end, season_year, poll = week["end"], week["season_year"], week["poll"]
+        games, records, picked, ap = week["games"], week["records"], week["picked"], week["ap"]
+        if poll is None:
+            self.stderr.write(self.style.WARNING(
+                f"WARNING: no AP poll found for {start}; no ranks, and no game qualifies by AP rank"))
+        else:
+            self.stdout.write(f"AP poll: {poll['week']}, dated {poll['date']}")
+        ranks = power30_ranks(season_year, api_url) if opt.get("show_ranks") else ap
 
         out = Path(opt["out"]).expanduser().resolve()
         out.mkdir(parents=True, exist_ok=True)
         stem = f"games_to_watch_{start}"
-        self._write_list(out / f"{stem}_top20.csv", ranked[:LIST_SIZE], picked)
+        self._write_list(out / f"{stem}_list.csv", week["ranked"], picked, adj_ranks(week["adj_em"]), ap)
 
         rows = self._with_logos(picked)
         for row in rows:
             for which in ("away", "home"):
                 row[f"{which}_label"] = record_label(records[row[which]], ranks.get(row[which]))
                 row[f"{which}_size"] = logo_size(row[f"{which}_logo"])
+        slides = split_slides(rows)
         html_path = out / f"{stem}.html"
-        html_path.write_text(build_html(rows, start, end, Power30Command()._brand(), FONT_FILE.read_bytes()),
+        html_path.write_text(build_html(slides, start, end, Power30Command()._brand(), FONT_FILE.read_bytes()),
                              encoding="utf-8")
-        failed = check_result(asyncio.run(check_page(html_path)), rows, start, end)
+        failed = check_result(asyncio.run(check_page(html_path)), slides, start, end)
         if failed:
             raise CommandError("Self-check failed: " + "; ".join(failed))
         asyncio.run(_export_slides().export_format(html_path, "instagram"))
-        png = out / f"{stem}.png"
         export_dir = out / "export-instagram"
-        shutil.move(str(export_dir / "slide-01.png"), png)
+        for old in out.glob(f"{stem}_slide*.png"):  # a re-render may have fewer slides
+            old.unlink()
+        pngs = [out / f"{stem}_slide{n}.png" for n in range(1, len(slides) + 1)]
+        for n, png in enumerate(pngs, 1):
+            shutil.move(str(export_dir / f"slide-{n:02d}.png"), png)
+            with Image.open(png) as image:
+                if image.size != (1080, 1350):
+                    raise CommandError(f"{png} is {image.size}, expected 1080x1350")
         export_dir.rmdir()
-        with Image.open(png) as image:
-            if image.size != (1080, 1350):
-                raise CommandError(f"{png} is {image.size}, expected 1080x1350")
 
+        on_slide = {g["id"] for g in picked}
         ncaa_timed = [g for g in games if g["tip_source"] == "ncaa"]
-        self.stdout.write(f"ratings: {api_url or 'local database'}; games {start}..{end}: {len(games)} with a "
-                          f"time, {untimed} without one from ESPN or NCAA (left out), "
-                          f"{len(games) - len(rated)} with an unrated team")
+        self.stdout.write(f"ratings: {api_url or 'local database'}; games {start}..{end}: {len(games)} still to "
+                          f"play, {week['started']} already tipped, {week['untimed']} without a time from ESPN or "
+                          f"NCAA (left out), {len(games) - len(week['rated'])} with an unrated team")
         self.stdout.write(f"tip time from ESPN: {len(games) - len(ncaa_timed)}; from NCAA (ESPN has none): "
                           f"{len(ncaa_timed)}" + "".join(
                               f"\n  NCAA time: {g['away_name']} @ {g['home_name']} {g['tip']:%Y-%m-%d} {tip_label(g['tip'])}"
-                              f"{'  <- on the slide' if g['id'] in on_slide else ''}" for g in ncaa_timed))
-        self.stdout.write(f"self-checks passed; wrote {png}")
+                              f"  <- on the slides" for g in ncaa_timed if g["id"] in on_slide))
+        self.stdout.write(f"self-checks passed; {len(picked)} games, wrote " + ", ".join(str(p) for p in pngs))
 
-    def _write_list(self, path: Path, ranked: list, picked: list) -> None:
-        chosen = {g["id"] for g in picked}
+    def _write_list(self, path: Path, ranked: list, picked: list, adj_rank: dict, ap: dict) -> None:
+        why = {g["id"]: g["why"] for g in picked}
         with open(path, "w", newline="") as fh:
             writer = csv.writer(fh)
-            writer.writerow(["rank", "on_slide", "tip_et", "away", "site", "home", "home_win_prob", "quality",
-                             "closeness", "score", "tip_source"])
+            writer.writerow(["score_rank", "on_slide", "why", "tip_et", "away", "away_adj_rank", "away_ap", "site",
+                             "home", "home_adj_rank", "home_ap", "home_win_prob", "quality", "closeness", "score",
+                             "tip_source"])
             for rank, g in enumerate(ranked, 1):
-                row = [rank, "yes" if g["id"] in chosen else "", f"{g['tip']:%Y-%m-%d} {tip_label(g['tip'])}",
-                       g["away_name"], "vs" if g["neutral"] else "@", g["home_name"], f"{g['home_prob']:.3f}",
-                       f"{g['quality']:.3f}", f"{g['closeness']:.3f}", f"{g['score']:.3f}", g["tip_source"]]
+                if rank > LIST_SIZE and g["id"] not in why:
+                    continue
+                row = [rank, "yes" if g["id"] in why else "", why.get(g["id"], ""),
+                       f"{g['tip']:%Y-%m-%d} {tip_label(g['tip'])}", g["away_name"], adj_rank[g["away"]],
+                       ap.get(g["away"], ""), "vs" if g["neutral"] else "@", g["home_name"], adj_rank[g["home"]],
+                       ap.get(g["home"], ""), f"{g['home_prob']:.3f}", f"{g['quality']:.3f}",
+                       f"{g['closeness']:.3f}", f"{g['score']:.3f}", g["tip_source"]]
                 writer.writerow(row)
-                self.stdout.write("  ".join(str(v) for v in row))
+                if g["id"] in why:
+                    self.stdout.write("  ".join(str(v) for v in row))
 
     def _with_logos(self, picked: list) -> list:
         sides = [(g[f"{s}"], g[f"{s}_name"]) for g in picked for s in ("away", "home")]
