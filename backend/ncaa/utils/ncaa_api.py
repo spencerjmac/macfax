@@ -275,6 +275,20 @@ class NCAAAPIClient:
         }
         return state_map.get(state, "scheduled")
 
+    def get_game_state(self, game_id: str) -> Optional[str]:
+        """The game page's own status, lowercased ('final', 'cancelled', 'postponed', 'deleted', ...);
+        None when the page is unavailable or says nothing. Unlike the scoreboard, which drops a
+        canceled game, this still answers for it. Not cached."""
+        try:
+            data = self._make_request(f"/game/{game_id}")
+        except NCAAAPIError as e:
+            logger.warning(f"No game page for {game_id}: {e}")
+            return None
+        contests = data.get("contests") or []
+        if not contests:
+            return None
+        return str(contests[0].get("statusCodeDisplay") or "").strip().lower() or None
+
     def get_game_details(
         self,
         game_id: str,

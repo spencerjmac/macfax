@@ -293,6 +293,18 @@ class TeamMapper:
         logger.warning(f"No match found for '{external_name}' (confidence < {min_confidence})")
         return (None, 0.0, False)
     
+    def resolve_ncaa_name(self, external_name: str) -> Optional[Team]:
+        """The existing team the NCAA ingest would use for this name, or None when it would create a
+        team or refuse an ambiguous name. Writes nothing."""
+        name = (external_name or '').strip()
+        if not name:
+            return None
+        n_ambiguous = len(self.ambiguous)
+        team = self.find_team(name)[0]
+        if team is None and len(self.ambiguous) == n_ambiguous:
+            team = self._existing_team_for_ncaa_name(name) or Team.objects.filter(name=name).first()
+        return team
+
     def map_and_save(
         self,
         external_name: str,

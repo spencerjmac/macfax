@@ -23,6 +23,8 @@ TOTAL_STEPS = 14
 # The daily ingest also loads the schedule this many days ahead (scheduled games, from the NCAA scoreboard),
 # and backfill_neutral_flags gives those games ESPN's neutral flag and tip time
 SCHEDULE_LOOKAHEAD_DAYS = 7
+# The nightly that reloads the rest of the season's schedule (date.weekday(): 0 = Monday)
+SCHEDULE_REFRESH_WEEKDAY = 0
 # The forecast log: every game tipping in the next this-many hours is forecast before tip-off
 FORECAST_HOURS = 24
 
@@ -117,6 +119,25 @@ class Command(BasePipelineCommand):
                 fatal=False,
                 label=f"[1a/{TOTAL_STEPS}]",
             )
+            # Nightly runs only (--days): a manual full-season run leaves the schedule alone.
+            if days is not None:
+                self._run_step(
+                    "Close stale scheduled games",
+                    "close_stale_games",
+                    {"season": season_year},
+                    steps,
+                    fatal=False,
+                    label=f"[1b/{TOTAL_STEPS}]",
+                )
+                if today.weekday() == SCHEDULE_REFRESH_WEEKDAY:
+                    self._run_step(
+                        "Weekly full-schedule refresh",
+                        "refresh_ncaa_schedule",
+                        {"season": season_year},
+                        steps,
+                        fatal=False,
+                        label=f"[1c/{TOTAL_STEPS}]",
+                    )
         else:
             self._skip_step(
                 "Ingest game logs",
