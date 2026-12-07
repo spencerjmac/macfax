@@ -2,9 +2,10 @@
 Seed the Conference table and assign each TeamSeasonMetrics to its conference.
 
 Conference rows come from the registry in ncaa/conferences.py. A team's conference
-for a season comes from that season's data file (ncaa/data/conferences/<season>.csv)
-when one applies, else from the frozen CONF_MAP (seasons <= 2026). Run after
-compute_team_metrics -- update_ncaa_teams does this automatically.
+for a season comes from that season's data file (ncaa/data/conferences/<season>.csv).
+A past season needs its own file; the command refuses without it. The season in play
+and later may reuse the newest file. Run after compute_team_metrics --
+update_ncaa_teams does this automatically.
 
 Usage:
     python manage.py seed_conferences                 # season in play
@@ -12,13 +13,13 @@ Usage:
     python manage.py seed_conferences --season 2027 --dry-run
 """
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from ncaa.conf_utils import get_team_conference
-from ncaa.conferences import CONFERENCES, file_year_for, season_conference_map
+from ncaa.conferences import CONFERENCES, ConferenceDataError, seeding_map
 from ncaa.models import Conference, Season, Team, TeamSeasonMetrics
-from ncaa.seasons import resolve_season_year
+from ncaa.seasons import resolve_season_year, season_in_play
+from ncaa.utils.d1 import d1_q
 
 
 class Command(BaseCommand):
@@ -34,7 +35,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--dry-run",
             action="store_true",
-            help="Only report what would be done",
+            help="Report the changes, then roll them back",
         )
 
     def handle(self, *args, **options):
@@ -47,17 +48,13 @@ class Command(BaseCommand):
             self.stderr.write(self.style.ERROR(f"Season {season_year} not found."))
             return
 
-        file_year = file_year_for(season_year)
-        source = f"{file_year}.csv" if file_year is not None else "frozen CONF_MAP"
-        self.stdout.write(f"Season {season_year}: conference source = {source}")
+        try:
+            file_year, by_slug = seeding_map(season_year, season_in_play())
+        except ConferenceDataError as exc:
+            raise CommandError(str(exc))
+        self.stdout.write(f"Season {season_year}: conference source = {file_year}.csv")
 
         metrics_qs = TeamSeasonMetrics.objects.filter(season=season).select_related("team", "conference")
-
-        if dry_run:
-            self.stdout.write(f"[DRY RUN] Would ensure {len(CONFERENCES)} conferences")
-            self.stdout.write(f"[DRY RUN] Would assign a conference to {metrics_qs.count()} TeamSeasonMetrics")
-            self._report_coverage(season_year, metrics_qs)
-            return
 
         with transaction.atomic():
             created = 0
@@ -70,40 +67,44 @@ class Command(BaseCommand):
                 self.style.SUCCESS(f"Conferences: {created} created, {Conference.objects.count()} total")
             )
 
-            updated = unchanged = 0
+            relabelled = filled = unchanged = 0
             unknown: list[str] = []
             for metrics in metrics_qs:
-                code = get_team_conference(metrics.team.slug, season_year)
-                conf = conf_by_code.get(code)
+                conf = conf_by_code.get(by_slug.get(metrics.team.slug))
                 if conf is None:
                     unknown.append(metrics.team.slug)
                     continue
                 if metrics.conference_id == conf.id:
                     unchanged += 1
+                    continue
+                if metrics.conference_id is None:
+                    filled += 1
                 else:
-                    metrics.conference = conf
-                    metrics.save(update_fields=["conference"])
-                    updated += 1
+                    relabelled += 1
+                metrics.conference = conf
+                metrics.save(update_fields=["conference"])
 
             self.stdout.write(
-                self.style.SUCCESS(f"TeamSeasonMetrics: {updated} updated, {unchanged} already correct")
+                self.style.SUCCESS(
+                    f"TeamSeasonMetrics: {relabelled + filled} updated "
+                    f"({relabelled} relabelled, {filled} blanks filled), {unchanged} already correct"
+                )
             )
             if unknown:
                 self.stdout.write(
                     self.style.WARNING(
-                        f"{len(unknown)} team(s) not in any conference list, left unassigned: {sorted(unknown)}"
+                        f"{len(unknown)} team(s) not in {file_year}.csv, left as they are: {sorted(unknown)}"
                     )
                 )
+            if dry_run:
+                transaction.set_rollback(True)
 
-        self._report_coverage(season_year, metrics_qs)
-        self.stdout.write(self.style.SUCCESS("Done."))
+        self._report_coverage(season_year, by_slug)
+        self.stdout.write(self.style.SUCCESS("[DRY RUN] nothing saved." if dry_run else "Done."))
 
-    def _report_coverage(self, season_year: int, metrics_qs):
+    def _report_coverage(self, season_year: int, by_slug: dict[str, str]):
         """Flag mismatches between the season's data file and the teams in the DB."""
-        by_slug = season_conference_map(season_year)
-        if by_slug is None:
-            return
-        db_slugs = set(Team.objects.filter(is_d1=True).values_list("slug", flat=True))
+        db_slugs = set(Team.objects.filter(d1_q(season_year, "")).values_list("slug", flat=True))
         in_file_not_db = sorted(set(by_slug) - set(Team.objects.values_list("slug", flat=True)))
         d1_not_in_file = sorted(db_slugs - set(by_slug))
         if in_file_not_db:

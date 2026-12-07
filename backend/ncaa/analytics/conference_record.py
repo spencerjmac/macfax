@@ -4,7 +4,7 @@ Conference records: each team's wins and losses in conference games through a da
 A conference game is a final game with Game.is_conference true (ESPN's conferenceCompetition, set by
 backfill_neutral_flags; a conference tournament game is stored False). A game ESPN did not match has
 is_conference NULL; it counts when both teams are in the same conference of the season's membership
-(conference_membership: the season's data file, else the frozen CONF_MAP) and the game is not on a neutral
+(conference_membership: the season's data file; independents belong to none) and the game is not on a neutral
 site, and it is listed in `fallback`. Games on or before `as_of` count, plus
 the next day's games that tipped before `late_until` (the same rule as the Power 30 overall record).
 """
@@ -24,9 +24,12 @@ MIN_FLAG_COVERAGE = 0.95
 
 
 def conference_membership(season_year: int) -> dict:
-    """{team slug: conference code}: the season's data file, else (seasons before the first file) CONF_MAP."""
+    """{team slug: conference code} from the season's data file, independents left out. Seasons before the
+    first file use CONF_MAP."""
     by_slug = season_conference_map(season_year)
-    return CONF_MAP if by_slug is None else by_slug
+    if by_slug is None:
+        return CONF_MAP
+    return {slug: code for slug, code in by_slug.items() if code != "IND"}
 
 
 def flag_coverage(season_year: int):

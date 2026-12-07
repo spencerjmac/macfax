@@ -4,18 +4,22 @@ Conference realignment for 2026-27 (ncaa/conferences.py + ncaa/data/conferences/
 Invariants pinned here:
 - The 2027 data file is complete and consistent: 365 unique teams, every conference
   name known, and conference sizes match the announced 2026-27 alignment.
-- Seasons <= 2026 and season=None keep the frozen CONF_MAP exactly, so history and
-  every existing caller (archetypes, backtests, market value) are unchanged.
+- Every season from 2005 has its own file with the membership of that year.
+- season=None keeps the frozen CONF_MAP exactly, so every existing modelling caller
+  (archetypes, backtests, market value) is unchanged.
 - Season-aware lookups use the data file; later seasons reuse the newest file.
-- seed_conferences assigns TeamSeasonMetrics from the file, is idempotent, and only
-  touches the requested season.
+- seed_conferences assigns TeamSeasonMetrics from the file, is idempotent, only
+  touches the requested season, and refuses a past season that has no file.
 - /api/conferences/ lists only the conferences a season actually has.
 """
 
 import collections
+import csv
 from io import StringIO
+from pathlib import Path
+from unittest import mock
 
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, TestCase
 
 from ncaa import conferences as conf
@@ -27,6 +31,8 @@ from ncaa.conf_utils import (
     get_team_conference,
 )
 from ncaa.models import Conference, Season, Team, TeamSeasonMetrics
+
+LABELS = Path(__file__).resolve().parents[2] / "data_fixes" / "2026-11-13_task6i_conference_labels.csv"
 
 # Announced 2026-27 membership sizes (conference code -> teams)
 EXPECTED_SIZES = {
@@ -70,22 +76,23 @@ class SeasonRoutingTests(SimpleTestCase):
         ]:
             self.assertEqual(get_team_conference(slug, 2027), expected, slug)
 
-    def test_history_is_frozen(self):
-        self.assertEqual(get_team_conference("gonzaga", 2026), "WCC")
-        self.assertEqual(get_team_conference("boise-st", 2026), "MWC")
-        self.assertEqual(get_team_conference("iona", 2026), "MAAC")
-        self.assertEqual(get_team_conference("gonzaga"), "WCC")        # season=None
-        self.assertEqual(get_team_conference("gonzaga", 2025), "WCC")
+    def test_past_seasons_use_their_own_file(self):
+        for season, slug, expected in [
+            (2013, "texas", "B12"), (2013, "ucla", "P12"), (2013, "utah-st", "WAC"),
+            (2014, "maryland", "ACC"), (2013, "louisville", "BE"),
+            (2026, "gonzaga", "WCC"), (2026, "iona", "MAAC"), (2012, "utah-valley", "GWC"),
+        ]:
+            self.assertEqual(get_team_conference(slug, season), expected, (season, slug))
 
-    def test_frozen_map_is_untouched_for_every_team(self):
+    def test_frozen_map_still_serves_lookups_without_a_season(self):
         for slug, code in CONF_MAP.items():
-            self.assertEqual(get_team_conference(slug, 2026), code, slug)
             self.assertEqual(get_team_conference(slug), code, slug)
 
     def test_later_seasons_reuse_the_newest_file(self):
         self.assertEqual(conf.file_year_for(2028), 2027)
         self.assertEqual(get_team_conference("gonzaga", 2028), "P12")
-        self.assertIsNone(conf.file_year_for(2026))
+        self.assertEqual(conf.file_year_for(2026), 2026)
+        self.assertIsNone(conf.file_year_for(2004))
 
     def test_team_missing_from_the_file_falls_back_to_the_frozen_map(self):
         # Saint Francis left D1 after 2025-26 and is not in 2027.csv
@@ -100,6 +107,39 @@ class SeasonRoutingTests(SimpleTestCase):
         self.assertEqual(get_conf_group("gonzaga", 2027), "mid_major")
         self.assertEqual(get_conf_detail("duke", 2027), "power")
         self.assertEqual(get_conf_detail("iona", 2027), "mid_major")
+
+
+class HistoricalFileTests(SimpleTestCase):
+    D1_BY_SEASON = {
+        2005: 332, 2006: 334, 2007: 336, 2008: 342, 2009: 347, 2010: 347, 2011: 346, 2012: 346,
+        2013: 347, 2014: 351, 2015: 351, 2016: 351, 2017: 351, 2018: 351, 2019: 353, 2020: 353,
+        2021: 355, 2022: 358, 2023: 363, 2024: 362, 2025: 364, 2026: 365,
+    }  # 2008 includes Houston Christian, which the label file lists a season early
+
+    def test_a_file_for_every_season_from_2005(self):
+        self.assertEqual(conf.available_years(), list(range(2005, 2028)))
+
+    def test_files_match_the_label_file(self):
+        with open(LABELS, newline="", encoding="utf-8") as f:
+            labels = collections.Counter((int(r["season"]), r["conference_code"]) for r in csv.DictReader(f))
+        files = collections.Counter()
+        for season, n in self.D1_BY_SEASON.items():
+            by_slug = conf.season_conference_map(season)
+            self.assertEqual(len(by_slug), n, season)
+            files.update((season, code) for code in by_slug.values())
+        self.assertEqual(files, labels)
+
+
+class SeedingMapTests(SimpleTestCase):
+    def test_a_past_season_without_a_file_is_refused(self):
+        with self.assertRaises(conf.ConferenceDataError):
+            conf.seeding_map(2004, 2027)           # before the first file
+        with self.assertRaises(conf.ConferenceDataError):
+            conf.seeding_map(2028, 2029)           # over, and only 2027.csv would apply
+
+    def test_the_season_in_play_may_reuse_the_newest_file(self):
+        self.assertEqual(conf.seeding_map(2028, 2028)[0], 2027)
+        self.assertEqual(conf.seeding_map(2013, 2027)[0], 2013)
 
 
 class SeedConferencesTests(TestCase):
@@ -127,8 +167,43 @@ class SeedConferencesTests(TestCase):
         self.seed(2026)
         self.assertEqual(self.code(self.gonzaga, self.s27), "P12")
         self.assertEqual(self.code(self.iona, self.s27), "Metro")
-        self.assertEqual(self.code(self.gonzaga, self.s26), "WCC")   # history untouched
+        self.assertEqual(self.code(self.gonzaga, self.s26), "WCC")
         self.assertEqual(self.code(self.iona, self.s26), "MAAC")
+
+    def test_spot_checks_overwrite_the_current_list(self):
+        cases = [(2013, "texas", "SEC", "B12"), (2013, "ucla", "B10", "P12"), (2013, "utah-st", "MWC", "WAC"),
+                 (2014, "maryland", "B10", "ACC"), (2013, "louisville", "ACC", "BE")]
+        rows = []
+        for year, slug, wrong, right in cases:
+            season = Season.objects.get_or_create(year=year, defaults={"display_name": str(year)})[0]
+            team = Team.objects.get_or_create(slug=slug, defaults={"name": slug})[0]
+            bad = Conference.objects.get_or_create(code=wrong, defaults={"name": wrong})[0]
+            rows.append((TeamSeasonMetrics.objects.create(team=team, season=season, conference=bad), right))
+        out = self.seed(2013) + self.seed(2014)
+        for row, right in rows:
+            row.refresh_from_db()
+            self.assertEqual(row.conference.code, right, (row.season.year, row.team.slug))
+        self.assertIn("4 updated (4 relabelled, 0 blanks filled)", out)
+        self.assertIn("1 updated (1 relabelled, 0 blanks filled)", out)
+
+    def test_past_season_without_a_file_is_refused_and_unchanged(self):
+        s04 = Season.objects.create(year=2004, display_name="2003-04")
+        row = TeamSeasonMetrics.objects.create(team=self.gonzaga, season=s04)
+        before = Conference.objects.count()
+        with self.assertRaisesMessage(CommandError, "No conference file for season 2004"):
+            self.seed(2004)
+        row.refresh_from_db()
+        self.assertIsNone(row.conference)
+        self.assertEqual(Conference.objects.count(), before)
+
+    def test_roster_sync_does_not_write_a_past_season_from_espn(self):
+        from ncaa.management.commands.sync_season_rosters import Command
+
+        out = StringIO()
+        with mock.patch("ncaa.management.commands.sync_season_rosters._fetch_espn_team_season_conf") as fetch:
+            Command(stdout=out)._seed_conferences({}, 2013, dry_run=False)
+        fetch.assert_not_called()
+        self.assertIn("seed_conferences --season 2013", out.getvalue())
 
     def test_seeding_one_season_does_not_touch_another(self):
         self.seed(2027)
@@ -151,7 +226,9 @@ class SeedConferencesTests(TestCase):
 
     def test_dry_run_changes_nothing(self):
         before = Conference.objects.count()
-        call_command("seed_conferences", season=2027, dry_run=True, stdout=StringIO(), stderr=StringIO())
+        out = StringIO()
+        call_command("seed_conferences", season=2027, dry_run=True, stdout=out, stderr=StringIO())
+        self.assertIn("2 updated (0 relabelled, 2 blanks filled)", out.getvalue())
         self.assertEqual(Conference.objects.count(), before)
         self.assertIsNone(TeamSeasonMetrics.objects.get(team=self.gonzaga, season=self.s27).conference)
 

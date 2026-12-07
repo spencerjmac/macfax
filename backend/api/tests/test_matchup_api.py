@@ -8,7 +8,7 @@ from django.test import Client
 from django.urls import reverse
 from ncaa.models import (
     Season, Conference, Team, TeamSeasonRatings, 
-    TeamSeasonStats, NationalAverages, TeamGameStats, Game
+    TeamSeasonStats, NationalAverages, TeamGameStats, Game, TeamSeasonMetrics
 )
 from decimal import Decimal
 from datetime import date, datetime
@@ -209,6 +209,19 @@ class MatchupAPITestCase(IsolatedCacheTestCase):
                 pts=75 + i if i % 2 == 0 else 70 + i
             )
     
+    def test_conference_comes_from_the_season_metrics(self):
+        """TeamSeasonStats is empty on prod; the label is stored on TeamSeasonMetrics."""
+        sec = Conference.objects.create(code="SEC", name="Southeastern Conference")
+        TeamSeasonMetrics.objects.create(team=self.michigan, season=self.season, conference=sec)
+        TeamSeasonStats.objects.all().delete()
+
+        response = self.client.get("/api/matchup/", {"teamA": "michigan", "teamB": "duke", "season": 2026})
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["teamA"]["conference"], "Southeastern Conference")
+        self.assertIsNone(data["teamB"]["conference"])   # no metrics row
+
     def test_matchup_api_basic(self):
         """Test basic matchup API call"""
         response = self.client.get('/api/matchup/', {

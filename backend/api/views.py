@@ -662,22 +662,16 @@ class MatchupViewSet(viewsets.ViewSet):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        # Get conferences from TeamSeasonStats (conference is stored there)
-        stats_a = None
-        conference_a_name = None
-        try:
-            stats_a = TeamSeasonStats.objects.get(team=team_a, season=season)
-            conference_a_name = stats_a.conference.name if stats_a.conference else None
-        except TeamSeasonStats.DoesNotExist:
-            pass
-
-        stats_b = None
-        conference_b_name = None
-        try:
-            stats_b = TeamSeasonStats.objects.get(team=team_b, season=season)
-            conference_b_name = stats_b.conference.name if stats_b.conference else None
-        except TeamSeasonStats.DoesNotExist:
-            pass
+        # TeamSeasonStats holds the shot-profile fallback; the conference is on TeamSeasonMetrics
+        stats_a = TeamSeasonStats.objects.filter(team=team_a, season=season).first()
+        stats_b = TeamSeasonStats.objects.filter(team=team_b, season=season).first()
+        conference_names = dict(
+            TeamSeasonMetrics.objects.filter(
+                team__in=[team_a, team_b], season=season, conference__isnull=False
+            ).values_list("team_id", "conference__name")
+        )
+        conference_a_name = conference_names.get(team_a.id)
+        conference_b_name = conference_names.get(team_b.id)
 
         # Get national averages
         try:
@@ -1191,8 +1185,9 @@ class LeaguePlayersView(generics.ListAPIView):
         )
         if conf_param:
             qs = qs.filter(
-                team__season_stats__season=season,
-                team__season_stats__conference__code=conf_param,
+                team_id__in=TeamSeasonMetrics.objects
+                .filter(season=season, conference__code=conf_param)
+                .values("team_id")
             )
 
         # BPR leaderboard mode filtering (Task 1 — v1.3)

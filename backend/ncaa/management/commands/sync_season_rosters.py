@@ -50,6 +50,7 @@ from ncaa.models import (
     TeamGameStats,
     TeamSeasonMetrics,
 )
+from ncaa.seasons import season_in_play
 from ncaa.utils.team_mapping import TeamMapper
 
 
@@ -377,7 +378,19 @@ class Command(BaseCommand):
         """
         For each team with a TeamSeasonMetrics record, fetch their conference
         from ESPN's team detail endpoint and update the conference FK.
+
+        Past seasons are refused: ESPN reports a later conference for many of them.
+        Their labels come from ncaa/data/conferences/<season>.csv (seed_conferences).
         """
+        if season_year < season_in_play():
+            self.stdout.write(
+                self.style.WARNING(
+                    f"\n  Season {season_year} is over: conferences not seeded from ESPN. "
+                    f"Run seed_conferences --season {season_year}."
+                )
+            )
+            return
+
         try:
             season = Season.objects.get(year=season_year)
         except Season.DoesNotExist:

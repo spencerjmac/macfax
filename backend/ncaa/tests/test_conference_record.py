@@ -89,13 +89,18 @@ class RecordTests(TestCase):
 
 
 class SeasonsBeforeTheMembershipFilesTests(TestCase):
-    """Seasons <= 2026 have no membership file: the frozen CONF_MAP applies (this used to raise TypeError)."""
+    """Past seasons use their own membership file; before the first file the frozen CONF_MAP applies."""
 
     def setUp(self):
         self.duke = Team.objects.create(name="Duke", slug="duke", is_d1=True)
         self.unc = Team.objects.create(name="North Carolina", slug="north-carolina", is_d1=True)
 
-    def test_no_error_and_null_flag_uses_conf_map(self):
+    def test_independents_are_not_a_conference(self):
+        membership = conference_membership(2013)
+        self.assertNotIn("IND", set(membership.values()))
+        self.assertEqual(membership["utah-st"], "WAC")
+
+    def test_no_error_and_null_flag_uses_membership(self):
         for year, flag in ((2026, None), (2013, True)):
             Game.objects.create(season_year=year, game_date=date(year, 2, 1), home_team=self.duke,
                                 away_team=self.unc, status="final", home_score=80, away_score=70,

@@ -566,8 +566,8 @@ HIGH_MID_CONFS: frozenset[str] = frozenset({"WCC", "MWC", "A10", "Amer", "P12"})
 def _conference_code(team_slug: str, season: int | None) -> str | None:
     """
     Conference code for a slug. With a season, the season's data file wins
-    (ncaa/conferences.py); seasons before the first file, and teams a file does not
-    list, use the frozen CONF_MAP. season=None is always the frozen CONF_MAP, so
+    (ncaa/conferences.py, 2005 on); seasons before the first file, and teams a file
+    does not list, use the frozen CONF_MAP. season=None is always the frozen CONF_MAP, so
     existing callers (archetypes, backtests, market value) keep their behavior.
     """
     slug = team_slug.lower()
