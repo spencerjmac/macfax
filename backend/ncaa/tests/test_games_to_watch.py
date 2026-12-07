@@ -61,6 +61,11 @@ class SlideTests(SimpleTestCase):
         overnight = good[:7] + [_game("h7", "a7", hour=1)]
         self.assertIn("overnight", render.check_games(overnight, start, end)[0])
         self.assertEqual(render.check_games(good[:7] + [_game("hawaii", "a7", hour=1)], start, end), [])
+        # 12:00-8:59 AM ET is wrong (the NCAA feed's midnight placeholder included); 9 AM is a real tip
+        for hour in (0, 8):
+            self.assertIn("overnight", render.check_games(good[:7] + [_game("h7", "a7", hour=hour)], start, end)[0])
+        self.assertEqual(render.check_games(good[:7] + [_game("h7", "a7", hour=9)], start, end), [])
+        self.assertEqual(render.check_games(good[:7] + [_game("hawaii", "a7", hour=0)], start, end), [])
 
 
 def _png(width, height, filled=1.0):

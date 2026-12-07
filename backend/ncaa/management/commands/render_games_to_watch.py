@@ -30,7 +30,7 @@ Logos are sized by visible area, so a thin wide logo is no smaller to the eye th
 
 Writes <out>/games_to_watch_<start>.html, .png and _top20.csv. Self-checks: exactly 8 games, no team in
 more than 2, every tip inside the date range, every logo and the font load, no text besides title, date
-range, "@" / "vs", records (and ranks) and tip times; and no chosen game tips between 1 and 9 AM ET (a known
+range, "@" / "vs", records (and ranks) and tip times; and no chosen game tips between 12:00 and 8:59 AM ET (a known
 NCAA feed error) unless Hawaii hosts it. Other wrong times would not be caught: check the slide.
 """
 
@@ -58,8 +58,9 @@ from ncaa.utils.game_time import ET, listed_tip as game_tip
 from ncaa.utils.ncaa_api import ESPNAPIClient
 
 LIST_SIZE = 20
-# The NCAA feed lists some evening games at 1-3 AM ET. No game tips then, except in Hawaii.
-BAD_TIP_HOURS = range(1, 9)
+# The NCAA feed lists some evening games at 1-3 AM ET (and a midnight placeholder). No D-I game tips from
+# 12:00 to 8:59 AM ET, except in Hawaii.
+BAD_TIP_HOURS = range(0, 9)
 LATE_TIP_HOSTS = {"hawaii"}
 TITLE = "GAMES TO WATCH"
 
