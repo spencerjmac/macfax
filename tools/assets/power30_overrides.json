@@ -1,4 +1,9 @@
 {
  "ucla": {"color": "2774ae", "logo": "white"},
- "texas-st": {"color": "501214", "logo": "white"}
+ "texas-st": {"color": "501214", "logo": "white"},
+ "st-johns": {"color": "d10000", "logo": "white"},
+ "miami-fl": {"color": "035131", "logo": "default"},
+ "houston": {"outline": false},
+ "nebraska": {"outline": false},
+ "texas-tech": {"outline": false}
 }

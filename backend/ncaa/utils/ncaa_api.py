@@ -230,7 +230,7 @@ class NCAAAPIClient:
             normalized = {
                 "id": game_data.get("gameID"),
                 "date": game_data.get("startDate"),
-                "status": self._map_game_state(game_data.get("gameState")),
+                "status": self._map_game_state(game_data.get("gameState"), game_data),
                 "neutral_site": False,  # NCAA doesn't always provide this
                 "venue": None,
                 "home": {
@@ -250,8 +250,24 @@ class NCAAAPIClient:
         logger.info(f"Found {len(games)} NCAA D{division} games on {game_date}")
         return games
 
-    def _map_game_state(self, state: str) -> str:
+    # NCAA gameState values for games that produce no result. The feed has only shown pre / live /
+    # final so far; a canceled or postponed game may instead keep gameState "pre" and say so in
+    # currentPeriod or finalMessage (checked below).
+    NOT_PLAYED_STATES = {
+        "canceled": "canceled", "cancelled": "canceled", "suspended": "canceled",
+        "postponed": "postponed", "ppd": "postponed",
+    }
+
+    def _map_game_state(self, state: str, game_data: Optional[Dict[str, Any]] = None) -> str:
         """Map NCAA game state to our status enum"""
+        state = str(state or "").strip().lower()
+        if state in self.NOT_PLAYED_STATES:
+            return self.NOT_PLAYED_STATES[state]
+        if state != "final":
+            notes = " ".join(str((game_data or {}).get(k) or "") for k in ("currentPeriod", "finalMessage")).lower()
+            for word, status in (("cancel", "canceled"), ("postpon", "postponed"), ("suspend", "canceled")):
+                if word in notes:
+                    return status
         state_map = {
             "final": "final",
             "live": "in_progress",

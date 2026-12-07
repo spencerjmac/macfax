@@ -28,17 +28,24 @@ interface WPChartDomProps {
  */
 export default function WPChartDom({ curve, homeTeam, awayTeam, height }: WPChartDomProps) {
   const chartEl = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<echarts.ECharts | null>(null);
 
+  // One chart for the life of the component; new data only calls setOption.
   useEffect(() => {
     if (!chartEl.current) return;
     const chart = echarts.init(chartEl.current);
-    chart.setOption(buildWPOption(curve, homeTeam, awayTeam));
+    chartRef.current = chart;
     const onResize = () => chart.resize();
     window.addEventListener('resize', onResize);
     return () => {
       window.removeEventListener('resize', onResize);
       chart.dispose();
+      chartRef.current = null;
     };
+  }, []);
+
+  useEffect(() => {
+    chartRef.current?.setOption(buildWPOption(curve, homeTeam, awayTeam), true);
   }, [curve, homeTeam, awayTeam]);
 
   return <div ref={chartEl} style={{ width: '100%', height }} />;

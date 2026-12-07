@@ -11,6 +11,10 @@ date and team pair, either order: Game.source_game_id is not an ESPN event id fo
 neutral sites NCAA and ESPN can list different home teams. Only flips False->True (the stored default is
 False); pass --allow-clear to also clear stale True flags when ESPN says the game was not neutral.
 
+Tip times: for a matched game not yet final, Game.start_time_utc is set to ESPN's tip-off when ESPN has a
+valid time for it (not TBD) on the game's own Eastern date. The NCAA feed's time is a fallback only
+(game_time.tip_off): it lists some evening games at 1-3 AM ET and TBA games at a midnight placeholder.
+
 Usage:
   python manage.py backfill_neutral_flags --season 2026 --dry-run
   python manage.py backfill_neutral_flags --season 2026
@@ -19,10 +23,12 @@ Usage:
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+
+from ncaa.utils.game_time import eastern_date
 
 
 def _date(value: str | None) -> date | None:
@@ -32,6 +38,24 @@ def _date(value: str | None) -> date | None:
         return date.fromisoformat(value)
     except ValueError as e:
         raise CommandError(f"Bad date {value!r} (want YYYY-MM-DD)") from e
+
+
+def espn_tip(event: dict) -> datetime | None:
+    """Aware UTC tip-off of an ESPN scoreboard row; None when ESPN has no valid time (timeValid false,
+    TBD/TBA) or no ISO date."""
+    raw = event.get("_raw") or {}
+    comps = raw.get("competitions") or [{}]
+    detail = str(((raw.get("status") or {}).get("type") or {}).get("detail", "")).upper()
+    if comps[0].get("timeValid") is False or "TBD" in detail or "TBA" in detail:
+        return None
+    stamp = event.get("date")
+    if not isinstance(stamp, str) or "T" not in stamp:
+        return None
+    try:
+        tip = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return tip.astimezone(timezone.utc) if tip.tzinfo else None
 
 
 class Command(BaseCommand):
@@ -80,7 +104,7 @@ class Command(BaseCommand):
             f"Season {season}{window}: {len(games_by_key)} games across {len(dates)} dates")
 
         client = ESPNAPIClient()
-        to_set, to_clear = [], []
+        to_set, to_clear, timed = [], [], []
         n_matched = 0
         n_fetched = 0
         for d in dates:
@@ -93,6 +117,11 @@ class Command(BaseCommand):
                 if g is None:
                     continue
                 n_matched += 1
+                tip = espn_tip(ev)
+                if (tip is not None and g.status != "final" and eastern_date(tip) == g.game_date
+                        and g.start_time_utc != tip):
+                    g.start_time_utc = tip
+                    timed.append(g)
                 neutral = bool(ev.get("neutral_site", False))
                 if neutral and not g.neutral_site:
                     g.neutral_site = True
@@ -108,13 +137,14 @@ class Command(BaseCommand):
 
         self.stdout.write(
             f"ESPN matched: {n_matched}/{len(games_by_key)} | "
-            f"set True: {len(to_set)} | clear: {len(to_clear)}")
+            f"set True: {len(to_set)} | clear: {len(to_clear)} | tip times set: {len(timed)}")
         if dry:
             self.stdout.write("[dry-run] no writes")
             return
         with transaction.atomic():
             Game.objects.bulk_update(to_set + to_clear, ["neutral_site"],
                                      batch_size=500)
+            Game.objects.bulk_update(timed, ["start_time_utc"], batch_size=500)
             # The box rows were written before the flag (the NCAA scoreboard has none): bring
             # their home_away along, 'N' on neutral games and back to H/A on cleared ones
             rows = sync_home_away_to_site([g.id for g in to_set + to_clear])

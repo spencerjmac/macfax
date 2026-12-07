@@ -44,6 +44,7 @@ export interface ApiClient {
   fetch(url: string, init?: RequestInit): Promise<Response>;
   getJson<T>(url: string): Promise<T>;
   postJson<T>(url: string, body: unknown, overrides?: JsonRequestOverrides): Promise<T>;
+  putJson<T>(url: string, body: unknown, overrides?: JsonRequestOverrides): Promise<T>;
 }
 
 // Resolves root-relative URLs; only pathname + search are returned, so the host never leaks.
@@ -152,6 +153,20 @@ export function createApi(config: ApiClientConfig): ApiClient {
     }
   }
 
+  async function sendJson<T>(
+    method: 'POST' | 'PUT',
+    requestUrl: string,
+    body: unknown,
+    overrides?: JsonRequestOverrides,
+  ): Promise<T> {
+    const res = await request(requestUrl, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return readJson<T>(res, overrides);
+  }
+
   return {
     url,
     rawUrl,
@@ -159,13 +174,11 @@ export function createApi(config: ApiClientConfig): ApiClient {
     async getJson<T>(requestUrl: string): Promise<T> {
       return readJson<T>(await request(requestUrl));
     },
-    async postJson<T>(requestUrl: string, body: unknown, overrides?: JsonRequestOverrides): Promise<T> {
-      const res = await request(requestUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      return readJson<T>(res, overrides);
+    postJson<T>(requestUrl: string, body: unknown, overrides?: JsonRequestOverrides): Promise<T> {
+      return sendJson<T>('POST', requestUrl, body, overrides);
+    },
+    putJson<T>(requestUrl: string, body: unknown, overrides?: JsonRequestOverrides): Promise<T> {
+      return sendJson<T>('PUT', requestUrl, body, overrides);
     },
   };
 }

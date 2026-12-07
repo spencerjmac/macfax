@@ -8,13 +8,16 @@ Usage (laptop only; needs backend/requirements-dev.txt and Google Chrome or play
 Rankings come from GET /api/ncaa/power30/: the local database through Django's test client (default), or
 https://macfax.org with --source prod. ESPN ids always come from the local database, matched by team slug.
 Logos are cached in tools/assets/logos/ (dark/ and white/ for the variants) and team colours in
-tools/assets/team_colors.json; anything missing is fetched from ESPN once (commit the new files). Nothing is
-invented: a team without an ESPN id, a logo or a usable colour stops the render and is listed.
+tools/assets/team_colors.json; anything missing is fetched from ESPN and cached, and the newly cached teams are
+listed (commit them). Nothing is invented: a team without an ESPN id, or one ESPN has no logo or usable colour
+for, stops the render and is listed. A failed request is an error of its own, never read as "ESPN has none".
 
 Tile colour: the team's main colour. If the logo does not stand out on it, ESPN's dark-background logo; if
 that does not either, a 2px white outline. The alternate colour only when the main colour cannot be used
 (near-white), and no tile is ever white or near-white. Tiles darker than #1a1a1a are drawn #1c1c1c with a
-border. tools/assets/power30_overrides.json hand-picks colour and logo variant per team slug.
+border. tools/assets/power30_overrides.json hand-picks per team slug any of "color", "logo" (default / dark /
+white) and "outline" (true / false); what an entry leaves out follows the rules above, except that picking a
+colour or logo also turns the outline off unless the entry asks for it.
 
 Writes <out>/power30_<date>.html and <out>/power30_<date>.png (tools/export_slides.py does the export).
 Self-checks: 30 tiles, ranks 1-30 once each, every logo and the font load, no text besides title, date and
@@ -83,6 +86,24 @@ def _lab(rgb: np.ndarray) -> np.ndarray:
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], axis=-1)
 
 
+def apply_override(auto, override: dict) -> dict:
+    """The automatic style (None when there is none) with a hand-picked entry applied; ValueError if unusable."""
+    unknown = set(override) - {"color", "logo", "outline"}
+    style = dict(auto or {})
+    if "color" in override:
+        style["bg"] = tile_color(override["color"])
+    if "logo" in override:
+        style["variant"] = override["logo"]
+    if "color" in override or "logo" in override:
+        style["outline"] = False
+    if "outline" in override:
+        style["outline"] = bool(override["outline"])
+    if unknown or not {"bg", "variant", "outline"} <= set(style) or style["variant"] not in VARIANTS \
+            or near_white(style["bg"]):
+        raise ValueError(f"bad override {override}")
+    return style
+
+
 def _hex_lab(hex_color: str) -> np.ndarray:
     return _lab(np.array([int(hex_color[i:i + 2], 16) for i in (0, 2, 4)], dtype=float))
 
@@ -126,6 +147,133 @@ def pick_style(color: str, alternate, default: Image.Image, dark) -> dict:
             variant = max(reversed(list(shares)), key=shares.get)
         return {"bg": bg, "variant": variant, "outline": outline, "alternate": is_alternate}
     return None
+
+
+def _get(url: str):
+    """An ESPN response, None for 404; any other failure stops the command."""
+    try:
+        response = requests.get(url, timeout=60)
+    except requests.RequestException as err:
+        raise CommandError(f"ESPN request failed ({url}): {err}")
+    if response.status_code == 404:
+        return None
+    if response.status_code != 200:
+        raise CommandError(f"ESPN returned {response.status_code} for {url}")
+    return response
+
+
+class AssetCache:
+    """tools/assets: logos and team colours, fetched from ESPN when missing (offline=True: cached only)."""
+
+    def __init__(self, offline: bool = False):
+        self.offline = offline
+        self.colors = json.loads(COLORS_FILE.read_text()) if COLORS_FILE.exists() else {}
+        self.new = {}          # eid -> slug: teams that gained a logo or colours
+        self._teams = {}
+        self._new_colors = False
+
+    def _team(self, eid: str) -> dict:
+        if eid not in self._teams:
+            response = _get(TEAM_URL.format(int(eid)))
+            self._teams[eid] = (response.json().get("team") or {}) if response else {}
+        return self._teams[eid]
+
+    def color_entry(self, eid: str, slug: str) -> dict:
+        """{team, color, alternateColor}; {} when ESPN has no colour."""
+        if eid not in self.colors and not self.offline:
+            team = self._team(eid)
+            if team.get("color"):
+                self.colors[eid] = {"team": slug, "color": team["color"],
+                                    "alternateColor": team.get("alternateColor")}
+                self.new[eid], self._new_colors = slug, True
+        return self.colors.get(eid, {})
+
+    def logo(self, eid: str, slug: str, variant: str):
+        """Cached logo path for a variant, fetching it when absent; None when ESPN has none."""
+        folder = LOGO_DIR if variant == "default" else LOGO_DIR / variant
+        path = folder / f"{eid}.png"
+        if path.exists():
+            return path
+        if self.offline:
+            return None
+        if variant == "white":
+            url = next((l.get("href", "") for l in self._team(eid).get("logos", [])
+                        if "primary_logo_white" in l.get("rel", [])
+                        or l.get("href", "").endswith("/primary_logo_white.png")), "")
+            url = url if url.startswith("https://a.espncdn.com/") else None
+        else:
+            url = (LOGO_URL if variant == "default" else DARK_LOGO_URL).format(int(eid))
+        response = _get(url) if url else None
+        if response is None:
+            return None
+        if not response.content.startswith(b"\x89PNG"):
+            raise CommandError(f"ESPN returned something that is not a PNG for {url}")
+        folder.mkdir(parents=True, exist_ok=True)
+        with Image.open(io.BytesIO(response.content)) as im:
+            if max(im.size) > 500:      # the white variants come at 4096 px
+                im = im.convert("RGBA")
+                im.thumbnail((500, 500))
+                im.save(path, "PNG")
+            else:
+                path.write_bytes(response.content)
+        self.new[eid] = slug
+        return path
+
+    def save(self) -> None:
+        if self._new_colors:
+            ordered = dict(sorted(self.colors.items(), key=lambda kv: int(kv[0])))
+            COLORS_FILE.write_text(json.dumps(ordered, indent=1) + "\n")
+            self._new_colors = False
+
+    def report(self) -> str:
+        if not self.new:
+            return "newly cached: none"
+        return f"newly cached: {len(self.new)} ({', '.join(sorted(self.new.values()))}) — commit tools/assets"
+
+
+def team_tile(cache: AssetCache, eid: str, slug: str, override: dict) -> tuple:
+    """(style, logo path) for a team; LookupError naming what ESPN has none of, ValueError for a bad override."""
+    entry = cache.color_entry(eid, slug)
+    color, alternate = entry.get("color"), entry.get("alternateColor")
+    style = None
+    if not ("color" in override and "logo" in override):
+        default = cache.logo(eid, slug, "default")
+        if default is None:
+            raise LookupError("no logo")
+        if not color:
+            raise LookupError("no colour")
+        dark = cache.logo(eid, slug, "dark")
+        with Image.open(default) as first:
+            style = pick_style(color, alternate, first, Image.open(dark) if dark else None)
+        if style is None and "color" not in override:
+            raise LookupError("no colour that is not near-white")
+    if override:
+        style = apply_override(style, override)
+        if "color" in override:
+            style["alternate"] = bool(alternate) and override["color"].lower() == alternate.lower()
+    logo = cache.logo(eid, slug, style["variant"])
+    if logo is None:
+        raise LookupError(f"no {style['variant']} logo")
+    return style, logo
+
+
+def team_overrides() -> dict:
+    return json.loads(OVERRIDES_FILE.read_text()) if OVERRIDES_FILE.exists() else {}
+
+
+def espn_ids(slugs) -> dict:
+    """{slug: (local team name, ESPN id)}. By slug: team ids differ between databases."""
+    return {slug: (name, eid) for slug, name, eid in TeamExternalId.objects
+            .filter(source="espn", team__slug__in=list(slugs))
+            .values_list("team__slug", "team__name", "external_id")}
+
+
+def fetch_rankings(source: str, as_of: date = None):
+    """The /api/ncaa/power30/ response (local test client, or macfax.org); the latest run when as_of is None."""
+    if source == "prod":
+        return requests.get(PROD_URL, params={"date": as_of.isoformat()} if as_of else {}, timeout=60)
+    params = {"season": season_of(as_of), "date": as_of.isoformat(), "limit": SIZE} if as_of else {}
+    return Client(SERVER_NAME="localhost").get("/api/ncaa/power30/", params)
 
 
 def _data_uri(data: bytes, mime: str = "image/png") -> str:
@@ -286,11 +434,7 @@ class Command(BaseCommand):
         self.stdout.write(f"self-checks passed; wrote {png}")
 
     def _rankings(self, as_of: date, source: str) -> dict:
-        if source == "prod":
-            response = requests.get(PROD_URL, params={"date": as_of.isoformat()}, timeout=60)
-        else:
-            response = Client(SERVER_NAME="localhost").get(
-                "/api/ncaa/power30/", {"season": season_of(as_of), "date": as_of.isoformat(), "limit": SIZE})
+        response = fetch_rankings(source, as_of)
         if response.status_code != 200:
             try:
                 detail = response.json().get("detail")
@@ -316,60 +460,35 @@ class Command(BaseCommand):
 
     def _tiles(self, data: dict) -> tuple:
         rows = data["rankings"]
-        # by slug: team ids differ between databases
-        slugs = [r["team"]["slug"] for r in rows]
-        espn = {slug: (name, eid) for slug, name, eid in TeamExternalId.objects
-                .filter(source="espn", team__slug__in=slugs).values_list("team__slug", "team__name", "external_id")}
-        colors = json.loads(COLORS_FILE.read_text()) if COLORS_FILE.exists() else {}
-        overrides = json.loads(OVERRIDES_FILE.read_text()) if OVERRIDES_FILE.exists() else {}
-        tiles, notes, missing, fetched, alternates, outlined, dark_used = [], [], [], False, [], [], []
-        for r in rows:
-            name, slug = r["team"]["name"], r["team"]["slug"]
-            local_name, eid = espn.get(slug, (None, None))
-            if not eid or local_name != name:
-                missing.append(f"{name} ({slug}): no ESPN id for this slug and name in the local database")
-                continue
-            if eid not in colors:
-                found = self._fetch_colors(eid)
-                if found:
-                    colors[eid] = {"team": slug, **found}
-                    fetched = True
-            override = overrides.get(slug)
-            if override:
-                style = {"bg": tile_color(override["color"]), "variant": override["logo"], "outline": False,
-                         "alternate": False}
-                if style["variant"] not in VARIANTS or near_white(override["color"]):
-                    raise CommandError(f"{OVERRIDES_FILE.name}: bad entry for {slug}: {override}")
-            else:
-                default = self._logo(eid, "default")
-                color = colors.get(eid, {}).get("color")
-                if default is None or not color:
-                    missing.append(f"{name} (ESPN {eid}): no {'logo' if default is None else 'colour'}")
+        espn = espn_ids(r["team"]["slug"] for r in rows)
+        overrides, cache = team_overrides(), AssetCache()
+        tiles, notes, missing, alternates, outlined, dark_used = [], [], [], [], [], []
+        try:
+            for r in rows:
+                name, slug = r["team"]["name"], r["team"]["slug"]
+                local_name, eid = espn.get(slug, (None, None))
+                if not eid or local_name != name:
+                    missing.append(f"{name} ({slug}): no ESPN id for this slug and name in the local database")
                     continue
-                dark = self._logo(eid, "dark")
-                if dark is None:
-                    notes.append(f"{name}: ESPN has no dark logo")
-                with Image.open(default) as first:
-                    second = Image.open(dark) if dark else None
-                    style = pick_style(color, colors[eid].get("alternateColor"), first, second)
-                if style is None:
-                    missing.append(f"{name} (ESPN {eid}): no colour that is not near-white")
+                try:
+                    style, logo = team_tile(cache, eid, slug, overrides.get(slug, {}))
+                except LookupError as err:
+                    missing.append(f"{name} (ESPN {eid}): ESPN has {err}")
                     continue
-            logo = self._logo(eid, style["variant"])
-            if logo is None:
-                missing.append(f"{name} (ESPN {eid}): no {style['variant']} logo")
-                continue
-            if style["alternate"]:
-                alternates.append(name)
-            if style["outline"]:
-                outlined.append(name)
-            if style["variant"] == "dark":
-                dark_used.append(name)
-            tiles.append({"rank": r["rank"], "bg": style["bg"], "outline": style["outline"],
-                          "logo": logo.read_bytes(),
-                          "move": movement(r["rank"], r["prev_rank"], data["prev_date"] is not None)})
-        if fetched:
-            COLORS_FILE.write_text(json.dumps(dict(sorted(colors.items(), key=lambda kv: int(kv[0]))), indent=1) + "\n")
+                except ValueError as err:
+                    raise CommandError(f"{OVERRIDES_FILE.name}: {slug}: {err}")
+                if style.get("alternate"):
+                    alternates.append(name)
+                if style["outline"]:
+                    outlined.append(name)
+                if style["variant"] == "dark":
+                    dark_used.append(name)
+                tiles.append({"rank": r["rank"], "bg": style["bg"], "outline": style["outline"],
+                              "logo": logo.read_bytes(),
+                              "move": movement(r["rank"], r["prev_rank"], data["prev_date"] is not None)})
+        finally:
+            cache.save()
+            self.stdout.write(cache.report())
         if missing:
             raise CommandError("Not rendering; missing:\n  " + "\n  ".join(missing))
         for label, names in (("alternate colour", alternates), ("dark logo", dark_used),
@@ -377,48 +496,3 @@ class Command(BaseCommand):
                              ("override", [r["team"]["name"] for r in rows if r["team"]["slug"] in overrides])):
             notes.append(f"{label}: {len(names)}" + (f" ({', '.join(names)})" if names else ""))
         return tiles, notes
-
-    def _logo(self, eid: str, variant: str):
-        """Cached logo path for a variant, fetching it from ESPN when absent; None if ESPN has none."""
-        folder = LOGO_DIR if variant == "default" else LOGO_DIR / variant
-        path = folder / f"{eid}.png"
-        if path.exists():
-            return path
-        if variant == "white":
-            url = self._white_logo_url(eid)
-        else:
-            url = (LOGO_URL if variant == "default" else DARK_LOGO_URL).format(int(eid))
-        if not url:
-            return None
-        response = requests.get(url, timeout=60)
-        if response.status_code != 200 or not response.content.startswith(b"\x89PNG"):
-            return None
-        folder.mkdir(parents=True, exist_ok=True)
-        with Image.open(io.BytesIO(response.content)) as im:
-            if max(im.size) > 500:      # the white variants come at 4096 px
-                im = im.convert("RGBA")
-                im.thumbnail((500, 500))
-                im.save(path, "PNG")
-            else:
-                path.write_bytes(response.content)
-        self.stdout.write(f"fetched logo {path.relative_to(ROOT)}")
-        return path
-
-    def _white_logo_url(self, eid: str):
-        response = requests.get(TEAM_URL.format(int(eid)), timeout=30)
-        if response.status_code != 200:
-            return None
-        for logo in (response.json().get("team") or {}).get("logos", []):
-            if "primary_logo_white" in logo.get("rel", []) or logo.get("href", "").endswith("/primary_logo_white.png"):
-                url = logo["href"]
-                return url if url.startswith("https://a.espncdn.com/") else None
-        return None
-
-    def _fetch_colors(self, eid: str):
-        response = requests.get(TEAM_URL.format(int(eid)), timeout=30)
-        if response.status_code != 200:
-            return None
-        team = response.json().get("team") or {}
-        if not team.get("color"):
-            return None
-        return {"color": team["color"], "alternateColor": team.get("alternateColor")}

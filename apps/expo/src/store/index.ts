@@ -7,6 +7,7 @@ import favoritesReducer, {
   saveFavorites,
   toggleFavorite,
 } from './favoritesSlice';
+import sportReducer, { loadSport, saveSelectedSport, setSport } from './sportSlice';
 
 /** Wait this long after the last change before saving, so quick taps send one request. */
 const SAVE_DEBOUNCE_MS = 400;
@@ -17,6 +18,7 @@ const listenerMiddleware = createListenerMiddleware();
 export const store = configureStore({
   reducer: {
     favorites: favoritesReducer,
+    sport: sportReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(listenerMiddleware.middleware),
 });
@@ -59,5 +61,12 @@ startAppListening({
   },
 });
 
-// Load this install's saved list once at launch.
+// Remember the selected sport for the next launch.
+startAppListening({
+  actionCreator: setSport,
+  effect: (action) => saveSelectedSport(action.payload),
+});
+
+// Load this install's saved list and sport choice once at launch.
 store.dispatch(loadFavorites());
+store.dispatch(loadSport());

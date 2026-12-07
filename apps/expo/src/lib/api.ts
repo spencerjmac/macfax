@@ -1,6 +1,23 @@
-import { createApi } from '@macfax/core/api-client';
-import type { SeasonInfo, TeamSeason } from '@macfax/core/types';
+import { createApi, unwrapResults } from '@macfax/core/api-client';
+import { getSport } from '@macfax/core/config/sports';
+import type {
+  CinderellaData,
+  Conference,
+  CrystalBallData,
+  EfficiencyLandscapeData,
+  SeasonInfo,
+  TeamSeason,
+  TrapezoidData,
+} from '@macfax/core/types';
 import type { GameDetailResponse, GameTeamRef, WPPoint } from '@macfax/core/types/games';
+import type {
+  NBACrystalBallData,
+  NBALandscapeData,
+  NBALuckChartData,
+  NBASeasonInfo,
+  NBATeamSeasonRatings,
+  RatingScale,
+} from '@macfax/core/types/nba';
 
 /** Used when EXPO_PUBLIC_API_BASE_URL is unset, so phones always reach a real host. */
 const DEFAULT_API_ORIGIN = 'https://macfax.usu.edu';
@@ -129,6 +146,282 @@ export async function fetchSeasons(): Promise<SeasonInfo[]> {
   return Array.isArray(json) ? json : (json.results ?? []);
 }
 
+const NBA_API_PATH = getSport('nba').apiPrefix;
+
+export type NbaSeasonType = 'regular' | 'playoffs';
+
+/** One /api/nba/rankings/ row (core's NBATeamSeasonRatings, snake_case as the API sends it) plus an absolute logo URL. */
+export type NbaRankingRow = NBATeamSeasonRatings & {
+  /** Absolute URL, or null when the team has no logo. */
+  logoUrl: string | null;
+};
+
+export interface NbaRankingsData {
+  /** Season label such as "2025-26"; empty when there are no rows. */
+  season: string;
+  /** Latest ratings timestamp across the rows, or null if there are none. */
+  lastUpdated: string | null;
+  teams: NbaRankingRow[];
+}
+
+// Same idea as rankingsCache: one request per season and season type, shared by Home and Rankings.
+const nbaRankingsCache = new Map<string, Promise<NbaRankingsData>>();
+
+/**
+ * NBA team ratings for a season (the current one when omitted) and season
+ * type (the API's default when omitted). Same endpoint as getRankings in
+ * web/src/lib/nba-api.ts; a failed request throws so screens can show it.
+ * Pass `force` to bypass the cache.
+ */
+export function fetchNbaRankings(
+  season?: number,
+  seasonType?: NbaSeasonType,
+  options: { force?: boolean } = {},
+): Promise<NbaRankingsData> {
+  const key = `${season ?? 'current'}:${seasonType ?? 'default'}`;
+  const cached = nbaRankingsCache.get(key);
+  if (cached && !options.force) return cached;
+
+  const params: string[] = [];
+  if (season) params.push(`season=${season}`);
+  if (seasonType) params.push(`season_type=${seasonType}`);
+  const query = params.length ? `?${params.join('&')}` : '';
+
+  const request = api.getJson<unknown>(api.rawUrl(`${NBA_API_PATH}/rankings/${query}`)).then((json): NbaRankingsData => {
+    const teams = unwrapResults<NBATeamSeasonRatings>(json).map((t): NbaRankingRow => ({ ...t, logoUrl: resolveLogoUrl(t.team_logo_url) }));
+    const timestamps = teams.map((t) => t.updated_at).filter(Boolean);
+    return {
+      season: teams[0]?.season_display ?? '',
+      lastUpdated: timestamps.length ? timestamps.reduce((a, b) => (a > b ? a : b)) : null,
+      teams,
+    };
+  });
+
+  nbaRankingsCache.set(key, request);
+  request.catch(() => nbaRankingsCache.delete(key));
+  return request;
+}
+
+/** NBA seasons, newest first (same call as getSeasons in web/src/lib/nba-api.ts). */
+export async function fetchNbaSeasons(): Promise<NBASeasonInfo[]> {
+  return unwrapResults<NBASeasonInfo>(await api.getJson<unknown>(api.rawUrl(`${NBA_API_PATH}/seasons/`)));
+}
+
+/**
+ * The NBA Home screen's data: the current regular season's teams as hub rows
+ * (the shape SportHub shows), best adjusted net rating first, like the web hub.
+ * The ratings endpoint has no win-loss record, so `record` carries "N GP",
+ * as the web hub's meta line does.
+ */
+export async function fetchNbaHubRankings(options: { force?: boolean } = {}): Promise<RankingRow[]> {
+  const { teams } = await fetchNbaRankings(undefined, undefined, options);
+  return [...teams]
+    .sort((a, b) => (a.rank_adj_net ?? 999) - (b.rank_adj_net ?? 999))
+    .map((t) => ({
+      teamId: t.team_slug,
+      teamName: t.team_name,
+      conference: t.team_conference,
+      record: `${t.games} GP`,
+      season: t.season_display,
+      rank: t.rank_adj_net ?? 0,
+      adjEM: t.adj_net ?? 0,
+      adjO: t.adj_off ?? 0,
+      adjD: t.adj_def ?? 0,
+      adjTempo: t.pace ?? 0,
+      four_factor_index_100: null,
+      tournament_seed: null,
+      logoUrl: t.logoUrl,
+    }));
+}
+
+/**
+ * The fields the player tables use from one /api/players/ (NCAA) or
+ * /api/nba/players/ (NBA) row. The API sends about 100 fields per player and
+ * the NCAA list has thousands of players, so the rest are dropped here.
+ * Field names are the API's, so core's helpers (meetsAttemptFloor,
+ * nbaRowMeetsPlayingTime) can read the row directly.
+ */
+export interface PlayerRow {
+  /** Unique per row: NCAA player_id, NBA row id. */
+  rowId: string;
+  player_name: string;
+  team_name: string | null;
+  team_slug: string | null;
+  team_abbreviation: string | null;
+  /** Absolute URL, or null when the team has no logo. */
+  logoUrl: string | null;
+  position: string | null;
+  age: number | null;
+  gp: number;
+  mpg: number | null;
+  bpr: number | null;
+  obpr: number | null;
+  dbpr: number | null;
+  wins_added: number | null;
+  /** Possessions: NCAA off_poss, NBA on_court_poss. */
+  poss: number | null;
+  on_court_poss: number | null;
+  /** NCAA: 'rapm' when MPR comes from lineup data, anything else is a box-score estimate. */
+  bpr_source: string | null;
+  rating_scale?: RatingScale;
+  nba_archetype: string | null;
+  pts: number | null;
+  reb: number | null;
+  ast: number | null;
+  stl: number | null;
+  blk: number | null;
+  tov: number | null;
+  fg_pct: number | null;
+  fg3_pct: number | null;
+  ft_pct: number | null;
+  ts_pct: number | null;
+  fg3a_pg: number | null;
+  fta_pg: number | null;
+}
+
+function mapPlayerRow(raw: Record<string, unknown>, sport: 'ncaa' | 'nba'): PlayerRow {
+  const num = (v: unknown): number | null => (typeof v === 'number' ? v : null);
+  const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
+  const nba = sport === 'nba';
+  return {
+    rowId: String(nba ? raw.id : raw.player_id),
+    player_name: str(raw.player_name) ?? '',
+    team_name: str(raw.team_name),
+    team_slug: str(raw.team_slug),
+    team_abbreviation: str(raw.team_abbreviation),
+    logoUrl: resolveLogoUrl(str(nba ? raw.team_logo_url : raw.team_logo)),
+    position: str(raw.position),
+    age: num(raw.age),
+    gp: num(raw.gp) ?? 0,
+    mpg: num(raw.mpg),
+    bpr: num(raw.bpr),
+    obpr: num(raw.obpr),
+    dbpr: num(raw.dbpr),
+    wins_added: num(raw.wins_added),
+    poss: num(nba ? raw.on_court_poss : raw.off_poss),
+    on_court_poss: num(raw.on_court_poss),
+    bpr_source: str(raw.bpr_source),
+    rating_scale: (str(raw.rating_scale) ?? undefined) as RatingScale | undefined,
+    nba_archetype: str(raw.nba_archetype),
+    pts: num(raw.pts),
+    reb: num(raw.reb),
+    ast: num(raw.ast),
+    stl: num(raw.stl),
+    blk: num(raw.blk),
+    tov: num(raw.tov),
+    fg_pct: num(raw.fg_pct),
+    fg3_pct: num(raw.fg3_pct),
+    ft_pct: num(raw.ft_pct),
+    ts_pct: num(raw.ts_pct),
+    fg3a_pg: num(raw.fg3a_pg),
+    fta_pg: num(raw.fta_pg),
+  };
+}
+
+const playersCache = new Map<string, Promise<PlayerRow[]>>();
+
+function fetchPlayers(sport: 'ncaa' | 'nba', path: string, key: string, force: boolean | undefined): Promise<PlayerRow[]> {
+  const cached = playersCache.get(key);
+  if (cached && !force) return cached;
+  const request = api
+    .getJson<unknown>(api.rawUrl(path))
+    .then((json) => unwrapResults<Record<string, unknown>>(json).map((raw) => mapPlayerRow(raw, sport)));
+  playersCache.set(key, request);
+  request.catch(() => playersCache.delete(key));
+  return request;
+}
+
+/**
+ * Every NCAA player with at least one game for a season (the current one when
+ * omitted), same call as the website's players page (getLeaguePlayers in
+ * web/src/lib/api.ts). The response is large (about 11 MB for a full
+ * season), so it is cached per season. Pass `force` to bypass the cache.
+ */
+export function fetchNcaaPlayers(season?: number, options: { force?: boolean } = {}): Promise<PlayerRow[]> {
+  const params = [...(season ? [`season=${season}`] : []), 'ordering=-pts', 'min_gp=1'];
+  return fetchPlayers('ncaa', `${getSport('ncaa').apiPrefix}/players/?${params.join('&')}`, `ncaa:${season ?? 'current'}`, options.force);
+}
+
+/**
+ * Every NBA player with at least one game for a season and season type, same
+ * call as the website's players page (getLeaguePlayers in web/src/lib/nba-api.ts).
+ */
+export function fetchNbaPlayers(
+  season: number | undefined,
+  seasonType: NbaSeasonType,
+  options: { force?: boolean } = {},
+): Promise<PlayerRow[]> {
+  const params = [...(season ? [`season=${season}`] : []), 'ordering=-pts', 'min_gp=1', `season_type=${seasonType}`];
+  return fetchPlayers('nba', `${NBA_API_PATH}/players/?${params.join('&')}`, `nba:${season ?? 'current'}:${seasonType}`, options.force);
+}
+
+/**
+ * NCAA efficiency landscape for a season (the current one when omitted): every
+ * D-I team, with the tier lines. Same call as web's api.getLandscape with the
+ * website's default `top` (all teams).
+ */
+export function fetchNcaaLandscape(season?: number): Promise<EfficiencyLandscapeData> {
+  const params = [...(season ? [`season=${season}`] : []), 'top=365'];
+  return api.getJson<EfficiencyLandscapeData>(api.rawUrl(`/api/viz/landscape/?${params.join('&')}`));
+}
+
+/** NCAA conferences for a season (the current one when omitted), as web's api.getConferences. */
+export async function fetchConferences(season?: number): Promise<Conference[]> {
+  const query = season ? `?season=${season}` : '';
+  const json = await api.getJson<Conference[] | { results?: Conference[] }>(api.rawUrl(`/api/conferences/${query}`));
+  return Array.isArray(json) ? json : (json.results ?? []);
+}
+
+/**
+ * NBA efficiency landscape for a season (the current one when omitted). The
+ * endpoint is under the NCAA API namespace, as in web's api.getNBALandscape.
+ */
+export function fetchNbaLandscape(season?: number): Promise<NBALandscapeData> {
+  const query = season ? `?season=${season}` : '';
+  return api.getJson<NBALandscapeData>(api.rawUrl(`/api/viz/nba-landscape/${query}`));
+}
+
+/** A `?a=1&b=2` query string from the params that are set; empty when none are. */
+function query(params: Record<string, string | number | boolean | undefined>): string {
+  const parts = Object.entries(params)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`);
+  return parts.length ? `?${parts.join('&')}` : '';
+}
+
+/** NCAA Trapezoid of Excellence: same call as web's api.getTrapezoid (all teams unless `top` is given). */
+export function fetchTrapezoid(season?: number, conference?: string, top = 365): Promise<TrapezoidData> {
+  return api.getJson<TrapezoidData>(api.rawUrl(`/api/viz/trapezoid/${query({ season, conference, top })}`));
+}
+
+/** NBA Luck chart: same call as web's api.getNBALuckChart. */
+export function fetchNbaLuckChart(season?: number): Promise<NBALuckChartData> {
+  return api.getJson<NBALuckChartData>(api.rawUrl(`/api/viz/nba-luck-chart/${query({ season })}`));
+}
+
+/** NCAA Crystal Ball: same call as web's api.getCrystalBall. */
+export function fetchCrystalBall(season?: number, filter: 'all' | 'tournament' = 'all'): Promise<CrystalBallData> {
+  return api.getJson<CrystalBallData>(api.rawUrl(`/api/viz/crystal-ball/${query({ season, filter })}`));
+}
+
+/** NBA Crystal Ball: same call as web's api.getNBACrystalBall. */
+export function fetchNbaCrystalBall(season?: number): Promise<NBACrystalBallData> {
+  return api.getJson<NBACrystalBallData>(api.rawUrl(`/api/viz/nba-crystal-ball/${query({ season })}`));
+}
+
+/**
+ * NCAA Cinderella Index: same call as web's api.getCinderella. Web's page
+ * default is "Seeds 9-16" with show_all on until the season has a bracket.
+ */
+export function fetchCinderella(
+  season: number | undefined,
+  options: { minSeed: number; maxSeed: number; showAll: boolean },
+): Promise<CinderellaData> {
+  return api.getJson<CinderellaData>(
+    api.rawUrl(`/api/viz/cinderella/${query({ season, min_seed: options.minSeed, max_seed: options.maxSeed, show_all: options.showAll })}`),
+  );
+}
+
 /**
  * The API's season year for a label: "2025-26" -> 2026 (the ending year),
  * the same rule web's TeamPageTabs uses. Null if the label is not "YYYY-YY".
@@ -179,7 +472,7 @@ export async function fetchTeamGameLog(teamId: string, seasonYear: number): Prom
 
 const API_FAVORITES_PATH = '/api/favorites/';
 
-/** /api/favorites/ response for GET and POST. team_slugs are newest first. */
+/** /api/favorites/ response for GET and PUT. team_slugs are newest first. */
 interface FavoritesResponse {
   device_id: string;
   team_slugs: string[];
@@ -197,12 +490,12 @@ export async function fetchFavoriteTeamIds(deviceId: string): Promise<string[]> 
 }
 
 /**
- * Replace the device's whole My Teams list (newest first) and return the list
- * the server saved. The ids are team slugs, the same value as RankingRow.teamId.
+ * Replace the device's whole My Teams list (newest first) with PUT
+ * /api/favorites/ and return the list the server saved. The ids are team slugs, the same value as RankingRow.teamId.
  * Throws with the server's message on a bad request (unknown slug, more than 50, ...).
  */
 export async function saveFavoriteTeamIds(deviceId: string, teamIds: string[]): Promise<string[]> {
-  const json = await api.postJson<FavoritesResponse>(api.rawUrl(API_FAVORITES_PATH), {
+  const json = await api.putJson<FavoritesResponse>(api.rawUrl(API_FAVORITES_PATH), {
     device_id: deviceId,
     team_slugs: teamIds,
   });

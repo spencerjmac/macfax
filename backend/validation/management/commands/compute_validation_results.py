@@ -2,7 +2,10 @@
 Management command: compute_validation_results
 
 Computes accuracy metrics for completed games that have locked PredictionSnapshots.
-Saves one GameValidationResult per snapshot.
+Saves one GameValidationResult per snapshot. Runs nightly in update_ncaa_teams.
+
+Only games played to a result are scored: final, with both scores, not 0-0 (played_games_q). A canceled
+or postponed game's forecast stays unscored; a final without scores yet waits for the next run.
 
 Usage:
     python manage.py compute_validation_results --season 2026
@@ -10,12 +13,12 @@ Usage:
 """
 
 import math
-import sys
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db.models import F
 
 from ncaa.models import Game
+from ncaa.utils.played_games import played_games_q
 from validation.models import PredictionSnapshot, GameValidationResult, MATCHUP_SNAPSHOT_VERSION
 
 
@@ -41,9 +44,12 @@ class Command(BaseCommand):
 
         # Find completed games with locked snapshots
         qs = PredictionSnapshot.objects.filter(
+            played_games_q("game__"),
             is_locked=True,
             season_year=season_year,
             game__status='final',
+            game__home_score__isnull=False,
+            game__away_score__isnull=False,
         ).select_related('game', 'home_team', 'away_team', 'predicted_winner', 'game__home_team', 'game__away_team')
 
         if not recompute:
@@ -158,5 +164,7 @@ class Command(BaseCommand):
         self.stdout.write(f"Computed: {computed}  Errors: {errors}")
         self.stdout.write(f"{'='*70}\n")
 
+        # CommandError, not sys.exit: the nightly runs this through call_command, and SystemExit would
+        # escape its step handler and end the whole run
         if errors > 0:
-            sys.exit(1)
+            raise CommandError(f"{errors} forecast(s) not scored")

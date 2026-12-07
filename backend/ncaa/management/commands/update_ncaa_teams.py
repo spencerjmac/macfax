@@ -20,8 +20,11 @@ from ncaa.models import PipelineConfig
 from ncaa.seasons import resolve_season_year
 
 TOTAL_STEPS = 14
-# backfill_neutral_flags also covers scheduled games this many days ahead (upcoming tournament games)
-NEUTRAL_LOOKAHEAD_DAYS = 2
+# The daily ingest also loads the schedule this many days ahead (scheduled games, from the NCAA scoreboard),
+# and backfill_neutral_flags gives those games ESPN's neutral flag and tip time
+SCHEDULE_LOOKAHEAD_DAYS = 7
+# The forecast log: every game tipping in the next this-many hours is forecast before tip-off
+FORECAST_HOURS = 24
 
 
 class Command(BasePipelineCommand):
@@ -86,7 +89,10 @@ class Command(BasePipelineCommand):
                 today = datetime.now().date()
                 start_date = today - timedelta(days=days - 1)
                 ingest_kwargs["start"] = start_date.strftime("%Y-%m-%d")
-                ingest_kwargs["end"] = today.strftime("%Y-%m-%d")
+                # Through the week ahead: scheduled games carry no box score, so each future date is
+                # one scoreboard request. Moved games update in place (same id); games that drop off
+                # their date's scoreboard are marked canceled (ingest_gamelogs._cancel_unlisted).
+                ingest_kwargs["end"] = (today + timedelta(days=SCHEDULE_LOOKAHEAD_DAYS)).strftime("%Y-%m-%d")
 
             self._run_step(
                 "Ingest game logs",
@@ -97,12 +103,12 @@ class Command(BasePipelineCommand):
                 label=f"[1/{TOTAL_STEPS}]",
             )
             # Neutral sites from ESPN: the NCAA scoreboard has none, so without this every
-            # NCAA-sourced game counts as a home game in ratings (HCA). Ingest window through
-            # NEUTRAL_LOOKAHEAD_DAYS ahead, so the next days' scheduled (tournament) games carry it too.
+            # NCAA-sourced game counts as a home game in ratings (HCA). Same window as the ingest,
+            # so the week's scheduled games carry it too, with ESPN's tip-off times.
             neutral_kwargs = {"season": season_year}
             if days is not None:
                 neutral_kwargs["start"] = ingest_kwargs["start"]
-                neutral_kwargs["end"] = (today + timedelta(days=NEUTRAL_LOOKAHEAD_DAYS)).strftime("%Y-%m-%d")
+                neutral_kwargs["end"] = ingest_kwargs["end"]
             self._run_step(
                 "Neutral-site flags (ESPN)",
                 "backfill_neutral_flags",
@@ -241,6 +247,34 @@ class Command(BasePipelineCommand):
 
         # March: pre-tournament snapshot + tournament seeds (no-op before Selection Sunday)
         self._run_tournament_steps(season_year, steps)
+
+        # Forecast log: score the logged forecasts of games now final, then log the forecasts of
+        # the games tipping in the next FORECAST_HOURS from the ratings just computed (before tip-off;
+        # a saved forecast is never replaced). Summaries feed /api/validation/summary/.
+        self._run_step(
+            "Score forecasts",
+            "compute_validation_results",
+            {"season": season_year},
+            steps,
+            fatal=False,
+            label="[fc1]",
+        )
+        self._run_step(
+            "Forecast summaries",
+            "compute_validation_summaries",
+            {"season": season_year},
+            steps,
+            fatal=False,
+            label="[fc2]",
+        )
+        self._run_step(
+            "Log forecasts (next 24 h)",
+            "snapshot_predictions",
+            {"season": season_year, "next_hours": FORECAST_HOURS},
+            steps,
+            fatal=False,
+            label="[fc3]",
+        )
 
         # AP Week 6: fetch until the poll exists, then locked; also fills the snapshot rows
         # created above (after ratings, so every rating row of the season exists by now)

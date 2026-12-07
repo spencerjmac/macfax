@@ -1,14 +1,36 @@
 import { Link } from 'expo-router';
 
 import { SportHub } from '@/src/components/hub/SportHub';
+import { SportGate } from '@/src/components/ui/ComingSoon';
 import { Container, ScrollScreen } from '@/src/components/ui/Screen';
+import { NBA_HUB } from '@/src/config/nbaHub';
 import { NCAA_HUB } from '@/src/config/ncaaHub';
-import { fetchRankings } from '@/src/lib/api';
+import { fetchNbaHubRankings, fetchRankings } from '@/src/lib/api';
 import { GATE_ENABLED } from '@/src/lib/devFlags';
 import { useAsync } from '@/src/lib/useAsync';
+import { useSelectedSport } from '@/src/store/hooks';
 
-/** Home tab: the NCAA hub (web's /ncaa page). */
+/** Home tab: the selected sport's hub (web's /ncaa or /nba page). A sport without a hub shows ComingSoon. */
 export default function HomeScreen() {
+  const sport = useSelectedSport();
+  return (
+    <SportGate screen="hub" label="Home">
+      {sport.id === 'nba' ? <NbaHome /> : <NcaaHome />}
+    </SportGate>
+  );
+}
+
+/** NBA hub: current regular-season ratings, like web's /nba page. Team and tool links open the website. */
+function NbaHome() {
+  const rankings = useAsync(({ force }) => fetchNbaHubRankings({ force }), []);
+  return (
+    <ScrollScreen>
+      <SportHub config={NBA_HUB} rankings={rankings} />
+    </ScrollScreen>
+  );
+}
+
+function NcaaHome() {
   // Same data as web's /ncaa page: current-season rankings, sorted by rank.
   const rankings = useAsync(
     async ({ force }) => {

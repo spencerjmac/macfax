@@ -47,10 +47,12 @@ class CommandGuardTests(TestCase):
     def setUpTestData(cls):
         cls.season = Season.objects.create(year=2027)
         cls.team = Team.objects.create(name="Duke")
+        TeamSeasonRatings.all_objects.create(team=cls.team, season=cls.season, is_pre_tournament=False, adj_o=100.0,
+                                             adj_d=100.0, adj_em=0.0, adj_tempo=68.0)
 
-    def _run(self, updated):
+    def _run(self, updated, data=None):
         resp = mock.Mock()
-        resp.json.return_value = {"updated": updated, "data": [{"Rank": "1", "School": "Duke"}]}
+        resp.json.return_value = {"updated": updated, "data": data or [{"Rank": "1", "School": "Duke"}]}
         resp.raise_for_status.return_value = None
         out = StringIO()
         with mock.patch(GET, return_value=resp):
@@ -61,15 +63,38 @@ class CommandGuardTests(TestCase):
         out = self._run(LIVE_APR)
         self.assertIn("NET skipped", out)
         self.assertIn("2026-04-06 outside", out)
-        self.assertFalse(TeamSeasonRatings.objects.filter(season=self.season).exists())
+        self.assertIsNone(TeamSeasonRatings.objects.get(season=self.season, team=self.team).net_rank)
 
     def test_missing_date_skips(self):
         out = self._run(None)
         self.assertIn("NET skipped", out)
         self.assertIn("unparseable", out)
-        self.assertFalse(TeamSeasonRatings.objects.filter(season=self.season).exists())
+        self.assertIsNone(TeamSeasonRatings.objects.get(season=self.season, team=self.team).net_rank)
 
     def test_in_season_date_writes(self):
         out = self._run("Through Games Nov. 27 2026")
         self.assertNotIn("NET skipped", out)
         self.assertEqual(TeamSeasonRatings.objects.get(season=self.season, team=self.team).net_rank, 1)
+
+
+class UpdateOnlyTests(CommandGuardTests):
+    """The NET fetch writes net_rank on a rating row that exists and never creates one."""
+
+    IN_SEASON = "Through Games Nov. 27 2026"
+
+    def test_team_without_a_rating_row_gets_none_created(self):
+        other = Team.objects.create(name="Saint Francis")        # in the NET feed, no 2027 rating row
+        out = self._run(self.IN_SEASON, data=[{"Rank": "1", "School": "Duke"}, {"Rank": "353", "School": "Saint Francis"}])
+        self.assertFalse(TeamSeasonRatings.all_objects.filter(team=other).exists())
+        self.assertEqual(TeamSeasonRatings.all_objects.filter(season=self.season).count(), 1)
+        self.assertEqual(TeamSeasonRatings.objects.get(season=self.season, team=self.team).net_rank, 1)
+        self.assertIn("1 NET teams have no 2027 rating row (skipped, none created): #353 Saint Francis", out)
+
+    def test_net_fetch_leaves_computed_at_alone(self):
+        before = TeamSeasonRatings.objects.get(season=self.season, team=self.team).computed_at
+        self._run(self.IN_SEASON)
+        self.assertEqual(TeamSeasonRatings.objects.get(season=self.season, team=self.team).computed_at, before)
+
+    def test_in_season_date_writes_rank_on_existing_row_only(self):
+        self._run(self.IN_SEASON)
+        self.assertEqual(TeamSeasonRatings.all_objects.count(), 1)

@@ -13,8 +13,10 @@ season. Rule: use the snapshot when the season has one, otherwise the
 full-season rows.
 """
 
+from django.db.models import Max
+
 from ncaa.utils.d1 import d1_q
-from ncaa.models import Season, TeamSeasonRatings
+from ncaa.models import Game, Season, TeamSeasonRatings
 
 
 def use_pre_tournament_rows(season: Season) -> bool:
@@ -25,3 +27,12 @@ def use_pre_tournament_rows(season: Season) -> bool:
         is_pre_tournament=True,
         games_played__gt=0,
     ).exists()
+
+
+def through_date(season: Season, is_pre: bool):
+    """ISO date of the season's latest final game, which full-season rows run through; None for
+    Selection Sunday snapshot rows (later games aren't in them) and for a season with no finals."""
+    if is_pre:
+        return None
+    latest = Game.objects.filter(season_year=season.year, status="final").aggregate(d=Max("game_date"))["d"]
+    return latest.isoformat() if latest else None

@@ -58,6 +58,16 @@ class Command(BaseCommand):
         if cleared:
             self.stdout.write(f"Cleared {cleared} game values on games without a result")
 
+        # ... and on games that were not D1 vs D1 that season: the loop below writes D1-vs-D1 games only, so
+        # a value an older run left on a non-D1 team's row (or a D1 team's row against a non-D1 opponent)
+        # would otherwise stay
+        not_d1_vs_d1 = (TeamGameStats.objects
+                        .filter(game__season_year=season_year, game_value__isnull=False)
+                        .exclude(d1_q(season, "team") & d1_q(season, "opponent"))
+                        .update(game_value=None))
+        if not_d1_vs_d1:
+            self.stdout.write(f"Cleared {not_d1_vs_d1} game values on games that were not D1 vs D1")
+
         # Get national averages
         nat_avg = NationalAverages.objects.filter(season=season).first()
         if not nat_avg:

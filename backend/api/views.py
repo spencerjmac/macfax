@@ -28,7 +28,9 @@ from ncaa.models import (
     PlayerSeasonStats,
     PlayerMarketValue,
 )
+from .player_percentiles import PercentileLookup
 from .serializers import (
+    RosterPlayerSeasonStatsSerializer,
     SeasonSerializer,
     ConferenceSerializer,
     TeamSerializer,
@@ -1201,10 +1203,17 @@ class TeamRosterView(generics.ListAPIView):
     """
     GET /api/team/<slug>/players/?season=YYYY
 
-    Returns per-season averages for all players on the given team.
+    Returns per-season averages for all players on the given team, each with the league percentile of
+    MPR / O-MPR / D-MPR (bpr_percentile, obpr_percentile, dbpr_percentile; 0-1, 1 = best) over the pool
+    /ncaa/players opens on, null for a player outside it.
     """
-    serializer_class = PlayerSeasonStatsSerializer
+    serializer_class = RosterPlayerSeasonStatsSerializer
     pagination_class = None  # Roster is small; return plain array
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["percentiles"] = PercentileLookup()
+        return context
 
     def get_queryset(self):
         slug = self.kwargs.get("slug")

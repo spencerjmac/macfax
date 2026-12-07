@@ -23,7 +23,7 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from ncaa.management.commands.ingest_gamelogs import Command as Ingest
-from ncaa.management.commands.update_ncaa_teams import NEUTRAL_LOOKAHEAD_DAYS
+from ncaa.management.commands.update_ncaa_teams import SCHEDULE_LOOKAHEAD_DAYS
 from ncaa.models import Game, Season, Team, TeamExternalId, TeamGameStats
 from ncaa.utils.team_mapping import TeamMapper
 
@@ -122,5 +122,5 @@ class PipelineStepTests(TestCase):
         self.assertEqual(calls["backfill_neutral_flags"], {
             "season": 2027,
             "start": (today - timedelta(days=2)).isoformat(),
-            "end": (today + timedelta(days=NEUTRAL_LOOKAHEAD_DAYS)).isoformat(),
+            "end": (today + timedelta(days=SCHEDULE_LOOKAHEAD_DAYS)).isoformat(),
         })

@@ -203,6 +203,9 @@ export interface TrapezoidData {
     total_teams: number;
     /** True once the season has seeds (day after Selection Sunday). */
     has_tournament: boolean;
+    is_pre_tournament: boolean;
+    /** Latest final game the ratings run through; null for Selection Sunday snapshot rows. */
+    through_date: string | null;
     quantiles_used: {
       x_left_top: number;
       x_right_top: number;
@@ -246,6 +249,8 @@ export interface EfficiencyLandscapeData {
   has_tournament: boolean;
   /** True when these are the Selection Sunday snapshot rows the lines were calibrated on. */
   is_pre_tournament: boolean;
+  /** Latest final game the ratings run through; null for Selection Sunday snapshot rows. */
+  through_date: string | null;
   /** Average Adj EM of the top 3 D1 teams (before filters); the lines hang off it. */
   reference_net: number;
   /** Tier lines as Adj EM values: reference_net minus each delta, on the 0.1 grid. */

@@ -8,7 +8,8 @@ export function Container({ children, className = '' }: { children: React.ReactN
 /** A vertically scrolling screen on the navy background. */
 export function ScrollScreen({ children }: { children: React.ReactNode }) {
   return (
-    <ScrollView className="flex-1 bg-bg" contentContainerClassName="pb-10">
+    // "handled": a tap on a search result (or any button) works while the keyboard is up.
+    <ScrollView className="flex-1 bg-bg" contentContainerClassName="pb-10" keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   );

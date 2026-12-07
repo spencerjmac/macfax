@@ -1,15 +1,19 @@
 """render_power30: movement arrows, background choice and the slide self-checks (no browser, no network)."""
 
+import json
+import tempfile
 from datetime import date
-from io import StringIO
+from io import BytesIO, StringIO
+from pathlib import Path
 from unittest import mock
 
 from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase
 from PIL import Image
 
-from ncaa.management.commands.render_power30 import (PROD_URL, build_html, check_result, movement, near_white,
-                                                     pick_style, season_of, tile_color)
+from ncaa.management.commands import render_power30 as render
+from ncaa.management.commands.render_power30 import (PROD_URL, ROOT, apply_override, build_html, check_result, movement,
+                                                     near_white, pick_style, season_of, tile_color)
 
 AS_OF = date(2026, 11, 29)
 
@@ -45,6 +49,17 @@ class RenderPower30Tests(SimpleTestCase):
         self.assertEqual(style("ffffff", red, white), ("000066", "default", False, True))  # never a white tile
         self.assertIsNone(style("ffffff", red, white, alternate="fafafa"))
 
+    def test_overrides_change_only_what_they_name(self):
+        auto = {"bg": "c8102e", "variant": "dark", "outline": True, "alternate": False}
+        self.assertEqual(apply_override(auto, {"outline": False}), {**auto, "outline": False})
+        got = apply_override(auto, {"color": "035131"})
+        self.assertEqual((got["bg"], got["variant"], got["outline"]), ("035131", "dark", False))
+        self.assertEqual(apply_override(None, {"color": "D10000", "logo": "white"}),
+                         {"bg": "d10000", "variant": "white", "outline": False})
+        for bad in ({"color": "ffffff"}, {"logo": "gold"}, {"colour": "000066"}):
+            with self.assertRaises(ValueError):
+                apply_override(auto, bad)
+
     def test_black_and_near_white(self):
         self.assertEqual([tile_color(c) for c in ("000000", "101010", "1a1a1a", "0f2439")],
                          ["1c1c1c", "1c1c1c", "1a1a1a", "0f2439"])
@@ -76,3 +91,59 @@ class RenderPower30Tests(SimpleTestCase):
     def test_as_of_must_be_a_sunday(self):
         with self.assertRaisesMessage(CommandError, "give the Sunday"):
             call_command("render_power30", as_of=date(2026, 11, 30), out="/nonexistent", stdout=StringIO())
+
+class AssetCacheTests(SimpleTestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        for name, value in (("LOGO_DIR", self.tmp / "logos"), ("COLORS_FILE", self.tmp / "team_colors.json")):
+            patcher = mock.patch.object(render, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def espn(self, logo_status=200, team=None, logo_statuses=None):
+        png = BytesIO()
+        Image.new("RGBA", (20, 20), (255, 255, 255, 255)).save(png, "PNG")
+        team = {"color": "003594", "alternateColor": "ffb81c"} if team is None else team
+
+        def get(url, timeout):
+            if "/teams/" in url:
+                return mock.Mock(status_code=200, json=mock.Mock(return_value={"team": team}))
+            status = (logo_statuses or {}).get("dark" if "500-dark" in url else "default", logo_status)
+            return mock.Mock(status_code=status, content=png.getvalue())
+
+        return mock.patch.object(render.requests, "get", side_effect=get)
+
+    def test_missing_assets_are_fetched_cached_and_reported_once(self):
+        with self.espn():
+            cache = render.AssetCache()
+            style, logo = render.team_tile(cache, "7", "gamma", {})
+            cache.save()
+        self.assertEqual((style["bg"], logo.exists()), ("003594", True))
+        self.assertIn("newly cached: 1 (gamma)", cache.report())
+        with mock.patch.object(render.requests, "get", side_effect=AssertionError):   # all cached now
+            again = render.AssetCache()
+            render.team_tile(again, "7", "gamma", {})
+        self.assertEqual(again.report(), "newly cached: none")
+
+    def test_fails_only_when_espn_has_none(self):
+        with self.espn(logo_statuses={"dark": 404}):           # no dark logo: the default one still works
+            self.assertEqual(render.team_tile(render.AssetCache(), "7", "gamma", {})[0]["variant"], "default")
+        with self.espn(logo_status=404), self.assertRaisesMessage(LookupError, "no logo"):
+            render.team_tile(render.AssetCache(), "8", "delta", {})
+        with self.espn(team={}), self.assertRaisesMessage(LookupError, "no colour"):
+            render.team_tile(render.AssetCache(), "9", "exie", {})
+        with self.espn(logo_status=503), self.assertRaisesMessage(CommandError, "ESPN returned 503"):
+            render.team_tile(render.AssetCache(), "10", "zeta", {})
+
+
+class ExportPower30WebTests(SimpleTestCase):
+    def test_committed_web_tiles_match_tools_assets(self):
+        committed = ROOT / "web" / "src" / "lib" / "power30Tiles.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch("ncaa.management.commands.render_power30.requests.get", side_effect=AssertionError):
+                call_command("export_power30_web", web_dir=Path(tmp), offline=True, stdout=StringIO())
+            fresh = json.loads((Path(tmp) / "src" / "lib" / "power30Tiles.json").read_text())
+        self.assertEqual(fresh, json.loads(committed.read_text()),
+                         "run: python manage.py export_power30_web, and commit")
+        for slug in fresh:
+            self.assertTrue((ROOT / "web" / "public" / "power30" / f"{slug}.png").exists(), slug)

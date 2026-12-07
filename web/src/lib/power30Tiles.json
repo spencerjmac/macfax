@@ -1,0 +1,122 @@
+{
+ "arizona": {
+  "bg": "cc0033",
+  "outline": false
+ },
+ "byu": {
+  "bg": "0047ba",
+  "outline": false
+ },
+ "creighton": {
+  "bg": "005ca9",
+  "outline": true
+ },
+ "depaul": {
+  "bg": "2d649c",
+  "outline": false
+ },
+ "duke": {
+  "bg": "00539b",
+  "outline": false
+ },
+ "florida": {
+  "bg": "0021a5",
+  "outline": false
+ },
+ "houston": {
+  "bg": "c8102e",
+  "outline": false
+ },
+ "illinois": {
+  "bg": "ff5f05",
+  "outline": true
+ },
+ "indiana": {
+  "bg": "970310",
+  "outline": false
+ },
+ "kansas": {
+  "bg": "0051ba",
+  "outline": false
+ },
+ "louisville": {
+  "bg": "c9001f",
+  "outline": false
+ },
+ "lsu": {
+  "bg": "461d76",
+  "outline": false
+ },
+ "miami-fl": {
+  "bg": "035131",
+  "outline": false
+ },
+ "michigan-st": {
+  "bg": "173f35",
+  "outline": false
+ },
+ "minnesota": {
+  "bg": "5e0a2f",
+  "outline": true
+ },
+ "mississippi": {
+  "bg": "13294b",
+  "outline": false
+ },
+ "nebraska": {
+  "bg": "e31937",
+  "outline": false
+ },
+ "notre-dame": {
+  "bg": "062340",
+  "outline": false
+ },
+ "pittsburgh": {
+  "bg": "003594",
+  "outline": false
+ },
+ "st-johns": {
+  "bg": "d10000",
+  "outline": false
+ },
+ "tennessee": {
+  "bg": "ff8200",
+  "outline": false
+ },
+ "texas": {
+  "bg": "af5c37",
+  "outline": false
+ },
+ "texas-am": {
+  "bg": "500000",
+  "outline": false
+ },
+ "texas-st": {
+  "bg": "501214",
+  "outline": false
+ },
+ "texas-tech": {
+  "bg": "da291c",
+  "outline": false
+ },
+ "ucla": {
+  "bg": "2774ae",
+  "outline": false
+ },
+ "usc": {
+  "bg": "9d2235",
+  "outline": true
+ },
+ "utah-st": {
+  "bg": "0f2439",
+  "outline": false
+ },
+ "vanderbilt": {
+  "bg": "1c1c1c",
+  "outline": false
+ },
+ "virginia": {
+  "bg": "232d4b",
+  "outline": false
+ }
+}

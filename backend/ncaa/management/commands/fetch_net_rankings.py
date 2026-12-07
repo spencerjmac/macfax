@@ -126,10 +126,13 @@ class Command(BaseCommand):
             )
             return
         
-        # Process rankings
+        # Process rankings. Only a rating row that already exists gets a NET rank: this command never
+        # creates one (a NET-feed team the ratings step does not rate, such as a team that was not D1 that
+        # season, would otherwise get an all-zero row, as Saint Francis did for 2026-27).
         updated = 0
         not_found = []
-        
+        no_rating_row = []
+
         with transaction.atomic():
             for entry in rankings:
                 rank = int(entry['Rank'])
@@ -142,14 +145,14 @@ class Command(BaseCommand):
                     not_found.append((rank, school_name))
                     continue
                 
-                # Update or create TeamSeasonRatings
-                team_rating, created = TeamSeasonRatings.objects.get_or_create(
-                    team=team,
-                    season=season
-                )
+                team_rating = TeamSeasonRatings.objects.filter(team=team, season=season).first()
+                if team_rating is None:
+                    no_rating_row.append((rank, team.name))
+                    continue
                 
+                # net_rank only: computed_at (auto_now) keeps the time the ratings were computed
                 team_rating.net_rank = rank
-                team_rating.save()
+                team_rating.save(update_fields=['net_rank'])
                 
                 updated += 1
                 
@@ -160,6 +163,13 @@ class Command(BaseCommand):
         self.stdout.write(f"\n{'='*80}")
         self.stdout.write(f"✅ Updated NET rankings for {updated} teams")
         
+        if no_rating_row:
+            self.stdout.write(
+                f"\n⚠️  {len(no_rating_row)} NET teams have no {season_year} rating row (skipped, none created): "
+                + ", ".join(f"#{rank} {name}" for rank, name in no_rating_row[:20])
+                + (f" ... and {len(no_rating_row) - 20} more" if len(no_rating_row) > 20 else "")
+            )
+
         if not_found:
             self.stdout.write(f"\n⚠️  {len(not_found)} teams not found in database:")
             for rank, school in not_found[:20]:  # Show first 20
