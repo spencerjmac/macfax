@@ -9,10 +9,13 @@ black logos show), the conference name and "through <date>"; a white body with o
 ordered by the Power 30 résumé score of the latest stored run (every team, not only the top 30): conference rank,
 team logo, name, overall record, conference record. Rows are sized so the biggest of the conferences fits one slide.
 
-Data: the Power 30 API with ?limit=365&conference=1 (api/power30_views.py): résumé score, overall record, and the
+Every slide is as of the same date, the stored run's as-of date. Slide 1's conference averages are the mean of the
+run's stored as-of AdjEM (not today's ratings from /api/rankings/).
+
+Data: the Power 30 API with ?limit=365&conference=1 (api/power30_views.py): as-of AdjEM, résumé score, overall record, and the
 conference record (final games with Game.is_conference true, through the run's as-of date; ncaa/analytics/
-conference_record.py), with conference membership from ncaa/data/conferences. Slide 1 reads /api/rankings/,
-/api/conferences/ and /api/games/. --api-url names the site that serves them (https://macfax.org); without it the
+conference_record.py), with conference membership from ncaa/data/conferences. Also read: /api/conferences/, and
+/api/rankings/ only for the current season's year. --api-url names the site that serves them (https://macfax.org); without it the
 local database answers through Django's test client. Team logos are render_power30's cache (tools/assets/logos).
 
 Writes <out>/conference_carousel_<as-of>_NN_<code>.png (NN 01-09), the .html, a .csv of every row and, when
@@ -20,7 +23,7 @@ ESPN did not flag some conference games, conference_games_fallback_<as-of>.csv (
 membership + neutral-site rule).
 Self-checks: every team of each conference appears exactly once, conference ranks run 1..n in score order, no
 record is missing, every logo and the font load, nothing is cut off or overflows, no text but the expected;
-slide 1 passes render_conference_rankings' own checks.
+every slide shows the same through-date, the run's as-of date; slide 1 passes render_conference_rankings' own checks.
 
 Usage:
   python manage.py render_conference_carousel --out ~/macfax-runs/conf-carousel
@@ -60,6 +63,25 @@ def conference_rows(rankings_rows: list, code: str) -> list:
     """The conference's teams from the Power 30 rows in résumé-score order, each with its conference rank."""
     teams = sorted((r for r in rankings_rows if r["conference"] == code), key=lambda r: (-r["score"], r["rank"]))
     return [{**r, "conf_rank": i} for i, r in enumerate(teams, 1)]
+
+
+def grid_rows(rankings_rows: list) -> list:
+    """Slide 1's rating rows (render_conference_rankings' shape) from the Power 30 rows: AdjEM as of the run."""
+    missing = [r["team"]["name"] for r in rankings_rows if r.get("adj_em") is None]
+    if missing:
+        raise CommandError(f"Not rendering: the Power 30 API gives no as-of adj_em for {len(missing)} of "
+                           f"{len(rankings_rows)} teams (e.g. {missing[0]}); the site may predate that field")
+    return [{"conference": r["conference"], "team_slug": r["team"]["slug"], "team_name": r["team"]["name"],
+             "adj_em": r["adj_em"]} for r in rankings_rows]
+
+
+def check_dates(shown: list, n_slides: int, through: date) -> list:
+    """Failed through-date checks. shown: the date line of every slide, in order."""
+    want = rankings.through_label(through)
+    if len(shown) != n_slides:
+        return [f"{len(shown)} slides carry a through-date, expected {n_slides}"]
+    wrong = [f"slide {i}: {text!r}" for i, text in enumerate(shown, 1) if text != want]
+    return [f"through-date differs from {want!r} on " + ", ".join(wrong)] if wrong else []
 
 
 def check_data(slides: list, rankings_rows: list, membership: dict) -> list:
@@ -144,9 +166,8 @@ def conference_slide(slide: dict, through: date) -> str:
 </div>"""
 
 
-def build_html(table: list, slides: list, through_rankings: date, through: date, brand_png: bytes,
-               font_ttf: bytes, row_h: int) -> str:
-    body = rankings.rankings_slide(table, through_rankings, brand_png) + "\n" + "\n".join(
+def build_html(table: list, slides: list, through: date, brand_png: bytes, font_ttf: bytes, row_h: int) -> str:
+    body = rankings.rankings_slide(table, through, brand_png) + "\n" + "\n".join(
         conference_slide(s, through) for s in slides)
     return f"""<!DOCTYPE html>
 <!-- slides: .slide -->
@@ -157,8 +178,9 @@ def build_html(table: list, slides: list, through_rankings: date, through: date,
 """
 
 
-async def check_page(html_path: Path) -> list:
-    """What the browser actually loaded, per conference slide: {code, rows, logos, broken, outside, text, ...}."""
+async def check_page(html_path: Path) -> dict:
+    """What the browser actually loaded: {"dates": every slide's date line, "slides": per conference slide
+    {code, rows, logos, broken, outside, text, ...}}."""
     from playwright.async_api import async_playwright
 
     async with async_playwright() as p:
@@ -169,7 +191,9 @@ async def check_page(html_path: Path) -> list:
           await document.fonts.ready;
           const images = [...document.querySelectorAll('img')];
           await Promise.all(images.map(i => i.decode().catch(() => null)));
-          return [...document.querySelectorAll('.cs-slide')].map(slide => {
+          const dates = [...document.querySelectorAll('.slide')].map(
+            s => (s.querySelector('.range') || {textContent: ''}).textContent.trim());
+          return {dates, slides: [...document.querySelectorAll('.cs-slide')].map(slide => {
             const frame = slide.getBoundingClientRect();
             const inside = (box) => box.left >= frame.left - 0.5 && box.right <= frame.right + 0.5
               && box.top >= frame.top - 0.5 && box.bottom <= frame.bottom - 0.5;
@@ -190,7 +214,7 @@ async def check_page(html_path: Path) -> list:
               font: [...document.fonts].some(f => f.family.includes('OswaldLocal') && f.status === 'loaded'),
               text: slide.innerText.split(/\\s+/).filter(Boolean),
             };
-          });
+          })};
         }""")
         await browser.close()
     return found
@@ -229,7 +253,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opt):
         get = rankings.make_get(opt["api_url"])
-        table, _, through_rankings, season_year, new_conf_logos = rankings.load_table(get, opt["offline_logos"])
+        season_year = rankings.season_year_of(get("/api/rankings/", {"limit": 1})["results"][0]["season_display"])
         params = {"season": season_year, "limit": 365, "conference": 1}
         if opt["date"]:
             params["date"] = opt["date"].isoformat()
@@ -239,6 +263,7 @@ class Command(BaseCommand):
             raise CommandError(f"Power 30 API returned {len(rows_all)} of {power['n_teams']} teams")
         through = date.fromisoformat(power["as_of_date"])
         membership = season_conference_map(season_year)
+        table, _, new_conf_logos = rankings.ranked_table(get, grid_rows(rows_all), season_year, opt["offline_logos"])
 
         slides = []
         for code, name in CAROUSEL_CONFERENCES:
@@ -284,14 +309,16 @@ class Command(BaseCommand):
         stem = f"conference_carousel_{through}"
         html_path = out / f"{stem}.html"
         brand, font = Power30Command()._brand(), FONT_FILE.read_bytes()
-        html_path.write_text(build_html(table, slides, through_rankings, through, brand, font, row_h), encoding="utf-8")
+        html_path.write_text(build_html(table, slides, through, brand, font, row_h), encoding="utf-8")
 
         # slide 1: render_conference_rankings' own checks, on its own page
-        solo = out / f"_slide1_{through_rankings}.html"
-        solo.write_text(rankings.build_html(table, through_rankings, brand, font), encoding="utf-8")
-        failed = rankings.check_result(asyncio.run(rankings.check_page(solo)), table, through_rankings)
+        solo = out / f"_slide1_{through}.html"
+        solo.write_text(rankings.build_html(table, through, brand, font), encoding="utf-8")
+        failed = rankings.check_result(asyncio.run(rankings.check_page(solo)), table, through)
         solo.unlink()
-        failed += check_result(asyncio.run(check_page(html_path)), slides, through)
+        found = asyncio.run(check_page(html_path))
+        failed += check_dates(found["dates"], len(slides) + 1, through)
+        failed += check_result(found["slides"], slides, through)
         if failed:
             raise CommandError("Self-check failed: " + "; ".join(failed))
 
@@ -328,8 +355,8 @@ class Command(BaseCommand):
                     writer.writerow([g["id"], g["date"], g["home"], g["away"], g["neutral"]])
 
         source = opt["api_url"] or "local database"
-        self.stdout.write(f"data: {source}; season {season_year}; Power 30 as of {through} "
-                          f"(slide 1 ratings through {through_rankings}); rows {row_h}px")
+        self.stdout.write(f"data: {source}; season {season_year}; all slides as of {through} (slide 1: the run's "
+                          f"as-of AdjEM, {len(table)} conferences); rows {row_h}px")
         for s in slides:
             self.stdout.write(f"{s['code']:<5}{s['name']:<14}{len(s['rows']):>3} teams  top: "
                               f"{s['rows'][0]['team']['name']} {s['rows'][0]['conference_record']}")

@@ -112,8 +112,10 @@ class Power30ConferenceTests(TestCase):
     def test_conference_fields_only_on_request(self):
         plain = self.client.get("/api/ncaa/power30/", {"limit": 365}).json()
         self.assertNotIn("conference", plain["rankings"][0])
+        self.assertNotIn("adj_em", plain["rankings"][0])
         self.assertNotIn("conference_games", plain)
         d = self.client.get("/api/ncaa/power30/", {"limit": 365, "conference": 1}).json()
+        self.assertEqual([r["adj_em"] for r in d["rankings"]], [19.0, 18.0, 17.0])   # stored with the run
         got = {r["team"]["slug"]: (r["conference"], r["conference_record"]) for r in d["rankings"]}
         self.assertEqual(got["houston"], ("B12", "1-0"))   # membership: ncaa/data/conferences/2027.csv
         self.assertEqual(got["kansas"], ("B12", "0-1"))

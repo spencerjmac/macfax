@@ -61,6 +61,7 @@ GRID_TOP, GRID_BOTTOM, MARGIN, GAP = 200, 1326, 40, 14
 MAX_ROWS = 8
 INK_AREA = 4300          # visible logo area in px², equal across tiles
 MAX_LOGO = (146, 66)     # px, the box a logo must fit
+MAX_LOGO_TIED = (108, 66)  # narrower in tied tiles: a "T-15" label reaches further into the tile
 
 
 def api_json(session, url: str, params: dict = None):
@@ -349,12 +350,19 @@ def load_table(get, offline_logos: bool = False) -> tuple:
     if len(rows) != data["count"]:
         raise CommandError(f"/api/rankings/ returned {len(rows)} of {data['count']} teams")
     season_year = season_year_of(rows[0]["season_display"])
-    listed = {c["code"] for c in get("/api/conferences/", {"season": season_year})}
     games = get("/api/games/", {"season": season_year, "status": "final"})["results"]
     if not games:
         raise CommandError(f"no final games for {season_year}")
     through = date.fromisoformat(max(g["game_date"] for g in games))
 
+    table, independents, new_logos = ranked_table(get, rows, season_year, offline_logos)
+    return table, independents, through, season_year, new_logos
+
+
+def ranked_table(get, rows: list, season_year: int, offline_logos: bool = False) -> tuple:
+    """(ranked conference table with logos, independents left out, newly cached logo codes) from rating rows
+    (conference, team_slug, team_name, adj_em); CommandError when the data self-check fails."""
+    listed = {c["code"] for c in get("/api/conferences/", {"season": season_year})}
     table, independents = conference_table(rows)
     failed = check_data(table, listed, season_conference_map(season_year), rows)
     if failed:
@@ -365,10 +373,11 @@ def load_table(get, offline_logos: bool = False) -> tuple:
         existed = (CONF_LOGO_DIR / f"{conf['code']}.png").exists()
         path = cached_logo(conf["code"], offline_logos)
         conf["logo"] = trimmed_png(path) if path else None
-        conf["size"] = logo_size(conf["logo"], INK_AREA, MAX_LOGO) if conf["logo"] else None
+        conf["size"] = logo_size(conf["logo"], INK_AREA,
+                                 MAX_LOGO_TIED if conf["tied"] else MAX_LOGO) if conf["logo"] else None
         if path and not existed:
             new_logos.append(conf["code"])
-    return table, independents, through, season_year, new_logos
+    return table, independents, new_logos
 
 
 class Command(BaseCommand):

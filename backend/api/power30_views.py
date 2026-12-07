@@ -8,8 +8,8 @@ GET /api/ncaa/power30/?season=&date=&limit=
     season: ending year (default: the latest season with stored rankings)
     date:   YYYY-MM-DD stored as-of date (default: the latest stored date of the season)
     limit:  rows from rank 1 (default 30, max 365)
-    conference=1: each row also carries "conference" (the season's membership code, null when the team has none)
-            and "conference_record" ("W-L" of its conference games through the as-of date, "0-0" before any;
+    conference=1: each row also carries "conference" (the season's membership code, null when the team has none),
+            "adj_em" (the run's stored AdjEM as of its date, BPR prior included) and "conference_record" ("W-L" of its conference games through the as-of date, "0-0" before any;
             ncaa/analytics/conference_record.py), and the response a "conference_games" summary: the games
             counted by the membership+neutral fallback (ESPN flag missing), games flagged conference whose
             teams are in different conferences, and games with no usable score
@@ -97,7 +97,7 @@ class Power30View(APIView):
                 "sor": r.sor_value, "wab": r.wab_value, "game_value": r.gv_value,
                 "power_rank": r.power_rank, "eligible": r.eligible, "ineligible_reason": r.ineligible_reason,
                 "games_since_prev": r.games_since_prev, "series_vs_neighbors": r.series_vs_neighbors,
-                **({"conference": membership.get(r.team.slug),
+                **({"conference": membership.get(r.team.slug), "adj_em": r.adj_em,
                     "conference_record": "{}-{}".format(*conf["records"].get(r.team.slug, (0, 0)))}
                    if with_conference else {}),
             })

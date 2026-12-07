@@ -6,12 +6,15 @@ Invariants pinned here:
 - Rows are sized so the biggest conference fits the body (18 teams fit at the 1350 px height).
 - The data self-check fails on a missing, extra or duplicated team, ranks out of order, a missing or malformed
   record and a missing logo.
+- Slide 1's rating rows are the run's as-of AdjEM; a missing one stops the render.
+- Every slide must show the run's as-of date.
 - The slide self-check fails on a wrong row/logo count, an overflow, overlapping rows, a missing font and text
   other than the expected.
 """
 
 from datetime import date
 
+from django.core.management.base import CommandError
 from django.test import SimpleTestCase
 
 from ncaa.analytics.conference_carousel_config import CAROUSEL_CONFERENCES
@@ -74,6 +77,24 @@ class DataCheckTests(SimpleTestCase):
         nologo = slide()
         nologo["rows"][0]["logo"] = None
         self.assertTrue(c.check_data([nologo], ROWS, MEMBERSHIP))
+
+
+class AsOfTests(SimpleTestCase):
+    def test_grid_rows_use_the_runs_adj_em(self):
+        rows = [{**r, "adj_em": 10.0 + i} for i, r in enumerate(ROWS)]
+        self.assertEqual(c.grid_rows(rows)[1],
+                         {"conference": "BBB", "team_slug": "b1", "team_name": "B1", "adj_em": 11.0})
+        for bad in (ROWS, rows[:-1] + [{**rows[-1], "adj_em": None}]):
+            with self.assertRaises(CommandError):
+                c.grid_rows(bad)
+
+    def test_every_slide_shows_the_as_of_date(self):
+        through = date(2026, 11, 29)
+        same = ["through November 29, 2026"] * 3
+        self.assertEqual(c.check_dates(same, 3, through), [])
+        self.assertIn("slide 1", c.check_dates(["through December 6, 2026"] + same[1:], 3, through)[0])
+        self.assertTrue(c.check_dates(same[:2] + [""], 3, through))
+        self.assertTrue(c.check_dates(same[:2], 3, through))
 
 
 class ResultCheckTests(SimpleTestCase):
