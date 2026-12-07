@@ -10,13 +10,15 @@ import type { TeamStatRanks } from '@macfax/core/lib/teamStats';
 import { computeRanks, heatStyleFromPercentile } from '@macfax/core/lib/rankingUtils';
 import { autoNcaaMinMinutes } from '@macfax/core/lib/playerThresholds';
 import { NCAA_LINEUP_INCOMPLETE_SEASONS } from '@macfax/core/config/ncaa';
-import { api, fetchTeamGameLog } from '@/lib/api';
+import { fetchTeamGameLog } from '@/lib/api';
 import { formatGameDate } from '@/lib/dates';
 import { MetricTooltip } from '../glossary/MetricTooltip';
+import HeatLegend from '../HeatLegend';
 import CinderellaCard from './CinderellaCard';
 import CrystalBallCompact from './CrystalBallCompact';
 import { FOUR_FACTORS, StatCell } from './TeamStatsTab';
 import { seasonYearFromDisplay } from './format';
+import { MPR_KEYS, heatBasis, heatBasisLabel, heatFor, type MprKey } from './leagueHeat';
 import { gameHref } from './schedule';
 import { tabQuery, type TabId } from './tabs';
 import {
@@ -116,10 +118,12 @@ function ProfileRow({ label, value, rank, percentile, ends }: {
   );
 }
 
-function TeamProfile({ team, statRanks, killShot }: { team: TeamSeason; statRanks: TeamStatRanks; killShot: number | null | undefined }) {
+function TeamProfile({ team, statRanks }: { team: TeamSeason; statRanks: TeamStatRanks }) {
   const tempo = statRanks.adjTempo;
   const ffi = statRanks.four_factor_index_100;
   const luck = statRanks.luck_wins;
+  const killShot = team.kill_shot_margin_pg;
+  const killShotRank = statRanks.kill_shot_margin_pg;
   return (
     <section className="min-w-0">
       <Heading>Team Profile</Heading>
@@ -145,8 +149,13 @@ function TeamProfile({ team, statRanks, killShot }: { team: TeamSeason; statRank
           percentile={team.luck_wins != null ? luck?.percentile : null}
           ends={['Unlucky', 'Lucky']}
         />
-        {/* The API sends no league-wide kill shot margin, so there is no percentile to draw: value only. */}
-        <ProfileRow label="Kill Shot Margin" value={<span title="Kill shots for minus against, per game">{`${killShotText(killShot)}${killShot != null ? ' / g' : ''}`}</span>} />
+        <ProfileRow
+          label="Kill Shot Margin"
+          value={<span title="Kill shots for minus against, per game">{`${killShotText(killShot)}${killShot != null ? ' / g' : ''}`}</span>}
+          rank={killShot != null ? killShotRank?.rank : null}
+          percentile={killShot != null ? killShotRank?.percentile : null}
+          ends={['Weak', 'Strong']}
+        />
       </div>
     </section>
   );
@@ -215,21 +224,24 @@ function RecentGames({ log, loading, failed }: { log: OverviewGame[]; loading: b
 function TopPlayers({ players, loading, failed, season, onSelectTab }: {
   players: NCAAPlayerSeasonStats[]; loading: boolean; failed: boolean; season: number | undefined; onSelectTab: (tab: TabId) => void;
 }) {
-  const { top, heat } = useMemo(() => {
+  const { top, rosterHeat, basis } = useMemo(() => {
     const lineupIncomplete = season != null && NCAA_LINEUP_INCOMPLETE_SEASONS.includes(season);
     const pool = impactPool(players, autoNcaaMinMinutes(players), lineupIncomplete);
-    // No league-wide ranks come with the roster, so the colors compare against this roster's rated players.
-    const rank = (key: 'bpr' | 'obpr' | 'dbpr') =>
+    // The roster's own ranks are the fallback for a player the league percentiles don't cover.
+    const rank = (key: MprKey) =>
       computeRanks(pool.map((p) => ({ id: p.player_id, value: p[key] })), 'higher');
-    return { top: topByMpr(pool), heat: { bpr: rank('bpr'), obpr: rank('obpr'), dbpr: rank('dbpr') } };
+    const rosterHeat = { bpr: rank('bpr'), obpr: rank('obpr'), dbpr: rank('dbpr') };
+    const top = topByMpr(pool);
+    const sources = top.flatMap((p) => MPR_KEYS.map((k) => heatFor(p, k, rosterHeat[k].get(p.player_id)?.percentile).source));
+    return { top, rosterHeat, basis: heatBasis(sources) };
   }, [players, season]);
 
-  const cell = (p: NCAAPlayerSeasonStats, key: 'bpr' | 'obpr' | 'dbpr', strong = false) => {
+  const cell = (p: NCAAPlayerSeasonStats, key: MprKey, strong = false) => {
     const v = p[key];
     return (
       <td
         className={clsx('px-3 py-2 text-right font-mono text-sm whitespace-nowrap', strong && 'font-semibold')}
-        style={v != null ? heatStyleFromPercentile(heat[key].get(p.player_id)?.percentile ?? null, 'higher') : {}}
+        style={heatStyleFromPercentile(heatFor(p, key, rosterHeat[key].get(p.player_id)?.percentile).percentile, 'higher')}
       >
         {v == null ? '—' : v.toFixed(1)}
       </td>
@@ -270,6 +282,9 @@ function TopPlayers({ players, loading, failed, season, onSelectTab }: {
               ))}
             </tbody>
           </table>
+          <div className="px-3 py-2 border-t border-ui-border">
+            <HeatLegend basis={heatBasisLabel(basis)} />
+          </div>
         </div>
       )}
     </section>
@@ -335,27 +350,22 @@ export default function OverviewTab({
   // The fetch result carries the team and season it answers, so a change of either shows "loading"
   // until the new answer lands, without resetting state inside the effect.
   const key = `${team.teamId}|${team.season}`;
-  const [fetched, setFetched] = useState<{ key: string; log: OverviewGame[]; logFailed: boolean; killShot: number | null } | null>(null);
+  const [fetched, setFetched] = useState<{ key: string; log: OverviewGame[]; logFailed: boolean } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [logRes, statsRes] = await Promise.allSettled([
-        (async () => {
-          const response = await fetchTeamGameLog(team.teamId, season);
-          if (!response.ok) throw new Error(response.statusText);
-          return ((await response.json()).game_log ?? []) as OverviewGame[];
-        })(),
-        api.getTeamSeasonStats(team.teamId, season),
-      ]);
-      if (cancelled) return;
-      if (logRes.status === 'rejected') console.error('Failed to fetch game log:', logRes.reason);
-      setFetched({
-        key,
-        log: logRes.status === 'fulfilled' ? logRes.value : [],
-        logFailed: logRes.status === 'rejected',
-        killShot: statsRes.status === 'fulfilled' ? statsRes.value.metrics?.kill_shot_margin_pg ?? null : null,
-      });
+      let log: OverviewGame[] = [];
+      let logFailed = false;
+      try {
+        const response = await fetchTeamGameLog(team.teamId, season);
+        if (!response.ok) throw new Error(response.statusText);
+        log = ((await response.json()).game_log ?? []) as OverviewGame[];
+      } catch (error) {
+        console.error('Failed to fetch game log:', error);
+        logFailed = true;
+      }
+      if (!cancelled) setFetched({ key, log, logFailed });
     })();
     return () => { cancelled = true; };
   }, [key, team.teamId, season]);
@@ -367,7 +377,7 @@ export default function OverviewTab({
       <Snapshot team={team} ranks={ranks} />
 
       <div className="grid lg:grid-cols-2 gap-8">
-        <TeamProfile team={team} statRanks={statRanks} killShot={ready ? fetched.killShot : null} />
+        <TeamProfile team={team} statRanks={statRanks} />
         <RecentGames log={ready ? fetched.log : []} loading={!ready} failed={ready && fetched.logFailed} />
       </div>
 

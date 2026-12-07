@@ -85,3 +85,37 @@ test('crystal ball compact lists failed and inactive checks only', () => {
   assert.equal(basisText('live'), 'current profile');
   assert.equal(basisText('selection_sunday'), 'Selection Sunday profile');
 });
+
+// ── League-relative heat (leagueHeat.ts) ─────────────────────────────────────
+import { heatBasis, heatBasisLabel, heatFor, leaguePercentile } from '../components/team/leagueHeat.ts';
+
+test('heat: the league percentile wins when the API sent one', () => {
+  const p = { bpr: 6.1, bpr_percentile: 0.98 };
+  assert.deepEqual(heatFor(p, 'bpr', 0.5), { percentile: 0.98, source: 'league' });
+  assert.equal(leaguePercentile(p, 'bpr'), 0.98);
+});
+
+test('heat: a zero league percentile is a percentile, not a missing one', () => {
+  assert.deepEqual(heatFor({ dbpr: -3, dbpr_percentile: 0 }, 'dbpr', 0.9), { percentile: 0, source: 'league' });
+});
+
+test('heat: no league percentile falls back to the roster one (outside the pool, 2015-2019)', () => {
+  assert.deepEqual(heatFor({ obpr: 1, obpr_percentile: null }, 'obpr', 0.25), { percentile: 0.25, source: 'roster' });
+  assert.deepEqual(heatFor({ obpr: 1 }, 'obpr', 0.75), { percentile: 0.75, source: 'roster' });
+});
+
+test('heat: no value for the metric is never shaded', () => {
+  assert.deepEqual(heatFor({ bpr: null, bpr_percentile: 0.5 }, 'bpr', 0.5), { percentile: null, source: null });
+  assert.deepEqual(heatFor({ bpr: 1 }, 'bpr', null), { percentile: null, source: null });
+});
+
+test('heat basis: league, roster, mixed, none, and the legend wording', () => {
+  assert.equal(heatBasis(['league', 'league', null]), 'league');
+  assert.equal(heatBasis(['roster', null]), 'roster');
+  assert.equal(heatBasis(['league', 'roster']), 'mixed');
+  assert.equal(heatBasis([null, null]), null);
+  assert.equal(heatBasisLabel('league'), 'all D-I players');
+  assert.equal(heatBasisLabel('roster'), 'this roster');
+  assert.equal(heatBasisLabel(null), 'this roster');
+  assert.match(heatBasisLabel('mixed'), /this roster/);
+});

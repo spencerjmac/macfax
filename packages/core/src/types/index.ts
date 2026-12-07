@@ -109,6 +109,8 @@ export interface TeamSeason {
   luck: number | null;
   /** Wins above what our ratings expect vs this schedule (luck x D1 games) */
   luck_wins: number | null;
+  /** Kill shots for minus against, per game (2015 on, null where there is no play-by-play coverage) */
+  kill_shot_margin_pg?: number | null;
   sos_adjEM: number | null;
   ncsos_adjEM: number | null;
   barthag: number | null;
@@ -666,6 +668,10 @@ export interface NCAAPlayerSeasonStats {
   bpr: number | null;
   obpr: number | null;
   dbpr: number | null;
+  /** League percentiles (0-1, 1 = best) among D-I players over the Auto minutes floor with lineup-rated MPR; absent or null outside that pool and for 2015-2019 */
+  bpr_percentile?: number | null;
+  obpr_percentile?: number | null;
+  dbpr_percentile?: number | null;
   box_bpr: number | null;
   box_obpr: number | null;
   box_dbpr: number | null;

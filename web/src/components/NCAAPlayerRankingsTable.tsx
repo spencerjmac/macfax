@@ -21,6 +21,7 @@ import TableTabs from './table/TableTabs';
 import MetricValue from './table/MetricValue';
 import MetricDefinitionsCard, { type MetricDefinition } from './MetricDefinitionsCard';
 import { computeRanks, heatStyleFromPercentile } from '@macfax/core/lib/rankingUtils';
+import { MPR_KEYS, heatBasis, heatBasisLabel, heatFor, type MprKey } from './team/leagueHeat';
 import { AUTO_THRESHOLD, autoNcaaMinMinutes } from '@macfax/core/lib/playerThresholds';
 import {
   PLAYER_TRADITIONAL_METRICS,
@@ -285,6 +286,19 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
     return ranks;
   }, [rankBase, allMetaMaps, activeTabKeys]);
 
+  // ── League heat (team page, Impact tab) ───────────────────────────────────
+  // MPR cells are shaded by the percentile among all D-I players that the roster API sends; a player outside
+  // that pool (and every player in 2015-2019) falls back to this roster's ranks. Other columns stay roster-relative.
+  const leagueHeatOn = teamMode && activeTab === 'impact';
+  const isMprKey = (key: string): key is MprKey => (MPR_KEYS as readonly string[]).includes(key);
+  const mprHeat = (p: NCAAPlayerSeasonStats, key: MprKey) =>
+    heatFor(p, key, metricRanks.get(key)?.get(p.player_id)?.percentile);
+  const heatBasisText = useMemo(() => {
+    if (!leagueHeatOn || lineupIncomplete) return heatBasisLabel('roster');
+    const sources = rankBase.flatMap((p) => MPR_KEYS.map((k) => heatFor(p, k, metricRanks.get(k)?.get(p.player_id)?.percentile).source));
+    return heatBasisLabel(heatBasis(sources));
+  }, [leagueHeatOn, lineupIncomplete, rankBase, metricRanks]);
+
   // ── Column factory ────────────────────────────────────────────────────────
   const createMetricColumn = (key: string, variant: 'full' | 'compact' = 'full', label?: string): ColumnDef<NCAAPlayerSeasonStats> => {
     const meta = allMetaMaps[key];
@@ -302,7 +316,8 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
         }
         const graded = meetsAttemptFloor(p, key);
         const rankData = graded ? metricRanks.get(key)?.get(p.player_id) : undefined;
-        const hs = raw != null && graded && meta.heatmap ? heatStyleFromPercentile(rankData?.percentile ?? null, meta.better) : {};
+        const percentile = leagueHeatOn && isMprKey(key) ? mprHeat(p, key).percentile : rankData?.percentile ?? null;
+        const hs = raw != null && graded && meta.heatmap ? heatStyleFromPercentile(percentile, meta.better) : {};
         // BPR (and W.Add, built from it) that isn't from lineup data gets a †
         const boxNote = noSubstitutions ? NO_SUBSTITUTION_NOTE : BOX_ESTIMATE_NOTE;
         const marker = (key === 'bpr' || key === 'wins_added') && raw != null && (noSubstitutions || !isLineupBpr(p))
@@ -596,7 +611,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
       {/* ── Tabs ────────────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <TableTabs tabs={tabs} active={activeTab} onChange={switchTab} />
-        <HeatLegend basis={teamMode ? 'this roster' : 'qualified players'} note="PPG/RPG/APG shade above avg only" />
+        <HeatLegend basis={teamMode ? heatBasisText : 'qualified players'} note="PPG/RPG/APG shade above avg only" />
       </div>
 
       {lineupIncomplete ? (

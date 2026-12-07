@@ -106,6 +106,7 @@ function mapApiRowToTeamSeason(team: Record<string, unknown>): TeamSeason {
     sor: null,
     luck: num(team.luck),
     luck_wins: num(team.luck_wins),
+    kill_shot_margin_pg: num(team.kill_shot_margin_pg),
     sos_adjEM: null,
     ncsos_adjEM: null,
     barthag: null,
