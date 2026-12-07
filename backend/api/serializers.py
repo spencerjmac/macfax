@@ -207,6 +207,9 @@ class RankingsSerializer(serializers.Serializer):
     fg3_rate_d = serializers.SerializerMethodField()
     ft_pct_d = serializers.SerializerMethodField()
 
+    # Kill shots for minus against, per covered game (TeamSeasonMetrics); null where there is no coverage
+    kill_shot_margin_pg = serializers.SerializerMethodField()
+
     # D1 games: the games TeamSeasonMetrics (and so every per-game stat) covers
     d1_games_played = serializers.IntegerField(allow_null=True, required=False)
 
@@ -404,6 +407,10 @@ class RankingsSerializer(serializers.Serializer):
     def _game_scores(self, obj):
         """(games, points, opponent points) from final scores, or None outside the rankings view."""
         return self.context.get("game_score_totals", {}).get(obj.team_id)
+
+    def get_kill_shot_margin_pg(self, obj):
+        metrics = self._get_metrics(obj)
+        return metrics.kill_shot_margin_pg if metrics else None
 
     def get_ppg(self, obj):
         scores = self._game_scores(obj)
@@ -1161,6 +1168,39 @@ class PlayerSeasonStatsSerializer(serializers.ModelSerializer):
 
     def get_team_logo(self, obj):
         return (obj.team.logo_url or None) if obj.team else None
+
+
+class RosterPlayerSeasonStatsSerializer(PlayerSeasonStatsSerializer):
+    """
+    The team roster rows plus each player's league percentile of MPR, O-MPR and D-MPR (0-1, 1 = best), over
+    the pool /ncaa/players opens on (api/player_percentiles.py). Null for a player outside that pool.
+    Needs context["percentiles"], a PercentileLookup.
+    """
+
+    bpr_percentile = serializers.SerializerMethodField()
+    obpr_percentile = serializers.SerializerMethodField()
+    dbpr_percentile = serializers.SerializerMethodField()
+
+    class Meta(PlayerSeasonStatsSerializer.Meta):
+        fields = PlayerSeasonStatsSerializer.Meta.fields + [
+            "bpr_percentile", "obpr_percentile", "dbpr_percentile",
+        ]
+
+    def _percentile(self, obj, metric):
+        lookup = self.context.get("percentiles")
+        if lookup is None:
+            return None
+        p = lookup.get(obj.season.year, obj.pk).get(metric)
+        return None if p is None else round(p, 4)
+
+    def get_bpr_percentile(self, obj):
+        return self._percentile(obj, "bpr")
+
+    def get_obpr_percentile(self, obj):
+        return self._percentile(obj, "obpr")
+
+    def get_dbpr_percentile(self, obj):
+        return self._percentile(obj, "dbpr")
 
 
 class PlaceholderArchetypeSerializer(serializers.ModelSerializer):
