@@ -2,7 +2,8 @@
 Conference rankings slide (render_conference_rankings).
 
 Invariants pinned here:
-- A conference's rating is the mean AdjEM of its teams; ranks run 1..N best first; independents are left out.
+- A conference's rating is the mean AdjEM of its teams; ranks run best first, conferences showing the same
+  one-decimal average share a rank (T-n); independents are left out.
 - The grid has at most 8 rows (32 conferences are 4 x 8).
 - The data self-check fails on a conference ranked twice or missing, rank gaps, wrong order, and any team
   count / membership that differs from the season's membership file.
@@ -86,3 +87,27 @@ class ResultCheckTests(SimpleTestCase):
         for change in ({"tiles": 2}, {"logos": 1}, {"broken": 1}, {"fallbacks": []}, {"outside": ["x"]},
                        {"clipped": 1}, {"overlap": ["3"]}, {"font": False}, {"text": ["extra"]}):
             self.assertTrue(r.check_result({**self.found, **change}, self.table, self.through), change)
+
+
+class TieTests(SimpleTestCase):
+    """Conferences showing the same one-decimal average share the best rank ('T-n'); the next rank skips."""
+
+    def setUp(self):
+        rows = [team("c1", "CCC", 30.0), team("a1", "AAA", 10.04), team("b1", "BBB", 10.02),
+                team("d1", "DDD", 5.0), team("e1", "EEE", 10.2)]
+        self.table, _ = r.conference_table(rows)
+        self.rows = rows
+        self.codes = {"AAA", "BBB", "CCC", "DDD", "EEE"}
+
+    def test_shared_rank_and_skip(self):
+        got = [(c["code"], r.rank_label(c)) for c in self.table]
+        self.assertEqual(got, [("CCC", "1"), ("EEE", "2"), ("AAA", "T-3"), ("BBB", "T-3"), ("DDD", "5")])
+        self.assertEqual([c["tied"] for c in self.table], [False, False, True, True, False])
+
+    def test_check_data_accepts_ties_and_rejects_wrong_ones(self):
+        self.assertEqual(r.check_data(self.table, self.codes, None, self.rows), [])
+        unshared = [dict(c) for c in self.table]
+        for c in unshared:
+            if c["code"] == "BBB":
+                c["rank"], c["tied"] = 4, False
+        self.assertTrue(r.check_data(unshared, self.codes, None, self.rows))

@@ -15,7 +15,7 @@ tools/assets/logos/conf/<code>.png. A conference with no logo gets its code in O
 
 Writes <out>/conference_rankings_<through>.html, .png and .csv. Prints each conference's team count and its
 best and worst team. Self-checks: every conference the API lists for the season appears exactly once, ranks
-have no gaps, each conference's teams are exactly the season's membership file (ncaa/data/conferences), and
+match the tie rule (T-n shares), each conference's teams are exactly the season's membership file (ncaa/data/conferences), and
 every tile's logo or fallback renders, nothing is cut off, and no text but the title, date, ranks and ratings.
 
 Usage:
@@ -87,9 +87,29 @@ def rate_label(value: float) -> str:
     return f"{value:+.1f}".replace("-", "−")
 
 
+def displayed(value: float) -> float:
+    """The average as shown on the slide (one decimal): conferences that show the same value tie."""
+    return float(f"{value:.1f}")
+
+
+def rank_label(conf: dict) -> str:
+    """'7' or, for a conference that shares its displayed average, 'T-7' (the shared best rank)."""
+    return f"T-{conf['rank']}" if conf["tied"] else str(conf["rank"])
+
+
+def assign_ranks(table: list) -> None:
+    """Competition ranks on the displayed average, best first: conferences showing the same value share the
+    best rank of their group, and the next rank skips the group's size (9, 9, 11). table must be sorted."""
+    for i, conf in enumerate(table):
+        same_as_above = i > 0 and displayed(table[i - 1]["avg"]) == displayed(conf["avg"])
+        conf["rank"] = table[i - 1]["rank"] if same_as_above else i + 1
+    for conf in table:
+        conf["tied"] = sum(displayed(c["avg"]) == displayed(conf["avg"]) for c in table) > 1
+
+
 def conference_table(rows: list) -> tuple:
     """(ranked conference dicts, number of independents left out) from the rankings rows (conference code,
-    team_slug, team_name, adj_em). Ranked by mean AdjEM, best first; rank 1..N."""
+    team_slug, team_name, adj_em). Ranked by mean AdjEM, best first; ties on the displayed average share a rank."""
     by_code, independents = {}, 0
     for row in rows:
         code = (row.get("conference") or "").strip()
@@ -104,8 +124,7 @@ def conference_table(rows: list) -> tuple:
                       "avg": sum(t["adj_em"] for t in teams) / len(teams),
                       "best": teams[0], "worst": teams[-1]})
     table.sort(key=lambda c: (-c["avg"], c["code"]))
-    for rank, conf in enumerate(table, 1):
-        conf["rank"] = rank
+    assign_ranks(table)
     return table, independents
 
 
@@ -146,7 +165,7 @@ def build_html(table: list, through: date, brand_png: bytes, font_ttf: bytes) ->
             mark = f'<img class="logo" width="{width}" height="{height}" src="{_data_uri(conf["logo"])}" alt="">'
         else:
             mark = f'<span class="fallback">{conf["code"]}</span>'
-        return (f'<div class="tile"><span class="rank">{conf["rank"]}</span>{mark}'
+        return (f'<div class="tile"><span class="rank">{rank_label(conf)}</span>{mark}'
                 f'<span class="avg">{rate_label(conf["avg"])}</span></div>')
 
     tiles = "\n".join(tile(c) for c in table)
@@ -244,8 +263,12 @@ def check_data(table: list, listed_codes: set, membership: dict, rows: list) -> 
     if set(codes) != listed_codes:
         bad.append(f"ranked conferences differ from the API's list: only ranked {sorted(set(codes) - listed_codes)}, "
                    f"only listed {sorted(listed_codes - set(codes))}")
-    if [c["rank"] for c in table] != list(range(1, len(table) + 1)):
-        bad.append("ranks are not 1..N")
+    for c in table:
+        # independent check: 1 + conferences showing a higher average; tied iff another shows the same
+        higher = sum(displayed(o["avg"]) > displayed(c["avg"]) for o in table)
+        tied = sum(displayed(o["avg"]) == displayed(c["avg"]) for o in table) > 1
+        if c["rank"] != higher + 1 or c["tied"] != tied:
+            bad.append(f"{c['code']}: rank {c['rank']} tied {c['tied']}, expected rank {higher + 1} tied {tied}")
     if any(a["avg"] < b["avg"] for a, b in zip(table, table[1:])):
         bad.append("not ordered by average rating")
     if membership is not None:
@@ -281,7 +304,7 @@ def check_result(found: dict, table: list, through: date) -> list:
     if not found["font"]:
         bad.append("Oswald did not load")
     wanted = f"{TITLE} {through_label(through)} " + " ".join(
-        f"{c['rank']} " + (c["code"] + " " if not c["logo"] else "") + rate_label(c["avg"]) for c in table)
+        f"{rank_label(c)} " + (c["code"] + " " if not c["logo"] else "") + rate_label(c["avg"]) for c in table)
     if [w.lower() for w in found["text"]] != [w.lower() for w in wanted.split()]:
         bad.append(f"unexpected text on the slide: {found['text']}")
     return bad
@@ -346,10 +369,11 @@ class Command(BaseCommand):
 
         with open(out / f"{stem}.csv", "w", newline="") as fh:
             writer = csv.writer(fh)
-            writer.writerow(["rank", "code", "teams", "avg_adj_em", "best_team", "best_adj_em", "worst_team",
+            writer.writerow(["rank", "tied", "code", "teams", "avg_adj_em", "best_team", "best_adj_em", "worst_team",
                              "worst_adj_em"])
             for c in table:
-                writer.writerow([c["rank"], c["code"], c["n"], f"{c['avg']:.2f}", c["best"]["team_name"],
+                writer.writerow([c["rank"], "yes" if c["tied"] else "no", c["code"], c["n"], f"{c['avg']:.2f}",
+                                 c["best"]["team_name"],
                                  f"{c['best']['adj_em']:.1f}", c["worst"]["team_name"], f"{c['worst']['adj_em']:.1f}"])
 
         self.stdout.write(f"ratings: {base}; season {season_year}; through {through}; {len(table)} conferences "
@@ -357,7 +381,7 @@ class Command(BaseCommand):
                           f"grid {'x'.join(map(str, grid_shape(len(table))))}")
         self.stdout.write(f"{'#':>2} {'conf':<6}{'n':>3} {'avg':>7}  best  /  worst")
         for c in table:
-            self.stdout.write(f"{c['rank']:>2} {c['code']:<6}{c['n']:>3} {rate_label(c['avg']):>7}  "
+            self.stdout.write(f"{rank_label(c):>4} {c['code']:<6}{c['n']:>3} {rate_label(c['avg']):>7}  "
                               f"{c['best']['team_name']} {c['best']['adj_em']:+.1f}  /  "
                               f"{c['worst']['team_name']} {c['worst']['adj_em']:+.1f}")
         fallbacks = [c["code"] for c in table if not c["logo"]]
