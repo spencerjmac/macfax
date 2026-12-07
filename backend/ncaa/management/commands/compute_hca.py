@@ -1,13 +1,17 @@
 """
 Management command to compute Home Court Advantage (HCA) from game logs
 
-Estimates HCA by comparing actual home margins vs neutral expected margins
+Estimates HCA by comparing actual home margins vs neutral expected margins.
+
+The season in progress is blended toward the last three completed seasons
+(ncaa/analytics/hca.py). A completed season that already has a value keeps it.
 """
 from django.core.management.base import BaseCommand
 from django.db.models import Avg, Count, F, Q
 from ncaa.models import TeamGameStats, NationalAverages, Season, TeamSeasonRatings
 import statistics
-from ncaa.seasons import resolve_season_year
+from ncaa.analytics.hca import PRIOR_GAMES, blend_hca, prior_hca
+from ncaa.seasons import resolve_season_year, season_completed
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.played_games import played_games_q
 
@@ -45,6 +49,12 @@ class Command(BaseCommand):
             nat_avg = NationalAverages.objects.get(season=season)
         except NationalAverages.DoesNotExist:
             self.stdout.write(self.style.ERROR('National averages not computed yet! Run compute_national_averages first.'))
+            return
+        completed = season_completed(season_year)
+        if completed and nat_avg.hca_points is not None:
+            self.stdout.write(
+                f'Season {season_year} is complete: stored HCA {nat_avg.hca_points:.2f} kept, nothing changed.'
+            )
             return
         if nat_avg.avg_ortg is None:
             self.stdout.write(self.style.ERROR('National averages have null values! Run compute_national_averages first.'))
@@ -142,6 +152,18 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING('  Not enough data for strength-adjusted HCA'))
             final_hca = simple_hca if home_margins else cfg.fallback_hca
         
+        if not completed:
+            prior = prior_hca(season_year)
+            if prior is None:
+                self.stdout.write(self.style.WARNING('  No earlier season has an HCA: not blended'))
+            else:
+                this_season, n_games = final_hca, len(adjusted_hca_values)
+                final_hca = blend_hca(this_season, n_games, prior)
+                self.stdout.write(
+                    f'\n  Blend: this season {this_season:.2f} ({n_games} home games) with prior '
+                    f'{prior:.2f} ({PRIOR_GAMES} games) -> {final_hca:.2f}'
+                )
+
         # Store in database
         nat_avg.hca_points = final_hca
         nat_avg.save()

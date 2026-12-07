@@ -23,6 +23,7 @@ __all__ = [
     "add_season_argument",
     "activate_latest_season",
     "season_is_underway",
+    "season_completed",
     "teams_with_final_games",
     "MIN_TEAMS_PLAYED",
     "selection_sunday_for",
@@ -53,6 +54,12 @@ def get_current_season_year() -> int:
 def resolve_season_year(value: int | None) -> int:
     """Explicit ``--season`` wins; otherwise the season being played today."""
     return value if value is not None else season_in_play()
+
+
+def season_completed(season_year: int, today: date | None = None) -> bool:
+    """True once the season's playing window (through the national championship) has passed."""
+    end_month, end_day = NCAA_WINDOW[1]
+    return (today or date.today()) > date(season_year, end_month, end_day)
 
 
 def add_season_argument(parser, help: str | None = None) -> None:
