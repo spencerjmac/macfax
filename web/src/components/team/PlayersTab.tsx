@@ -8,17 +8,24 @@ import NCAAPlayerRankingsTable from '../NCAAPlayerRankingsTable';
 export default function PlayersTab({
   players,
   loading,
+  failed = false,
   seasonDisplay,
   season,
 }: {
   players: NCAAPlayerSeasonStats[];
   loading: boolean;
+  /** The roster request failed (it is tried again when the tab is next opened). */
+  failed?: boolean;
   seasonDisplay?: string;
   /** Season ending year (2027 for 2026-27); lets the table apply the lineup-data notes of that season. */
   season?: number;
 }) {
   if (loading) {
     return <div className="text-text-muted py-8 text-center">Loading roster...</div>;
+  }
+
+  if (failed) {
+    return <div className="text-center py-12 text-red-500">Could not load the roster.</div>;
   }
 
   if (players.length === 0) {

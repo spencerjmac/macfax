@@ -49,18 +49,23 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, statR
   const [players, setPlayers] = useState<NCAAPlayerSeasonStats[]>([]);
   const [playersLoading, setPlayersLoading] = useState(false);
   const [playersLoaded, setPlayersLoaded] = useState(false);
+  // A failed fetch is not "loaded": it is tried again the next time Overview or Players is opened.
+  const [playersFailed, setPlayersFailed] = useState(false);
+  const rosterInFlight = useRef(false);
 
   useEffect(() => {
     // Overview's Top Players and the Players tab share one roster fetch
-    if ((activeTab === 'players' || activeTab === 'overview') && !playersLoaded) {
+    if ((activeTab === 'players' || activeTab === 'overview') && !playersLoaded && !rosterInFlight.current) {
+      rosterInFlight.current = true;
       setPlayersLoading(true);
+      setPlayersFailed(false);
       api.getTeamRoster(team.teamId, seasonYearFromDisplay(team.season))
-        .then((data) => setPlayers(data))
-        .catch(() => setPlayers([]))
-        .finally(() => { setPlayersLoaded(true); setPlayersLoading(false); });
+        .then((data) => { setPlayers(data); setPlayersLoaded(true); })
+        .catch(() => { setPlayers([]); setPlayersFailed(true); })
+        .finally(() => { rosterInFlight.current = false; setPlayersLoading(false); });
     }
   }, [activeTab, playersLoaded, team.teamId, team.season]);
-  
+
   const tabs = [
     { id: 'overview' as TabId, label: 'Overview' },
     { id: 'team-stats' as TabId, label: 'Team Stats' },
@@ -119,14 +124,15 @@ export default function TeamPageTabs({ team, ranks, checklist, cinderella, statR
             checklist={checklist}
             cinderella={cinderella}
             players={players}
-            playersLoading={playersLoading || !playersLoaded}
+            playersLoading={playersLoading || (!playersLoaded && !playersFailed)}
+            playersFailed={playersFailed}
             onSelectTab={selectTab}
           />
         )}
         {activeTab === 'team-stats' && <TeamStatsTab team={team} statRanks={statRanks} />}
         {activeTab === 'resume' && <ResumeTab team={team} ranks={ranks} />}
         {activeTab === 'schedule' && <ScheduleTab team={team} />}
-        {activeTab === 'players' && <PlayersTab players={players} loading={playersLoading} seasonDisplay={team.season} season={seasonYearFromDisplay(team.season)} />}
+        {activeTab === 'players' && <PlayersTab players={players} loading={playersLoading || (!playersLoaded && !playersFailed)} failed={playersFailed} seasonDisplay={team.season} season={seasonYearFromDisplay(team.season)} />}
       </div>
     </div>
   );

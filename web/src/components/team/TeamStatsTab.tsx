@@ -58,7 +58,7 @@ export default function TeamStatsTab({ team, statRanks }: { team: TeamSeason; st
     <div className="space-y-8">
       {/* Four Factor Index */}
       {ffi != null && (
-        <div className="p-5 sm:p-6 bg-gradient-to-br from-brand/10 to-brand/5 border border-brand/20 rounded-lg">
+        <div className="p-5 sm:p-6 bg-ui-surface border border-ui-border rounded-lg">
           <div className="flex items-baseline gap-3 flex-wrap">
             <h2 className="text-xl font-bold m-0">Four Factor Index</h2>
             <span className="text-4xl font-bold font-mono text-brand">{ffi.toFixed(1)}</span>

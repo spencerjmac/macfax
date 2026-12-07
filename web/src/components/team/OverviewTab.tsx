@@ -212,8 +212,8 @@ function RecentGames({ log, loading, failed }: { log: OverviewGame[]; loading: b
 }
 
 // ── Top Players ──────────────────────────────────────────────────────────────
-function TopPlayers({ players, loading, season, onSelectTab }: {
-  players: NCAAPlayerSeasonStats[]; loading: boolean; season: number | undefined; onSelectTab: (tab: TabId) => void;
+function TopPlayers({ players, loading, failed, season, onSelectTab }: {
+  players: NCAAPlayerSeasonStats[]; loading: boolean; failed: boolean; season: number | undefined; onSelectTab: (tab: TabId) => void;
 }) {
   const { top, heat } = useMemo(() => {
     const lineupIncomplete = season != null && NCAA_LINEUP_INCOMPLETE_SEASONS.includes(season);
@@ -241,6 +241,8 @@ function TopPlayers({ players, loading, season, onSelectTab }: {
       <Heading action={<TabLink tab="players" onSelectTab={onSelectTab}>All players →</TabLink>}>Top Players</Heading>
       {loading ? (
         <div className="bg-ui-card border border-ui-border rounded-lg p-4 text-sm text-text-muted">Loading roster...</div>
+      ) : failed ? (
+        <div className="bg-ui-card border border-ui-border rounded-lg p-4 text-sm text-red-500">Could not load the roster.</div>
       ) : top.length === 0 ? (
         <div className="bg-ui-card border border-ui-border rounded-lg p-4 text-sm text-text-muted">{players.length === 0 ? 'No player data for this season yet.' : 'No MPR ratings for this roster yet.'}</div>
       ) : (
@@ -317,7 +319,7 @@ function FourFactorsGlance({ team, statRanks, onSelectTab }: { team: TeamSeason;
 
 // ── Tab ──────────────────────────────────────────────────────────────────────
 export default function OverviewTab({
-  team, ranks, statRanks, checklist, cinderella, players, playersLoading, onSelectTab,
+  team, ranks, statRanks, checklist, cinderella, players, playersLoading, playersFailed, onSelectTab,
 }: {
   team: TeamSeason;
   ranks: TeamRanks;
@@ -326,6 +328,7 @@ export default function OverviewTab({
   cinderella: CinderellaIndexResult;
   players: NCAAPlayerSeasonStats[];
   playersLoading: boolean;
+  playersFailed: boolean;
   onSelectTab: (tab: TabId) => void;
 }) {
   const season = seasonYearFromDisplay(team.season);
@@ -370,7 +373,7 @@ export default function OverviewTab({
 
       {/* The right column of this row is kept free for the upcoming-games card (Phase 2). */}
       <div className="grid lg:grid-cols-2 gap-8">
-        <TopPlayers players={players} loading={playersLoading} season={season} onSelectTab={onSelectTab} />
+        <TopPlayers players={players} loading={playersLoading} failed={playersFailed} season={season} onSelectTab={onSelectTab} />
       </div>
 
       <FourFactorsGlance team={team} statRanks={statRanks} onSelectTab={onSelectTab} />
