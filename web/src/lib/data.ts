@@ -40,6 +40,7 @@ function mapApiRowToTeamSeason(team: Record<string, unknown>): TeamSeason {
     lastUpdated,
     games,
     record,
+    conference_record: (team.conference_record as string) || null,
     rank: (team.rank as number) ?? 0,
     adjEM: (team.adj_em as number) ?? 0,
     adjO: (team.adj_o as number) ?? 0,

@@ -236,6 +236,16 @@ class ForecastLogTests(Teams, TestCase):
             self.snapshot()
         self.assertEqual(self.logged(), {"ok"})
 
+    def test_forecast_uses_full_season_ratings_only(self):
+        for team, em in ((self.ku, -40.0), (self.uk, 40.0)):     # pre-tournament rows that would flip the pick
+            TeamSeasonRatings.all_objects.create(team=team, season=self.season, is_pre_tournament=True,
+                                                 adj_o=110 + em / 2, adj_d=110 - em / 2, adj_em=em, adj_tempo=68.0)
+        self.game("tonight", TODAY, self.uk, self.ku, tip=at_et(TODAY, 19))
+        self.snapshot()
+        p = PredictionSnapshot.objects.get()
+        self.assertEqual((p.home_adj_o, p.away_adj_o), (115.0, 122.5))   # the full-season rows
+        self.assertEqual(p.predicted_winner, self.ku)
+
     def test_has_started_and_window_helpers(self):
         g = self.game("x", TODAY, self.uk, self.ku, raw={"_raw": {"startTime": "TBA"}})
         self.assertFalse(has_started(g, NOW))

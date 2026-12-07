@@ -23,8 +23,7 @@ from django.db.models import Max
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ncaa.analytics.conference_record import conference_records
-from ncaa.conferences import season_conference_map
+from ncaa.analytics.conference_record import conference_membership, conference_records
 from ncaa.models import PowerRanking, PowerRankingRun
 
 DEFAULT_LIMIT = 30
@@ -83,7 +82,7 @@ class Power30View(APIView):
                 .select_related("team").order_by("rank"))
         with_conference = request.query_params.get("conference") in ("1", "true")
         if with_conference:
-            membership = season_conference_map(year)
+            membership = conference_membership(year)
             late = time.fromisoformat(run.late_games_until) if run.late_games_until else None
             conf = conference_records(year, run.as_of_date, late, membership)
         data = []

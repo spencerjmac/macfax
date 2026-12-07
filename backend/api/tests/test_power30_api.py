@@ -69,6 +69,11 @@ class Power30ApiTests(TestCase):
         self.assertEqual((d["as_of_date"], len(d["rankings"])), ("2026-03-15", 35))
         self.assertEqual([x["rank"] for x in d["rankings"]], list(range(1, 36)))
 
+    def test_conference_fields_before_the_membership_files(self):
+        d = self.get("/api/ncaa/power30/", season=2026, conference=1)
+        self.assertEqual(d.status_code, 200)
+        self.assertEqual(d.json()["rankings"][0]["conference_record"], "0-0")
+
     def test_bad_params(self):
         for params in ({"limit": 0}, {"limit": 366}, {"limit": "x"}, {"season": "abc"}, {"date": "11/30/2026"}):
             self.assertEqual(self.get("/api/ncaa/power30/", **params).status_code, 400, params)

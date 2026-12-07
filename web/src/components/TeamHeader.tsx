@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import SeasonSelect from './SeasonSelect';
+import { recordWithConference } from './team/format';
 import { seasonQuery } from './team/tabs';
 
 interface TeamHeaderProps {
@@ -79,7 +80,9 @@ export default function TeamHeader({ team, ranks, seasonYear, pastSeason }: Team
                 <span className="font-mono font-bold text-[12px] text-brand2 tracking-[0.1em] uppercase">
                   No. {team.rank}
                   <span className="text-ink-fg2 font-normal"> · {team.conference}</span>
-                  {team.record && <span className="text-ink-fg2 font-normal"> · {team.record}</span>}
+                  {team.record && (
+                    <span className="text-ink-fg2 font-normal"> · {recordWithConference(team.record, team.conference_record)}</span>
+                  )}
                 </span>
                 <SeasonSelect
                   value={seasonYear}

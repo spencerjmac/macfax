@@ -150,6 +150,7 @@ class RankingsSerializer(serializers.Serializer):
     season_display = serializers.CharField(source="season.display_name")
     conference = serializers.SerializerMethodField()
     record = serializers.SerializerMethodField()
+    conference_record = serializers.SerializerMethodField()
     computed_at = serializers.DateTimeField()
     updated_at = serializers.DateTimeField(source="computed_at")
 
@@ -276,6 +277,11 @@ class RankingsSerializer(serializers.Serializer):
         season = getattr(obj, "season", None)
         code = get_team_conference(obj.team.slug, getattr(season, "year", None))
         return code if code != "Unknown" else "Ind"
+
+    def get_conference_record(self, obj):
+        """Conference W-L from the map the view builds once per request; null for a season without it."""
+        records = self.context.get("conference_records")
+        return None if records is None else records.get(obj.team.slug)
 
     def get_record(self, obj):
         """Get W-L record from stored wins/losses fields"""

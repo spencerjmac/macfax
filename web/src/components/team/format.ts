@@ -26,3 +26,8 @@ export function formatMarginPoints(value: number | null | undefined, digits = 1)
   if (pts === 0) return (0).toFixed(digits);
   return `${pts > 0 ? '+' : ''}${pts.toFixed(digits)}`;
 }
+
+/** The header's record with the conference record behind it: "9-1 (2-0)", "31-5 (—)" when there is none. */
+export function recordWithConference(record: string, conferenceRecord: string | null | undefined): string {
+  return `${record} (${conferenceRecord || '—'})`;
+}

@@ -156,8 +156,9 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING("No scheduled games found. Nothing to snapshot."))
             return
 
-        # Pre-load all ratings for this season into a dict keyed by team_id
-        ratings_qs = TeamSeasonRatings.objects.filter(season=season).select_related('team')
+        # Pre-load all ratings for this season into a dict keyed by team_id. Full-season rows only: a team
+        # also has a pre-tournament row once Selection Sunday is computed.
+        ratings_qs = TeamSeasonRatings.objects.filter(season=season, is_pre_tournament=False).select_related('team')
         ratings_map = {r.team_id: r for r in ratings_qs}
 
         saved = 0

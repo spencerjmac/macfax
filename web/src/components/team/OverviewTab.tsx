@@ -71,8 +71,9 @@ function SnapshotItem({ label, value, rank }: { label: ReactNode; value: ReactNo
 
 function Snapshot({ team, ranks }: { team: TeamSeason; ranks: TeamRanks }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-5 bg-ui-card border border-ui-border rounded-lg divide-ui-border sm:divide-x">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 bg-ui-card border border-ui-border rounded-lg divide-ui-border sm:divide-x">
       <SnapshotItem label="Record" value={team.record || DASH} />
+      <SnapshotItem label="Conf" value={team.conference_record || DASH} />
       <SnapshotItem
         label={<MetricTooltip termId="wab">WAB</MetricTooltip>}
         value={team.wab != null ? `${team.wab > 0 ? '+' : ''}${team.wab.toFixed(2)}` : DASH}

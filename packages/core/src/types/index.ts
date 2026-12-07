@@ -21,6 +21,8 @@ export interface TeamSeason {
   lastUpdated: string;
   games: number;
   record: string;
+  /** Conference W-L; null for a season whose games are not flagged conference / non-conference */
+  conference_record?: string | null;
   
   // Core Ratings
   rank: number;

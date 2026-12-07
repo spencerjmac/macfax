@@ -2,6 +2,9 @@
 DRF Views for CBB Analytics API
 """
 
+from datetime import date
+
+from ncaa.analytics.conference_record import season_records as conference_season_records
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.played_games import played_games_q
 from django.core.cache import cache
@@ -272,7 +275,15 @@ class RankingsViewSet(viewsets.ReadOnlyModelViewSet):
         season, is_pre_tournament = getattr(self, "_rankings_scope", (None, False))
         if season is not None:
             context["game_score_totals"] = game_score_totals(season, is_pre_tournament)
+            context["conference_records"] = self._conference_records(season, is_pre_tournament)
         return context
+
+    def _conference_records(self, season, is_pre_tournament):
+        """Built once per request: all finals to date; pre-tournament rows stop at Selection Sunday."""
+        if not hasattr(self, "_conf_records"):
+            as_of = season.selection_sunday_date if is_pre_tournament else date.max
+            self._conf_records = conference_season_records(season.year, as_of) if as_of else None
+        return self._conf_records
 
     def list(self, request, *args, **kwargs):
         """Override list to add conference filtering after serialization"""
