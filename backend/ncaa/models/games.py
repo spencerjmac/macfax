@@ -179,6 +179,12 @@ class Game(models.Model):
     )
 
     neutral_site = models.BooleanField(default=False)
+    is_conference = models.BooleanField(
+        null=True, blank=True,
+        help_text="ESPN conferenceCompetition: True for a regular-season conference game, False for a "
+                  "non-conference game and for a conference tournament game (ESPN competition type TRNMNT); "
+                  "NULL until backfill_neutral_flags matches the game on an ESPN scoreboard",
+    )
     venue_name = models.CharField(max_length=200, null=True, blank=True)
     venue_city = models.CharField(max_length=100, null=True, blank=True)
     venue_state = models.CharField(max_length=2, null=True, blank=True)

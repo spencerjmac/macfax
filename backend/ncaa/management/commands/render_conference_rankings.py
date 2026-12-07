@@ -73,6 +73,23 @@ def api_json(session, url: str, params: dict = None):
     return response.json()
 
 
+def make_get(api_url: str = None):
+    """get(path, params) -> JSON from a site's API (api_url) or, with none, from this database through Django's
+    test client."""
+    if api_url:
+        base, session = api_url.rstrip("/"), requests.Session()
+        return lambda path, params=None: api_json(session, base + path, params)
+    from django.test import Client
+    client = Client(SERVER_NAME="localhost")
+
+    def get(path, params=None):
+        response = client.get(path, params or {})
+        if response.status_code != 200:
+            raise CommandError(f"{response.status_code} from {path}")
+        return response.json()
+    return get
+
+
 def season_year_of(display: str) -> int:
     """2027 for '2026-27'."""
     return int(display.split("-")[0]) + 1
@@ -153,26 +170,9 @@ def cached_logo(code: str, offline: bool = False):
     return None
 
 
-def build_html(table: list, through: date, brand_png: bytes, font_ttf: bytes) -> str:
-    """table: ranked conferences, each with a 'logo' (trimmed PNG bytes or None) and 'size' (w, h)."""
-    columns, rows = grid_shape(len(table))
-    tile_w = (WIDTH - 2 * MARGIN - (columns - 1) * GAP) / columns
-    tile_h = (GRID_BOTTOM - GRID_TOP - (rows - 1) * GAP) / rows
-
-    def tile(conf):
-        if conf["logo"]:
-            width, height = conf["size"]
-            mark = f'<img class="logo" width="{width}" height="{height}" src="{_data_uri(conf["logo"])}" alt="">'
-        else:
-            mark = f'<span class="fallback">{conf["code"]}</span>'
-        return (f'<div class="tile"><span class="rank">{rank_label(conf)}</span>{mark}'
-                f'<span class="avg">{rate_label(conf["avg"])}</span></div>')
-
-    tiles = "\n".join(tile(c) for c in table)
-    return f"""<!DOCTYPE html>
-<!-- slides: .slide -->
-<html><head><meta charset="utf-8"><style>
-@font-face {{ font-family: 'OswaldLocal'; font-weight: 200 700;
+def base_css(font_ttf: bytes) -> str:
+    """Font, reset, the slide frame and the black header band (shared with render_conference_carousel)."""
+    return f"""@font-face {{ font-family: 'OswaldLocal'; font-weight: 200 700;
   src: url({_data_uri(font_ttf, "font/ttf")}) format('truetype'); }}
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
 body {{ background: #fff; }}
@@ -184,6 +184,14 @@ h1 {{ position: absolute; top: 20px; left: 150px; right: 150px; text-align: cent
   line-height: 110px; font-weight: 700; letter-spacing: 3px; white-space: nowrap; }}
 .range {{ position: absolute; top: 128px; width: 100%; text-align: center; font-size: 26px; font-weight: 400;
   letter-spacing: 2px; color: #9aa0a6; }}
+"""
+
+
+def rankings_css(table: list) -> str:
+    columns, rows = grid_shape(len(table))
+    tile_w = (WIDTH - 2 * MARGIN - (columns - 1) * GAP) / columns
+    tile_h = (GRID_BOTTOM - GRID_TOP - (rows - 1) * GAP) / rows
+    return f"""
 .grid {{ position: absolute; top: {GRID_TOP}px; left: {MARGIN}px; width: {WIDTH - 2 * MARGIN}px;
   height: {GRID_BOTTOM - GRID_TOP}px; display: grid; gap: {GAP}px;
   grid-template-columns: repeat({columns}, {tile_w:.2f}px); grid-template-rows: repeat({rows}, {tile_h:.2f}px); }}
@@ -196,8 +204,23 @@ h1 {{ position: absolute; top: 20px; left: 150px; right: 150px; text-align: cent
   color: #111827; }}
 .avg {{ position: absolute; bottom: 5px; left: 0; width: 100%; text-align: center; font-size: 19px;
   line-height: 24px; font-weight: 500; color: #6b7280; letter-spacing: 0.5px; }}
-</style></head><body>
-<div class="slide">
+"""
+
+
+def rankings_slide(table: list, through: date, brand_png: bytes) -> str:
+    """The `.slide` element. table: ranked conferences, each with a 'logo' (trimmed PNG bytes or None) and
+    'size' (w, h)."""
+    def tile(conf):
+        if conf["logo"]:
+            width, height = conf["size"]
+            mark = f'<img class="logo" width="{width}" height="{height}" src="{_data_uri(conf["logo"])}" alt="">'
+        else:
+            mark = f'<span class="fallback">{conf["code"]}</span>'
+        return (f'<div class="tile"><span class="rank">{rank_label(conf)}</span>{mark}'
+                f'<span class="avg">{rate_label(conf["avg"])}</span></div>')
+
+    tiles = "\n".join(tile(c) for c in table)
+    return f"""<div class="slide">
 <div class="head">
 <img class="brand" src="{_data_uri(brand_png)}" alt="">
 <h1>{TITLE}</h1>
@@ -206,7 +229,15 @@ h1 {{ position: absolute; top: 20px; left: 150px; right: 150px; text-align: cent
 <div class="grid">
 {tiles}
 </div>
-</div>
+</div>"""
+
+
+def build_html(table: list, through: date, brand_png: bytes, font_ttf: bytes) -> str:
+    return f"""<!DOCTYPE html>
+<!-- slides: .slide -->
+<html><head><meta charset="utf-8"><style>
+{base_css(font_ttf)}{rankings_css(table)}</style></head><body>
+{rankings_slide(table, through, brand_png)}
 </body></html>
 """
 
@@ -310,6 +341,36 @@ def check_result(found: dict, table: list, through: date) -> list:
     return bad
 
 
+def load_table(get, offline_logos: bool = False) -> tuple:
+    """(ranked conference table with logos, independents left out, through date, season year, newly cached
+    logo codes) from a get(path, params) -> JSON reader; CommandError when the data self-check fails."""
+    data = get("/api/rankings/", {"limit": 1000})
+    rows = data["results"]
+    if len(rows) != data["count"]:
+        raise CommandError(f"/api/rankings/ returned {len(rows)} of {data['count']} teams")
+    season_year = season_year_of(rows[0]["season_display"])
+    listed = {c["code"] for c in get("/api/conferences/", {"season": season_year})}
+    games = get("/api/games/", {"season": season_year, "status": "final"})["results"]
+    if not games:
+        raise CommandError(f"no final games for {season_year}")
+    through = date.fromisoformat(max(g["game_date"] for g in games))
+
+    table, independents = conference_table(rows)
+    failed = check_data(table, listed, season_conference_map(season_year), rows)
+    if failed:
+        raise CommandError("Data check failed: " + "; ".join(failed))
+
+    new_logos = []
+    for conf in table:
+        existed = (CONF_LOGO_DIR / f"{conf['code']}.png").exists()
+        path = cached_logo(conf["code"], offline_logos)
+        conf["logo"] = trimmed_png(path) if path else None
+        conf["size"] = logo_size(conf["logo"], INK_AREA, MAX_LOGO) if conf["logo"] else None
+        if path and not existed:
+            new_logos.append(conf["code"])
+    return table, independents, through, season_year, new_logos
+
+
 class Command(BaseCommand):
     help = "Render the D-I conferences ranked by average AdjEM as a 1080x1350 PNG"
 
@@ -322,34 +383,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opt):
         base = opt["api_url"].rstrip("/")
-        session = requests.Session()
-        data = api_json(session, f"{base}/api/rankings/", {"limit": 1000})
-        rows = data["results"]
-        if len(rows) != data["count"]:
-            raise CommandError(f"/api/rankings/ returned {len(rows)} of {data['count']} teams")
-        season_year = season_year_of(rows[0]["season_display"])
-        listed = {c["code"] for c in api_json(session, f"{base}/api/conferences/", {"season": season_year})}
-        games = api_json(session, f"{base}/api/games/", {"season": season_year, "status": "final"})["results"]
-        if not games:
-            raise CommandError(f"no final games for {season_year}")
-        through = date.fromisoformat(max(g["game_date"] for g in games))
-
-        table, independents = conference_table(rows)
-        membership = season_conference_map(season_year)
-        failed = check_data(table, listed, membership, rows)
-        if failed:
-            raise CommandError("Data check failed: " + "; ".join(failed))
-
+        table, independents, through, season_year, new_logos = load_table(make_get(base), opt["offline_logos"])
         out = Path(opt["out"]).expanduser().resolve()
         out.mkdir(parents=True, exist_ok=True)
-        new_logos = []
-        for conf in table:
-            existed = (CONF_LOGO_DIR / f"{conf['code']}.png").exists()
-            path = cached_logo(conf["code"], opt["offline_logos"])
-            conf["logo"] = trimmed_png(path) if path else None
-            conf["size"] = logo_size(conf["logo"], INK_AREA, MAX_LOGO) if conf["logo"] else None
-            if path and not existed:
-                new_logos.append(conf["code"])
 
         stem = f"conference_rankings_{through}"
         html_path = out / f"{stem}.html"

@@ -90,3 +90,32 @@ class Power30EmptyTests(TestCase):
     def test_nothing_stored(self):
         self.assertEqual(APIClient().get("/api/ncaa/power30/").status_code, 404)
         self.assertEqual(APIClient().get("/api/ncaa/power30/dates/").status_code, 404)
+
+
+class Power30ConferenceTests(TestCase):
+    """?conference=1 adds each team's membership code and conference record through the as-of date."""
+
+    def setUp(self):
+        from ncaa.models import Game
+        self.client = APIClient()
+        season = Season.objects.create(year=2027, display_name="2026-27", is_current=True)
+        self.teams = [Team.objects.create(name=n, slug=s) for n, s in (("Houston", "houston"), ("Kansas", "kansas"),
+                                                                       ("Nobody", "nobody-u"))]
+        make_rows(season, date(2026, 12, 6), self.teams)
+        Game.objects.create(season_year=2027, game_date=date(2026, 12, 2), home_team=self.teams[0],
+                            away_team=self.teams[1], status="final", home_score=70, away_score=60,
+                            is_conference=True, source_game_id="c1")
+        Game.objects.create(season_year=2027, game_date=date(2026, 12, 3), home_team=self.teams[1],
+                            away_team=self.teams[2], status="final", home_score=70, away_score=60,
+                            is_conference=False, source_game_id="c2")
+
+    def test_conference_fields_only_on_request(self):
+        plain = self.client.get("/api/ncaa/power30/", {"limit": 365}).json()
+        self.assertNotIn("conference", plain["rankings"][0])
+        self.assertNotIn("conference_games", plain)
+        d = self.client.get("/api/ncaa/power30/", {"limit": 365, "conference": 1}).json()
+        got = {r["team"]["slug"]: (r["conference"], r["conference_record"]) for r in d["rankings"]}
+        self.assertEqual(got["houston"], ("B12", "1-0"))   # membership: ncaa/data/conferences/2027.csv
+        self.assertEqual(got["kansas"], ("B12", "0-1"))
+        self.assertEqual(got["nobody-u"], (None, "0-0"))   # not in the file; its only game is non-conference
+        self.assertEqual(set(d["conference_games"]), {"fallback", "mismatch", "unscored"})
