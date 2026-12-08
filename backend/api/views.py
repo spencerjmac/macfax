@@ -5,6 +5,8 @@ DRF Views for CBB Analytics API
 from datetime import date
 
 from ncaa.analytics.conference_record import season_records as conference_season_records
+from ncaa.analytics.team_schedule import team_schedule
+from ncaa.seasons import get_current_season
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.played_games import played_games_q
 from django.core.cache import cache
@@ -427,6 +429,24 @@ class TeamViewSet(viewsets.ReadOnlyModelViewSet):
                 ),
             }
         )
+
+    @action(detail=True, methods=["get"])
+    def schedule(self, request, slug=None):
+        """
+        GET /api/teams/{slug}/schedule/?season=2027
+
+        Remaining games with forecasts, the projected record and the remaining SOS
+        (ncaa.analytics.team_schedule). A finished season has no remaining games.
+        """
+        team = self.get_object()
+        season_year = request.query_params.get("season")
+        if season_year:
+            if not season_year.isdigit():
+                return Response({"error": "season must be a year"}, status=status.HTTP_400_BAD_REQUEST)
+            season = get_object_or_404(Season, year=season_year)
+        else:
+            season = get_current_season()
+        return Response(team_schedule(team, season))
 
     @action(detail=True, methods=["get"])
     def gamelog(self, request, slug=None):

@@ -32,7 +32,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from ncaa.analytics import luck as luck_model
 from ncaa.models import NationalAverages, TeamSeasonMetrics, TeamSeasonRatings, TeamGameStats, Season
-import math
+from ncaa.analytics.sos import baseline_win_prob
 from ncaa.seasons import resolve_season_year
 from ncaa.utils.d1 import d1_q
 
@@ -166,12 +166,8 @@ class Command(BaseCommand):
                     continue
                 opp_adjem = opp_ratings.adj_em or 0.0
 
-                # Determine site adjustment
-                site_adj = SITE_ADJ[game_stat.site_code]   # game_site: the Game's neutral flag wins
-
-                # Compute win probability for baseline team
-                diff = BASELINE_ADJEM - opp_adjem + site_adj
-                win_prob = 1.0 / (1.0 + math.exp(-diff / SIGMA))
+                # Win probability for the baseline team (site_code = game_site: the Game's neutral flag wins)
+                win_prob = baseline_win_prob(opp_adjem, game_stat.site_code, cfg)
 
                 win_probs.append(win_prob)
                 # NC SOS measures the schedule a team chose; NCAA tournament / NIT games aren't chosen
