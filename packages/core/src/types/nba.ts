@@ -173,6 +173,8 @@ export interface NBALandscapeLine {
 export interface NBALandscapeData {
   season: number;
   season_display: string;
+  /** Last game counted toward the regular season; null before the first. */
+  through_date?: string | null;
   max_net: number;
   /** Each line sits halfway between the Nth and (N+1)th team's adj_net; null with N teams or fewer. */
   lines: {

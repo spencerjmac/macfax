@@ -28,7 +28,7 @@ const FINISH_BADGE: Record<string, string> = {
 
 // Line styles and captions. The ranks come from the API (lines.<key>.n); the captions are the
 // calibration results for top 7 / 10 / 15 (backend/api/nba_landscape_config.py).
-const LINE_STYLES: {
+export const LINE_STYLES: {
   key: keyof NBALandscapeData['lines'];
   label: string;
   color: string;

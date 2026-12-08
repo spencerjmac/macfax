@@ -14,7 +14,7 @@ from rest_framework import status
 from django.shortcuts import get_object_or_404
 
 from nba.analytics.standings import compute_standings
-from nba.models import NBASeason, NBATeamSeasonRatings
+from nba.models import NBAGame, NBASeason, NBATeamSeasonRatings
 
 from . import nba_landscape_config as cfg
 
@@ -27,6 +27,7 @@ class NBAEfficiencyLandscapeView(APIView):
     {
         "season": 2026,
         "season_display": "2025-26",
+        "through_date": "2026-04-12",
         "max_net": 9.31,
         "lines": {
             "champion": {"n": 7, "net": 2.515},
@@ -108,9 +109,17 @@ class NBAEfficiencyLandscapeView(APIView):
                 'playoff_finish': rating.playoff_finish,
             })
 
+        last_game = (
+            NBAGame.objects.filter(season=season, status='Final', counts_toward_regular_season=True)
+            .order_by('-date')
+            .values_list('date', flat=True)
+            .first()
+        )
+
         response_data = {
             'season': season.year,
             'season_display': season.display_name,
+            'through_date': last_game.isoformat() if last_game else None,
             'max_net': round(max_net, 1),
             'lines': lines,
             'teams': teams_list,

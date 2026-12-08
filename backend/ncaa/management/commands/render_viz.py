@@ -1,6 +1,7 @@
 """
 Management command: render_viz
-Capture the ?social=1 slide of the Trapezoid, Efficiency Landscape or Matchup page as a 1080x1350 PNG.
+Capture the ?social=1 slide of the Trapezoid, Efficiency Landscape (NCAA or NBA) or Matchup page as a
+1080x1350 PNG.
 
 Usage (laptop only; needs backend/requirements-dev.txt and Google Chrome or playwright's Chromium):
     python manage.py render_viz --page trapezoid --out ~/macfax-runs/viz
@@ -31,6 +32,13 @@ Logos are render_power30's cache (tools/assets/logos), ESPN's standard light-bac
 to their ink. ESPN ids come from the local database by team slug. Missing logos are fetched, cached and
 listed.
 
+NBA Landscape (--page nba-landscape): all 30 teams, each axis the team's adjusted rating minus the
+season's unweighted mean of the 30; the tier lines move by the same means. Logos are ESPN's NBA logos,
+cached in tools/assets/logos/nba/. No local database is read. The date is the API's through_date, or,
+from an API without one, the last game that counts toward the regular season (/api/nba/games/). No team
+is dropped: a logo more than 30% covered fails the render, as does an axis whose 30 plotted values do
+not average 0 (+/-0.05). Prints the top and bottom 5 by net rating against the league mean.
+
 Writes <out>/<page>_<date>.png. Self-checks: every expected team drawn and its logo loaded, nothing
 over the slide's edges, no logo on a tier label, Oswald loaded, no text besides title, date, axis titles,
 tick numbers, tier-line labels and credit.
@@ -47,7 +55,7 @@ import requests
 from django.core.management.base import BaseCommand, CommandError
 from PIL import Image
 
-from ncaa.management.commands.render_power30 import ROOT, AssetCache, _export_slides, espn_ids
+from ncaa.management.commands.render_power30 import LOGO_DIR, ROOT, AssetCache, _export_slides, _get, espn_ids
 from ncaa.utils.game_time import ET
 
 PAGES = {
@@ -58,6 +66,11 @@ PAGES = {
                   "title": "THE LANDSCAPE", "credit": "",
                   "axes": ["Adjusted offense (pts per 100 poss.)", "Adjusted defense (pts allowed per 100 poss.)"],
                   "tiers": ["Title Favorites", "Final 4", "Hit or Miss"]},
+    "nba-landscape": {"path": "/nba/viz/landscape", "api": "/api/viz/nba-landscape/", "params": {},
+                      "title": "NBA LANDSCAPE", "credit": "",
+                      "axes": ["Offense vs. league average (pts per 100 poss.)",
+                               "Defense vs. league average (pts per 100 poss.)"],
+                      "tiers": ["Champion", "Contender", "Playoff"]},
     "matchup": {"path": "/ncaa/matchup", "title": "MATCHUP"},
 }
 DEFAULT_BASE_URL = "http://localhost:3000"
@@ -67,6 +80,11 @@ CROWDED = 0.30
 MIN_LOGO = 40
 TRAPEZOID_TEAMS = 35
 LANDSCAPE_MIN, LANDSCAPE_MAX = 25, 40
+NBA_TEAMS = 30
+NBA_MEAN_TOLERANCE = 0.05
+NBA_LOGO_URL = "https://a.espncdn.com/i/teamlogos/nba/500/{}.png"
+# our abbreviation -> ESPN's, where they differ
+NBA_ESPN_ABBR = {"GSW": "gs", "NOP": "no", "NYK": "ny", "SAS": "sa", "UTA": "utah", "WAS": "wsh"}
 # (rankings key, label on the slide, higher is better, decimals, suffix); mirrors web/src/lib/matchupSlide.ts
 MATCHUP_STATS = [
     ("adj_o", "Adjusted offense", True, 1, ""),
@@ -84,7 +102,36 @@ def api_url_for(base_url: str, api_url: str = None) -> str:
     return LOCAL_API_URL if urlparse(base_url).hostname in ("localhost", "127.0.0.1") else base_url.rstrip("/")
 
 
+def nba_relative(teams: list) -> dict:
+    """{slug: (offense, defense)}: each adjusted rating minus the unweighted mean of the teams."""
+    mean_o = sum(t["o_rate"] for t in teams) / len(teams)
+    mean_d = sum(t["d_rate"] for t in teams) / len(teams)
+    return {t["team_slug"]: (t["o_rate"] - mean_o, t["d_rate"] - mean_d) for t in teams}
+
+
+def check_nba(logos: list, expected: dict) -> list:
+    """Failed NBA-only self-checks. logos carry the values the page plotted (vx, vy); expected is
+    nba_relative()."""
+    bad = []
+    if len(logos) != NBA_TEAMS:
+        bad.append(f"{len(logos)} teams, expected {NBA_TEAMS}")
+    if not logos or any(logo.get("vx") is None or logo.get("vy") is None for logo in logos):
+        return bad + ["the page reports no plotted values"]
+    for axis, key in (("offense", "vx"), ("defense", "vy")):
+        mean = sum(logo[key] for logo in logos) / len(logos)
+        if abs(mean) > NBA_MEAN_TOLERANCE:
+            bad.append(f"{axis} values average {mean:.3f}, not 0")
+    wrong = [logo["slug"] for logo in logos
+             if logo["slug"] not in expected
+             or max(abs(logo["vx"] - expected[logo["slug"]][0]), abs(logo["vy"] - expected[logo["slug"]][1])) > 1e-6]
+    if wrong:
+        bad.append(f"plotted values are not rating minus league mean: {wrong}")
+    return bad
+
+
 def default_count(page: str, data: dict) -> int:
+    if page == "nba-landscape":
+        return len(data["teams"])
     if page == "trapezoid":
         return min(TRAPEZOID_TEAMS, len(data["teams"]))
     above = sum(t["net"] >= data["lines"]["hit_miss"] for t in data["teams"])
@@ -369,6 +416,8 @@ async def capture(url: str, data: dict, logos: dict, png: Path) -> dict:
             const side = Number(el.getAttribute('width'));
             const k = side / Math.max(nw, nh);
             return {slug: el.dataset.team, rank: Number(el.dataset.rank), w: nw * k, h: nh * k,
+              vx: el.dataset.x === undefined ? null : Number(el.dataset.x),
+              vy: el.dataset.y === undefined ? null : Number(el.dataset.y),
               x: Number(el.getAttribute('x')) + (side - nw * k) / 2,
               y: Number(el.getAttribute('y')) + (side - nh * k) / 2};
           }).sort((a, b) => a.rank - b.rank);
@@ -406,7 +455,7 @@ async def capture(url: str, data: dict, logos: dict, png: Path) -> dict:
 
 
 class Command(BaseCommand):
-    help = "Capture the social slide of the Trapezoid, Efficiency Landscape or Matchup page as a 1080x1350 PNG"
+    help = "Capture the social slide of a visualization or the Matchup page as a 1080x1350 PNG"
 
     def add_arguments(self, parser):
         parser.add_argument("--page", choices=sorted(PAGES), required=True)
@@ -431,11 +480,17 @@ class Command(BaseCommand):
             raise CommandError("--game and --from-gtw are for --page matchup")
 
         data = self._data(api_url + spec["api"], spec["params"])
+        nba = page == "nba-landscape"
+        if nba:
+            if len(data["teams"]) != NBA_TEAMS:
+                raise CommandError(f"{len(data['teams'])} NBA teams from the API, expected {NBA_TEAMS}")
+            if not through and not data.get("through_date"):
+                through = self._nba_through(api_url, data["season"])
         count = default_count(page, data)
         if not count:
             raise CommandError("No teams to show")
         sub = subtitle(page, data, through)
-        logos, notes = self._logos(data["teams"][:count])
+        logos, notes = (self._nba_logos if nba else self._logos)(data["teams"][:count])
 
         out = Path(opt["out"]).expanduser().resolve()
         out.mkdir(parents=True, exist_ok=True)
@@ -451,13 +506,20 @@ class Command(BaseCommand):
             if "error" in found:
                 raise CommandError(f"The page failed: {found['error']}")
             crowded = unreadable(found["logos"])
-            if not crowded or count == 1:
+            if nba or not crowded or count == 1:
                 break
             dropped_for.append(f"{count} teams: {', '.join(names[slug] for slug in crowded)}")
             count -= 1
         failed = check_result(found, [t["team_slug"] for t in data["teams"][:count]], spec, sub)
         if crowded:
             failed.append(f"unreadable logos: {crowded}")
+        if nba:
+            failed += check_nba(found["logos"], nba_relative(data["teams"]))
+            tiers = [text for kind, text in found["text"] if kind == "tier"]
+            drawn = [name for name, key in zip(spec["tiers"], ("champion", "contender", "playoff"))
+                     if data["lines"][key]["net"] is not None]
+            if tiers != drawn:
+                failed.append(f"tier labels {tiers}, expected {drawn}")
         with Image.open(png) as image:
             if image.size != (WIDTH, HEIGHT):
                 failed.append(f"PNG is {image.size}, expected {WIDTH}x{HEIGHT}")
@@ -472,6 +534,8 @@ class Command(BaseCommand):
             self.stdout.write(f"unreadable at {line}")
         covered = max(covered_shares(found["logos"]).values())
         self.stdout.write(f"teams: {count} (started with {first}); most covered logo: {covered:.0%}")
+        if nba:
+            self._nba_report(data)
         self.stdout.write(f"self-checks passed; wrote {png}")
 
     def _matchup(self, opt: dict, base_url: str, api_url: str) -> None:
@@ -548,6 +612,48 @@ class Command(BaseCommand):
         data = response.json()
         data["_body"] = response.text
         return data
+
+    def _nba_through(self, api_url: str, season: int) -> date:
+        """The last game counting toward the regular season, for an API that serves no through_date."""
+        params = {"season": season, "season_type": "regular", "page_size": 100}
+        for number in range(1, 15):  # games come newest first
+            body = self._data(api_url + "/api/nba/games/", {**params, "page": number})
+            for game in body["results"]:
+                if game["status"] == "Final" and game["counts_toward_regular_season"]:
+                    return date.fromisoformat(game["date"])
+            if not body.get("next"):
+                break
+        raise CommandError(f"No finished regular-season game found for {season}; pass --through YYYY-MM-DD")
+
+    def _nba_report(self, data: dict) -> None:
+        relative = nba_relative(data["teams"])
+        ranked = sorted(((o - d, o, d, t["team_name"]) for t in data["teams"]
+                         for o, d in [relative[t["team_slug"]]]), reverse=True)
+        for title, rows in (("top 5", ranked[:5]), ("bottom 5", ranked[-5:])):
+            self.stdout.write(f"{title} by net vs. league average (offense, defense; negative defense is better):")
+            for net, o, d, name in rows:
+                self.stdout.write(f"  {ranked.index((net, o, d, name)) + 1:>2}. {name}: {net:+.1f} ({o:+.1f}, {d:+.1f})")
+
+    def _nba_logos(self, teams: list) -> tuple:
+        """As _logos, from ESPN's NBA logos (tools/assets/logos/nba/<ESPN abbreviation>.png)."""
+        folder = LOGO_DIR / "nba"
+        logos, fetched, missing = {}, [], []
+        for team in teams:
+            abbr = team["team_abbreviation"]
+            espn = NBA_ESPN_ABBR.get(abbr, abbr.lower())
+            path = folder / f"{espn}.png"
+            if not path.exists():
+                response = _get(NBA_LOGO_URL.format(espn))
+                if response is None or not response.content.startswith(b"\x89PNG"):
+                    missing.append(f"{team['team_name']} (ESPN {espn}): ESPN has no logo")
+                    continue
+                folder.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(response.content)
+                fetched.append(espn)
+            logos[urlparse(team["logo_url"] or f"/social-logo/{team['team_slug']}.png").path] = trimmed_png(path)
+        if missing:
+            raise CommandError("Not rendering; missing:\n  " + "\n  ".join(missing))
+        return logos, [f"logos: {folder.relative_to(ROOT)} ({len(fetched)} fetched)"]
 
     def _logos(self, teams: list) -> tuple:
         """{URL path the page asks for: PNG bytes} and report lines."""

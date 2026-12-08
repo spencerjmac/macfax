@@ -10,6 +10,8 @@ const INK = '#374151';
 export interface SlideTeam {
   slug: string;
   logoUrl: string | null;
+  /** The values plotted, exposed on the logo for render_viz's checks */
+  values?: { x: number; y: number };
 }
 
 /** "through December 3, 2026", or the snapshot's name for Selection Sunday rows. */
@@ -66,6 +68,8 @@ export function Logos({ teams, points }: { teams: SlideTeam[]; points: Point[] }
             key={team.slug}
             data-team={team.slug}
             data-rank={i + 1}
+            data-x={team.values?.x}
+            data-y={team.values?.y}
             href={team.logoUrl || `/social-logo/${team.slug}.png`}
             x={points[i].x - LOGO_SIZE / 2}
             y={points[i].y - LOGO_SIZE / 2}

@@ -52,6 +52,25 @@ class RenderVizTests(SimpleTestCase):
         self.assertEqual(len(render.check_result(found, ["duke"], spec, sub)), 2)
 
 
+class NBALandscapeSlideTests(SimpleTestCase):
+    teams = [{"team_slug": f"t{i}", "o_rate": 110 + i * 0.3, "d_rate": 112 - i * 0.1} for i in range(30)]
+
+    def logos(self, expected):
+        return [{"slug": slug, "vx": o, "vy": d} for slug, (o, d) in expected.items()]
+
+    def test_values_are_relative_to_the_unweighted_mean(self):
+        expected = render.nba_relative(self.teams)
+        self.assertAlmostEqual(sum(o for o, _ in expected.values()), 0)
+        self.assertAlmostEqual(sum(d for _, d in expected.values()), 0)
+        self.assertEqual(render.check_nba(self.logos(expected), expected), [])
+
+    def test_raw_values_or_a_missing_team_fail(self):
+        expected = render.nba_relative(self.teams)
+        raw = [{"slug": t["team_slug"], "vx": t["o_rate"], "vy": t["d_rate"]} for t in self.teams]
+        self.assertEqual(len(render.check_nba(raw, expected)), 3)  # both means, and every value
+        self.assertIn("29 teams, expected 30", render.check_nba(self.logos(expected)[:29], expected))
+
+
 def _rows():
     def row(slug, adj_o, adj_d, efg=50.0, tov=18.0, orb=30.0, ftr=33.0):
         return {"team_slug": slug, "adj_o": adj_o, "adj_d": adj_d, "efg_pct": efg, "tov_pct": tov,

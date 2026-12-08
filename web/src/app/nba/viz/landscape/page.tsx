@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { api } from '@/lib/api';
 import NBAEfficiencyLandscapeChart from '@/components/NBAEfficiencyLandscapeChart';
+import NBALandscapeSocial from '@/components/social/NBALandscapeSocial';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -11,12 +12,15 @@ export const metadata: Metadata = {
 };
 
 interface Props {
-  searchParams: Promise<{ season?: string }>;
+  searchParams: Promise<{ season?: string; social?: string; through?: string }>;
 }
 
 export default async function NBALandscapePage({ searchParams }: Props) {
   const sp = await searchParams;
   const seasonYear = sp.season ? parseInt(sp.season, 10) : undefined;
+
+  // ?social=1: the 1080x1350 slide (render_viz --page nba-landscape)
+  if (sp.social === '1') return <NBALandscapeSocial season={seasonYear} through={sp.through} />;
 
   const data = await api.getNBALandscape({ season: seasonYear }).catch(() => null);
 

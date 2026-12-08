@@ -2,6 +2,8 @@
 NBA Efficiency Landscape tier lines: each line is halfway between the Nth and (N+1)th team's adj_net
 (Champion top 7, Contender top 10, Playoff top 15; api/nba_landscape_config.py).
 """
+from datetime import date
+
 from django.test import SimpleTestCase
 from django.urls import reverse
 
@@ -13,7 +15,7 @@ from api.nba_landscape_config import (
     rank_line,
 )
 from api.tests.base import IsolatedCacheTestCase
-from nba.models import NBASeason, NBATeam, NBATeamSeasonRatings
+from nba.models import NBAGame, NBASeason, NBATeam, NBATeamSeasonRatings
 
 # 30 distinct nets, 10.0 down to -19.0 in steps of 1.0, in scrambled order.
 NETS_30 = [10.0 - i for i in range(30)]
@@ -114,6 +116,22 @@ class NBALandscapeApiLinesTests(IsolatedCacheTestCase):
         self.assertNotIn("tier_lines", data)
         above = [t for t in data["teams"] if t["net"] > data["lines"]["champion"]["net"]]
         self.assertEqual(len(above), 7)
+
+    def test_through_date_is_the_last_counted_game(self):
+        self._rate(SCRAMBLED)
+        self.assertIsNone(self._get(season=2026)["through_date"])
+        home, away = NBATeam.objects.order_by("slug")[:2]
+        for number, day, competition, status in (
+            (1, date(2026, 1, 3), "regular", "Final"),
+            (2, date(2026, 1, 9), "cup_final", "Final"),  # does not count toward the season
+            (3, date(2026, 1, 12), "regular", "Scheduled"),
+        ):
+            NBAGame.objects.create(
+                game_id=f"00225{number:05d}", season=self.season, date=day, season_type="regular",
+                competition=competition, status=status, home_team=home, away_team=away,
+                counts_toward_regular_season=competition != "cup_final",
+            )
+        self.assertEqual(self._get(season=2026)["through_date"], "2026-01-03")
 
     def test_dots_plot_at_full_precision(self):
         # 7th (4.06) and 8th (4.0) are 0.06 apart, so the Champion line is 4.03. With o/d rounded to
