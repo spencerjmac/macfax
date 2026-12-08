@@ -18,26 +18,27 @@ function Chart({ data }: { data: NBALandscapeData }) {
   const teams = data.teams.map((team) => ({
     ...team,
     off: team.o_rate - meanOffense,
-    def: team.d_rate - meanDefense,
+    def: meanDefense - team.d_rate,
   }));
   const offense = fit(teams.map((team) => team.off));
   const defense = fit(teams.map((team) => team.def));
   const x = scale(offense[0], offense[1], PLOT.left, PLOT.right);
-  // Defense grows downwards: lower is better, so better defenses sit higher
-  const y = scale(defense[0], defense[1], PLOT.top, PLOT.bottom);
+  // Defense: + is better (fewer points allowed), so better defenses sit higher
+  const y = scale(defense[0], defense[1], PLOT.bottom, PLOT.top);
   const homes = teams.map((team) => ({ x: x(team.off), y: y(team.def) }));
 
-  // The API's lines are o - d = net on the raw ratings. Moving both axes by their means moves a
-  // line to off - def = net - (meanOffense - meanDefense), so no team changes side.
+  // The API's lines are o - d = net on the raw ratings. Moving both axes by their means gives
+  // off - allowed = net - (meanOffense - meanDefense) = s; with the defense sign flipped the same
+  // line is off + def = s, so no team changes side.
   const segments = LINE_STYLES.flatMap((line) => {
     const raw = data.lines[line.key].net;
     if (raw == null) return [];
     const net = raw - (meanOffense - meanDefense);
-    const lo = Math.max(offense[0], defense[0] + net);
-    const hi = Math.min(offense[1], defense[1] + net);
+    const lo = Math.max(offense[0], net - defense[1]);
+    const hi = Math.min(offense[1], net - defense[0]);
     if (lo >= hi) return [];
-    const a: Point = { x: x(lo), y: y(lo - net) };
-    const b: Point = { x: x(hi), y: y(hi - net) };
+    const a: Point = { x: x(lo), y: y(net - lo) };
+    const b: Point = { x: x(hi), y: y(net - hi) };
     return [{ ...line, a, b }];
   });
   const labels: Label[] = segments.map((s) => endLabel(s.label, s.a, s.b, homes));
@@ -52,9 +53,9 @@ function Chart({ data }: { data: NBALandscapeData }) {
 
   return (
     <>
-      <Axes x={offense} y={defense}
+      <Axes x={offense} y={[defense[1], defense[0]]}
         xTitle="Offense vs. league average (pts per 100 poss.)"
-        yTitle="Defense vs. league average (pts per 100 poss.)" />
+        yTitle="Defense vs. league average (pts per 100 poss., + = better)" />
       <line x1={x(0)} y1={PLOT.top} x2={x(0)} y2={PLOT.bottom} stroke={ZERO_LINE} strokeWidth={2} />
       <line x1={PLOT.left} y1={y(0)} x2={PLOT.right} y2={y(0)} stroke={ZERO_LINE} strokeWidth={2} />
       {segments.map((s) => (

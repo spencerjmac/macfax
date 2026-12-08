@@ -69,7 +69,7 @@ PAGES = {
     "nba-landscape": {"path": "/nba/viz/landscape", "api": "/api/viz/nba-landscape/", "params": {},
                       "title": "NBA LANDSCAPE", "credit": "",
                       "axes": ["Offense vs. league average (pts per 100 poss.)",
-                               "Defense vs. league average (pts per 100 poss.)"],
+                               "Defense vs. league average (pts per 100 poss., + = better)"],
                       "tiers": ["Champion", "Contender", "Playoff"]},
     "matchup": {"path": "/ncaa/matchup", "title": "MATCHUP"},
 }
@@ -103,10 +103,11 @@ def api_url_for(base_url: str, api_url: str = None) -> str:
 
 
 def nba_relative(teams: list) -> dict:
-    """{slug: (offense, defense)}: each adjusted rating minus the unweighted mean of the teams."""
+    """{slug: (offense, defense)} against the unweighted league mean: offense is the team's adjusted offense
+    minus the mean; defense is the mean minus the team's adjusted defense, so + is better on both."""
     mean_o = sum(t["o_rate"] for t in teams) / len(teams)
     mean_d = sum(t["d_rate"] for t in teams) / len(teams)
-    return {t["team_slug"]: (t["o_rate"] - mean_o, t["d_rate"] - mean_d) for t in teams}
+    return {t["team_slug"]: (t["o_rate"] - mean_o, mean_d - t["d_rate"]) for t in teams}
 
 
 def check_nba(logos: list, expected: dict) -> list:
@@ -627,10 +628,10 @@ class Command(BaseCommand):
 
     def _nba_report(self, data: dict) -> None:
         relative = nba_relative(data["teams"])
-        ranked = sorted(((o - d, o, d, t["team_name"]) for t in data["teams"]
+        ranked = sorted(((o + d, o, d, t["team_name"]) for t in data["teams"]
                          for o, d in [relative[t["team_slug"]]]), reverse=True)
         for title, rows in (("top 5", ranked[:5]), ("bottom 5", ranked[-5:])):
-            self.stdout.write(f"{title} by net vs. league average (offense, defense; negative defense is better):")
+            self.stdout.write(f"{title} by net vs. league average (offense, defense; + is better for both):")
             for net, o, d, name in rows:
                 self.stdout.write(f"  {ranked.index((net, o, d, name)) + 1:>2}. {name}: {net:+.1f} ({o:+.1f}, {d:+.1f})")
 
