@@ -337,6 +337,20 @@ class TeamGameStats(models.Model):
         help_text="Game Value: Result (1=W, 0=L) - P(bubble team wins). Higher = better resume win",
     )
 
+    # Game Score: this game's opponent-, site- and elevation-adjusted offense and defense from the final
+    # iteration of compute_adjusted_ratings (per 100 possessions). Game Score = game_adj_o - game_adj_d.
+    # Null for games the solve skips (non-D1 opponent, no box score, not final).
+    game_adj_o = models.FloatField(
+        null=True,
+        blank=True,
+        help_text="This game's adjusted offensive efficiency from the ratings solve (final iteration)",
+    )
+    game_adj_d = models.FloatField(
+        null=True,
+        blank=True,
+        help_text="This game's adjusted defensive efficiency from the ratings solve (final iteration)",
+    )
+
     # Raw API data for debugging
     raw_json = models.JSONField(null=True, blank=True)
 
@@ -364,6 +378,13 @@ class TeamGameStats(models.Model):
                 team=self.team
             ).first()
         return self._cached_opp_stats
+
+    @property
+    def game_score(self):
+        """Game Score: game_adj_o - game_adj_d (None when the solve skipped this game)."""
+        if self.game_adj_o is None or self.game_adj_d is None:
+            return None
+        return self.game_adj_o - self.game_adj_d
 
     @property
     def site(self) -> str:

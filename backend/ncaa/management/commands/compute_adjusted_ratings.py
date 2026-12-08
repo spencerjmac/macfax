@@ -171,6 +171,13 @@ class Command(BaseCommand):
             help="Write the solved ratings to this CSV (one row per team). Implies --no-write.",
         )
         parser.add_argument(
+            "--game-scores-only",
+            action="store_true",
+            default=False,
+            help="Solve the full season and write only the per-game columns (TeamGameStats.game_adj_o / "
+                 "game_adj_d). Stored ratings, rankings and national averages are left as they are.",
+        )
+        parser.add_argument(
             "--prior-decay-games",
             type=int,
             default=None,
@@ -204,6 +211,11 @@ class Command(BaseCommand):
             self.stderr.write("--late-games-until needs --as-of")
             return
         no_write = bool(options.get("no_write") or as_of or out_path)
+        game_scores_only = bool(options.get("game_scores_only"))
+        if game_scores_only and (no_write or is_pre_tournament):
+            self.stderr.write("--game-scores-only writes the full-season per-game values: it cannot be combined "
+                              "with --no-write, --as-of, --out or --pre-tournament")
+            return
 
         # --- Importance weight constants ---
         IMP_C = 40.0          # gap (AdjEM pts) where base weight drops to 0.5
@@ -481,11 +493,17 @@ class Command(BaseCommand):
         # Step 2: Iterate until convergence
         converged = False
         iteration = 0
+        game_values: dict = {}
+        team_terms: dict = {}
 
         for iteration in range(1, max_iterations + 1):
             self.stdout.write(f"\n[Iteration {iteration}]")
 
             new_ratings = {}
+            # This iteration's per-game values and each team's shrinkage term; the last iteration's are kept
+            # (self.game_values / self.team_terms) and are what --game-scores-only and the full write store
+            game_values = {}
+            team_terms = {}
             max_aem_change = 0.0
             prior_only = []   # teams with box rows but no valid rating game this iteration
 
@@ -592,6 +610,7 @@ class Command(BaseCommand):
                         w_imp = frozen_importance_weights.get(imp_key, 1.0)
 
                     weight = poss_g * w_time * w_imp * team_imp_scale.get(team_id, 1.0)
+                    game_values[(team_id, row["game_id"])] = (aor_g, adr_g, weight)
                     sum_weighted_aor += weight * aor_g
                     sum_weighted_adr += weight * adr_g
                     sum_weighted_pace += weight * pace_g
@@ -624,6 +643,7 @@ class Command(BaseCommand):
                     if _by_team.get(team_id):
                         prior_only.append(team_id)
 
+                team_terms[team_id] = (sum_weights, shrinkage_k, prior_off, prior_def)
                 new_ratings[team_id] = {
                     "aor": aor_season,
                     "adr": adr_season,
@@ -728,11 +748,19 @@ class Command(BaseCommand):
         # --no-write (or --as-of / --out): hand the solved ratings to the caller, write nothing to the DB
         self.solved = {tid: dict(r) for tid, r in ratings.items()}
         self.use_bpr_prior = use_bpr_prior
+        # (team_id, game_id) -> (game_adj_o, game_adj_d, solver weight) and team_id -> (sum of weights, k,
+        # prior off, prior def), from the final iteration: (Σ w·o + k·prior_off) / (Σ w + k) is the team's AdjO
+        self.game_values = game_values
+        self.team_terms = team_terms
         if out_path:
             self._write_csv(out_path, season_year, cutoff, use_bpr_prior, teams, ratings)
             self.stdout.write(f"Wrote {len(ratings)} teams to {out_path}")
         if no_write:
             self.stdout.write("--no-write: ratings kept on the command, nothing saved")
+            return
+        if game_scores_only:
+            self._write_game_scores(season_year, game_values)
+            self.stdout.write("--game-scores-only: stored ratings, rankings and national averages untouched")
             return
 
         # Capture current DB ratings for comparison before overwriting
@@ -798,6 +826,11 @@ class Command(BaseCommand):
                     created += 1
                 else:
                     updated += 1
+
+        # Per-game values only from the full-season solve: a pre-tournament run would overwrite the games
+        # before Selection Sunday with snapshot values
+        if not is_pre_tournament:
+            self._write_game_scores(season_year, game_values)
 
         # Compute rankings — only among D1 teams so non-D1 stale records don't skew numbers
         self.stdout.write(f"Computing rankings...")
@@ -879,6 +912,28 @@ class Command(BaseCommand):
                     f"{name:30} {old_em:>8.2f} {new_em:>8.2f} {sign}{delta:>6.2f}"
                 )
             self.stdout.write("=" * 60)
+
+    def _write_game_scores(self, season_year: int, game_values: dict) -> None:
+        """Store the final iteration's per-game values on every TeamGameStats row of the season; a row the
+        solve skipped (non-D1 opponent, no box score, not final) gets null. Writes only rows whose values
+        change, and touches no other column."""
+        changed = []
+        n_set = n_cleared = 0
+        rows = TeamGameStats.objects.filter(game__season_year=season_year).only(
+            "id", "team_id", "game_id", "game_adj_o", "game_adj_d")
+        for tgs in rows.iterator(chunk_size=5000):
+            vals = game_values.get((tgs.team_id, tgs.game_id))
+            o, d = (vals[0], vals[1]) if vals else (None, None)
+            if vals:
+                n_set += 1
+            elif tgs.game_adj_o is not None or tgs.game_adj_d is not None:
+                n_cleared += 1
+            if tgs.game_adj_o != o or tgs.game_adj_d != d:
+                tgs.game_adj_o, tgs.game_adj_d = o, d
+                changed.append(tgs)
+        with transaction.atomic():
+            TeamGameStats.objects.bulk_update(changed, ["game_adj_o", "game_adj_d"], batch_size=2000)
+        self.stdout.write(f"Game scores: {n_set} team-games set, {n_cleared} cleared, {len(changed)} rows written")
 
     @staticmethod
     def _raw_ratings(rows, stats_lookup) -> dict:
