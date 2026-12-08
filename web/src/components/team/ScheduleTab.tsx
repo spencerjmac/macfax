@@ -10,6 +10,10 @@ import { fetchTeamGameLog } from '@/lib/api';
 import { formatGameDate } from '@/lib/dates';
 import TableTabs from '../table/TableTabs';
 import HeatLegend from '../HeatLegend';
+import QuadBadge from './QuadBadge';
+import { projectedScoreText } from './projectedScore';
+import { UPCOMING_SITE, winPctText } from './upcoming';
+import { useTeamSchedule } from './useTeamSchedule';
 import { seasonYearFromDisplay } from './format';
 import {
   FACTOR_BETTER, SITE_LABEL, factorPercentile, factorStats, factorValue, gameHref, isNonD1, isPlayed,
@@ -37,18 +41,6 @@ const NUM = `${TD} text-right font-mono`;
 // fixed-width Date column ends (w-[4.5rem] = left-[4.5rem]).
 const PIN_DATE = 'sticky left-0 z-10 w-[4.5rem] min-w-[4.5rem] px-2 sm:px-3';
 const PIN_OPP = 'sticky left-[4.5rem] z-10 border-r border-ui-border px-2 sm:px-3';
-
-function QuadBadge({ quad }: { quad: string | null }) {
-  if (!quad) return <span className="text-text-muted">—</span>;
-  return (
-    <span className={clsx(
-      'inline-block px-2 py-0.5 rounded text-xs font-semibold',
-      quad === 'Q1' ? 'bg-brand/20 text-brand' : quad === 'Q2' ? 'bg-brand/10 text-brand' : 'bg-ui-border text-text-muted',
-    )}>
-      {quad}
-    </span>
-  );
-}
 
 function ResultCell({ g }: { g: GameLogEntry }) {
   return (
@@ -87,13 +79,19 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
     return () => { cancelled = true; };
   }, [team.teamId, team.season]);
 
+  const schedule = useTeamSchedule(team.teamId, seasonYearFromDisplay(team.season));
+  // Upcoming games are listed in the Results view only
+  const upcoming = view === 'results' ? schedule.data?.games ?? [] : [];
+
   const stats = useMemo(() => {
     const out = {} as Record<FactorKey, FactorStats | null>;
     for (const key of Object.keys(FACTOR_BETTER) as FactorKey[]) out[key] = factorStats(games, key);
     return out;
   }, [games]);
 
-  if (loading) return <div className="p-12 text-center text-text-muted">Loading schedule...</div>;
+  if (loading || (games.length === 0 && schedule.loading)) {
+    return <div className="p-12 text-center text-text-muted">Loading schedule...</div>;
+  }
   if (error) {
     return (
       <div className="p-6 bg-ui-surface border border-ui-border rounded-lg text-center">
@@ -102,7 +100,7 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
       </div>
     );
   }
-  if (games.length === 0) {
+  if (games.length === 0 && !schedule.data?.games.length) {
     return (
       <div className="p-6 bg-ui-surface border border-ui-border rounded-lg text-center text-text-muted">
         No games played yet.
@@ -194,6 +192,11 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
             )}
           </thead>
           <tbody>
+            {view === 'results' && games.length === 0 && (
+              <tr className="border-t border-ui-border">
+                <td className={`${TD} text-text-muted`} colSpan={9}>No games played yet.</td>
+              </tr>
+            )}
             {games.map((g, idx) => {
               const href = gameHref(g);
               const muted = isNonD1(g);
@@ -251,13 +254,41 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
                 </tr>
               );
             })}
+            {upcoming.length > 0 && (
+              <tr className="border-t-2 border-ui-border bg-ui-surface">
+                <th className={clsx(TH, 'text-left bg-ui-surface', PIN_DATE)}>Upcoming</th>
+                <th className={clsx(TH, 'text-left bg-ui-surface', PIN_OPP)}>Opponent</th>
+                <th className={`${TH} text-left`}>Site</th>
+                <th className={`${TH} text-left`}>Proj. Quad</th>
+                <th className={`${TH} text-left`}>Win %</th>
+                <th className={`${TH} text-left`} colSpan={4}>Proj. Score</th>
+              </tr>
+            )}
+            {upcoming.map((g) => (
+              <tr key={`upcoming-${g.game_id}`} className="border-t border-ui-border text-text-muted">
+                <td className={clsx('py-2 text-sm whitespace-nowrap bg-ui-card', PIN_DATE)}>{formatGameDate(g.date)}</td>
+                <td className={clsx('py-2 text-sm bg-ui-card', PIN_OPP)}>
+                  <div className="w-28 whitespace-normal sm:w-auto sm:whitespace-nowrap">
+                    {g.opponent.rank != null && <span className="mr-1.5 font-mono text-[11px]">#{g.opponent.rank}</span>}
+                    {g.opponent.name}
+                    {!g.opponent.is_d1 && <span className="ml-1.5 text-[11px] text-amber-600">Non-D1</span>}
+                  </div>
+                </td>
+                <td className={TD}>{UPCOMING_SITE[g.site]}</td>
+                <td className={TD}><QuadBadge quad={g.quadrant} /></td>
+                <td className={`${TD} font-mono`}>{winPctText(g.win_prob)}</td>
+                <td className={`${TD} font-mono`} colSpan={4}>{projectedScoreText(g)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
 
       <p className="text-sm text-text-muted">
         {`${games.length} games · rank is the opponent's current Macfax rank · Off/Def Eff per 100 possessions · click a row for the game`}
+        {upcoming.length > 0 && ` · ${upcoming.length} upcoming: win %, score and quad are projections`}
       </p>
+      {view === 'results' && schedule.failed && <p className="text-sm text-red-500">Could not load the upcoming games.</p>}
     </div>
   );
 }

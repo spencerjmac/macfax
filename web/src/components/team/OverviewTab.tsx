@@ -20,6 +20,9 @@ import { FOUR_FACTORS, StatCell } from './TeamStatsTab';
 import { seasonYearFromDisplay } from './format';
 import { MPR_KEYS, heatBasis, heatBasisLabel, heatFor, type MprKey } from './leagueHeat';
 import { gameHref } from './schedule';
+import UpcomingCard from './UpcomingCard';
+import { scheduleSnapshot, type TeamScheduleData } from './upcoming';
+import { useTeamSchedule } from './useTeamSchedule';
 import { tabQuery, type TabId } from './tabs';
 import {
   impactPool, killShotText, luckText, markerPercent, opponentText, recentGames, scoreDash, topByMpr,
@@ -69,9 +72,10 @@ function SnapshotItem({ label, value, rank }: { label: ReactNode; value: ReactNo
   );
 }
 
-function Snapshot({ team, ranks }: { team: TeamSeason; ranks: TeamRanks }) {
+function Snapshot({ team, ranks, schedule }: { team: TeamSeason; ranks: TeamRanks; schedule: TeamScheduleData | null }) {
+  const projected = scheduleSnapshot(schedule);
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 bg-ui-card border border-ui-border rounded-lg divide-ui-border sm:divide-x">
+    <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 bg-ui-card border border-ui-border rounded-lg divide-ui-border sm:divide-x">
       <SnapshotItem label="Record" value={team.record || DASH} />
       <SnapshotItem label="Conf" value={team.conference_record || DASH} />
       <SnapshotItem
@@ -82,6 +86,8 @@ function Snapshot({ team, ranks }: { team: TeamSeason; ranks: TeamRanks }) {
       <SnapshotItem label={<MetricTooltip termId="sor">SOR</MetricTooltip>} value={team.sor_rank != null ? `#${team.sor_rank}` : DASH} />
       <SnapshotItem label={<MetricTooltip termId="sos">SOS</MetricTooltip>} value={team.sos_rank != null ? `#${team.sos_rank}` : DASH} />
       <SnapshotItem label="NC SOS" value={team.nc_sos_rank != null ? `#${team.nc_sos_rank}` : DASH} />
+      <SnapshotItem label="Projected record" value={projected.record ?? DASH} />
+      <SnapshotItem label="Remaining SOS" value={projected.sos ?? DASH} />
     </div>
   );
 }
@@ -372,19 +378,26 @@ export default function OverviewTab({
   }, [key, team.teamId, season]);
 
   const ready = fetched?.key === key;
+  const schedule = useTeamSchedule(team.teamId, season).data;
+  const upcoming = schedule?.games ?? [];
 
   return (
     <div className="space-y-8">
-      <Snapshot team={team} ranks={ranks} />
+      <Snapshot team={team} ranks={ranks} schedule={schedule} />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <TeamProfile team={team} statRanks={statRanks} />
         <RecentGames log={ready ? fetched.log : []} loading={!ready} failed={ready && fetched.logFailed} />
       </div>
 
-      {/* The right column of this row is kept free for the upcoming-games card (Phase 2). */}
       <div className="grid lg:grid-cols-2 gap-8">
         <TopPlayers players={players} loading={playersLoading} failed={playersFailed} season={season} onSelectTab={onSelectTab} />
+        {upcoming.length > 0 && (
+          <section className="min-w-0">
+            <Heading action={<TabLink tab="schedule" onSelectTab={onSelectTab}>Full schedule →</TabLink>}>Upcoming</Heading>
+            <UpcomingCard games={upcoming} />
+          </section>
+        )}
       </div>
 
       <FourFactorsGlance team={team} statRanks={statRanks} onSelectTab={onSelectTab} />

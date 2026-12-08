@@ -64,6 +64,13 @@ export function fetchTeamGameLog(teamId: string, seasonYear?: number): Promise<R
   return gameLogClient.fetch(gameLogClient.rawUrl(`/api/teams/${teamId}/gamelog/${query}`));
 }
 
+/** NCAA team schedule (upcoming games and projections); same URL handling as the game log. */
+export function fetchTeamSchedule(teamId: string, seasonYear?: number): Promise<Response> {
+  const scheduleClient = createApi({ baseUrl: publicApiOrigin(LOCALHOST_API_ORIGIN) });
+  const query = seasonYear != null ? `?season=${seasonYear}` : '';
+  return scheduleClient.fetch(scheduleClient.rawUrl(`/api/teams/${teamId}/schedule/${query}`));
+}
+
 export const api = {
   async getTeams(): Promise<Team[]> {
     const data = await fetchJson<any>(buildUrl('/teams/'));
