@@ -214,3 +214,27 @@ class CFBDGameElo(models.Model):
     away_postgame_elo = models.FloatField(null=True, blank=True)
     home_postgame_win_prob = models.FloatField(null=True, blank=True,
                                                help_text="CFBD's postgame win expectancy (not pregame)")
+
+
+class CFBTeamRating(models.Model):
+    """A team's L1 rating (points vs an average FBS team, neutral field) as of a date.
+
+    model names the model and its constants' status, e.g. "l1-v0-proposed" (constants not yet approved).
+    """
+
+    model = models.CharField(max_length=40)
+    season = models.IntegerField()
+    as_of = models.DateField(help_text="Games dated (US Eastern) on or before this date")
+    team = models.ForeignKey(CFBTeam, on_delete=models.CASCADE, related_name="ratings")
+    rating = models.FloatField()
+    rank = models.IntegerField(null=True, blank=True, help_text="Among FBS teams")
+    games = models.IntegerField()
+    level = models.CharField(max_length=10, choices=LEVEL_CHOICES)
+    hfa = models.FloatField(help_text="Home field (points) fitted in the same solve")
+    params = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["model", "season", "as_of", "team"],
+                                               name="uniq_cfb_team_rating")]
+        indexes = [models.Index(fields=["model", "season", "as_of"])]
