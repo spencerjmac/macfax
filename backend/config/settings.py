@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "validation",
     "world_cup",
     "favorites",
+    "cfb",
 ]
 
 MIDDLEWARE = [
@@ -118,6 +119,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # NBA file caches (raw play-by-play responses, native BPR possession totals), outside the
 # checkout so a fresh worktree or image keeps them. In Docker a named volume (docker-compose.yml).
 NBA_CACHE_DIR = Path(os.getenv("NBA_CACHE_DIR", str(Path.home() / ".cache" / "macfax" / "nba"))).expanduser()
+
+# College football: raw CFBD / ESPN responses (gzipped) and the CFBD monthly call counter, outside the checkout.
+CFB_CACHE_DIR = Path(os.getenv("CFB_CACHE_DIR", str(Path.home() / ".cache" / "macfax" / "cfb"))).expanduser()
+# CollegeFootballData.com API key: server-side only (its terms forbid exposing it). Never log or print it.
+CFBD_API_KEY = os.getenv("CFBD_API_KEY", "")
 
 # Caching
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/1")
