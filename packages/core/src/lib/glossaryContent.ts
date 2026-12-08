@@ -60,6 +60,37 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   },
 
   {
+    id: 'game_score',
+    term: 'Game Score',
+    category: 'efficiency',
+    shortDefinition: 'One game\'s offensive efficiency minus its defensive efficiency, adjusted for opponent and site.',
+    detailedDefinition:
+      'Game Score is the margin per 100 possessions from a single game, adjusted for the strength of the opponent and for where the game was played. It is the per-game building block of AdjEM. Only games between two Division I teams have one.',
+    formula: {
+      display: '\\text{Game Score} = O_{\\text{game}} - D_{\\text{game}}',
+      prose: 'Offense and defense from that one game, per 100 possessions, adjusted for opponent and site.',
+    },
+    howToInterpret:
+      'Zero is an average Division I performance; higher is better. About one game in ten is above +28, and one in ten below -25. AdjEM is not the plain average of a team\'s Game Scores: some games carry more weight than others, and early in the season ratings are still pulled toward a starting estimate.',
+    methodologySlug: 'adjusted-ratings',
+    relatedTerms: ['adj_em', 'adj_o', 'adj_d'],
+    isHigherBetter: true,
+  },
+
+  {
+    id: 'kill_shot',
+    term: 'Kill Shot',
+    aliases: ['Kill Shots', 'Kill Shot Margin'],
+    category: 'efficiency',
+    shortDefinition: 'A 10-0 run: 10 or more points scored before the opponent scores again.',
+    detailedDefinition:
+      'A Kill Shot is a run of 10 or more unanswered points, counted once per run. Kill Shot Margin is a team\'s Kill Shots minus the Kill Shots it allows, per game, from play-by-play data (2015 onward). The term comes from EvanMiya.',
+    howToInterpret:
+      'A positive margin means a team puts together big runs more often than it gives them up.',
+    isHigherBetter: true,
+  },
+
+  {
     id: 'tempo',
     term: 'Adjusted Tempo',
     aliases: ['Tempo', 'Pace'],

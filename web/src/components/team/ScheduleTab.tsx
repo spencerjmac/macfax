@@ -17,7 +17,8 @@ import { useTeamSchedule } from './useTeamSchedule';
 import { seasonYearFromDisplay } from './format';
 import {
   FACTOR_BETTER, SITE_LABEL, factorPercentile, factorStats, factorValue, gameHref, isNonD1, isPlayed,
-  pts1, resultText, shotLine, signed2, type FactorKey, type FactorStats, type GameLogEntry,
+  pts1, resultText, shotLine, signed1, signed2, gameScorePercentile, GAME_SCORE_CUTOFF,
+  type FactorKey, type FactorStats, type GameLogEntry,
 } from './schedule';
 
 type View = 'results' | 'four-factors' | 'shooting';
@@ -175,6 +176,7 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
                     <th className={`${TH} text-right`}>Def Eff</th>
                     <th className={`${TH} text-right`}>Pace</th>
                     <th className={`${TH} text-right`}>Game Value</th>
+                    <th className={`${TH} text-right`}>Game Score</th>
                   </>
                 ) : (
                   <>
@@ -194,7 +196,7 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
           <tbody>
             {view === 'results' && games.length === 0 && (
               <tr className="border-t border-ui-border">
-                <td className={`${TD} text-text-muted`} colSpan={9}>No games played yet.</td>
+                <td className={`${TD} text-text-muted`} colSpan={10}>No games played yet.</td>
               </tr>
             )}
             {games.map((g, idx) => {
@@ -220,6 +222,9 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
                       <td className={NUM}>{pts1(g.drtg)}</td>
                       <td className={NUM}>{pts1(g.pace)}</td>
                       <td className={NUM}>{signed2(g.game_value)}</td>
+                      <td className={NUM} style={heatStyleFromPercentile(gameScorePercentile(g.game_score))}>
+                        {signed1(g.game_score)}
+                      </td>
                     </>
                   )}
                   {view === 'four-factors' && (
@@ -256,12 +261,14 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
             })}
             {upcoming.length > 0 && (
               <tr className="border-t-2 border-ui-border bg-ui-surface">
-                <th className={clsx(TH, 'text-left bg-ui-surface', PIN_DATE)}>Upcoming</th>
+                {/* smaller on phones: the pinned Date column is 4.5rem wide */}
+                <th className={clsx(TH, 'text-left bg-ui-surface', PIN_DATE, '!px-1 !tracking-normal !text-[11px] sm:!px-3 sm:!text-xs')}>Upcoming</th>
                 <th className={clsx(TH, 'text-left bg-ui-surface', PIN_OPP)}>Opponent</th>
                 <th className={`${TH} text-left`}>Site</th>
                 <th className={`${TH} text-left`}>Proj. Quad</th>
                 <th className={`${TH} text-left`}>Win %</th>
                 <th className={`${TH} text-left`} colSpan={4}>Proj. Score</th>
+                <th aria-label="Game Score" />
               </tr>
             )}
             {upcoming.map((g) => (
@@ -278,6 +285,7 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
                 <td className={TD}><QuadBadge quad={g.quadrant} /></td>
                 <td className={`${TD} font-mono`}>{winPctText(g.win_prob)}</td>
                 <td className={`${TD} font-mono`} colSpan={4}>{projectedScoreText(g)}</td>
+                <td />
               </tr>
             ))}
           </tbody>
@@ -286,6 +294,7 @@ export default function ScheduleTab({ team }: { team: TeamSeason }) {
 
       <p className="text-sm text-text-muted">
         {`${games.length} games · rank is the opponent's current Macfax rank · Off/Def Eff per 100 possessions · click a row for the game`}
+        {view === 'results' && ` · Game Score is shaded teal above 0 and coral below, strongest at ±${GAME_SCORE_CUTOFF}`}
         {upcoming.length > 0 && ` · ${upcoming.length} upcoming: win %, score and quad are projections`}
       </p>
       {view === 'results' && schedule.failed && <p className="text-sm text-red-500">Could not load the upcoming games.</p>}

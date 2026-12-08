@@ -102,3 +102,21 @@ class PlayedGamesQTests(TestCase):
         self.assertEqual(set(Game.objects.filter(played_games_q()).values_list("source_game_id", flat=True)), kept)
         self.assertEqual(set(TeamGameStats.objects.filter(played_games_q("game__"))
                              .values_list("game__source_game_id", flat=True)), kept)
+
+
+class GamelogGameScoreTests(TestCase):
+    """The gamelog sends game_score = game_adj_o - game_adj_d, null for a game the ratings solve skipped."""
+
+    def test_game_score_and_null(self):
+        Season.objects.create(year=2021, display_name="2020-21")
+        a = Team.objects.create(slug="alpha", name="Alpha", is_d1=True)
+        for n, (name, o, d) in enumerate((("Beta", 118.25, 93.95), ("Small College", None, None)), start=1):
+            opp = Team.objects.create(slug=name.lower().replace(" ", "-"), name=name, is_d1=o is not None)
+            g = Game.objects.create(season_year=2021, game_date=date(2020, 12, n), home_team=a, away_team=opp,
+                                    status="final", home_score=80, away_score=70, source="espn",
+                                    source_game_id=f"gsc{n}")
+            TeamGameStats.objects.create(game=g, team=a, opponent=opp, home_away="H", pts=80,
+                                         game_adj_o=o, game_adj_d=d)
+        rows = APIClient().get("/api/teams/alpha/gamelog/?season=2021").json()["game_log"]
+        self.assertAlmostEqual(rows[0]["game_score"], 24.3)
+        self.assertIsNone(rows[1]["game_score"])

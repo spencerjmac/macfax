@@ -36,6 +36,7 @@ export const methodologyContent: MethodologyContent[] = [
       'More recent games carry somewhat more weight to reflect current form. The model does not discard earlier results, but recency is factored in throughout the season.',
       'Extreme mismatches receive less weight than close, competitive games. Games that are unexpectedly close relative to the expected gap receive modestly more weight.',
       'Only games against Division I opponents count toward ratings.',
+      'Game Score is one game\'s adjusted offense minus its adjusted defense, the per-game building block of AdjEM. We tested four style measures built on it: consistency, recent form, and splits by opponent strength and by pace. They did not repeat within a season (split-half reliability about 0.1 or lower, and recent form barely predicted the next five games), so we do not publish them.',
       'Exact calibration values for shrinkage, recency decay, and site adjustment are internal and may be recalibrated as validation data accumulates.',
     ],
     knownLimitations: [
@@ -54,7 +55,7 @@ export const methodologyContent: MethodologyContent[] = [
       { label: 'Efficiency Landscape', slug: 'efficiency-landscape' },
       { label: 'Trapezoid of Excellence', slug: 'trapezoid-of-excellence' },
     ],
-    lastUpdated: '2025-11',
+    lastUpdated: '2026-12',
     methodologyVersion: '2.1',
   },
 

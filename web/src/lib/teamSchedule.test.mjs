@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FACTOR_BETTER, factorPercentile, factorStats, factorValue, gameHref, isPlayed, madeAttempted, normalCdf, resultText,
-  shotLine, signed2,
+  shotLine, signed2, signed1, gameScorePercentile, GAME_SCORE_CUTOFF,
 } from '../components/team/schedule.ts';
 
 const g = (o) => ({ opponent_is_d1: true, game_id: 1, result: 'W', pts: 78, margin: 4, went_to_ot: false, ...o });
@@ -59,4 +59,17 @@ test('too few games or no spread: no heat', () => {
   assert.equal(factorPercentile(two[1], 'efg_pct', factorStats(two, 'efg_pct')), null);
   const flat = [50, 50, 50].map((v) => g({ efg_pct: v }));
   assert.equal(factorPercentile(flat[0], 'efg_pct', factorStats(flat, 'efg_pct')), null);
+});
+
+test('Game Score: signed one decimal, shading symmetric around 0 and strongest at the cutoff', () => {
+  assert.equal(signed1(24.32), '+24.3');
+  assert.equal(signed1(-8), '-8.0');
+  assert.equal(signed1(0.04), '0.0');
+  assert.equal(signed1(null), '—');
+  assert.equal(gameScorePercentile(null), null);
+  assert.equal(gameScorePercentile(0), 0.5);
+  assert.ok(Math.abs(gameScorePercentile(10) + gameScorePercentile(-10) - 1) < 1e-9);
+  assert.equal(gameScorePercentile(GAME_SCORE_CUTOFF), 0.95);           // the strongest heat band starts at .95
+  assert.equal(gameScorePercentile(70), 0.95);
+  assert.ok(1 - gameScorePercentile(-GAME_SCORE_CUTOFF) >= 0.95);
 });

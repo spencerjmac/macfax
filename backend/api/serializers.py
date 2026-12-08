@@ -709,6 +709,8 @@ class GameLogSerializer(serializers.ModelSerializer):
 
     # Resume metrics
     game_value = serializers.FloatField(read_only=True)
+    # game_adj_o - game_adj_d from the ratings solve; null when the solve skipped the game (non-D1 opponent)
+    game_score = serializers.FloatField(read_only=True)
 
     class Meta:
         model = TeamGameStats
@@ -729,6 +731,7 @@ class GameLogSerializer(serializers.ModelSerializer):
             "result",
             "margin",
             "game_value",
+            "game_score",
             # Scoring
             "pts",
             # Shooting stats (raw)

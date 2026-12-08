@@ -16,6 +16,7 @@ export interface GameLogEntry {
   margin: number | null;
   pts: number;
   game_value: number | null;
+  game_score: number | null;
   ortg: number | null;
   drtg: number | null;
   pace: number | null;
@@ -72,6 +73,29 @@ export function signed2(v: number | null | undefined): string {
   const r = Number(v.toFixed(2));
   if (r === 0) return '0.00';
   return `${r > 0 ? '+' : ''}${r.toFixed(2)}`;
+}
+
+/** Game Score with a sign and one decimal: "+24.3", "-8.0"; "—" when missing (non-D1 opponent). */
+export function signed1(v: number | null | undefined): string {
+  if (v == null || Number.isNaN(v)) return '—';
+  const r = Number(v.toFixed(1));
+  if (r === 0) return '0.0';
+  return `${r > 0 ? '+' : ''}${r.toFixed(1)}`;
+}
+
+/**
+ * Where the Game Score shading is strongest, either side of 0. Measured once on the 11,502 D1 team-games of
+ * 2025-26: 10th percentile -25.5, 90th +28.1; the scale is symmetric, so the cutoff is their average size.
+ */
+export const GAME_SCORE_CUTOFF = 26.8;
+
+/**
+ * Game Score as a 0-1 value for heatStyleFromPercentile: 0 -> 0.5 (no fill), +-cutoff or beyond -> 0.95 / 0.05
+ * (strongest fill). Symmetric around 0; null when there is no Game Score.
+ */
+export function gameScorePercentile(v: number | null | undefined): number | null {
+  if (v == null || Number.isNaN(v)) return null;
+  return 0.5 + 0.45 * Math.max(-1, Math.min(1, v / GAME_SCORE_CUTOFF));
 }
 
 /** A rate already in points: "48.4"; "—" when missing. */
