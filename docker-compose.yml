@@ -47,6 +47,8 @@ services:
       PIPELINE_LOG_DIR: /var/log/macfax
       # Prod write lock shared with fab and the nightly (ncaa/prod_lock.py, ops/prod-lock.sh)
       PROD_LOCK_DIR: /locks/prod
+      # CFBD/ESPN raw response cache and the monthly CFBD call counter (settings.CFB_CACHE_DIR)
+      CFB_CACHE_DIR: /cache/cfb
     depends_on:
       db:
         condition: service_healthy
@@ -60,6 +62,7 @@ services:
     volumes:
       - macfax_static:/app/staticfiles
       - macfax_nba_cache:/cache/nba
+      - macfax_cfb_cache:/cache/cfb
       - macfax_pipeline_logs:/var/log/macfax
       - ./.locks:/locks
     ports:
@@ -89,6 +92,8 @@ services:
       # waits up to NIGHTLY_LOCK_WAIT_MIN minutes for another holder, then skips (ncaa/prod_lock.py)
       PROD_LOCK_DIR: /locks/prod
       NIGHTLY_LOCK_WAIT_MIN: "60"
+      # CFBD/ESPN raw response cache and call counter, shared with the backend
+      CFB_CACHE_DIR: /cache/cfb
     depends_on:
       db:
         condition: service_healthy
@@ -103,6 +108,7 @@ services:
     restart: unless-stopped
     volumes:
       - macfax_nba_cache:/cache/nba
+      - macfax_cfb_cache:/cache/cfb
       - macfax_pipeline_logs:/var/log/macfax
       # host /opt/macfax/.locks (fab creates it as macfax when it first takes the lock)
       - ./.locks:/locks
@@ -141,5 +147,7 @@ volumes:
     external: true
   # NBA file caches (pbp responses, native possession totals); created by compose
   macfax_nba_cache:
+  # CFB raw response cache (CFBD, ESPN) and the CFBD monthly call counter; created by compose
+  macfax_cfb_cache:
   # update_* run log (pipeline_runs.jsonl); created by compose, kept across container recreation
   macfax_pipeline_logs:
