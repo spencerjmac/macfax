@@ -82,9 +82,9 @@ export default function GlossaryTable({ terms }: GlossaryTableProps) {
             id={term.id}
             className="p-6 bg-ui-card border border-ui-border rounded-xl hover:border-brand/40 transition-colors"
           >
-            {/* Header */}
-            <div className="flex items-start justify-between gap-3 mb-1">
-              <div>
+            {/* Header: wraps, so on a phone the badges go under a long title instead of pushing the page sideways */}
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 mb-1">
+              <div className="min-w-0">
                 <h3 className="text-xl font-bold text-text-primary">{term.term}</h3>
                 {term.aliases && term.aliases.length > 0 && (
                   <span className="text-xs text-text-muted font-mono">

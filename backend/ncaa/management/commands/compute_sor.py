@@ -11,6 +11,10 @@ SOR Definition:
   baseline's expected wins come from the same games. The probability is exact (a Poisson-binomial over the
   per-game win probabilities), not a simulation. A team with no D1 game gets no SOR rank.
 
+  Ranking: by log P(X >= wins) - log P(X < wins), computed in log space. The probability itself rounds to 1.0
+  for weak records, which left the bottom of the table tied or ordered by float noise (it changed between
+  runs). Exact ties (teams with no wins) go to the better AdjEM.
+
 Usage:
     python manage.py compute_sor --season 2026
     python manage.py compute_sor --season 2026 --dry-run --top 25     # print, write nothing
@@ -32,23 +36,49 @@ from ncaa.utils.played_games import played_games_q
 logger = logging.getLogger(__name__)
 
 
-def poisson_binomial_tail(probs, k: int) -> float:
-    """P(X >= k) for X = the number of successes in independent trials with these probabilities.
+def log_poisson_binomial(probs) -> np.ndarray:
+    """log P(X = j), j = 0..n, for X = the number of successes in independent trials with these probabilities.
 
-    Exact: the distribution is built one trial at a time (a convolution), and the tail is summed directly
-    rather than as 1 - cdf, so a tiny tail keeps its precision.
+    Built one trial at a time (a convolution) in log space, so neither end of the distribution underflows.
+    The probabilities are sorted first: the result then does not depend on the order the games arrive in
+    (the query has no order, and float sums in a different order differ in the last bits).
     """
-    dist = np.zeros(len(probs) + 1)
-    dist[0] = 1.0
-    for p in probs:
-        nxt = dist * (1.0 - p)
-        nxt[1:] += dist[:-1] * p
-        dist = nxt
+    logd = np.full(len(probs) + 1, -np.inf)
+    logd[0] = 0.0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        for p in sorted(probs):
+            nxt = logd + np.log1p(-p)
+            nxt[1:] = np.logaddexp(nxt[1:], logd[:-1] + np.log(p))
+            logd = nxt
+    return logd
+
+
+def _logsumexp(x) -> float:
+    return float(np.logaddexp.reduce(x)) if len(x) else -np.inf
+
+
+def poisson_binomial_tail(probs, k: int) -> float:
+    """P(X >= k) for X = the number of successes in independent trials with these probabilities. Exact; the
+    tail is summed directly (in log space), so a tiny tail keeps its precision."""
     if k <= 0:
         return 1.0
     if k > len(probs):
         return 0.0
-    return float(dist[k:].sum())
+    return float(np.exp(_logsumexp(log_poisson_binomial(probs)[k:])))
+
+
+def sor_logit(probs, k: int) -> float:
+    """log P(X >= k) - log P(X < k): the SOR sort key, increasing in P(X >= k).
+
+    P(X >= k) itself rounds to 1.0 for a weak record (the baseline team almost surely wins that many), so
+    weak teams tied or were ordered by float noise. Both logs stay exact at either end of the distribution.
+    """
+    if k <= 0:
+        return np.inf
+    if k > len(probs):
+        return -np.inf
+    logd = log_poisson_binomial(probs)
+    return _logsumexp(logd[k:]) - _logsumexp(logd[:k])
 
 
 @dataclass
@@ -125,11 +155,12 @@ def compute_sor_season(season_year: int, cfg=None) -> SorResult:
         r = ratings[team_id]
         result.rows.append({
             "rating_id": r.id, "team_id": team_id, "team": r.team.name, "rank_adj_em": r.rank_adj_em,
-            "wins": entry["wins"], "games": len(entry["probs"]),
+            "adj_em": r.adj_em, "wins": entry["wins"], "games": len(entry["probs"]),
             "prob": poisson_binomial_tail(entry["probs"], entry["wins"]),
+            "logit": sor_logit(entry["probs"], entry["wins"]),
         })
-    # exact probabilities tie only at 1.0 (no wins): the better AdjEM rank goes first, then the name
-    result.rows.sort(key=lambda x: (x["prob"], x["rank_adj_em"] if x["rank_adj_em"] is not None else 10**6, x["team"]))
+    # Lower P(baseline >= wins) is the better record. Exact ties (no wins: P = 1) go to the better AdjEM.
+    result.rows.sort(key=lambda x: (x["logit"], -x["adj_em"], x["team_id"]))
     return result
 
 
