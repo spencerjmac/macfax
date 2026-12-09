@@ -153,3 +153,33 @@ def build_power30(teams: dict, wins: dict, *, pool_size: int = 100, w_resume: fl
              "h2h_threshold": threshold, "h2h_moves": len(moved), "direction": direction,
              "excluded": sorted(set(teams) - set(vals))}
     return rows, stats
+
+
+def blend_v2(rows: list, w_resume: float = 0.5) -> tuple:
+    """Power 30 v2 from build_power30 rows built with w_resume=1.0 and tau=0 (every row carries resume_score,
+    power_score and in_pool). Both scores are z-scored again on the pool (population SD), then
+    S = w z(résumé) + (1 - w) z(power). Returns (rows best first, with rank, composite = S, z_resume, z_power,
+    resume_rank and power_pillar_rank added; copies, input untouched). Ties break on team id, as in the
+    research harness (power30_ap.blend_positions)."""
+    pool = [r["team_id"] for r in rows if r["in_pool"]]
+    if not pool:
+        raise ValueError("empty pool")
+    by_team = {r["team_id"]: r for r in rows}
+    z = {}
+    for key in ("resume_score", "power_score"):
+        arr = np.array([by_team[t][key] for t in pool], dtype=float)
+        mu, sd = float(arr.mean()), float(arr.std())
+        if not sd > 0:
+            raise ValueError(f"{key}: zero SD over the pool")
+        z[key] = {t: (r[key] - mu) / sd for t, r in by_team.items()}
+    score = {t: w_resume * z["resume_score"][t] + (1.0 - w_resume) * z["power_score"][t] for t in by_team}
+    order = _order(score)
+    res_rank = {t: i for i, t in enumerate(_order(z["resume_score"]), start=1)}
+    pow_rank = {t: i for i, t in enumerate(_order(z["power_score"]), start=1)}
+    out = []
+    for i, t in enumerate(order, start=1):
+        row = dict(by_team[t])
+        row.update(rank=i, composite=score[t], z_resume=z["resume_score"][t], z_power=z["power_score"][t],
+                   resume_rank=res_rank[t], power_pillar_rank=pow_rank[t])
+        out.append(row)
+    return out

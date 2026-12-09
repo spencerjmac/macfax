@@ -12,12 +12,12 @@ from rest_framework.test import APIClient
 from ncaa.models import PowerRanking, PowerRankingRun, Season, Team
 
 
-def make_rows(season, as_of, teams, prev=None, flags=()):
-    PowerRankingRun.objects.create(season=season, as_of_date=as_of, version="v1", n_teams=len(teams),
+def make_rows(season, as_of, teams, prev=None, flags=(), version="v2"):
+    PowerRankingRun.objects.create(season=season, as_of_date=as_of, version=version, n_teams=len(teams),
                                    prev_date=prev, qa_flags=list(flags), qa_metrics={"compared": prev is not None})
     for i, t in enumerate(teams, start=1):
         PowerRanking.objects.create(
-            season=season, as_of_date=as_of, team=t, rank=i, score=10.0 - i, sor_value=0.01 * i, sor_z=1.0,
+            season=season, as_of_date=as_of, version=version, team=t, rank=i, score=10.0 - i, sor_value=0.01 * i, sor_z=1.0,
             sor_rank=i, wab_value=5.0 - i, wab_z=1.0, wab_rank=i, gv_value=3.0, gv_z=0.5, gv_rank=i,
             power_rank=i + 1, adj_em=20.0 - i, overall_wins=21 - i, overall_losses=i, di_wins=20 - i, di_losses=i,
             q1_wins=5, q1_losses=i % 3,
@@ -89,6 +89,51 @@ class Power30ApiTests(TestCase):
         self.assertEqual([x["qa_alerts"] for x in d["dates"]], [0, 1])
         self.assertEqual(self.get("/api/ncaa/power30/dates/", season=2026).json()["dates"][0]["n_teams"], 35)
         self.assertEqual(self.get("/api/ncaa/power30/dates/", season=2025).json()["dates"], [])
+
+
+class Power30VersionTests(TestCase):
+    """v1 and v2 runs of a date coexist; the API serves the default version (v2) unless ?version= says otherwise."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.season = Season.objects.create(year=2027, display_name="2026-27", is_current=True)
+        self.teams = [Team.objects.create(name=f"Team {i}", slug=f"team-{i}") for i in range(1, 6)]
+
+    def test_default_is_v2_and_v1_is_selectable(self):
+        d = date(2026, 12, 6)
+        make_rows(self.season, d, self.teams, version="v1")
+        make_rows(self.season, d, list(reversed(self.teams)), version="v2")      # v2 orders them the other way
+        r = self.client.get("/api/ncaa/power30/").json()
+        self.assertEqual((r["version"], r["rankings"][0]["team"]["slug"]), ("v2", "team-5"))
+        r = self.client.get("/api/ncaa/power30/", {"version": "v1"}).json()
+        self.assertEqual((r["version"], r["rankings"][0]["team"]["slug"]), ("v1", "team-1"))
+        self.assertEqual(len(r["rankings"]), 5)                                    # not 10: rows are per version
+        self.assertEqual(self.client.get("/api/ncaa/power30/dates/").json()["version"], "v2")
+        self.assertEqual(len(self.client.get("/api/ncaa/power30/dates/", {"version": "v1"}).json()["dates"]), 1)
+
+    def test_latest_run_of_the_version(self):
+        make_rows(self.season, date(2026, 12, 6), self.teams, version="v2")
+        make_rows(self.season, date(2026, 12, 13), self.teams, version="v1")        # later, but v1
+        self.assertEqual(self.client.get("/api/ncaa/power30/").json()["as_of_date"], "2026-12-06")
+        self.assertEqual(self.client.get("/api/ncaa/power30/", {"version": "v1"}).json()["as_of_date"], "2026-12-13")
+
+    def test_default_never_falls_back_to_the_other_version(self):
+        make_rows(self.season, date(2026, 12, 6), self.teams, version="v1")
+        self.assertEqual(self.client.get("/api/ncaa/power30/").status_code, 404)
+        self.assertEqual(self.client.get("/api/ncaa/power30/", {"season": 2027}).status_code, 404)
+        self.assertEqual(self.client.get("/api/ncaa/power30/dates/").status_code, 404)
+        self.assertEqual(self.client.get("/api/ncaa/power30/", {"version": "v1"}).status_code, 200)
+
+    def test_bad_version(self):
+        self.assertEqual(self.client.get("/api/ncaa/power30/", {"version": "v3"}).status_code, 400)
+        self.assertEqual(self.client.get("/api/ncaa/power30/dates/", {"version": "x"}).status_code, 400)
+
+    def test_component_ranks_are_served(self):
+        make_rows(self.season, date(2026, 12, 6), self.teams)
+        PowerRanking.objects.filter(team=self.teams[0]).update(resume_rank=3, power_pillar_rank=1)
+        row = self.client.get("/api/ncaa/power30/").json()["rankings"][0]
+        self.assertEqual((row["resume_rank"], row["power_pillar_rank"]), (3, 1))
+        self.assertIsNone(self.client.get("/api/ncaa/power30/").json()["rankings"][1]["resume_rank"])
 
 
 class Power30EmptyTests(TestCase):

@@ -162,11 +162,12 @@ class Power30RanksTests(TestCase):
         old, new = date(2026, 11, 29), date(2026, 12, 6)
         self.assertRaises(CommandError, render.power30_ranks, 2027)
         for as_of in (old, new):
-            PowerRankingRun.objects.create(season=season, as_of_date=as_of, version="t", n_teams=32)
+            PowerRankingRun.objects.create(season=season, as_of_date=as_of, version="v2", n_teams=32)
         for rank, team in enumerate(teams, 1):
             for as_of, shift in ((old, 1), (new, 0)):
                 PowerRanking.objects.create(
-                    season=season, as_of_date=as_of, team=team, rank=rank + shift if as_of == old else rank,
+                    season=season, as_of_date=as_of, version="v2", team=team,
+                    rank=rank + shift if as_of == old else rank,
                     score=0, sor_value=0, sor_z=0, sor_rank=1, wab_value=0, wab_z=0, wab_rank=1,
                     gv_value=0, gv_z=0, gv_rank=1, di_wins=0, di_losses=0, q1_wins=0, q1_losses=0)
         ranks = render.power30_ranks(2027)

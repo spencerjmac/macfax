@@ -49,6 +49,7 @@ from django.db.models import Q
 from PIL import Image
 
 from api.matchup_engine import forecast_game_unrounded
+from ncaa.analytics import power30_config
 from ncaa.analytics.watchability import (CAP, FLOOR, MAX_PER_TEAM, adj_ranks, rank_games, ranked_matchup,
                                        select_games, split_slides)
 from ncaa.management.commands.render_power30 import (FONT_FILE, ROOT, AssetCache, Command as Power30Command,
@@ -181,11 +182,13 @@ def power30_ranks(season_year: int, api_url: str = None) -> dict:
         data = _api_json(requests.Session(), api_url.rstrip("/") + "/api/ncaa/power30/",
                          {"season": season_year, "limit": 30})
         return {r["team"]["slug"]: r["rank"] for r in data["rankings"] if r["rank"] <= 30}
-    run = PowerRankingRun.objects.filter(season__year=season_year).order_by("-as_of_date").first()
+    run = (PowerRankingRun.objects.filter(season__year=season_year, version=power30_config.DEFAULT_VERSION)
+           .order_by("-as_of_date").first())
     if run is None:
         raise CommandError(f"--show-ranks: no Power 30 run stored for season {season_year}")
     return {slug: rank for slug, rank in PowerRanking.objects.filter(
-        season=run.season, as_of_date=run.as_of_date, rank__lte=30).values_list("team__slug", "rank")}
+        season=run.season, as_of_date=run.as_of_date, version=run.version, rank__lte=30)
+        .values_list("team__slug", "rank")}
 
 
 def date_range_label(start: date, end: date) -> str:
