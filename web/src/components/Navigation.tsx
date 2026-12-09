@@ -17,7 +17,6 @@ const NAV_ITEMS: NavSection[] = [
     items: [
       { label: 'Overview', href: '/ncaa' },
       { label: 'Team Ratings', href: '/ncaa/ratings' },
-      { label: 'Power 30', href: '/ncaa/power-30' },
       { label: 'Player Ratings', href: '/ncaa/players' },
       { label: 'Matchup Tool', href: '/ncaa/matchup' },
       { label: 'Roster Outlook', href: '/ncaa/outlook' },

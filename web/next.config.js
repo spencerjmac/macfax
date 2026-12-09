@@ -29,6 +29,8 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/world-cup/:path*', destination: '/', permanent: false },
+      // Power 30 page removed (2026-12-09; the API stays). Temporary, so the page can come back.
+      { source: '/ncaa/power-30', destination: '/ncaa', permanent: false },
       // Rankings pages renamed to Ratings (2026-11-18); old links and bookmarks keep working.
       { source: '/ncaa/rankings', destination: '/ncaa/ratings', permanent: true },
       { source: '/nba/rankings', destination: '/nba/ratings', permanent: true },
