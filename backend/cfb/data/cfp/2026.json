@@ -1,0 +1,24 @@
+{
+  "season": 2026,
+  "label": "2026-27 College Football Playoff",
+  "format": "12-team straight seeding, no reseeding",
+  "source": "Seeds and slots: ESPN postseason scoreboard (competitor curatedRank, event notes), read 2026-12-08. First-round games: CFBD postseason games (ids = ESPN ids).",
+  "seeds": {
+    "1": 61, "2": 254, "3": 87, "4": 154, "5": 251, "6": 2633,
+    "7": 2390, "8": 252, "9": 84, "10": 2641, "11": 2294, "12": 68
+  },
+  "games": [
+    {"slot": "R1-1", "round": "first_round", "espn_id": 401874295, "home": "seed:8", "away": "seed:9", "neutral": false, "site": "LaVell Edwards Stadium", "date": "2026-12-18"},
+    {"slot": "R1-2", "round": "first_round", "espn_id": 401874296, "home": "seed:6", "away": "seed:11", "neutral": false, "site": "Neyland Stadium", "date": "2026-12-19"},
+    {"slot": "R1-3", "round": "first_round", "espn_id": 401874297, "home": "seed:5", "away": "seed:12", "neutral": false, "site": "DKR-Texas Memorial Stadium", "date": "2026-12-19"},
+    {"slot": "R1-4", "round": "first_round", "espn_id": 401874298, "home": "seed:7", "away": "seed:10", "neutral": false, "site": "Hard Rock Stadium", "date": "2026-12-19"},
+    {"slot": "QF-PEACH", "round": "quarterfinal", "espn_id": 401874342, "bowl": "Peach Bowl", "home": "seed:1", "away": "winner:R1-1", "neutral": true, "site": "Mercedes-Benz Stadium", "date": "2027-01-01"},
+    {"slot": "QF-ROSE", "round": "quarterfinal", "espn_id": 401874321, "bowl": "Rose Bowl", "home": "seed:4", "away": "winner:R1-3", "neutral": true, "site": "Rose Bowl", "date": "2027-01-01"},
+    {"slot": "QF-FIESTA", "round": "quarterfinal", "espn_id": 401874299, "bowl": "Fiesta Bowl", "home": "seed:2", "away": "winner:R1-4", "neutral": true, "site": "State Farm Stadium", "date": "2026-12-30"},
+    {"slot": "QF-COTTON", "round": "quarterfinal", "espn_id": 401874320, "bowl": "Cotton Bowl", "home": "seed:3", "away": "winner:R1-2", "neutral": true, "site": "AT&T Stadium", "date": "2027-01-01"},
+    {"slot": "SF-1", "round": "semifinal", "espn_id": null, "bowl": "Orange or Sugar (not yet assigned)", "home": "winner:QF-PEACH", "away": "winner:QF-ROSE", "neutral": true, "site": null, "date": null},
+    {"slot": "SF-2", "round": "semifinal", "espn_id": null, "bowl": "Orange or Sugar (not yet assigned)", "home": "winner:QF-FIESTA", "away": "winner:QF-COTTON", "neutral": true, "site": null, "date": null},
+    {"slot": "FINAL", "round": "championship", "espn_id": 401874322, "bowl": "National Championship", "home": "winner:SF-1", "away": "winner:SF-2", "neutral": true, "site": "Allegiant Stadium", "date": "2027-01-25"}
+  ],
+  "semifinal_events": {"Orange Bowl": 401874300, "Sugar Bowl": 401874301}
+}
