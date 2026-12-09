@@ -42,6 +42,13 @@ const NAV_ITEMS: NavSection[] = [
       { label: 'Model Health', href: '/nba/model-health' },
     ],
   },
+  {
+    label: 'CFB',
+    href: '/cfb',
+    items: [
+      { label: 'Team Ratings', href: '/cfb/ratings' },
+    ],
+  },
 ];
 
 const VISIBLE_NAV_ITEMS: NavSection[] = NAV_ITEMS

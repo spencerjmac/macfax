@@ -11,14 +11,15 @@ and no simulated odds (L1 v0 failed the probability bar). Campus games use the H
 
 import json
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Max
 
-from cfb.cfp import LABEL, fit_points, load_bracket, run_bracket, validate_bracket
-from cfb.l1 import ET
+from cfb.cfp import LABEL, adjusted_points, load_bracket, run_bracket, validate_bracket
 from cfb.models import CFBGame, CFBTeam, CFBTeamRating, CFBTeamSeason
+from cfb.ratings_table import fit_season_points, games_through
 
 
 class Command(BaseCommand):
@@ -44,17 +45,8 @@ class Command(BaseCommand):
         rank = {r.team.espn_id: r.rank for r in rows}
         hfa, params = rows[0].hfa, rows[0].params
 
-        games = []
-        for g in CFBGame.objects.filter(season=season, completed=True, home_points__isnull=False,
-                                        away_points__isnull=False).select_related("home_team", "away_team"):
-            if str(g.start_date.astimezone(ET).date()) <= str(as_of):
-                games.append(g)
-        fcs = {g.home_team.espn_id for g in games if g.home_level == "fcs"} | \
-              {g.away_team.espn_id for g in games if g.away_level == "fcs"}
-        points = fit_points([{"home_id": g.home_team.espn_id, "away_id": g.away_team.espn_id,
-                              "is_neutral": g.is_neutral, "home_points": g.home_points,
-                              "away_points": g.away_points} for g in games],
-                            fcs, lam=params["lam"], lam_fcs=params["lam_fcs"])
+        games = games_through(season, date.fromisoformat(str(as_of)))
+        points, fcs = fit_season_points(games, params)
 
         # Bracket vs stored games (CFBD ids = ESPN ids): teams, host and neutral flag where the game exists.
         seeds = {int(k): v for k, v in cfg["seeds"].items()}
@@ -84,9 +76,7 @@ class Command(BaseCommand):
             hw = g.home_points > g.away_points
             record[g.home_team.espn_id][0 if hw else 1] += 1
             record[g.away_team.espn_id][1 if hw else 0] += 1
-        fbs = [t for t in rating if t not in fcs and t in points.off]
-        mean_off = sum(points.off[t] for t in fbs) / len(fbs)
-        mean_def = sum(points.dfn[t] for t in fbs) / len(fbs)
+        adjusted = adjusted_points(points, [t for t in rating if t not in fcs and t in points.off])
         conf = dict(CFBTeamSeason.objects.filter(season=season).values_list("team__espn_id", "conference"))
         seed_of = {v: k for k, v in seeds.items()}
         team_rows = {t.espn_id: t for t in CFBTeam.objects.filter(espn_id__in=seeds.values())}
@@ -98,8 +88,8 @@ class Command(BaseCommand):
                     "abbreviation": t.abbreviation, "color": t.color, "alt_color": t.alt_color,
                     "logo_url": t.logo_url, "conference": conf.get(tid, ""), "seed": seed_of[tid],
                     "record": f"{w}-{l}", "rating": round(rating[tid], 1), "fbs_rank": rank[tid],
-                    "adj_points_for": round(points.mu + points.off[tid] - mean_def, 1),
-                    "adj_points_against": round(points.mu + mean_off - points.dfn[tid], 1)}
+                    "adj_points_for": round(adjusted[tid][0], 1),
+                    "adj_points_against": round(adjusted[tid][1], 1)}
 
         bracket = run_bracket(cfg, rating, hfa, points, results)
         meta = {"label": LABEL, "model": model, "season": season, "ratings_as_of": str(as_of),

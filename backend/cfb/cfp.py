@@ -97,6 +97,14 @@ def fit_points(games: list[dict], fcs: set[int], lam: float, lam_fcs: float) -> 
     return PointsModel(mu=float(beta[2 * n]), eta=float(beta[2 * n + 1]), off=off, dfn=dfn)
 
 
+def adjusted_points(points: PointsModel, fbs: list[int]) -> dict[int, tuple[float, float]]:
+    """{team: (adjusted points for, adjusted points against)}: expected points per game against an average FBS
+    defense / offense on a neutral field. The average is over `fbs` (the FBS teams the points model covers)."""
+    mean_off = sum(points.off[t] for t in fbs) / len(fbs)
+    mean_def = sum(points.dfn[t] for t in fbs) / len(fbs)
+    return {t: (points.mu + points.off[t] - mean_def, points.mu + mean_off - points.dfn[t]) for t in points.off}
+
+
 def project_game(home: int, away: int, neutral: bool, rating: dict[int, float], hfa: float,
                  points: PointsModel) -> dict:
     margin = rating[home] - rating[away] + (0.0 if neutral else hfa)
