@@ -15,7 +15,7 @@ from django.test import TestCase
 import numpy as np
 
 from api.matchup_engine import forecast_game_unrounded
-from ncaa.management.commands.compute_sor import compute_sor_season, poisson_binomial_tail
+from ncaa.management.commands.compute_sor import compute_sor_season, poisson_binomial_tail, sor_logit
 from ncaa.models import (
     Game, NationalAverages, PipelineConfig, Season, Team, TeamGameStats, TeamSeasonMembership, TeamSeasonRatings,
 )
@@ -85,6 +85,31 @@ class PoissonBinomialTests(TestCase):
         self.assertAlmostEqual(poisson_binomial_tail([0.5, 0.5], 2), 0.25)
         self.assertAlmostEqual(poisson_binomial_tail([1.0, 0.0, 0.5], 2), 0.5)
         self.assertAlmostEqual(poisson_binomial_tail([1e-3] * 30, 20), 0.0, places=30)   # tiny tail is not rounded away
+
+
+class SorLogitTests(TestCase):
+    """The sort key: log P(X >= k) - log P(X < k), exact where P(X >= k) rounds to 1.0, independent of game order."""
+
+    def test_weak_records_are_told_apart_where_the_probability_rounds_to_one(self):
+        strong = [0.99] * 30          # the baseline almost surely wins most of these
+        one_win, two_wins = sor_logit(strong, 1), sor_logit(strong, 2)
+        self.assertEqual(poisson_binomial_tail(strong, 1), 1.0)      # rounded away
+        self.assertEqual(poisson_binomial_tail(strong, 2), 1.0)
+        self.assertLess(two_wins, one_win)                           # two wins is still the better record
+        self.assertAlmostEqual(one_win, -np.log(0.01 ** 30), delta=1e-6)   # log(1 - p0) - log(p0), p0 = 0.01^30
+
+    def test_key_does_not_depend_on_game_order(self):
+        probs = list(np.random.default_rng(7).random(31))
+        for k in (0, 1, 3, 15, 30, 31, 32):
+            self.assertEqual(sor_logit(probs, k), sor_logit(list(reversed(probs)), k))
+
+    def test_key_follows_the_tail(self):
+        probs = [0.93, 0.81, 0.77, 0.64, 0.58, 0.52, 0.47, 0.41, 0.33, 0.25]
+        for k in range(1, len(probs) + 1):
+            t = poisson_binomial_tail(probs, k)
+            self.assertAlmostEqual(sor_logit(probs, k), np.log(t) - np.log1p(-t), delta=1e-9)
+        self.assertEqual(sor_logit(probs, 0), np.inf)
+        self.assertEqual(sor_logit(probs, 11), -np.inf)
 
 
 class D1OnlyTests(TestCase):
@@ -161,6 +186,13 @@ class D1OnlyTests(TestCase):
         self.assertIsNone(ranks["small"])
         self.assertIsNone(ranks["big"])
         self.assertEqual(sorted(r for r in ranks.values() if r is not None), [1, 2, 3, 4])   # a, b, c, d
+
+    def test_records_without_a_win_are_ordered_by_adj_em(self):
+        self._schedule()
+        ranks = self._run()
+        # B (AdjEM 8) and D (AdjEM -4) are both 0-1 against D1 teams: P = 1 for both, the better AdjEM goes first
+        self.assertEqual((ranks["b"], ranks["d"]), (3, 4))
+        self.assertEqual(self._run(), ranks)                     # and a rerun is identical
 
     def test_dry_run_writes_nothing(self):
         self._schedule()
