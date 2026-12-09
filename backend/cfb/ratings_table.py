@@ -19,6 +19,7 @@ from django.db.models import Max
 
 from cfb.cfp import adjusted_points, fit_points, PointsModel
 from cfb.l1 import ET
+from cfb.logos import logo_url
 from cfb.models import CFBGame, CFBTeamRating, CFBTeamSeason
 
 MODEL = "l1-v0"
@@ -98,7 +99,7 @@ def build_table(season: int, as_of, model: str = MODEL) -> dict:
         pf, pa = adjusted.get(t.espn_id, (None, None))
         faced = difficulty[t.espn_id]
         teams.append({
-            "rank": r.rank, "team_id": t.espn_id, "slug": t.slug, "name": t.school, "logo_url": t.logo_url,
+            "rank": r.rank, "team_id": t.espn_id, "slug": t.slug, "name": t.school, "logo_url": logo_url(t.espn_id),
             "conference": conference.get(t.espn_id, ""), "wins": wins[t.espn_id], "losses": losses[t.espn_id],
             "record": f"{wins[t.espn_id]}-{losses[t.espn_id]}", "games": r.games,
             "rating": round(r.rating, 1),

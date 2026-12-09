@@ -4,10 +4,14 @@ CFB ratings API: /api/cfb/ratings/.
 Pinned: defaults to the latest stored season and date; FBS teams only, in stored rank order; the record counts
 every completed game on or before the as-of Eastern date (FCS opponents included, later and unfinished games
 not); sos_played is the average opponent rating with road games harder and home games easier by the stored
-home-field edge; adjusted points average out to the same number for and against; 404 with nothing stored, 400
-on bad parameters; no win probabilities anywhere.
+home-field edge; adjusted points average out to the same number for and against; logo_url is only ever the
+self-hosted file (cfb/logos.py), "" without one; 404 with nothing stored, 400 on bad parameters; no win
+probabilities anywhere.
 """
+import tempfile
 from datetime import date, datetime, timezone
+from pathlib import Path
+from unittest import mock
 
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -77,7 +81,16 @@ class CFBRatingsApiTests(TestCase):
         self.assertEqual([t["name"] for t in body["teams"]], ["Team A", "Team B", "Team C", "Team D"])
         a = by_name["Team A"]
         self.assertEqual((a["rank"], a["team_id"], a["slug"], a["conference"], a["rating"]), (1, 1001, "a", "Big Test", 10.0))
-        self.assertEqual(a["logo_url"], "https://logos.test/A.png")
+        self.assertEqual(a["logo_url"], "")   # no self-hosted file for it: never the stored CDN link
+
+    def test_logo_url_is_the_self_hosted_file_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "1001.png").write_bytes(b"png")
+            with mock.patch("cfb.logos.LOGO_DIR", Path(tmp)):
+                _, by_name = self.teams()
+        self.assertEqual(by_name["Team A"]["logo_url"], "/static/logos/cfb/1001.png")
+        self.assertEqual(by_name["Team B"]["logo_url"], "")
+        self.assertFalse([t for t in by_name.values() if t["logo_url"].startswith("http")])
 
     def test_record_counts_games_through_the_date(self):
         _, late = self.teams(as_of="2026-10-24")
