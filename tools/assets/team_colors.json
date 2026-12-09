@@ -69,6 +69,11 @@
   "color": "e31937",
   "alternateColor": "ffffff"
  },
+ "197": {
+  "team": "oklahoma-st",
+  "color": "fe5c00",
+  "alternateColor": "000000"
+ },
  "221": {
   "team": "pittsburgh",
   "color": "003594",
@@ -104,6 +109,11 @@
   "color": "232d4b",
   "alternateColor": "f84c1e"
  },
+ "277": {
+  "team": "west-virginia",
+  "color": "eaaa00",
+  "alternateColor": "002855"
+ },
  "305": {
   "team": "depaul",
   "color": "2d649c",
@@ -124,6 +134,16 @@
   "color": "ff5f05",
   "alternateColor": "13294b"
  },
+ "2132": {
+  "team": "cincinnati",
+  "color": "000000",
+  "alternateColor": "e00122"
+ },
+ "2272": {
+  "team": "high-point",
+  "color": "330072",
+  "alternateColor": "ffffff"
+ },
  "2305": {
   "team": "kansas",
   "color": "0051ba",
@@ -139,6 +159,11 @@
   "color": "d10000",
   "alternateColor": "101010"
  },
+ "2628": {
+  "team": "tcu",
+  "color": "4d1979",
+  "alternateColor": "ffffff"
+ },
  "2633": {
   "team": "tennessee",
   "color": "ff8200",
@@ -148,5 +173,10 @@
   "team": "texas-tech",
   "color": "da291c",
   "alternateColor": "000000"
+ },
+ "2724": {
+  "team": "wichita-st",
+  "color": "ffcd00",
+  "alternateColor": "27251f"
  }
 }
