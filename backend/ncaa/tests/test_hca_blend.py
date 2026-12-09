@@ -65,9 +65,9 @@ class ComputeHcaTests(TestCase):
             TeamGameStats.objects.create(game=game, team=self.away, opponent=self.home, home_away="A", pts=70)
         return season
 
-    def run_hca(self, year):
+    def run_hca(self, year, **options):
         out = StringIO()
-        call_command("compute_hca", season=year, stdout=out)
+        call_command("compute_hca", season=year, stdout=out, **options)
         return out.getvalue(), NationalAverages.objects.get(season__year=year).hca_points
 
     def test_prior_is_the_last_three_seasons_before(self):
@@ -95,6 +95,22 @@ class ComputeHcaTests(TestCase):
         out, stored = self.run_hca(DONE)
         self.assertEqual(stored, 3.48)
         self.assertIn("stored HCA 3.48 kept", out)
+
+    def test_recompute_replaces_a_completed_seasons_value_unblended(self):
+        self.season(DONE - 1, hca=3.0)
+        self.season(DONE, hca=3.48, games=4)
+        self.assertAlmostEqual(self.run_hca(DONE, recompute=True)[1], 10.0)
+
+    def test_recompute_leaves_out_canceled_games(self):
+        self.season(DONE, hca=3.48, games=4)
+        for i in range(3):   # canceled games stored with all-zero box rows: margin 0 would pull HCA down
+            game = Game.objects.create(
+                source_game_id=f"x-{i}", season_year=DONE, game_date=date(DONE - 1, 12, 2), home_team=self.home,
+                away_team=self.away, home_score=0, away_score=0, status="canceled" if i else "final",
+            )
+            TeamGameStats.objects.create(game=game, team=self.home, opponent=self.away, home_away="H", pts=0)
+            TeamGameStats.objects.create(game=game, team=self.away, opponent=self.home, home_away="A", pts=0)
+        self.assertAlmostEqual(self.run_hca(DONE, recompute=True)[1], 10.0)
 
     def test_completed_season_without_a_value_is_computed_unblended(self):
         self.season(DONE - 1, hca=3.0)

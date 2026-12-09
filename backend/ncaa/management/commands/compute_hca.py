@@ -4,7 +4,8 @@ Management command to compute Home Court Advantage (HCA) from game logs
 Estimates HCA by comparing actual home margins vs neutral expected margins.
 
 The season in progress is blended toward the last three completed seasons
-(ncaa/analytics/hca.py). A completed season that already has a value keeps it.
+(ncaa/analytics/hca.py). A completed season that already has a value keeps it, unless
+--recompute is given: then it is recomputed from its own games (a completed season is never blended).
 """
 from django.core.management.base import BaseCommand
 from django.db.models import Avg, Count, F, Q
@@ -23,6 +24,11 @@ class Command(BaseCommand):
         parser.add_argument(
             '--season', type=int, default=None,
             help='Season year (default: the season in play)',
+        )
+        parser.add_argument(
+            '--recompute', action='store_true', default=False,
+            help='Recompute a completed season from its games and replace its stored value '
+                 '(for a data repair; the nightly never passes it)',
         )
 
     def handle(self, *args, **options):
@@ -51,7 +57,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR('National averages not computed yet! Run compute_national_averages first.'))
             return
         completed = season_completed(season_year)
-        if completed and nat_avg.hca_points is not None:
+        if completed and nat_avg.hca_points is not None and not options.get('recompute'):
             self.stdout.write(
                 f'Season {season_year} is complete: stored HCA {nat_avg.hca_points:.2f} kept, nothing changed.'
             )
