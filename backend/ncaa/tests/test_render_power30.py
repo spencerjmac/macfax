@@ -12,8 +12,9 @@ from django.test import SimpleTestCase
 from PIL import Image
 
 from ncaa.management.commands import render_power30 as render
-from ncaa.management.commands.render_power30 import (PROD_URL, ROOT, apply_override, build_html, check_result, movement,
-                                                     near_white, pick_style, season_of, tile_color)
+from ncaa.management.commands.render_power30 import (PROD_URL, ROOT, apply_override, build_html, build_proof_html,
+                                                     check_proof_result, check_result, load_proof, movement, near_white,
+                                                     pick_style, proof_text, season_of, tile_color)
 
 AS_OF = date(2026, 11, 29)
 
@@ -107,6 +108,89 @@ class RenderPower30Tests(SimpleTestCase):
     def test_as_of_must_be_a_sunday(self):
         with self.assertRaisesMessage(CommandError, "give the Sunday"):
             call_command("render_power30", as_of=date(2026, 11, 30), out="/nonexistent", stdout=StringIO())
+
+PROOF = {"macfax_pct": 61.2, "ap_pct": 57.9, "seasons_better": 9, "seasons": 13, "games": 2300,
+         "first_season": 2013, "last_season": 2025}
+
+
+def proof_found(stats=PROOF, **changes):
+    t = proof_text(stats)
+    text = " ".join([t["title"], t["line"], t["macfax_name"], t["macfax_value"], t["ap_name"], t["ap_value"],
+                     t["foot"]]).split()
+    return {"broken": 0, "images": 1, "font": True, "text": text, "outside": 0, "slides": 1,
+            "bars": {"macfax": {"share": stats["macfax_pct"] / 100, "color": "rgb(45, 212, 191)", "valueFits": True},
+                     "ap": {"share": stats["ap_pct"] / 100, "color": "rgb(154, 160, 166)", "valueFits": True}},
+            **changes}
+
+
+class ProofSlideTests(SimpleTestCase):
+    def config(self, **changes):
+        path = Path(tempfile.mkdtemp()) / "power30_proof.json"
+        path.write_text(json.dumps({**PROOF, **changes, "source": "test"}))
+        return path
+
+    def test_committed_config_is_the_launch_claim(self):
+        stats = load_proof()
+        self.assertEqual((stats["macfax_pct"], stats["ap_pct"], stats["seasons_better"], stats["seasons"],
+                          stats["games"], stats["first_season"], stats["last_season"]),
+                         (60.7, 58.4, 10, 14, 2271, 2012, 2026))
+
+    def test_text_is_exactly_the_brief(self):
+        t = proof_text(load_proof())
+        self.assertEqual((t["title"], t["line"]), ("HOW WE KNOW", "When two ranked teams met, the higher-ranked team won:"))
+        self.assertEqual((t["macfax_name"], t["macfax_value"], t["ap_name"], t["ap_value"]),
+                         ("MacFax", "60.7%", "AP Poll", "58.4%"))
+        self.assertEqual(t["foot"], "Better in 10 of 14 seasons \u00b7 2,271 games \u00b7 2012\u20132026")
+
+    def test_numbers_come_from_the_config_not_the_template(self):
+        html = build_proof_html(load_proof(self.config()), b"x", b"x")
+        for shown in ("61.2%", "57.9%", "Better in 9 of 13 seasons", "2,300 games", "2013\u20132025"):
+            self.assertIn(shown, html)
+        for hard_coded in ("60.7", "58.4", "2,271", "2012", "10 of 14"):
+            self.assertNotIn(hard_coded, html)
+        self.assertIn('data-pct="61.2" style="width:61.2%', html)           # bar length = the percentage
+        self.assertIn('data-pct="57.9" style="width:57.9%', html)
+        self.assertEqual(html.count('class="slide"'), 1)
+
+    def test_config_is_validated(self):
+        bad = {"missing key": None, "pct over 100": {"macfax_pct": 101}, "pct zero": {"ap_pct": 0},
+               "pct not a number": {"macfax_pct": "61"}, "MacFax not above AP": {"macfax_pct": 57.9},
+               "better > seasons": {"seasons_better": 14}, "games not an int": {"games": 2300.5},
+               "years reversed": {"first_season": 2025, "last_season": 2013}, "bool": {"games": True}}
+        for label, changes in bad.items():
+            if changes is None:
+                path = self.config()
+                data = json.loads(path.read_text()); del data["games"]; path.write_text(json.dumps(data))
+            else:
+                path = self.config(**changes)
+            with self.assertRaises(ValueError, msg=label):
+                load_proof(path)
+        with self.assertRaises(ValueError):
+            load_proof(Path(tempfile.mkdtemp()) / "nope.json")
+
+    def test_self_checks(self):
+        self.assertEqual(check_proof_result(proof_found(), PROOF), [])
+        self.assertTrue(check_proof_result(proof_found(text=proof_found()["text"] + ["extra"]), PROOF))
+        self.assertTrue(check_proof_result(proof_found(font=False), PROOF))
+        self.assertTrue(check_proof_result(proof_found(outside=2), PROOF))
+        self.assertTrue(check_proof_result(proof_found(broken=1), PROOF))
+        wrong = proof_found()
+        wrong["bars"]["macfax"]["share"] = 0.5
+        self.assertTrue(any("macfax bar" in m for m in check_proof_result(wrong, PROOF)))
+        tight = proof_found()
+        tight["bars"]["ap"]["valueFits"] = False
+        self.assertTrue(any("does not fit" in m for m in check_proof_result(tight, PROOF)))
+        swapped = proof_found()
+        swapped["bars"]["macfax"]["share"], swapped["bars"]["ap"]["share"] = 0.579, 0.612
+        self.assertTrue(check_proof_result(swapped, PROOF))
+
+    def test_with_proof_refuses_a_bad_config_before_any_request(self):
+        with mock.patch.object(render, "PROOF_FILE", self.config(macfax_pct=50.0)), \
+                mock.patch.object(render.requests, "get", side_effect=AssertionError("no request")):
+            with self.assertRaisesMessage(CommandError, "not above ap_pct"):
+                call_command("render_power30", as_of=date(2026, 12, 6), out="/nonexistent", source="prod",
+                             with_proof=True, stdout=StringIO())
+
 
 class AssetCacheTests(SimpleTestCase):
     def setUp(self):

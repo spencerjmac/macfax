@@ -1,0 +1,10 @@
+{
+  "macfax_pct": 60.7,
+  "ap_pct": 58.4,
+  "seasons_better": 10,
+  "seasons": 14,
+  "games": 2271,
+  "first_season": 2012,
+  "last_season": 2026,
+  "source": "Power 30 v2 step 1b, fixed w = 0.5 vs the AP poll (research/power30-v2, backtest_power30_ap): share of games between two AP-listed teams in the 7 days after each poll, mid-December to Selection Sunday; the higher-ranked team won. Seasons with a better record than AP: 10 of 14. Report: ~/macfax-runs/power30v2/step1b/report.md. Only the numeric fields are drawn on the slide."
+}

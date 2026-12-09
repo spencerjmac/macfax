@@ -4,6 +4,7 @@ One 1080x1350 slide of the stored Power 30 for a Sunday: a 5x6 grid of team tile
 
 Usage (laptop only; needs backend/requirements-dev.txt and Google Chrome or playwright's Chromium):
     python manage.py render_power30 --as-of 2026-11-29 --out ~/macfax-runs/s1 [--source prod] [--no-movement]
+        [--with-proof]
 
 Rankings come from GET /api/ncaa/power30/: the local database through Django's test client (default), or
 https://macfax.org with --source prod. ESPN ids always come from the local database, matched by team slug.
@@ -23,6 +24,11 @@ colour or logo also turns the outline off unless the entry asks for it.
 Writes <out>/power30_<date>.html and <out>/power30_<date>.png (tools/export_slides.py does the export).
 Self-checks: 30 tiles, ranks 1-30 once each, every logo and the font load, no text besides title, date and
 ranks, and the served as-of date equals --as-of.
+
+--with-proof adds slide 2, <out>/power30_<date>_proof.html / .png: "HOW WE KNOW", one line, two stat bars
+(MacFax teal, AP poll grey, bar length = share of 100%) and one footer line. Its numbers come only from
+tools/assets/power30_proof.json (validated; MacFax must beat AP or the slide is refused). Self-checks: only
+that text, the font and logo load, bar lengths match the numbers, nothing leaves the slide.
 """
 
 import asyncio
@@ -48,6 +54,7 @@ TOOLS = ROOT / "tools"
 LOGO_DIR = TOOLS / "assets" / "logos"
 COLORS_FILE = TOOLS / "assets" / "team_colors.json"
 OVERRIDES_FILE = TOOLS / "assets" / "power30_overrides.json"
+PROOF_FILE = TOOLS / "assets" / "power30_proof.json"
 FONT_FILE = TOOLS / "assets" / "fonts" / "Oswald.ttf"
 BRAND_LOGO = ROOT / "web" / "public" / "brand" / "macfax-logo-v4.png"
 
@@ -59,6 +66,7 @@ VARIANTS = ("default", "dark", "white")
 
 SIZE = 30
 UP_COLOR, DOWN_COLOR = "#2dd4bf", "#e5484d"
+MACFAX_BAR, AP_BAR = "#2dd4bf", "#9aa0a6"          # the proof slide's bars: teal and grey
 # A logo "shows up" on a colour when at least this share of its opaque pixels differs clearly from it.
 MIN_VISIBLE, MIN_DELTA_E = 0.5, 30.0
 BLACK_BELOW, BLACK_TILE = "1a1a1a", "1c1c1c"
@@ -389,6 +397,165 @@ def check_result(found: dict, as_of: date) -> list:
     return bad
 
 
+# --------------------------------------------------------------------------------------------- proof slide
+PROOF_KEYS = ("macfax_pct", "ap_pct", "seasons_better", "seasons", "games", "first_season", "last_season")
+PROOF_TITLE = "HOW WE KNOW"
+PROOF_LINE = "When two ranked teams met, the higher-ranked team won:"
+
+
+def load_proof(path: Path = None) -> dict:
+    """The proof slide's numbers from tools/assets/power30_proof.json, validated (ValueError when unusable)."""
+    path = Path(path or PROOF_FILE)
+    try:
+        raw = json.loads(path.read_text())
+    except (OSError, ValueError) as err:
+        raise ValueError(f"{path.name}: cannot read: {err}")
+    missing = [k for k in PROOF_KEYS if k not in raw]
+    if missing:
+        raise ValueError(f"{path.name}: missing {missing}")
+    stats = {k: raw[k] for k in PROOF_KEYS}
+    for k in ("macfax_pct", "ap_pct"):
+        v = stats[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 < v <= 100:
+            raise ValueError(f"{path.name}: {k} must be a percentage above 0 and at most 100, got {v!r}")
+    for k in ("seasons_better", "seasons", "games", "first_season", "last_season"):
+        v = stats[k]
+        if isinstance(v, bool) or not isinstance(v, int) or v <= 0:
+            raise ValueError(f"{path.name}: {k} must be a positive integer, got {v!r}")
+    if stats["macfax_pct"] <= stats["ap_pct"]:
+        raise ValueError(f"{path.name}: macfax_pct {stats['macfax_pct']} is not above ap_pct {stats['ap_pct']}; "
+                         "the slide says the higher-ranked MacFax team won more often")
+    if not stats["seasons_better"] <= stats["seasons"]:
+        raise ValueError(f"{path.name}: seasons_better {stats['seasons_better']} exceeds seasons {stats['seasons']}")
+    if stats["first_season"] >= stats["last_season"]:
+        raise ValueError(f"{path.name}: first_season must be before last_season")
+    return stats
+
+
+def proof_text(stats: dict) -> dict:
+    """Every string the proof slide shows."""
+    return {"title": PROOF_TITLE, "line": PROOF_LINE,
+            "macfax_name": "MacFax", "macfax_value": f"{stats['macfax_pct']:.1f}%",
+            "ap_name": "AP Poll", "ap_value": f"{stats['ap_pct']:.1f}%",
+            "foot": f"Better in {stats['seasons_better']} of {stats['seasons']} seasons · {stats['games']:,} games · "
+                    f"{stats['first_season']}–{stats['last_season']}"}
+
+
+def build_proof_html(stats: dict, brand_png: bytes, font_ttf: bytes) -> str:
+    t = proof_text(stats)
+
+    def bar(cls, name, value, pct, color):
+        return (f'<div class="stat"><div class="who">{name}</div>'
+                f'<div class="track"><div class="bar {cls}" data-pct="{pct}" style="width:{pct}%;background:{color}">'
+                f'<span class="val">{value}</span></div></div></div>')
+
+    return f"""<!DOCTYPE html>
+<!-- slides: .slide -->
+<html><head><meta charset="utf-8"><style>
+@font-face {{ font-family: 'OswaldLocal'; font-weight: 200 700;
+  src: url({_data_uri(font_ttf, "font/ttf")}) format('truetype'); }}
+* {{ margin: 0; padding: 0; box-sizing: border-box; }}
+body {{ background: #000; }}
+.slide {{ position: relative; width: 1080px; height: 1350px; overflow: hidden; background: #000;
+  font-family: 'OswaldLocal'; color: #fff; }}
+.brand {{ position: absolute; top: 36px; left: 40px; width: 96px; }}
+h1 {{ position: absolute; top: 30px; width: 100%; text-align: center; font-size: 96px; line-height: 1.15;
+  font-weight: 700; letter-spacing: 4px; }}
+.lead {{ position: absolute; top: 200px; left: 80px; width: 920px; text-align: center; font-size: 40px;
+  line-height: 1.3; font-weight: 300; letter-spacing: 1px; color: #e8eaed; }}
+.stats {{ position: absolute; top: 400px; left: 80px; width: 920px; }}
+.stat {{ margin-bottom: 76px; }}
+.who {{ font-size: 44px; font-weight: 500; letter-spacing: 2px; margin-bottom: 14px; }}
+.track {{ width: 920px; height: 230px; border-radius: 14px; background: #111;
+  box-shadow: inset 0 0 0 1px #2a2a2a; }}
+.bar {{ height: 100%; border-radius: 14px; display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 36px; color: #000; }}
+.val {{ font-size: 150px; font-weight: 700; line-height: 1; }}
+.foot {{ position: absolute; top: 1130px; width: 100%; text-align: center; font-size: 38px; font-weight: 300;
+  letter-spacing: 1px; color: #9aa0a6; }}
+</style></head><body>
+<div class="slide" data-slide="proof">
+<img class="brand" src="{_data_uri(brand_png)}" alt="">
+<h1>{t["title"]}</h1>
+<div class="lead">{t["line"]}</div>
+<div class="stats">
+{bar("macfax", t["macfax_name"], t["macfax_value"], stats["macfax_pct"], MACFAX_BAR)}
+{bar("ap", t["ap_name"], t["ap_value"], stats["ap_pct"], AP_BAR)}
+</div>
+<div class="foot">{t["foot"]}</div>
+</div>
+</body></html>
+"""
+
+
+async def check_proof_page(html_path: Path) -> dict:
+    """What the browser actually loaded and laid out for the proof slide."""
+    from playwright.async_api import async_playwright
+
+    export_slides = _export_slides()
+    async with async_playwright() as p:
+        browser = await export_slides.launch(p)
+        page = await browser.new_page(viewport={"width": 1080, "height": 1350})
+        await page.goto(html_path.resolve().as_uri(), wait_until="networkidle")
+        found = await page.evaluate("""async () => {
+          await document.fonts.ready;
+          const images = [...document.querySelectorAll('img')];
+          await Promise.all(images.map(i => i.decode().catch(() => null)));
+          const slide = document.querySelector('.slide').getBoundingClientRect();
+          const track = document.querySelector('.track').getBoundingClientRect();
+          const out = [...document.querySelectorAll('.slide *')].filter(e => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && (r.left < slide.left - 0.5 || r.right > slide.right + 0.5 ||
+                                   r.top < slide.top - 0.5 || r.bottom > slide.bottom + 0.5);
+          }).length;
+          const bars = Object.fromEntries([...document.querySelectorAll('.bar')].map(b => {
+            const r = b.getBoundingClientRect();
+            const v = b.querySelector('.val').getBoundingClientRect();
+            return [b.classList.contains('macfax') ? 'macfax' : 'ap',
+                    {share: r.width / track.width, color: getComputedStyle(b).backgroundColor,
+                     valueFits: v.left >= r.left - 0.5 && v.right <= r.right + 0.5}];
+          }));
+          return {
+            broken: images.filter(i => !(i.complete && i.naturalWidth > 0)).length, images: images.length,
+            font: [...document.fonts].some(f => f.family.includes('OswaldLocal') && f.status === 'loaded'),
+            text: document.body.innerText.split(/\\s+/).filter(Boolean), bars, outside: out,
+            slides: document.querySelectorAll('.slide').length,
+          };
+        }""")
+        await browser.close()
+    return found
+
+
+def check_proof_result(found: dict, stats: dict) -> list:
+    """Failed proof-slide self-checks as messages ([] when the slide is good)."""
+    bad = []
+    t = proof_text(stats)
+    wanted = " ".join([t["title"], t["line"], t["macfax_name"], t["macfax_value"], t["ap_name"], t["ap_value"],
+                       t["foot"]]).split()
+    if [w.lower() for w in found["text"]] != [w.lower() for w in wanted]:
+        bad.append(f"unexpected text on the slide: {found['text']}")
+    if found["slides"] != 1:
+        bad.append(f"{found['slides']} slides, expected 1")
+    if found["images"] != 1 or found["broken"]:
+        bad.append(f"{found['images']} images, {found['broken']} failed to load")
+    if not found["font"]:
+        bad.append("Oswald did not load")
+    if found["outside"]:
+        bad.append(f"{found['outside']} elements reach outside the slide")
+    for key, pct in (("macfax", stats["macfax_pct"]), ("ap", stats["ap_pct"])):
+        b = found["bars"].get(key)
+        if not b:
+            bad.append(f"no {key} bar")
+            continue
+        if abs(b["share"] * 100 - pct) > 0.2:
+            bad.append(f"{key} bar is {b['share'] * 100:.2f}% of its track, expected {pct}%")
+        if not b["valueFits"]:
+            bad.append(f"the {key} value does not fit inside its bar")
+    if found["bars"].get("macfax", {}).get("share", 0) <= found["bars"].get("ap", {}).get("share", 1):
+        bad.append("the MacFax bar is not longer than the AP bar")
+    return bad
+
+
 def _export_slides():
     if str(TOOLS) not in sys.path:
         sys.path.insert(0, str(TOOLS))
@@ -406,12 +573,20 @@ class Command(BaseCommand):
                             help="Where the rankings come from (default: the local database)")
         parser.add_argument("--no-movement", action="store_true",
                             help="Draw no up/down arrows, whatever the previous stored date")
+        parser.add_argument("--with-proof", action="store_true",
+                            help="Also render slide 2, HOW WE KNOW (numbers from tools/assets/power30_proof.json)")
 
     def handle(self, *args, **opt):
         as_of, out = opt["as_of"], Path(opt["out"]).expanduser().resolve()
         if as_of.weekday() != 6:
             raise CommandError(f"--as-of {as_of} is a {as_of:%A}; give the Sunday")
         source = opt.get("source") or "local"
+        proof = None
+        if opt.get("with_proof"):
+            try:
+                proof = load_proof()
+            except ValueError as err:
+                raise CommandError(str(err))
         data = self._rankings(as_of, source)
         tiles, notes = self._tiles(data, show_movement=not opt.get("no_movement"))
         out.mkdir(parents=True, exist_ok=True)
@@ -421,14 +596,15 @@ class Command(BaseCommand):
         failed = check_result(asyncio.run(check_page(html_path)), as_of)
         if failed:
             raise CommandError("Self-check failed: " + "; ".join(failed))
-        asyncio.run(_export_slides().export_format(html_path, "instagram"))
-        png = out / f"power30_{as_of}.png"
-        export_dir = out / "export-instagram"
-        shutil.move(str(export_dir / "slide-01.png"), png)
-        export_dir.rmdir()
-        with Image.open(png) as im:
-            if im.size != (1080, 1350):
-                raise CommandError(f"{png} is {im.size}, expected 1080x1350")
+        png = self._export_png(html_path, out, out / f"power30_{as_of}.png")
+        proof_png = None
+        if proof:
+            proof_html = out / f"power30_{as_of}_proof.html"
+            proof_html.write_text(build_proof_html(proof, self._brand(), FONT_FILE.read_bytes()), encoding="utf-8")
+            failed = check_proof_result(asyncio.run(check_proof_page(proof_html)), proof)
+            if failed:
+                raise CommandError("Proof slide self-check failed: " + "; ".join(failed))
+            proof_png = self._export_png(proof_html, out, out / f"power30_{as_of}_proof.png")
 
         self.stdout.write(f"rankings: {source}")
         self.stdout.write("movement arrows: " + ("off (--no-movement)" if opt.get("no_movement") else
@@ -437,6 +613,21 @@ class Command(BaseCommand):
             self.stdout.write(line)
         self.stdout.write(f"brand logo: {BRAND_LOGO.relative_to(ROOT)}")
         self.stdout.write(f"self-checks passed; wrote {png}")
+        if proof_png:
+            self.stdout.write(f"proof slide numbers: {PROOF_FILE.relative_to(ROOT)}")
+            self.stdout.write(f"proof slide self-checks passed; wrote {proof_png}")
+
+    @staticmethod
+    def _export_png(html_path: Path, out: Path, png: Path) -> Path:
+        """Export the page's single slide to `png` and check its size."""
+        asyncio.run(_export_slides().export_format(html_path, "instagram"))
+        export_dir = out / "export-instagram"
+        shutil.move(str(export_dir / "slide-01.png"), png)
+        export_dir.rmdir()
+        with Image.open(png) as im:
+            if im.size != (1080, 1350):
+                raise CommandError(f"{png} is {im.size}, expected 1080x1350")
+        return png
 
     def _rankings(self, as_of: date, source: str) -> dict:
         response = fetch_rankings(source, as_of)
