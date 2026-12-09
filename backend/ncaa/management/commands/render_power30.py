@@ -3,13 +3,14 @@ Management command: render_power30
 One 1080x1350 slide of the stored Power 30 for a Sunday: a 5x6 grid of team tiles.
 
 Usage (laptop only; needs backend/requirements-dev.txt and Google Chrome or playwright's Chromium):
-    python manage.py render_power30 --as-of 2026-11-29 --out ~/macfax-runs/s1 [--source prod]
+    python manage.py render_power30 --as-of 2026-11-29 --out ~/macfax-runs/s1 [--source prod] [--no-movement]
 
 Rankings come from GET /api/ncaa/power30/: the local database through Django's test client (default), or
 https://macfax.org with --source prod. ESPN ids always come from the local database, matched by team slug.
 Logos are cached in tools/assets/logos/ (dark/ and white/ for the variants) and team colours in
 tools/assets/team_colors.json; anything missing is fetched from ESPN and cached, and the newly cached teams are
-listed (commit them). Nothing is invented: a team without an ESPN id, or one ESPN has no logo or usable colour
+listed (commit them). --no-movement draws no up/down arrows (a launch slide); without it, arrows show moves since the
+previous stored date. Nothing is invented: a team without an ESPN id, or one ESPN has no logo or usable colour
 for, stops the render and is listed. A failed request is an error of its own, never read as "ESPN has none".
 
 Tile colour: the team's main colour. If the logo does not stand out on it, ESPN's dark-background logo; if
@@ -403,6 +404,8 @@ class Command(BaseCommand):
         parser.add_argument("--out", type=Path, required=True, help="Output directory")
         parser.add_argument("--source", choices=("local", "prod"), default="local",
                             help="Where the rankings come from (default: the local database)")
+        parser.add_argument("--no-movement", action="store_true",
+                            help="Draw no up/down arrows, whatever the previous stored date")
 
     def handle(self, *args, **opt):
         as_of, out = opt["as_of"], Path(opt["out"]).expanduser().resolve()
@@ -410,7 +413,7 @@ class Command(BaseCommand):
             raise CommandError(f"--as-of {as_of} is a {as_of:%A}; give the Sunday")
         source = opt.get("source") or "local"
         data = self._rankings(as_of, source)
-        tiles, notes = self._tiles(data)
+        tiles, notes = self._tiles(data, show_movement=not opt.get("no_movement"))
         out.mkdir(parents=True, exist_ok=True)
         html_path = out / f"power30_{as_of}.html"
         html_path.write_text(build_html(tiles, as_of, self._brand(), FONT_FILE.read_bytes()), encoding="utf-8")
@@ -428,6 +431,8 @@ class Command(BaseCommand):
                 raise CommandError(f"{png} is {im.size}, expected 1080x1350")
 
         self.stdout.write(f"rankings: {source}")
+        self.stdout.write("movement arrows: " + ("off (--no-movement)" if opt.get("no_movement") else
+                          f"since {data['prev_date']}" if data["prev_date"] else "none (no previous stored date)"))
         for line in notes:
             self.stdout.write(line)
         self.stdout.write(f"brand logo: {BRAND_LOGO.relative_to(ROOT)}")
@@ -458,8 +463,9 @@ class Command(BaseCommand):
             im.crop(box).save(buf, "PNG")
         return buf.getvalue()
 
-    def _tiles(self, data: dict) -> tuple:
+    def _tiles(self, data: dict, show_movement: bool = True) -> tuple:
         rows = data["rankings"]
+        has_previous = show_movement and data["prev_date"] is not None
         espn = espn_ids(r["team"]["slug"] for r in rows)
         overrides, cache = team_overrides(), AssetCache()
         tiles, notes, missing, alternates, outlined, dark_used = [], [], [], [], [], []
@@ -485,7 +491,7 @@ class Command(BaseCommand):
                     dark_used.append(name)
                 tiles.append({"rank": r["rank"], "bg": style["bg"], "outline": style["outline"],
                               "logo": logo.read_bytes(),
-                              "move": movement(r["rank"], r["prev_rank"], data["prev_date"] is not None)})
+                              "move": movement(r["rank"], r["prev_rank"], has_previous)})
         finally:
             cache.save()
             self.stdout.write(cache.report())

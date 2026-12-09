@@ -88,6 +88,22 @@ class RenderPower30Tests(SimpleTestCase):
         self.assertEqual((html.count('data-move="up"'), html.count('data-move="down"')), (1, 1))
         self.assertIn("through November 29, 2026", html)
 
+    def test_no_movement_draws_no_arrows(self):
+        rows = [{"rank": r, "prev_rank": 31 - r, "team": {"name": f"T{r}", "slug": f"t{r}"}} for r in range(1, 31)]
+        data = {"rankings": rows, "prev_date": "2026-11-22"}
+        cache = mock.Mock(report=mock.Mock(return_value=""))
+        logo = mock.Mock(read_bytes=mock.Mock(return_value=b"x"))
+        with mock.patch.object(render, "espn_ids", return_value={f"t{r}": (f"T{r}", str(r)) for r in range(1, 31)}), \
+                mock.patch.object(render, "team_overrides", return_value={}), \
+                mock.patch.object(render, "AssetCache", return_value=cache), \
+                mock.patch.object(render, "team_tile", return_value=({"bg": "000000", "outline": False,
+                                                                       "variant": "default"}, logo)):
+            command = render.Command(stdout=StringIO())
+            moved = [t["move"] for t in command._tiles(data)[0]]
+            still = [t["move"] for t in command._tiles(data, show_movement=False)[0]]
+        self.assertEqual((moved.count("up"), moved.count("down")), (15, 15))
+        self.assertEqual(set(still), {""})
+
     def test_as_of_must_be_a_sunday(self):
         with self.assertRaisesMessage(CommandError, "give the Sunday"):
             call_command("render_power30", as_of=date(2026, 11, 30), out="/nonexistent", stdout=StringIO())
