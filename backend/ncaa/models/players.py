@@ -691,6 +691,63 @@ class PlayerGameStint(models.Model):
         return f"{self.player} stint {self.stint_index} in game {self.game_id}"
 
 
+class GamePlay(models.Model):
+    """
+    One play of a game's play-by-play, kept slim (sync_ncaa_pbp writes them with the game's stints).
+
+    seq orders the plays the way lineups are rebuilt: period, then the clock counting down, then ESPN's
+    sequenceNumber (sync_ncaa_pbp.lineup_play_key). Each starter is a row too (event STARTER, before the
+    first play), so a game's plays alone rebuild its lineups (ncaa.lineups.lineup_intervals). Scores are in
+    the Game's home/away order. The player links have reverse names (not "+") so merge_ncaa_players, which walks
+    Player._meta.related_objects, moves them; PROTECT stops a player or team delete from dropping them silently.
+    """
+
+    class Event(models.IntegerChoices):
+        OTHER = 0, "Other"
+        MADE_2 = 1, "Two made"
+        MISSED_2 = 2, "Two missed"
+        MADE_3 = 3, "Three made"
+        MISSED_3 = 4, "Three missed"
+        MADE_FT = 5, "Free throw made"
+        MISSED_FT = 6, "Free throw missed"
+        TURNOVER = 7, "Turnover"
+        OFF_REBOUND = 8, "Offensive rebound"
+        DEF_REBOUND = 9, "Defensive rebound"
+        SUB_IN = 10, "Substitution in"
+        SUB_OUT = 11, "Substitution out"
+        END_PERIOD = 12, "End of period"
+        END_GAME = 13, "End of game"
+        STARTER = 14, "Starter"
+
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="plays")
+    seq = models.IntegerField(help_text="1.. in lineup order: period, clock counting down, ESPN sequenceNumber")
+    period = models.SmallIntegerField(help_text="1=first half, 2=second half, 3+=OT")
+    clock_secs = models.SmallIntegerField(help_text="Seconds left in the period")
+    team = models.ForeignKey(Team, on_delete=models.PROTECT, null=True, blank=True, related_name="+", db_index=False)
+    espn_type = models.IntegerField(default=0, help_text="ESPN play type id (0 for a starter row)")
+    event = models.SmallIntegerField(choices=Event.choices, default=Event.OTHER)
+    points = models.SmallIntegerField(default=0, help_text="Points this play scored")
+    home_score = models.SmallIntegerField(help_text="Game home team's score after the play")
+    away_score = models.SmallIntegerField(help_text="Game away team's score after the play")
+    player = models.ForeignKey(
+        Player, on_delete=models.PROTECT, null=True, blank=True, related_name="game_plays",
+        help_text="First player named (shooter, rebounder, the player subbing)",
+    )
+    player2 = models.ForeignKey(
+        Player, on_delete=models.PROTECT, null=True, blank=True, related_name="game_plays_second",
+        help_text="Second player named (assist, steal, block, foul drawn)",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["game", "seq"], name="unique_game_play_seq"),
+        ]
+        ordering = ["game", "seq"]
+
+    def __str__(self):
+        return f"game {self.game_id} play {self.seq}"
+
+
 class BPRModelArtifact(models.Model):
     """
     Stores trained BPR model weights and cross-validation metrics.

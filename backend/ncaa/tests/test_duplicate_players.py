@@ -9,7 +9,7 @@ Invariants:
 - normalize_name ignores accents, punctuation and Jr./II-V suffixes;
 - merge_ncaa_players folds the duplicate into the keeper: rows move, clashing season rows go, the duplicate's ESPN id
   becomes a PlayerEspnAlias of the keeper, the duplicate is deleted; it refuses different names and two box rows in
-  one game, and rehearses unless --apply;
+  one game, and rehearses unless --apply; the plays (GamePlay) move with the rest;
 - espn_player_map / canonical_espn_ids resolve aliases; the box sync writes an alias id's line to the keeper;
 - sync_ncaa_pbp takes starters from the summary (same id space as the plays) when it lists five a side, else the box;
 - lineup_integrity counts team-games with a stint player without a box row and with 5v5 possessions < 0.5x box.
@@ -24,7 +24,7 @@ from django.test import TestCase
 from ncaa.analytics.player_value.lineup_integrity import integrity_note, lineup_integrity
 from ncaa.management.commands.sync_ncaa_pbp import choose_starters, renumber_stint_indexes
 from ncaa.management.commands.sync_ncaa_player_gamelogs import write_player_rows
-from ncaa.models import (Game, Player, PlayerEspnAlias, PlayerGameStats, PlayerGameStint, PlayerSeasonStats, Season,
+from ncaa.models import (Game, GamePlay, Player, PlayerEspnAlias, PlayerGameStats, PlayerGameStint, PlayerSeasonStats, Season,
                          Team, TeamGameStats, TeamSeasonMembership)
 from ncaa.utils.ncaa_api import ESPNAPIClient
 from ncaa.utils.player_ids import canonical_espn_ids, espn_player_map, normalize_name
@@ -73,6 +73,12 @@ class MergeTests(TestCase):
                                              stint(self.dup, self.a, self.g2)])
         PlayerSeasonStats.objects.create(player=self.keeper, season=self.season, team=self.a, gp=2)
         PlayerSeasonStats.objects.create(player=self.dup, season=self.season, team=self.a, gp=1)
+        GamePlay.objects.bulk_create([
+            GamePlay(game=self.g3, seq=1, period=1, clock_secs=1200, team=self.a, event=GamePlay.Event.STARTER,
+                     home_score=0, away_score=0, player=self.dup),
+            GamePlay(game=self.g3, seq=2, period=1, clock_secs=1100, team=self.a, event=GamePlay.Event.MADE_2,
+                     points=2, home_score=2, away_score=0, player=self.keeper, player2=self.dup),
+        ])
 
     def merge(self, *extra):
         out = StringIO()
@@ -95,6 +101,9 @@ class MergeTests(TestCase):
         self.assertEqual(PlayerGameStint.objects.filter(player=self.keeper, game=self.g2).count(), 1)  # moved
         self.assertEqual(PlayerGameStint.objects.filter(player=self.keeper, game=self.g1).count(), 1)  # slot clash: deleted
         self.assertIn(f"GAMES {self.g1.pk} {self.g2.pk} {self.g3.pk}", out)
+        # the plays name the keeper (both player links)
+        self.assertEqual(list(GamePlay.objects.filter(game=self.g3).order_by("seq").values_list("player", "player2")),
+                         [(self.keeper.pk, None), (self.keeper.pk, self.keeper.pk)])
         self.assertEqual(espn_player_map()["5108084"].pk, self.keeper.pk)
         self.assertEqual(canonical_espn_ids(["5108084", "5241590", "x"]), {"5108084": "5241590"})
 

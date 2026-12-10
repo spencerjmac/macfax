@@ -12,14 +12,17 @@ Algorithm per game:
      402 = end game, others carry homeScore/awayScore for score tracking).
   2. Seed each team's on-court set from boxscore starters
      (PlayerGameStats.starter=True).
-  3. Process plays in sequenceNumber order:
+  3. Process plays in clock order (lineup_play_key: period, clock counting down, sequenceNumber):
      - Substitution "subbing out": close that player's active stint.
      - Substitution "subbing in":  open a new stint for that player.
      - End Period (412):  close all active stints; re-open same players
        for the next period.
      - End Game (402):   close all remaining stints.
   4. For every completed stint, upsert a PlayerGameStint row.
-  5. Scoring events: every scoring play where exactly one side's running score rises becomes a ScoringEvent
+  5. Plays: every play is stored slim in GamePlay (with the starters as rows), in the same order, so
+     lineups and possessions can be rebuilt without ESPN (ncaa.lineups.lineup_intervals). Replaced per game
+     with the stints.
+  6. Scoring events: every scoring play where exactly one side's running score rises becomes a ScoringEvent
      (points = the rise), read in the orientation espn_sides settles, stored with the running score in
      our Game's home/away order. Replaced per game on every write. compute_team_metrics turns them into
      kill shots (10-0 runs).
@@ -55,6 +58,7 @@ from django.db import transaction
 
 from ncaa.models import (
     Game,
+    GamePlay,
     Player,
     PlayerGameStats,
     PlayerGameStint,
@@ -81,8 +85,9 @@ OT_SECS   = 300    # 5-minute OT periods
 # Box event keys tracked per team per stint
 _BOX_KEYS = ("fgm", "fga", "fg3m", "fta", "tov", "oreb", "dreb")
 
-# ESPN type IDs for field goal attempts (all shot types)
-_FGA_TYPE_IDS = {"558", "572", "574", "545", "549", "547", "546"}
+# ESPN type IDs for field goal attempts (all shot types). TipShot (437) was missing until 2026-12: Utah St.
+# 2025-26 stints counted 2,015 team field-goal attempts against 2,101 in the box score.
+_FGA_TYPE_IDS = {"558", "572", "574", "545", "549", "547", "546", "437"}
 
 
 def _shot_type(type_id: str) -> tuple[str, bool] | None:
@@ -175,6 +180,20 @@ def _clock_remaining(clock_str) -> float:
         return -1.0
 
 
+def lineup_play_key(p):
+    """Lineup order: period, then the clock counting down, then the period's end markers, then sequenceNumber.
+
+    ESPN appends late-entered plays (substitutions most of all) with a high sequenceNumber but their real clock;
+    walking the feed in sequenceNumber order put those subs at the wrong moment and left 4 or 6 players on court
+    (Task 3.1, 20 sampled 2025-26 games: 1.44% of lineup-seconds wrong, exactly five on court 98.88% -> 100% in
+    clock order). End-of-period and end-of-game markers sort after every other play at 0:00 of their period, so a
+    late-entered play at 0:00 still lands inside the period."""
+    period = int((p.get("period") or {}).get("number") or 0)
+    type_id = str((p.get("type") or {}).get("id", ""))
+    end_marker = type_id in (TYPE_END_PERIOD, TYPE_END_GAME)
+    return (period, -_clock_remaining((p.get("clock") or {}).get("displayValue")), end_marker, play_seq_key(p))
+
+
 def scoring_play_key(p):
     """Scoring-play order: period, then game clock (counting down), then sequenceNumber. ESPN's
     sequenceNumber alone misplaces late-entered plays; the clock puts them back."""
@@ -233,6 +252,86 @@ def scoring_events_from_plays(plays: list, home_espn: str, away_espn: str) -> tu
             "away_score": a,
         })
     return events, anomalies
+
+
+_E = GamePlay.Event
+_BOX_EVENT = {"fgm2": _E.MADE_2, "fgm3": _E.MADE_3, "ftm": _E.MADE_FT, "fta_miss": _E.MISSED_FT,
+              "tov": _E.TURNOVER, "oreb": _E.OFF_REBOUND, "dreb": _E.DEF_REBOUND}
+
+
+def play_event(play: dict) -> int:
+    """GamePlay.Event for one ESPN play: the box events _classify_play counts (a miss is a two or a three by its
+    type id or text), substitutions in and out, the period and game end markers; OTHER for the rest."""
+    type_id = str((play.get("type") or {}).get("id", ""))
+    if type_id == TYPE_SUBSTITUTION:
+        text = (play.get("text") or "").lower()
+        if "subbing in" in text:
+            return _E.SUB_IN
+        if "subbing out" in text:
+            return _E.SUB_OUT
+        return _E.OTHER
+    if type_id == TYPE_END_PERIOD:
+        return _E.END_PERIOD
+    if type_id == TYPE_END_GAME:
+        return _E.END_GAME
+    box = _classify_play(play)
+    if box is None:
+        return _E.OTHER
+    if box[0] == "fga_miss":
+        shot = _shot_type(type_id)
+        text = (play.get("text") or "").lower()
+        three = (shot is not None and shot[1]) or "three point" in text or "three pointer" in text
+        return _E.MISSED_3 if three else _E.MISSED_2
+    return _BOX_EVENT[box[0]]
+
+
+def _espn_type_int(play: dict) -> int:
+    try:
+        return int(str((play.get("type") or {}).get("id", "")))
+    except ValueError:
+        return 0
+
+
+def game_play_rows(plays: list, starters: dict, home_espn: str, away_espn: str,
+                   player_map: dict, team_map: dict, same_orientation: bool) -> list[dict]:
+    """Slim GamePlay rows for one game: the starters first, then every play in lineup_play_key order.
+
+    home_espn/away_espn: the plays' orientation (espn_sides); same_orientation: whether home_espn is the
+    Game's home team (scores are stored in the Game's home/away order). player_map / team_map: ESPN ids to
+    Player / Team (unknown ids give None)."""
+    rows: list[dict] = []
+    side_order = {home_espn: 0, away_espn: 1}
+    for ath, tid in sorted(starters.items(), key=lambda x: (side_order.get(x[1], 2), x[0])):
+        rows.append(dict(period=1, clock_secs=HALF_SECS, team=team_map.get(tid), espn_type=0,
+                         event=_E.STARTER, points=0, home_score=0, away_score=0,
+                         player=player_map.get(ath), player2=None))
+    h = a = 0
+    for play in sorted(plays, key=lineup_play_key):
+        try:
+            h = int(play.get("homeScore", h))
+            a = int(play.get("awayScore", a))
+        except (TypeError, ValueError):
+            pass
+        names = [str((x.get("athlete") or {}).get("id", "")) for x in (play.get("participants") or [])]
+        try:
+            points = int(play.get("scoreValue") or 0) if play.get("scoringPlay") else 0
+        except (TypeError, ValueError):
+            points = 0
+        rows.append(dict(
+            period=int((play.get("period") or {}).get("number") or 1),
+            clock_secs=max(0, int(round(_clock_remaining((play.get("clock") or {}).get("displayValue"))))),
+            team=team_map.get(str((play.get("team") or {}).get("id", ""))),
+            espn_type=_espn_type_int(play),
+            event=play_event(play),
+            points=points,
+            home_score=h if same_orientation else a,
+            away_score=a if same_orientation else h,
+            player=player_map.get(names[0]) if names else None,
+            player2=player_map.get(names[1]) if len(names) > 1 else None,
+        ))
+    for i, r in enumerate(rows, 1):
+        r["seq"] = i
+    return rows
 
 
 def _clock_to_secs(clock_str: str) -> int:
@@ -521,7 +620,7 @@ def reconstruct_stints(
     # Open initial stints for starters at game start (period 1, clock 1200, score 0-0)
     _open_stints_for_players(on_court, 1, HALF_SECS, 0, 0)
 
-    _seq_key = play_seq_key
+    _seq_key = lineup_play_key
 
     # Deferred period reopen: END_PERIOD closes all stints, but the next
     # period's stints must only open if another period actually happens.
@@ -535,17 +634,10 @@ def reconstruct_stints(
         clock_str = play.get("clock", {}).get("displayValue", "0:00")
         clock_secs = _clock_to_secs(clock_str)
 
-        # Track current score from every play
-        hs = play.get("homeScore")
-        as_ = play.get("awayScore")
-        if hs is not None:
-            current_home = int(hs)
-        if as_ is not None:
-            current_away = int(as_)
-        current_period = period
-
         # Materialize the deferred reopen only when play in a real new period
         # arrives (END_GAME right after END_PERIOD → no reopen, no phantoms).
+        # The stints open at the score before this play: a basket that is the
+        # period's first play belongs to them.
         if (pending_reopen_period is not None
                 and play_type != TYPE_END_GAME
                 and period >= pending_reopen_period):
@@ -554,6 +646,18 @@ def reconstruct_stints(
                 current_home, current_away,
             )
             pending_reopen_period = None
+
+        # Track current score from every play. It only moves forward: a play
+        # entered before a late-entered basket carries the score from before
+        # it (an end-of-period marker most often), which in clock order comes
+        # after the basket.
+        hs = play.get("homeScore")
+        as_ = play.get("awayScore")
+        if hs is not None:
+            current_home = max(current_home, int(hs))
+        if as_ is not None:
+            current_away = max(current_away, int(as_))
+        current_period = period
 
         # ── Accumulate box events ─────────────────────────────────────────
         box_event = _classify_play(play)
@@ -811,6 +915,7 @@ class Command(BaseCommand):
                 starters_by_game[row.game_id][ath_id] = espn_tid
 
         stints_created = 0
+        plays_created = 0
         events_created = 0
         event_games = 0
         event_final_mismatch: list[int] = []
@@ -945,9 +1050,17 @@ class Command(BaseCommand):
                     games_processed += 1
                     continue
 
+                home_row, away_row = local_team_map.get(home_espn), local_team_map.get(away_espn)
+                same_orientation = (home_row.pk == game_obj.home_team_id if home_row is not None
+                                    else away_row is None or away_row.pk == game_obj.away_team_id)
+                play_rows = game_play_rows(plays, starters, home_espn, away_espn, player_map, local_team_map,
+                                           same_orientation)
+
                 with transaction.atomic():
                     if force:
                         PlayerGameStint.objects.filter(game=game_obj).delete()
+                    GamePlay.objects.filter(game=game_obj).delete()
+                    GamePlay.objects.bulk_create([GamePlay(game=game_obj, **r) for r in play_rows], batch_size=2000)
 
                     PlayerGameStint.objects.bulk_create(
                         [
@@ -994,6 +1107,7 @@ class Command(BaseCommand):
                     )
 
                 stints_created += len(stints)
+                plays_created += len(play_rows)
                 games_processed += 1
 
             # Explicitly free batch memory before next iteration
@@ -1005,7 +1119,7 @@ class Command(BaseCommand):
                 f"games_skipped={games_skipped}  team_mismatches={team_mismatches}  "
                 f"athlete_team_conflicts={len(stint_conflicts)}  "
                 f"starters_summary={starter_sources['summary']}  starters_box={starter_sources['box']}  "
-                f"stints={'created' if not dry_run else 'would-create'}={stints_created}  "
+                f"stints={'created' if not dry_run else 'would-create'}={stints_created}  plays={plays_created}  "
                 f"scoring_events={events_created} in {event_games} games  "
                 f"final_score_mismatches={len(event_final_mismatch)}  "
                 f"event_anomalies={dict(event_anomalies)}"

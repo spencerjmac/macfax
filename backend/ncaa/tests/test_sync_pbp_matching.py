@@ -17,7 +17,7 @@ from unittest import mock
 from django.core.management import call_command
 from django.test import TestCase
 
-from ncaa.models import Game, Player, PlayerGameStats, PlayerGameStint, Season, Team, TeamExternalId
+from ncaa.models import Game, GamePlay, Player, PlayerGameStats, PlayerGameStint, Season, Team, TeamExternalId
 
 MOD = "ncaa.management.commands.sync_ncaa_pbp"
 D, PREV = date(2026, 11, 25), date(2026, 11, 24)
@@ -115,6 +115,7 @@ class PbpMatchingTests(TestCase):
         self.assertEqual(sum(1 for t in one["starters"].values() if t == "9001"), 5)   # c's team-less starters
         self.assertEqual(one["team_map"]["9001"], self.c)                              # c's own team row
         self.assertEqual(PlayerGameStint.objects.count(), 0)                           # dry run
+        self.assertEqual(GamePlay.objects.count(), 0)
 
     def test_writes_stints_with_the_unmapped_side_on_its_own_team(self):
         text, _ = self._run()
@@ -123,3 +124,10 @@ class PbpMatchingTests(TestCase):
         self.assertEqual(PlayerGameStint.objects.filter(game=self.one, team=self.a).count(), 5)
         self.assertEqual(PlayerGameStint.objects.filter(game=self.late).count(), 10)
         self.assertFalse(PlayerGameStint.objects.filter(game=self.wrong).exists())
+        # the plays are stored with the stints: ten starter rows, then the two plays, the unmapped side on c
+        plays = list(GamePlay.objects.filter(game=self.one).order_by("seq"))
+        self.assertEqual([p.seq for p in plays], list(range(1, 13)))
+        self.assertEqual(sum(p.event == GamePlay.Event.STARTER for p in plays), 10)
+        self.assertEqual({p.team for p in plays[:10] if p.team != self.a}, {self.c})
+        self.assertEqual([p.team for p in plays[10:]], [self.a, self.c])
+        self.assertFalse(GamePlay.objects.filter(game=self.wrong).exists())
