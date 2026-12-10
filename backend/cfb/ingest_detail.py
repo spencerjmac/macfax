@@ -1,0 +1,512 @@
+"""
+Phase 1 ingest (CFB-2b): drives, plays, team / player box scores, AP + committee rankings, recruiting,
+talent, rosters, transfers, returning production and lines for a season already in the games layer.
+
+Pure parsers first, then writers. Writers replace a season's rows for the games / teams they cover inside
+one transaction, so a rerun is idempotent. Only cfb_* tables are written; CFBGame rows are read, never
+changed. Sources name teams in three ways, mapped without guessing:
+  - ESPN team ids (rankings, team box scores): direct;
+  - the game's home / away side (drives, plays, player box scores): the row's team name is matched to that
+    game's two CFBD names only, never across games;
+  - CFBD school names (talent, recruiting, roster, portal, returning production): CFBD's own /teams school
+    name, stored as the team's cfbd external name. Unmatched names are reported (most are non-FBS schools).
+"""
+
+from __future__ import annotations
+
+import statistics
+from collections import Counter, defaultdict
+from datetime import datetime
+
+from django.db import transaction
+
+from .models import (SOURCE_CFBD, CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPlay, CFBPlayer,
+                     CFBPlayerGameStats, CFBPollRanking, CFBRecruit, CFBReturningProduction, CFBRosterEntry,
+                     CFBTeamExternalId, CFBTeamGameStats, CFBTeamRecruiting, CFBTeamTalent, CFBTransfer)
+from .pbp_score import derive_running_score, frozen_clock
+
+BATCH = 2000
+
+
+# ── Pure helpers ─────────────────────────────────────────────────────────────
+
+def clock_seconds(clock) -> int | None:
+    if not isinstance(clock, dict):
+        return None
+    m, s = clock.get("minutes"), clock.get("seconds")
+    if m is None and s is None:
+        return None
+    return int(m or 0) * 60 + int(s or 0)
+
+
+def to_int(value) -> int | None:
+    try:
+        return int(value) if value not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def to_float(value) -> float | None:
+    try:
+        return float(value) if value not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_dt(value) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def duplicates(values) -> list:
+    return sorted(k for k, n in Counter(values).items() if n > 1)
+
+
+class GameSides:
+    """A game's two teams, for mapping a row's team name or home/away flag to a team id."""
+
+    def __init__(self, game_id: int, home_id: int, away_id: int, home_name: str, away_name: str):
+        self.game_id, self.home_id, self.away_id = game_id, home_id, away_id
+        self.names = {home_name: home_id, away_name: away_id}
+
+    def by_name(self, name: str) -> int | None:
+        return self.names.get(name)
+
+    def other(self, team_id: int) -> int:
+        return self.away_id if team_id == self.home_id else self.home_id
+
+
+def parse_drive(row: dict, sides: GameSides) -> dict | None:
+    """CFBD /drives row -> CFBDrive values; None when the offense is neither side of the game."""
+    home_off = row.get("isHomeOffense")
+    offense = sides.by_name(row.get("offense"))
+    if offense is None and home_off is not None:
+        offense = sides.home_id if home_off else sides.away_id
+    if offense is None:
+        return None
+    return {
+        "espn_id": int(row["id"]),
+        "drive_number": to_int(row.get("driveNumber")),
+        "offense_id": offense,
+        "defense_id": sides.other(offense),
+        "is_home_offense": offense == sides.home_id,
+        "scoring": bool(row.get("scoring")),
+        "result": (row.get("driveResult") or "")[:40],
+        "start_period": to_int(row.get("startPeriod")),
+        "start_yards_to_goal": to_int(row.get("startYardsToGoal")),
+        "start_clock": clock_seconds(row.get("startTime")),
+        "end_period": to_int(row.get("endPeriod")),
+        "end_yards_to_goal": to_int(row.get("endYardsToGoal")),
+        "end_clock": clock_seconds(row.get("endTime")),
+        "elapsed": clock_seconds(row.get("elapsed")),
+        "plays": to_int(row.get("plays")),
+        "yards": to_int(row.get("yards")),
+    }
+
+
+def parse_play(row: dict, sides: GameSides) -> dict | None:
+    """CFBD /plays row -> CFBPlay values (without sequence and derived score); None when the offense is
+    neither side of the game. The source's offenseScore / defenseScore are dropped (CFB-1 ruling)."""
+    offense = sides.by_name(row.get("offense"))
+    if offense is None:
+        defense = sides.by_name(row.get("defense"))
+        if defense is None:
+            return None
+        offense = sides.other(defense)
+    return {
+        "espn_id": int(row["id"]),
+        "drive_espn_id": to_int(row.get("driveId")),
+        "drive_number": to_int(row.get("driveNumber")),
+        "play_number": to_int(row.get("playNumber")),
+        "offense_id": offense,
+        "defense_id": sides.other(offense),
+        "period": to_int(row.get("period")) or 0,
+        "clock": clock_seconds(row.get("clock")),
+        "offense_timeouts": to_int(row.get("offenseTimeouts")),
+        "defense_timeouts": to_int(row.get("defenseTimeouts")),
+        "down": to_int(row.get("down")),
+        "distance": to_int(row.get("distance")),
+        "yard_line": to_int(row.get("yardline")),
+        "yards_to_goal": to_int(row.get("yardsToGoal")),
+        "yards_gained": to_int(row.get("yardsGained")),
+        "play_type": (row.get("playType") or "")[:60],
+        "play_text": row.get("playText") or "",
+        "scoring": bool(row.get("scoring")),
+        "wallclock": parse_dt(row.get("wallclock")),
+        "cfbd_ppa": to_float(row.get("ppa")),
+    }
+
+
+def derive_game(plays: list[dict], home_id: int) -> dict:
+    """Order a game's parsed plays by play id, derive the running score and score events in place.
+    Returns {home, away} (the derived final)."""
+    plays.sort(key=lambda p: p["espn_id"])
+    after, events = derive_running_score(
+        [{"offense_id": p["offense_id"], "defense_id": p["defense_id"], "play_type": p["play_type"],
+          "scoring": p["scoring"], "text": p["play_text"]} for p in plays], home_id)
+    by_index = {e["index"]: e for e in events}
+    for i, p in enumerate(plays):
+        p["sequence"] = i + 1
+        p["home_score"], p["away_score"] = after[i]
+        e = by_index.get(i)
+        p["score_points"] = e["points"] if e else 0
+        p["score_team_id"] = e["team_id"] if e else None
+    home, away = after[-1] if after else (0, 0)
+    return {"home": home, "away": away}
+
+
+def player_stat_rows(row: dict, sides_by_home_away: dict) -> tuple[dict, Counter]:
+    """CFBD /games/players row (one game) -> {(team_id, player espn id): {"name", "stats": {cat: {type: v}}}}.
+    Athletes without a positive numeric id (team aggregate rows) are skipped and counted."""
+    out: dict = {}
+    skipped = Counter()
+    for team in row.get("teams") or []:
+        team_id = sides_by_home_away.get(team.get("homeAway"))
+        if team_id is None:
+            skipped["team_side"] += 1
+            continue
+        for cat in team.get("categories") or []:
+            for typ in cat.get("types") or []:
+                for a in typ.get("athletes") or []:
+                    pid = to_int(a.get("id"))
+                    if pid is None or pid <= 0:
+                        skipped["no_player_id"] += 1
+                        continue
+                    entry = out.setdefault((team_id, pid), {"name": a.get("name") or "", "stats": {}})
+                    entry["stats"].setdefault(cat.get("name") or "", {})[typ.get("name") or ""] = a.get("stat")
+    return out, skipped
+
+
+# ── Name maps ────────────────────────────────────────────────────────────────
+
+def team_by_cfbd_school() -> dict[str, int]:
+    """CFBD school name -> team id, from the cfbd external names written by the games ingest."""
+    rows = CFBTeamExternalId.objects.filter(source=SOURCE_CFBD).values_list("external_name", "team_id")
+    counts = Counter(name for name, _ in rows)
+    return {name: tid for name, tid in rows if name and counts[name] == 1}
+
+
+# ── Writers ──────────────────────────────────────────────────────────────────
+
+def _bulk(model, objs):
+    for i in range(0, len(objs), BATCH):
+        model.objects.bulk_create(objs[i:i + BATCH])
+
+
+@transaction.atomic
+def write_drives_and_plays(games: dict[int, CFBGame], drives: dict[int, list[dict]],
+                           plays: dict[int, list[dict]]) -> dict:
+    """Replace drives, plays and play checks of `games` (espn id -> CFBGame). drives / plays: game espn id ->
+    parsed rows (plays already derived). Returns counts and the per-game checks."""
+    game_pks = [g.pk for g in games.values()]
+    CFBPlay.objects.filter(game_id__in=game_pks).delete()
+    CFBDrive.objects.filter(game_id__in=game_pks).delete()
+    CFBGamePlayCheck.objects.filter(game_id__in=game_pks).delete()
+
+    drive_objs = [CFBDrive(game_id=games[gid].pk, source=SOURCE_CFBD, **d)
+                  for gid, rows in drives.items() for d in rows]
+    _bulk(CFBDrive, drive_objs)
+    drive_pk = dict(CFBDrive.objects.filter(game_id__in=game_pks).values_list("espn_id", "id"))
+
+    play_objs, checks, frozen_ids = [], [], []
+    for gid, rows in plays.items():
+        game = games[gid]
+        no_drive = 0
+        by_drive = defaultdict(list)
+        for p in rows:
+            values = {k: v for k, v in p.items() if k != "drive_espn_id"}
+            dpk = drive_pk.get(p["drive_espn_id"])
+            if dpk is None:
+                no_drive += 1
+            else:
+                by_drive[p["drive_espn_id"]].append(p["clock"])
+            play_objs.append(CFBPlay(game_id=game.pk, drive_id=dpk, source=SOURCE_CFBD, **values))
+        frozen = [d for d, clocks in by_drive.items() if frozen_clock(clocks)]
+        frozen_ids += frozen
+        last = rows[-1] if rows else {"home_score": 0, "away_score": 0}
+        checks.append(CFBGamePlayCheck(
+            game_id=game.pk, source=SOURCE_CFBD, plays=len(rows), drives=len(drives.get(gid, [])),
+            derived_home=last["home_score"], derived_away=last["away_score"],
+            matches_final=(last["home_score"], last["away_score"]) == (game.home_points, game.away_points),
+            frozen_clock_drives=len(frozen), plays_without_drive=no_drive))
+    _bulk(CFBPlay, play_objs)
+    _bulk(CFBGamePlayCheck, checks)
+    if frozen_ids:
+        for i in range(0, len(frozen_ids), BATCH):
+            CFBDrive.objects.filter(espn_id__in=frozen_ids[i:i + BATCH]).update(frozen_clock=True)
+    return {"drives": len(drive_objs), "plays": len(play_objs), "checks": checks,
+            "frozen_drives": len(frozen_ids)}
+
+
+def upsert_players(players: dict[int, dict]) -> int:
+    """players: espn id -> {name, first_name, last_name, position}. Creates new players; fills names and
+    position on existing ones (a roster's values win over a box score's)."""
+    existing = {p.espn_id: p for p in CFBPlayer.objects.filter(espn_id__in=list(players))}
+    new, changed = [], []
+    for pid, v in players.items():
+        p = existing.get(pid)
+        if p is None:
+            new.append(CFBPlayer(espn_id=pid, name=v["name"][:120] or f"Player {pid}",
+                                 first_name=(v.get("first_name") or "")[:60],
+                                 last_name=(v.get("last_name") or "")[:60],
+                                 position=(v.get("position") or "")[:10]))
+            continue
+        dirty = False
+        for field in ("name", "first_name", "last_name", "position"):
+            value = (v.get(field) or "")[:120 if field == "name" else 60 if field != "position" else 10]
+            if value and getattr(p, field) != value:
+                setattr(p, field, value)
+                dirty = True
+        if dirty:
+            changed.append(p)
+    _bulk(CFBPlayer, new)
+    if changed:
+        CFBPlayer.objects.bulk_update(changed, ["name", "first_name", "last_name", "position"], batch_size=BATCH)
+    return len(new)
+
+
+@transaction.atomic
+def write_team_game_stats(games: dict[int, CFBGame], rows: list[dict]) -> dict:
+    game_pks = [g.pk for g in games.values()]
+    CFBTeamGameStats.objects.filter(game_id__in=game_pks).delete()
+    objs, skipped = [], Counter()
+    for r in rows:
+        game = games.get(int(r["id"]))
+        if game is None:
+            skipped["not_our_game"] += 1
+            continue
+        for t in r.get("teams") or []:
+            tid = to_int(t.get("teamId"))
+            team_pk = {game.home_team.espn_id: game.home_team_id, game.away_team.espn_id: game.away_team_id}.get(tid)
+            if team_pk is None:
+                skipped["team_not_in_game"] += 1
+                continue
+            objs.append(CFBTeamGameStats(
+                game_id=game.pk, team_id=team_pk, is_home=team_pk == game.home_team_id, points=to_int(t.get("points")),
+                stats={s.get("category"): s.get("stat") for s in t.get("stats") or []}, source=SOURCE_CFBD))
+    _bulk(CFBTeamGameStats, objs)
+    return {"rows": len(objs), "skipped": dict(skipped)}
+
+
+@transaction.atomic
+def write_player_game_stats(games: dict[int, CFBGame], rows: list[dict]) -> dict:
+    game_pks = [g.pk for g in games.values()]
+    CFBPlayerGameStats.objects.filter(game_id__in=game_pks).delete()
+    parsed, skipped = [], Counter()
+    players = {}
+    for r in rows:
+        game = games.get(int(r["id"]))
+        if game is None:
+            skipped["not_our_game"] += 1
+            continue
+        stats, sk = player_stat_rows(r, {"home": game.home_team_id, "away": game.away_team_id})
+        skipped.update(sk)
+        for (team_pk, pid), v in stats.items():
+            parsed.append((game.pk, team_pk, pid, v["stats"]))
+            players.setdefault(pid, {"name": v["name"]})
+    created = upsert_players(players)
+    player_pk = dict(CFBPlayer.objects.filter(espn_id__in=list(players)).values_list("espn_id", "id"))
+    dup = duplicates((g, pid) for g, _, pid, _ in parsed)
+    if dup:
+        raise AssertionError(f"player listed for both teams of a game: {dup[:5]}")
+    _bulk(CFBPlayerGameStats, [CFBPlayerGameStats(game_id=g, team_id=t, player_id=player_pk[pid], stats=s,
+                                                  source=SOURCE_CFBD) for g, t, pid, s in parsed])
+    return {"rows": len(parsed), "players_created": created, "skipped": dict(skipped)}
+
+
+@transaction.atomic
+def write_rankings(season: int, rows: list[dict], team_pk_by_espn: dict[int, int]) -> dict:
+    CFBPollRanking.objects.filter(season=season).delete()
+    objs, unmatched, polls = [], Counter(), Counter()
+    for week in rows:
+        for poll in week.get("polls") or []:
+            name = poll.get("poll")
+            if name not in CFBPollRanking.POLLS:
+                continue
+            for r in poll.get("ranks") or []:
+                team_pk = team_pk_by_espn.get(to_int(r.get("teamId")))
+                if team_pk is None:
+                    unmatched[r.get("school")] += 1
+                    continue
+                polls[(name, week.get("seasonType"), week.get("week"))] += 1
+                objs.append(CFBPollRanking(
+                    season=season, season_type=week.get("seasonType"), week=int(week["week"]), poll=name,
+                    team_id=team_pk, rank=int(r["rank"]), first_place_votes=to_int(r.get("firstPlaceVotes")),
+                    points=to_int(r.get("points"))))
+    dup = duplicates((o.season_type, o.week, o.poll, o.team_id) for o in objs)
+    if dup:
+        raise AssertionError(f"team ranked twice in one poll week: {dup[:5]}")
+    _bulk(CFBPollRanking, objs)
+    weeks = Counter(p for p, _, _ in polls)
+    return {"rows": len(objs), "poll_weeks": dict(weeks), "unmatched": dict(unmatched)}
+
+
+@transaction.atomic
+def write_recruits(season: int, rows: list[dict], by_school: dict[str, int]) -> dict:
+    CFBRecruit.objects.filter(year=season).delete()
+    dup = duplicates(to_int(r.get("id")) for r in rows)
+    if dup:
+        raise AssertionError(f"duplicate recruit ids: {dup[:5]}")
+    objs, unmatched = [], Counter()
+    for r in rows:
+        committed = r.get("committedTo") or ""
+        team = by_school.get(committed)
+        if committed and team is None:
+            unmatched[committed] += 1
+        objs.append(CFBRecruit(
+            cfbd_id=int(r["id"]), athlete_id=to_int(r.get("athleteId")), recruit_type=r.get("recruitType") or "",
+            year=int(r.get("year") or season), ranking=to_int(r.get("ranking")), name=(r.get("name") or "")[:120],
+            school=(r.get("school") or "")[:120], committed_to=committed[:100], team_id=team,
+            position=(r.get("position") or "")[:20], height=to_float(r.get("height")), weight=to_int(r.get("weight")),
+            stars=to_int(r.get("stars")), rating=to_float(r.get("rating")), city=(r.get("city") or "")[:100],
+            state=(r.get("stateProvince") or "")[:60], country=(r.get("country") or "")[:60]))
+    _bulk(CFBRecruit, objs)
+    return {"rows": len(objs), "committed_unmatched": sum(unmatched.values()),
+            "committed_unmatched_schools": len(unmatched)}
+
+
+@transaction.atomic
+def write_team_season_values(season: int, recruiting: list[dict], talent: list[dict],
+                             returning: list[dict], by_school: dict[str, int]) -> dict:
+    out = {}
+    CFBTeamRecruiting.objects.filter(season=season).delete()
+    objs, unmatched = [], []
+    for r in recruiting:
+        tid = by_school.get(r.get("team"))
+        if tid is None:
+            unmatched.append(r.get("team"))
+            continue
+        objs.append(CFBTeamRecruiting(season=season, team_id=tid, rank=to_int(r.get("rank")),
+                                      points=to_float(r.get("points"))))
+    _assert_one_per_team(objs, "team recruiting")
+    _bulk(CFBTeamRecruiting, objs)
+    out["team_recruiting"] = {"rows": len(objs), "unmatched": unmatched}
+
+    CFBTeamTalent.objects.filter(season=season).delete()
+    objs, unmatched = [], []
+    for r in talent:
+        tid = by_school.get(r.get("team"))
+        if tid is None or to_float(r.get("talent")) is None:
+            unmatched.append(r.get("team"))
+            continue
+        objs.append(CFBTeamTalent(season=season, team_id=tid, talent=to_float(r["talent"])))
+    _assert_one_per_team(objs, "talent")
+    _bulk(CFBTeamTalent, objs)
+    out["talent"] = {"rows": len(objs), "unmatched": unmatched}
+
+    CFBReturningProduction.objects.filter(season=season).delete()
+    objs, unmatched = [], []
+    fields = {"totalPPA": "total_ppa", "totalPassingPPA": "total_passing_ppa",
+              "totalReceivingPPA": "total_receiving_ppa", "totalRushingPPA": "total_rushing_ppa",
+              "percentPPA": "percent_ppa", "percentPassingPPA": "percent_passing_ppa",
+              "percentReceivingPPA": "percent_receiving_ppa", "percentRushingPPA": "percent_rushing_ppa",
+              "usage": "usage", "passingUsage": "passing_usage", "receivingUsage": "receiving_usage",
+              "rushingUsage": "rushing_usage"}
+    for r in returning:
+        tid = by_school.get(r.get("team"))
+        if tid is None:
+            unmatched.append(r.get("team"))
+            continue
+        objs.append(CFBReturningProduction(season=season, team_id=tid, conference=r.get("conference") or "",
+                                           **{f: to_float(r.get(k)) for k, f in fields.items()}))
+    _assert_one_per_team(objs, "returning production")
+    _bulk(CFBReturningProduction, objs)
+    out["returning"] = {"rows": len(objs), "unmatched": unmatched}
+    return out
+
+
+def _assert_one_per_team(objs, what):
+    dup = duplicates(o.team_id for o in objs)
+    if dup:
+        raise AssertionError(f"{what}: more than one row for team ids {dup[:5]}")
+
+
+@transaction.atomic
+def write_roster(season: int, rows: list[dict], by_school: dict[str, int]) -> dict:
+    CFBRosterEntry.objects.filter(season=season).delete()
+    players, entries, unmatched, skipped = {}, [], Counter(), 0
+    for r in rows:
+        pid = to_int(r.get("id"))
+        tid = by_school.get(r.get("team"))
+        if tid is None:
+            unmatched[r.get("team")] += 1
+            continue
+        if pid is None or pid <= 0:
+            skipped += 1
+            continue
+        first, last = r.get("firstName") or "", r.get("lastName") or ""
+        players[pid] = {"name": f"{first} {last}".strip(), "first_name": first, "last_name": last,
+                        "position": r.get("position") or ""}
+        entries.append((tid, pid, r))
+    dup = duplicates((tid, pid) for tid, pid, _ in entries)
+    created = upsert_players(players)
+    player_pk = dict(CFBPlayer.objects.filter(espn_id__in=list(players)).values_list("espn_id", "id"))
+    seen, objs = set(), []
+    for tid, pid, r in entries:
+        if (tid, pid) in seen:
+            continue
+        seen.add((tid, pid))
+        objs.append(CFBRosterEntry(
+            season=season, team_id=tid, player_id=player_pk[pid], jersey=to_int(r.get("jersey")),
+            class_year=to_int(r.get("year")), position=(r.get("position") or "")[:10], height=to_float(r.get("height")),
+            weight=to_int(r.get("weight")), home_city=(r.get("homeCity") or "")[:100],
+            home_state=(r.get("homeState") or "")[:60], home_country=(r.get("homeCountry") or "")[:60],
+            recruit_ids=r.get("recruitIds") or []))
+    _bulk(CFBRosterEntry, objs)
+    return {"rows": len(objs), "players_created": created, "duplicate_rows_dropped": len(dup),
+            "no_id": skipped, "unmatched_teams": sum(unmatched.values()), "unmatched_team_names": len(unmatched)}
+
+
+@transaction.atomic
+def write_transfers(season: int, rows: list[dict], by_school: dict[str, int]) -> dict:
+    CFBTransfer.objects.filter(season=season).delete()
+    objs = [CFBTransfer(
+        season=season, first_name=(r.get("firstName") or "")[:60], last_name=(r.get("lastName") or "")[:60],
+        position=(r.get("position") or "")[:20], origin=(r.get("origin") or "")[:100],
+        destination=(r.get("destination") or "")[:100], origin_team_id=by_school.get(r.get("origin")),
+        destination_team_id=by_school.get(r.get("destination")), transfer_date=parse_dt(r.get("transferDate")),
+        rating=to_float(r.get("rating")), stars=to_int(r.get("stars")),
+        eligibility=(r.get("eligibility") or "")[:40]) for r in rows]
+    _bulk(CFBTransfer, objs)
+    return {"rows": len(objs), "origin_matched": sum(1 for o in objs if o.origin_team_id),
+            "destination_matched": sum(1 for o in objs if o.destination_team_id)}
+
+
+@transaction.atomic
+def write_lines(games: dict[int, CFBGame], rows: list[dict]) -> dict:
+    game_pks = [g.pk for g in games.values()]
+    CFBGameLine.objects.filter(game_id__in=game_pks).delete()
+    objs, skipped = [], Counter()
+    for r in rows:
+        game = games.get(to_int(r.get("id")))
+        if game is None:
+            skipped["not_our_game"] += 1
+            continue
+        for line in r.get("lines") or []:
+            objs.append(CFBGameLine(
+                game_id=game.pk, provider=(line.get("provider") or "")[:40], spread=to_float(line.get("spread")),
+                spread_open=to_float(line.get("spreadOpen")), over_under=to_float(line.get("overUnder")),
+                over_under_open=to_float(line.get("overUnderOpen")),
+                home_moneyline=to_int(line.get("homeMoneyline")), away_moneyline=to_int(line.get("awayMoneyline"))))
+    dup = duplicates((o.game_id, o.provider) for o in objs)
+    if dup:
+        raise AssertionError(f"two lines from one provider for a game: {dup[:5]}")
+    _bulk(CFBGameLine, objs)
+    return {"rows": len(objs), "games_with_lines": len({o.game_id for o in objs}), "skipped": dict(skipped)}
+
+
+def summarize_checks(checks: list[CFBGamePlayCheck]) -> dict:
+    plays = [c.plays for c in checks]
+    return {
+        "games": len(checks),
+        "matches": sum(1 for c in checks if c.matches_final),
+        "plays_min": min(plays) if plays else 0,
+        "plays_median": statistics.median(plays) if plays else 0,
+        "plays_max": max(plays) if plays else 0,
+        "frozen_drives": sum(c.frozen_clock_drives for c in checks),
+        "plays_without_drive": sum(c.plays_without_drive for c in checks),
+    }

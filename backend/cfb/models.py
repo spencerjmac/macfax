@@ -238,3 +238,276 @@ class CFBTeamRating(models.Model):
         constraints = [models.UniqueConstraint(fields=["model", "season", "as_of", "team"],
                                                name="uniq_cfb_team_rating")]
         indexes = [models.Index(fields=["model", "season", "as_of"])]
+
+
+# ── Phase 1 (CFB-2b): drives, plays, box scores, rankings, recruiting and roster extras ──────────────────────
+# Drives and plays are keyed on ESPN ids (CFBD carries ESPN's drive and play ids) with a source column.
+# CFBD's per-play offense / defense score fields are never stored: the running score is derived from scoring
+# plays (cfb/pbp_score.py; CFB-1 ruling). CFBD's PPA and returning production are CFBD's own metrics, kept as
+# cross-checks only, never model inputs. Lines are benchmarks only, never displayed.
+
+
+class CFBPlayer(models.Model):
+    """A player, keyed on the ESPN athlete id (CFBD's athlete id)."""
+
+    espn_id = models.BigIntegerField(unique=True, help_text="ESPN athlete id (CFBD uses the same id)")
+    name = models.CharField(max_length=120)
+    first_name = models.CharField(max_length=60, blank=True, default="")
+    last_name = models.CharField(max_length=60, blank=True, default="")
+    position = models.CharField(max_length=10, blank=True, default="", help_text="Latest roster position")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+
+class CFBDrive(models.Model):
+    """One drive. Clocks are seconds left in the period as the source records them."""
+
+    espn_id = models.BigIntegerField(unique=True, help_text="ESPN / CFBD drive id")
+    game = models.ForeignKey(CFBGame, on_delete=models.CASCADE, related_name="drives")
+    drive_number = models.IntegerField(null=True, blank=True)
+    offense = models.ForeignKey(CFBTeam, on_delete=models.PROTECT, related_name="+")
+    defense = models.ForeignKey(CFBTeam, on_delete=models.PROTECT, related_name="+")
+    is_home_offense = models.BooleanField()
+    scoring = models.BooleanField(default=False, help_text="As the source flags it")
+    result = models.CharField(max_length=40, blank=True, default="")
+    start_period = models.IntegerField(null=True, blank=True)
+    start_yards_to_goal = models.IntegerField(null=True, blank=True)
+    start_clock = models.IntegerField(null=True, blank=True)
+    end_period = models.IntegerField(null=True, blank=True)
+    end_yards_to_goal = models.IntegerField(null=True, blank=True)
+    end_clock = models.IntegerField(null=True, blank=True)
+    elapsed = models.IntegerField(null=True, blank=True, help_text="Seconds, as the source reports")
+    plays = models.IntegerField(null=True, blank=True, help_text="Source's play count")
+    yards = models.IntegerField(null=True, blank=True)
+    frozen_clock = models.BooleanField(default=False, help_text="4+ plays all showing the same clock (CFB-1)")
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default=SOURCE_CFBD)
+
+    class Meta:
+        indexes = [models.Index(fields=["game", "drive_number"])]
+
+
+class CFBPlay(models.Model):
+    """One play. home_score / away_score are DERIVED (score after the play), never the source's fields."""
+
+    espn_id = models.BigIntegerField(unique=True, help_text="ESPN / CFBD play id")
+    game = models.ForeignKey(CFBGame, on_delete=models.CASCADE, related_name="plays")
+    drive = models.ForeignKey(CFBDrive, null=True, blank=True, on_delete=models.CASCADE, related_name="play_set")
+    sequence = models.IntegerField(help_text="Order within the game (by play id, ESPN's sequence)")
+    drive_number = models.IntegerField(null=True, blank=True)
+    play_number = models.IntegerField(null=True, blank=True)
+    offense = models.ForeignKey(CFBTeam, on_delete=models.PROTECT, related_name="+")
+    defense = models.ForeignKey(CFBTeam, on_delete=models.PROTECT, related_name="+")
+    period = models.IntegerField()
+    clock = models.IntegerField(null=True, blank=True, help_text="Seconds left in the period")
+    offense_timeouts = models.IntegerField(null=True, blank=True)
+    defense_timeouts = models.IntegerField(null=True, blank=True)
+    down = models.IntegerField(null=True, blank=True)
+    distance = models.IntegerField(null=True, blank=True)
+    yard_line = models.IntegerField(null=True, blank=True)
+    yards_to_goal = models.IntegerField(null=True, blank=True)
+    yards_gained = models.IntegerField(null=True, blank=True)
+    play_type = models.CharField(max_length=60, blank=True, default="")
+    play_text = models.TextField(blank=True, default="")
+    scoring = models.BooleanField(default=False, help_text="As the source flags it")
+    score_points = models.IntegerField(default=0, help_text="Derived points on this play")
+    score_team = models.ForeignKey(CFBTeam, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    home_score = models.IntegerField(help_text="Derived score after the play")
+    away_score = models.IntegerField(help_text="Derived score after the play")
+    wallclock = models.DateTimeField(null=True, blank=True)
+    cfbd_ppa = models.FloatField(null=True, blank=True, help_text="CFBD's PPA: cross-check only")
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default=SOURCE_CFBD)
+
+    class Meta:
+        indexes = [models.Index(fields=["game", "sequence"])]
+
+
+class CFBGamePlayCheck(models.Model):
+    """Per game: plays and drives loaded, the derived final against the game's final, frozen-clock drives."""
+
+    game = models.OneToOneField(CFBGame, on_delete=models.CASCADE, related_name="play_check")
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default=SOURCE_CFBD)
+    plays = models.IntegerField()
+    drives = models.IntegerField()
+    derived_home = models.IntegerField()
+    derived_away = models.IntegerField()
+    matches_final = models.BooleanField()
+    frozen_clock_drives = models.IntegerField(default=0)
+    plays_without_drive = models.IntegerField(default=0)
+    checked_at = models.DateTimeField(auto_now=True)
+
+
+class CFBTeamGameStats(models.Model):
+    """A team's box score in a game: CFBD /games/teams stats as {stat name: value as the source writes it}."""
+
+    game = models.ForeignKey(CFBGame, on_delete=models.CASCADE, related_name="team_stats")
+    team = models.ForeignKey(CFBTeam, on_delete=models.PROTECT, related_name="game_stats")
+    is_home = models.BooleanField()
+    points = models.IntegerField(null=True, blank=True)
+    stats = models.JSONField(default=dict)
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default=SOURCE_CFBD)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["game", "team"], name="uniq_cfb_team_game_stats")]
+
+
+class CFBPlayerGameStats(models.Model):
+    """A player's box score in a game: {category: {stat type: value as the source writes it}}."""
+
+    game = models.ForeignKey(CFBGame, on_delete=models.CASCADE, related_name="player_stats")
+    team = models.ForeignKey(CFBTeam, on_delete=models.PROTECT, related_name="+")
+    player = models.ForeignKey(CFBPlayer, on_delete=models.PROTECT, related_name="game_stats")
+    stats = models.JSONField(default=dict)
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default=SOURCE_CFBD)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["game", "player"], name="uniq_cfb_player_game_stats")]
+
+
+class CFBPollRanking(models.Model):
+    """A poll's ranking of a team for one poll week: AP Top 25 and the CFP committee's rankings."""
+
+    POLL_AP = "AP Top 25"
+    POLL_COMMITTEE = "Playoff Committee Rankings"
+    POLLS = (POLL_AP, POLL_COMMITTEE)
+
+    season = models.IntegerField()
+    season_type = models.CharField(max_length=20, choices=SEASON_TYPE_CHOICES)
+    week = models.IntegerField()
+    poll = models.CharField(max_length=60)
+    team = models.ForeignKey(CFBTeam, on_delete=models.PROTECT, related_name="poll_rankings")
+    rank = models.IntegerField()
+    first_place_votes = models.IntegerField(null=True, blank=True)
+    points = models.IntegerField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["season", "season_type", "week", "poll", "team"],
+                                               name="uniq_cfb_poll_ranking")]
+        indexes = [models.Index(fields=["season", "poll"])]
+
+
+class CFBRecruit(models.Model):
+    """A recruit in a signing class (CFBD /recruiting/players). committed_to is the source's school name."""
+
+    cfbd_id = models.BigIntegerField(unique=True)
+    athlete_id = models.BigIntegerField(null=True, blank=True, help_text="ESPN athlete id once on a roster")
+    recruit_type = models.CharField(max_length=20, blank=True, default="")
+    year = models.IntegerField(db_index=True, help_text="Signing class")
+    ranking = models.IntegerField(null=True, blank=True)
+    name = models.CharField(max_length=120)
+    school = models.CharField(max_length=120, blank=True, default="", help_text="High school / prior school")
+    committed_to = models.CharField(max_length=100, blank=True, default="")
+    team = models.ForeignKey(CFBTeam, null=True, blank=True, on_delete=models.SET_NULL, related_name="recruits")
+    position = models.CharField(max_length=20, blank=True, default="")
+    height = models.FloatField(null=True, blank=True)
+    weight = models.IntegerField(null=True, blank=True)
+    stars = models.IntegerField(null=True, blank=True)
+    rating = models.FloatField(null=True, blank=True)
+    city = models.CharField(max_length=100, blank=True, default="")
+    state = models.CharField(max_length=60, blank=True, default="")
+    country = models.CharField(max_length=60, blank=True, default="")
+
+
+class CFBTeamRecruiting(models.Model):
+    """A team's recruiting class rank and points (CFBD /recruiting/teams)."""
+
+    season = models.IntegerField()
+    team = models.ForeignKey(CFBTeam, on_delete=models.CASCADE, related_name="recruiting")
+    rank = models.IntegerField(null=True, blank=True)
+    points = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["season", "team"], name="uniq_cfb_team_recruiting")]
+
+
+class CFBTeamTalent(models.Model):
+    """CFBD's team talent composite for a season (247 ratings of the roster)."""
+
+    season = models.IntegerField()
+    team = models.ForeignKey(CFBTeam, on_delete=models.CASCADE, related_name="talent")
+    talent = models.FloatField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["season", "team"], name="uniq_cfb_team_talent")]
+
+
+class CFBRosterEntry(models.Model):
+    """A player on a team's roster in a season. class_year is the source's year field (1 = freshman)."""
+
+    season = models.IntegerField()
+    team = models.ForeignKey(CFBTeam, on_delete=models.CASCADE, related_name="roster")
+    player = models.ForeignKey(CFBPlayer, on_delete=models.CASCADE, related_name="roster_entries")
+    jersey = models.IntegerField(null=True, blank=True)
+    class_year = models.IntegerField(null=True, blank=True)
+    position = models.CharField(max_length=10, blank=True, default="")
+    height = models.FloatField(null=True, blank=True)
+    weight = models.IntegerField(null=True, blank=True)
+    home_city = models.CharField(max_length=100, blank=True, default="")
+    home_state = models.CharField(max_length=60, blank=True, default="")
+    home_country = models.CharField(max_length=60, blank=True, default="")
+    recruit_ids = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["season", "team", "player"], name="uniq_cfb_roster_entry")]
+        indexes = [models.Index(fields=["season", "team"])]
+
+
+class CFBTransfer(models.Model):
+    """A transfer-portal entry (CFBD /player/portal). Schools are the source's names; teams are set when the
+    school is one of ours. The source has no id, so a season's rows are replaced as a whole."""
+
+    season = models.IntegerField(db_index=True)
+    first_name = models.CharField(max_length=60, blank=True, default="")
+    last_name = models.CharField(max_length=60, blank=True, default="")
+    position = models.CharField(max_length=20, blank=True, default="")
+    origin = models.CharField(max_length=100, blank=True, default="")
+    destination = models.CharField(max_length=100, blank=True, default="")
+    origin_team = models.ForeignKey(CFBTeam, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    destination_team = models.ForeignKey(CFBTeam, null=True, blank=True, on_delete=models.SET_NULL,
+                                         related_name="+")
+    transfer_date = models.DateTimeField(null=True, blank=True)
+    rating = models.FloatField(null=True, blank=True)
+    stars = models.IntegerField(null=True, blank=True)
+    eligibility = models.CharField(max_length=40, blank=True, default="")
+
+
+class CFBReturningProduction(models.Model):
+    """CFBD's returning production for a team-season (built on CFBD's PPA): cross-check only."""
+
+    season = models.IntegerField()
+    team = models.ForeignKey(CFBTeam, on_delete=models.CASCADE, related_name="returning_production")
+    conference = models.CharField(max_length=60, blank=True, default="")
+    total_ppa = models.FloatField(null=True, blank=True)
+    total_passing_ppa = models.FloatField(null=True, blank=True)
+    total_receiving_ppa = models.FloatField(null=True, blank=True)
+    total_rushing_ppa = models.FloatField(null=True, blank=True)
+    percent_ppa = models.FloatField(null=True, blank=True)
+    percent_passing_ppa = models.FloatField(null=True, blank=True)
+    percent_receiving_ppa = models.FloatField(null=True, blank=True)
+    percent_rushing_ppa = models.FloatField(null=True, blank=True)
+    usage = models.FloatField(null=True, blank=True)
+    passing_usage = models.FloatField(null=True, blank=True)
+    receiving_usage = models.FloatField(null=True, blank=True)
+    rushing_usage = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["season", "team"], name="uniq_cfb_returning_production")]
+
+
+class CFBGameLine(models.Model):
+    """BENCHMARK ONLY, never displayed (D7). A provider's closing line; spread is from the home side
+    (negative = home favoured), as CFBD reports it."""
+
+    game = models.ForeignKey(CFBGame, on_delete=models.CASCADE, related_name="lines")
+    provider = models.CharField(max_length=40)
+    spread = models.FloatField(null=True, blank=True)
+    spread_open = models.FloatField(null=True, blank=True)
+    over_under = models.FloatField(null=True, blank=True)
+    over_under_open = models.FloatField(null=True, blank=True)
+    home_moneyline = models.IntegerField(null=True, blank=True)
+    away_moneyline = models.IntegerField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["game", "provider"], name="uniq_cfb_game_line")]

@@ -118,3 +118,42 @@ class CFBDClient(CachedJSONClient):
         if season_type:
             params["seasonType"] = season_type
         return self.get("/ratings/elo", params, refresh=refresh)
+
+    # ── Phase 1 (CFB-2b) ─────────────────────────────────────────────────────
+    # Every division is requested (no classification filter); the ingest keeps rows of our games / teams.
+    def drives(self, year: int, season_type: str, refresh: bool = False) -> list:
+        return self.get("/drives", {"year": year, "seasonType": season_type}, refresh=refresh)
+
+    def plays(self, year: int, week: int, season_type: str, refresh: bool = False) -> list:
+        return self.get("/plays", {"year": year, "week": week, "seasonType": season_type}, refresh=refresh)
+
+    def game_team_stats(self, year: int, week: int, season_type: str, refresh: bool = False) -> list:
+        return self.get("/games/teams", {"year": year, "week": week, "seasonType": season_type}, refresh=refresh)
+
+    def game_player_stats(self, year: int, week: int, season_type: str, refresh: bool = False) -> list:
+        return self.get("/games/players", {"year": year, "week": week, "seasonType": season_type},
+                        refresh=refresh)
+
+    def rankings(self, year: int, refresh: bool = False) -> list:
+        return self.get("/rankings", {"year": year, "seasonType": "both"}, refresh=refresh)
+
+    def recruiting_players(self, year: int, refresh: bool = False) -> list:
+        return self.get("/recruiting/players", {"year": year}, refresh=refresh)
+
+    def recruiting_teams(self, year: int, refresh: bool = False) -> list:
+        return self.get("/recruiting/teams", {"year": year}, refresh=refresh)
+
+    def talent(self, year: int, refresh: bool = False) -> list:
+        return self.get("/talent", {"year": year}, refresh=refresh)
+
+    def roster(self, year: int, refresh: bool = False) -> list:
+        return self.get("/roster", {"year": year}, refresh=refresh)
+
+    def portal(self, year: int, refresh: bool = False) -> list:
+        return self.get("/player/portal", {"year": year}, refresh=refresh)
+
+    def returning(self, year: int, refresh: bool = False) -> list:
+        return self.get("/player/returning", {"year": year}, refresh=refresh)
+
+    def lines(self, year: int, refresh: bool = False) -> list:
+        return self.get("/lines", {"year": year, "seasonType": "both"}, refresh=refresh)
