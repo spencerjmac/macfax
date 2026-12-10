@@ -719,7 +719,8 @@ class GamePlay(models.Model):
         END_GAME = 13, "End of game"
         STARTER = 14, "Starter"
 
-    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="plays")
+    # no index of its own: unique_game_play_seq (game, seq) serves game lookups
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="plays", db_index=False)
     seq = models.IntegerField(help_text="1.. in lineup order: period, clock counting down, ESPN sequenceNumber")
     period = models.SmallIntegerField(help_text="1=first half, 2=second half, 3+=OT")
     clock_secs = models.SmallIntegerField(help_text="Seconds left in the period")
@@ -735,6 +736,7 @@ class GamePlay(models.Model):
     )
     player2 = models.ForeignKey(
         Player, on_delete=models.PROTECT, null=True, blank=True, related_name="game_plays_second",
+        db_index=False,   # only player merges look it up (a scan); the index was 40 MB on 2025-2027
         help_text="Second player named (assist, steal, block, foul drawn)",
     )
 
