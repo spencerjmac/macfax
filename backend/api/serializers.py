@@ -20,6 +20,7 @@ from ncaa.models import (
     PlayerSeasonStats,
     PlaceholderArchetype,
 )
+from api.pre_lineup_mpr import serve_pre_lineup_mpr
 from ncaa.conf_utils import get_team_conference
 from ncaa.utils.d1 import d1_team_ids
 
@@ -1161,6 +1162,10 @@ class PlayerSeasonStatsSerializer(serializers.ModelSerializer):
             "obpr_source", "dbpr_source", "bpr_source",
             "bpr_model_version",
         ]
+
+    def to_representation(self, instance):
+        # 2020-24: box-score MPR in place of the RAPM blend; lineup-derived fields null before 2025
+        return serve_pre_lineup_mpr(super().to_representation(instance), instance.season.year)
 
     def get_team_name(self, obj):
         return obj.team.name if obj.team else ""

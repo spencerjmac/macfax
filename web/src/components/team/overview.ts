@@ -87,11 +87,15 @@ export const TOP_PLAYERS = 8;
 
 /**
  * The Impact view's default pool on /ncaa/players, so the two agree: players over the minutes floor whose MPR
- * comes from lineup data (RAPM), none at all in a season with incomplete lineup data. Heat shades against this pool.
+ * comes from lineup data (RAPM), none at all in a season with incomplete lineup data. In a box-MPR season
+ * (2020-2024) every MPR is a box-score estimate and the pool is every player over the floor with one.
+ * Heat shades against this pool.
  */
-export function impactPool<T extends TopPlayerRow>(players: T[], minMinutes: number, lineupIncomplete: boolean): T[] {
+export function impactPool<T extends TopPlayerRow>(
+  players: T[], minMinutes: number, lineupIncomplete: boolean, boxMpr = false,
+): T[] {
   if (lineupIncomplete) return [];
-  return players.filter((p) => p.mpg * p.gp >= minMinutes && p.bpr_source === 'rapm' && p.bpr != null);
+  return players.filter((p) => p.mpg * p.gp >= minMinutes && (boxMpr || p.bpr_source === 'rapm') && p.bpr != null);
 }
 
 /** Top players by MPR, best first. */

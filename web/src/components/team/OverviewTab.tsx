@@ -9,7 +9,7 @@ import { TeamRanks, TeamChecklist, CinderellaIndexResult } from '@macfax/core/li
 import type { TeamStatRanks } from '@macfax/core/lib/teamStats';
 import { computeRanks, heatStyleFromPercentile } from '@macfax/core/lib/rankingUtils';
 import { autoNcaaMinMinutes } from '@macfax/core/lib/playerThresholds';
-import { NCAA_LINEUP_INCOMPLETE_SEASONS } from '@macfax/core/config/ncaa';
+import { BOX_MPR_NOTE, NCAA_LINEUP_INCOMPLETE_SEASONS, isBoxMprSeason } from '@macfax/core/config/ncaa';
 import { fetchTeamGameLog } from '@/lib/api';
 import { formatGameDate } from '@/lib/dates';
 import { MetricTooltip } from '../glossary/MetricTooltip';
@@ -231,9 +231,11 @@ function RecentGames({ log, loading, failed }: { log: OverviewGame[]; loading: b
 function TopPlayers({ players, loading, failed, season, onSelectTab }: {
   players: NCAAPlayerSeasonStats[]; loading: boolean; failed: boolean; season: number | undefined; onSelectTab: (tab: TabId) => void;
 }) {
+  // 2020-2024: the API serves box-score MPR, so the columns read "Box ..." and carry the † note
+  const boxMpr = isBoxMprSeason(season);
   const { top, rosterHeat, basis } = useMemo(() => {
     const lineupIncomplete = season != null && NCAA_LINEUP_INCOMPLETE_SEASONS.includes(season);
-    const pool = impactPool(players, autoNcaaMinMinutes(players), lineupIncomplete);
+    const pool = impactPool(players, autoNcaaMinMinutes(players), lineupIncomplete, boxMpr);
     // The roster's own ranks are the fallback for a player the league percentiles don't cover.
     const rank = (key: MprKey) =>
       computeRanks(pool.map((p) => ({ id: p.player_id, value: p[key] })), 'higher');
@@ -241,7 +243,7 @@ function TopPlayers({ players, loading, failed, season, onSelectTab }: {
     const top = topByMpr(pool);
     const sources = top.flatMap((p) => MPR_KEYS.map((k) => heatFor(p, k, rosterHeat[k].get(p.player_id)?.percentile).source));
     return { top, rosterHeat, basis: heatBasis(sources) };
-  }, [players, season]);
+  }, [players, season, boxMpr]);
 
   const cell = (p: NCAAPlayerSeasonStats, key: MprKey, strong = false) => {
     const v = p[key];
@@ -270,9 +272,12 @@ function TopPlayers({ players, loading, failed, season, onSelectTab }: {
             <thead className="bg-ui-surface">
               <tr className="border-b border-ui-border text-xs font-semibold uppercase tracking-wide text-text-muted">
                 <th className="px-3 py-2 text-left">Player</th>
-                <th className="px-3 py-2 text-right whitespace-nowrap">O-MPR</th>
-                <th className="px-3 py-2 text-right whitespace-nowrap">D-MPR</th>
-                <th className="px-3 py-2 text-right whitespace-nowrap">MPR</th>
+                <th className="px-3 py-2 text-right whitespace-nowrap">{boxMpr ? 'Box O-MPR' : 'O-MPR'}</th>
+                <th className="px-3 py-2 text-right whitespace-nowrap">{boxMpr ? 'Box D-MPR' : 'D-MPR'}</th>
+                <th className="px-3 py-2 text-right whitespace-nowrap">
+                  {boxMpr ? 'Box MPR' : 'MPR'}
+                  {boxMpr && <span title={BOX_MPR_NOTE} aria-label={BOX_MPR_NOTE} className="ml-0.5 text-[10px] font-normal normal-case cursor-help">†</span>}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -291,6 +296,7 @@ function TopPlayers({ players, loading, failed, season, onSelectTab }: {
           </table>
           <div className="px-3 py-2 border-t border-ui-border">
             <HeatLegend basis={heatBasisLabel(basis)} />
+            {boxMpr && <p className="m-0 mt-1 text-xs text-text-muted" role="note">† {BOX_MPR_NOTE}</p>}
           </div>
         </div>
       )}

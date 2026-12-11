@@ -26,10 +26,23 @@ export const NCAA_LINEUP_INCOMPLETE_SEASONS: readonly number[] = [2015, 2016, 20
 export const LINEUP_INCOMPLETE_NOTE = 'Lineup data incomplete for this season';
 
 /**
- * First NCAA season (ending year) whose ESPN play-by-play has substitutions. Before it every stint is a starter
- * riding a full half, so MPR is a box-score estimate plus starting-lineup (starters-only) RAPM: the player tables mark
- * every row † with NO_SUBSTITUTION_NOTE. (2026-11-29: simulating missing substitutions on 2024-25 and 2025-26, box +
- * starters correlated 0.861 / 0.840 with full-data MPR, box alone 0.760 / 0.760.)
+ * First NCAA season (ending year) whose ESPN play-by-play has substitutions (2024-25). Before it every stint is a
+ * placeholder lineup (a starter riding a full half), so RAPM and the on-court numbers built on those lineups are
+ * not real. Mirrors backend/ncaa/constants.py.
  */
 export const NCAA_FIRST_SUBSTITUTION_SEASON = 2025;
-export const NO_SUBSTITUTION_NOTE = 'No substitution data before 2024-25: box-score estimates plus starting-lineup results';
+
+/** First NCAA season (ending year) with player-level data; the player tables list seasons from here. */
+export const NCAA_FIRST_PLAYER_SEASON = 2020;
+
+/**
+ * From NCAA_FIRST_PLAYER_SEASON up to NCAA_FIRST_SUBSTITUTION_SEASON (2019-20 to 2023-24) the API serves the
+ * box-score MPR (box_bpr / box_obpr / box_dbpr) as bpr / obpr / dbpr, with the on-court fields and lineup
+ * possessions null (backend/api/pre_lineup_mpr.py). The tables label the MPR columns "Box ..." and mark it with BOX_MPR_NOTE.
+ * (2026-11-29: simulating missing substitutions on 2024-25 and 2025-26, box alone correlated 0.760 / 0.760 with
+ * full-data MPR.) Seasons before NCAA_FIRST_PLAYER_SEASON stay masked (NCAA_LINEUP_INCOMPLETE_SEASONS).
+ */
+export const isBoxMprSeason = (season: number | null | undefined): boolean =>
+  season != null && season >= NCAA_FIRST_PLAYER_SEASON && season < NCAA_FIRST_SUBSTITUTION_SEASON;
+
+export const BOX_MPR_NOTE = "box-score estimate; lineup data isn't available before 2024-25.";

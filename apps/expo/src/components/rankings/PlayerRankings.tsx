@@ -1,5 +1,5 @@
 import { FEATURES } from '@macfax/core/config/features';
-import { NCAA_FIRST_SUBSTITUTION_SEASON, NO_SUBSTITUTION_NOTE } from '@macfax/core/config/ncaa';
+import { BOX_MPR_NOTE, isBoxMprSeason, NCAA_FIRST_PLAYER_SEASON } from '@macfax/core/config/ncaa';
 import { autoNbaMinPoss, autoNcaaMinMinutes, NBA_NATIVE_MIN_PER_TEAM_GAME, nbaRowMeetsPlayingTime } from '@macfax/core/lib/playerThresholds';
 import {
   formatPlayerMetric,
@@ -36,8 +36,6 @@ import { nbaNoDataMessage } from '@/src/lib/format';
 import { useAsync } from '@/src/lib/useAsync';
 import { palette } from '@/src/theme/tokens';
 
-/** First NCAA season with player-level data (same cutoff as web's NCAAPlayerRankingsTable). */
-const NCAA_FIRST_PLAYER_SEASON = 2020;
 /** Rank numbers beside values stop here; heat colors still cover everyone (as on web). */
 const MAX_SUPERSCRIPT_RANK = 100;
 
@@ -267,7 +265,8 @@ function PlayersTable({ rows, sportId, seasonYear, isPlayoffs, teamGames, includ
     [nba, rows],
   );
   const hasArchetype = useMemo(() => rows.some((p) => p.nba_archetype), [rows]);
-  const noSubstitutions = !nba && seasonYear != null && seasonYear < NCAA_FIRST_SUBSTITUTION_SEASON;
+  // 2020-2024: the API serves box-score MPR as bpr/obpr/dbpr, so every MPR is an estimate (†) and there is no lineup gate
+  const noSubstitutions = !nba && isBoxMprSeason(seasonYear);
 
   // Auto playing-time floor, scaled to games played so far (core's playerThresholds).
   const { qualified, minLabel } = useMemo(() => {
@@ -287,8 +286,8 @@ function PlayersTable({ rows, sportId, seasonYear, isPlayoffs, teamGames, includ
   // NCAA MPR: lineup-rated players only, unless box-score estimates are switched on (never players with no MPR).
   const pool = useMemo(() => {
     if (nba || view !== 'impact') return qualified;
-    return qualified.filter(includeBoxEstimates ? (p) => p.bpr != null : (p) => p.bpr_source === 'rapm');
-  }, [qualified, nba, view, includeBoxEstimates]);
+    return qualified.filter(includeBoxEstimates || noSubstitutions ? (p) => p.bpr != null : (p) => p.bpr_source === 'rapm');
+  }, [qualified, nba, view, includeBoxEstimates, noSubstitutions]);
 
   const meta = useMemo(() => metaLookup(sportId), [sportId]);
   const specs = useMemo(
@@ -319,7 +318,7 @@ function PlayersTable({ rows, sportId, seasonYear, isPlayoffs, teamGames, includ
 
   const toolbar = (
     <View className="flex-row flex-wrap items-center gap-3">
-      {!nba && view === 'impact' ? (
+      {!nba && view === 'impact' && !noSubstitutions ? (
         <Pressable
           onPress={() => onIncludeBoxEstimates(!includeBoxEstimates)}
           accessibilityRole="checkbox"
@@ -340,7 +339,7 @@ function PlayersTable({ rows, sportId, seasonYear, isPlayoffs, teamGames, includ
 
   return (
     <>
-      {noSubstitutions ? <Text className="pb-3 font-sans text-xs text-ink-fg2">† {NO_SUBSTITUTION_NOTE}.</Text> : null}
+      {noSubstitutions ? <Text className="pb-3 font-sans text-xs text-ink-fg2">† {BOX_MPR_NOTE}</Text> : null}
       <DataTable
         key={view}
         data={pool}

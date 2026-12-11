@@ -35,7 +35,7 @@ import {
 import type { NCAAPlayerSeasonStats, SeasonInfo } from '@macfax/core/types';
 import { FEATURES } from '@macfax/core/config/features';
 import {
-  LINEUP_INCOMPLETE_NOTE, NCAA_FIRST_SUBSTITUTION_SEASON, NCAA_LINEUP_INCOMPLETE_SEASONS, NO_SUBSTITUTION_NOTE,
+  BOX_MPR_NOTE, LINEUP_INCOMPLETE_NOTE, NCAA_FIRST_PLAYER_SEASON, NCAA_LINEUP_INCOMPLETE_SEASONS, isBoxMprSeason,
 } from '@macfax/core/config/ncaa';
 import { withNullsLast } from '@/lib/nullsLast';
 import { ncaaTeamHref } from '@/lib/teamLinks';
@@ -100,9 +100,6 @@ const PLAYER_METRIC_DEFINITIONS: Record<TabId, MetricDefinition[]> = {
   ],
 };
 
-// First season with player-level data; later seasons come from /seasons/ so a new season needs no edit here.
-const PLAYER_FIRST_SEASON = 2020;
-
 interface NCAAPlayerRankingsTableProps {
   data: NCAAPlayerSeasonStats[];
   selectedSeason?: number;
@@ -161,8 +158,9 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
   // Seasons whose lineup data can't support MPR or W.Add: the values are dropped here, so cells show "—"
   // and no sort or heat can rank by them
   const lineupIncomplete = selectedSeason != null && NCAA_LINEUP_INCOMPLETE_SEASONS.includes(selectedSeason);
-  // Before the first season with substitution data every MPR is a box-score estimate: every row gets the †
-  const noSubstitutions = selectedSeason != null && selectedSeason < NCAA_FIRST_SUBSTITUTION_SEASON;
+  // 2020-2024 have no substitution data: the API serves the box-score MPR there (as bpr/obpr/dbpr), so the
+  // columns read "Box MPR", every row carries the † and the lineup-only Off. Poss column is gone
+  const boxMpr = isBoxMprSeason(selectedSeason);
   const data = useMemo(
     () => (lineupIncomplete
       ? rawData.map((p) => ({ ...p, ...Object.fromEntries(LINEUP_MASKED_KEYS.map((k) => [k, null])) }) as NCAAPlayerSeasonStats)
@@ -172,7 +170,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
   const router = useRouter();
   // Team-table labels and order (newest first), limited to seasons with player data
   const playerSeasons = useMemo(
-    () => seasons.filter((x) => x.year >= PLAYER_FIRST_SEASON).sort((a, b) => b.year - a.year),
+    () => seasons.filter((x) => x.year >= NCAA_FIRST_PLAYER_SEASON).sort((a, b) => b.year - a.year),
     [seasons],
   );
   // Team links keep a past season (?season=); current season links stay plain
@@ -239,10 +237,9 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
     const base = data.filter((p) => p.mpg * p.gp >= minMinutes);
     if (activeTab !== 'impact' || lineupIncomplete) return base;
     // Off: lineup-rated (RAPM) BPR only. On: any BPR, box estimates included; never rows with no BPR.
-    // Before the first substitution season too (every row then carries † and NO_SUBSTITUTION_NOTE): box-only
-    // rows there are players whose team has few stints, the least reliable estimates.
-    return base.filter(includeBoxEstimates ? (p) => p.bpr != null : isLineupBpr);
-  }, [data, minMinutes, activeTab, includeBoxEstimates, lineupIncomplete]);
+    // A box-MPR season has only box estimates (no toggle): every player with an MPR.
+    return base.filter(includeBoxEstimates || boxMpr ? (p) => p.bpr != null : isLineupBpr);
+  }, [data, minMinutes, activeTab, includeBoxEstimates, lineupIncomplete, boxMpr]);
 
   // ── Filter ────────────────────────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -306,7 +303,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
     return {
       accessorKey: key,
       header: () => (
-        <HeaderWithTooltip label={label ?? meta.label} better={meta.better} tooltip={meta.tooltip} />
+        <HeaderWithTooltip label={label ?? (boxMpr && isMprKey(key) ? `Box ${meta.label}` : meta.label)} better={meta.better} tooltip={meta.tooltip} />
       ),
       cell: (info) => {
         const p = info.row.original;
@@ -319,8 +316,8 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
         const percentile = leagueHeatOn && isMprKey(key) ? mprHeat(p, key).percentile : rankData?.percentile ?? null;
         const hs = raw != null && graded && meta.heatmap ? heatStyleFromPercentile(percentile, meta.better) : {};
         // BPR (and W.Add, built from it) that isn't from lineup data gets a †
-        const boxNote = noSubstitutions ? NO_SUBSTITUTION_NOTE : BOX_ESTIMATE_NOTE;
-        const marker = (key === 'bpr' || key === 'wins_added') && raw != null && (noSubstitutions || !isLineupBpr(p))
+        const boxNote = boxMpr ? BOX_MPR_NOTE : BOX_ESTIMATE_NOTE;
+        const marker = (key === 'bpr' || key === 'wins_added') && raw != null && (boxMpr || !isLineupBpr(p))
           ? <span title={boxNote} aria-label={boxNote} className="ml-0.5 font-sans text-[10px] text-muted cursor-help">†</span>
           : undefined;
         return (
@@ -472,7 +469,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
         createMetricColumn('obpr'),
         createMetricColumn('dbpr'),
         ...(hasWinsAdded ? [createMetricColumn('wins_added')] : []),
-        createMetricColumn('off_poss'),
+        ...(boxMpr ? [] : [createMetricColumn('off_poss')]),
       ];
     }
 
@@ -496,7 +493,19 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
       })),
     ];
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, metricRanks, pagination.pageIndex, sorting, allMetaMaps, hasBpr, hasWinsAdded, selectedSeason, currentSeason, lineupIncomplete, noSubstitutions, teamMode]);
+  }, [activeTab, metricRanks, pagination.pageIndex, sorting, allMetaMaps, hasBpr, hasWinsAdded, selectedSeason, currentSeason, lineupIncomplete, boxMpr, teamMode]);
+
+  // ── Definitions card ──────────────────────────────────────────────────────
+  // A box-MPR season: MPR terms read "Box ...", defined as box-score estimates; no Poss and no box toggle
+  const definitions = useMemo(
+    () => PLAYER_METRIC_DEFINITIONS[activeTab]
+      .filter((d) => (hasBpr || d.k !== 'MPR') && (hasWinsAdded || d.k !== 'W.Add')
+        && !(boxMpr && (d.k === 'Poss' || d.k === 'Box-score estimates')))
+      .map((d) => (boxMpr && (d.k === 'MPR' || d.k === 'O-MPR' || d.k === 'D-MPR')
+        ? { k: `Box ${d.k}`, v: `${d.v} † ${BOX_MPR_NOTE}` }
+        : d)),
+    [activeTab, hasBpr, hasWinsAdded, boxMpr],
+  );
 
   // ── Table ─────────────────────────────────────────────────────────────────
   // Missing values sort last in both directions
@@ -618,12 +627,12 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
         <p className="text-sm text-text-muted m-0" role="note">
           {LINEUP_INCOMPLETE_NOTE}: MPR and W.Add are shown as —.
         </p>
-      ) : noSubstitutions && (
-        <p className="text-sm text-text-muted m-0" role="note">† {NO_SUBSTITUTION_NOTE}.</p>
+      ) : boxMpr && (
+        <p className="text-sm text-text-muted m-0" role="note">† {BOX_MPR_NOTE}</p>
       )}
 
       {/* ── Impact: box-score estimates toggle ─────────────────────────────── */}
-      {activeTab === 'impact' && !lineupIncomplete && (
+      {activeTab === 'impact' && !lineupIncomplete && !boxMpr && (
         <label className="inline-flex items-center gap-2 text-sm text-text-muted cursor-pointer select-none">
           <input
             type="checkbox"
@@ -712,11 +721,7 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
         </div>
       )}
 
-      <MetricDefinitionsCard
-        definitions={PLAYER_METRIC_DEFINITIONS[activeTab].filter(
-          (d) => (hasBpr || d.k !== 'MPR') && (hasWinsAdded || d.k !== 'W.Add'),
-        )}
-      />
+      <MetricDefinitionsCard definitions={definitions} />
     </div>
   );
 }

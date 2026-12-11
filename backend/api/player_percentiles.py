@@ -12,6 +12,10 @@ player's color on a team page matches the league table:
 A season whose lineup data is incomplete (packages/core config/ncaa.ts) has no percentiles: the web
 table shows no MPR there.
 
+2020-2024 (ncaa/constants.py is_box_mpr_season) serve the box-score MPR, so the pool there is every
+qualified player with a box estimate (the table has no lineup gate in those seasons) and the percentiles
+rank box_bpr / box_obpr / box_dbpr, the values the API serves as bpr / obpr / dbpr.
+
 percentile = (n - rank) / (n - 1), rank 1 = best (n = rated players in the pool, a single player = 1.0),
 the same as computeRanks in packages/core rankingUtils.ts. Tied values share the better rank; the web
 table ranks ties in list order, so the two differ only for exactly equal values.
@@ -19,6 +23,7 @@ table ranks ties in list order, so the two differ only for exactly equal values.
 import math
 from bisect import bisect_right
 
+from ncaa.constants import is_box_mpr_season
 from ncaa.models import PlayerSeasonStats, Season
 from ncaa.utils.d1 import d1_q
 
@@ -68,14 +73,19 @@ def season_percentiles(season_year: int) -> dict:
     season = Season.objects.filter(year=season_year).first()
     if season is None:
         return {}
+    box = is_box_mpr_season(season_year)
+    fields = ("box_bpr", "box_obpr", "box_dbpr") if box else ("bpr", "obpr", "dbpr")
     rows = list(
         PlayerSeasonStats.objects.filter(d1_q(season, "team"), season=season, gp__gte=1)
-        .values_list("id", "gp", "mpg", "bpr_source", "bpr", "obpr", "dbpr")
+        .values_list("id", "gp", "mpg", "bpr_source", *fields)
     )
     if not rows:
         return {}
     floor = auto_min_minutes(max(r[1] for r in rows))
-    pool = [r for r in rows if (r[2] or 0) * r[1] >= floor and r[3] == "rapm"]
+    pool = [
+        r for r in rows
+        if (r[2] or 0) * r[1] >= floor and (r[4] is not None if box else r[3] == "rapm")
+    ]
     per_metric = {
         m: percentiles_for_pool({r[0]: r[4 + i] for r in pool})
         for i, m in enumerate(METRICS)

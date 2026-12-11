@@ -6,6 +6,7 @@ from datetime import date
 
 from ncaa.analytics.conference_record import season_records as conference_season_records
 from ncaa.analytics.team_schedule import team_schedule
+from ncaa.constants import is_box_mpr_season
 from ncaa.seasons import get_current_season
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.played_games import played_games_q
@@ -17,7 +18,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
-from django.db.models import Q, Subquery, OuterRef
+from django.db.models import F, Q, Subquery, OuterRef
 
 from ncaa.models import (
     Season,
@@ -34,6 +35,7 @@ from ncaa.models import (
     PlayerMarketValue,
 )
 from .player_percentiles import PercentileLookup
+from .pre_lineup_mpr import BOX_MPR_FIELDS, served_mpr_field
 from .serializers import (
     RosterPlayerSeasonStatsSerializer,
     SeasonSerializer,
@@ -1214,14 +1216,26 @@ class LeaguePlayersView(generics.ListAPIView):
         # strict_bpr    → only players whose BPR came entirely from RAPM on both sides
         # full_two_sided → both sides non-null, no partial-only players
         # all_players   → current behaviour (no filter)  [default]
+        # 2020-24 serve the box-score MPR (api/pre_lineup_mpr.py): there the modes and the MPR orderings
+        # read the box columns, the values the rows carry, and a player with no box MPR sorts last.
+        box_season = is_box_mpr_season(season.year)
         bpr_mode = self.request.query_params.get("bpr_mode", "all_players")
-        if bpr_mode == "strict_bpr":
+        if box_season:
+            if bpr_mode == "strict_bpr":
+                qs = qs.filter(box_bpr__isnull=False)
+            elif bpr_mode == "full_two_sided":
+                qs = qs.filter(box_obpr__isnull=False, box_dbpr__isnull=False)
+        elif bpr_mode == "strict_bpr":
             qs = qs.filter(bpr_source="rapm")
         elif bpr_mode == "full_two_sided":
             qs = qs.filter(obpr__isnull=False, dbpr__isnull=False).exclude(
                 bpr_source="partial"
             )
 
+        field = ordering.lstrip("-")
+        if box_season and field in BOX_MPR_FIELDS:
+            stored = F(served_mpr_field(field, season.year))
+            return qs.order_by(stored.desc(nulls_last=True) if ordering.startswith("-") else stored.asc(nulls_last=True))
         return qs.order_by(ordering)
 
 

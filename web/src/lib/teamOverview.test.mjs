@@ -5,6 +5,7 @@ import {
   basisText, checksToList, headlineText, impactPool, killShotText, luckText, markerPercent, opponentText,
   recentGames, scoreDash, topByMpr,
 } from '../components/team/overview.ts';
+import { BOX_MPR_NOTE, isBoxMprSeason } from '../../../packages/core/src/config/ncaa.ts';
 
 let n = 0;
 const g = (o) => ({
@@ -71,6 +72,19 @@ test('top players: the Impact default pool (minutes floor, lineup-rated), best M
   assert.equal(top.length, 8);
   assert.deepEqual(top.map((x) => x.bpr), [9, 8, 7, 6, 5, 4, 3, 2]);
   assert.deepEqual(impactPool(players, 50, true), []);
+});
+
+test('top players in a box-MPR season: every player over the floor with an MPR, source ignored', () => {
+  const players = [p({ bpr: 3, bpr_source: 'box_bpr' }), p({ bpr: 2, bpr_source: 'rapm' }), p({ bpr: 9, mpg: 1 }), p({ bpr: null })];
+  assert.deepEqual(impactPool(players, 50, false, true).map((x) => x.bpr), [3, 2]);
+  assert.deepEqual(impactPool(players, 50, false, false).map((x) => x.bpr), [2]);
+  assert.deepEqual(impactPool(players, 50, true, true), []);
+});
+
+test('box MPR seasons are 2020-2024, with the exact note', () => {
+  assert.deepEqual([2015, 2019, 2020, 2022, 2024, 2025, 2026, 2027].map(isBoxMprSeason), [false, false, true, true, true, false, false, false]);
+  assert.equal(isBoxMprSeason(undefined), false);
+  assert.equal(BOX_MPR_NOTE, "box-score estimate; lineup data isn't available before 2024-25.");
 });
 
 test('crystal ball compact lists failed and inactive checks only', () => {
