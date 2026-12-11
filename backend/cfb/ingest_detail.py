@@ -20,7 +20,7 @@ from datetime import datetime
 
 from django.db import transaction
 
-from .models import (SOURCE_CFBD, CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPlay, CFBPlayer,
+from .models import (SOURCE_CFBD, SOURCE_ESPN, CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPlay, CFBPlayer,
                      CFBPlayerGameStats, CFBPollRanking, CFBRecruit, CFBReturningProduction, CFBRosterEntry,
                      CFBTeamExternalId, CFBTeamGameStats, CFBTeamRecruiting, CFBTeamTalent, CFBTransfer)
 from .pbp_score import derive_running_score, frozen_clock
@@ -141,6 +141,137 @@ def parse_play(row: dict, sides: GameSides) -> dict | None:
     }
 
 
+def display_clock_seconds(value) -> int | None:
+    """ESPN clock {"displayValue": "M:SS"} (or the bare string) -> seconds."""
+    if isinstance(value, dict):
+        value = value.get("displayValue")
+    if not value or ":" not in str(value):
+        return None
+    m, _, s = str(value).partition(":")
+    try:
+        return int(m) * 60 + int(float(s))
+    except ValueError:
+        return None
+
+
+def parse_espn_summary(data: dict, team_pk_by_espn: dict[int, int]) -> tuple[list[dict], list[dict], Counter]:
+    """ESPN /summary drives -> (drives, plays, skipped), in the same values as parse_drive / parse_play.
+
+    ESPN's drive and play ids are the ids CFBD republishes, and its play types are the same names. Field
+    mapping (checked against CFBD on shared plays): offense = the play's start.team (kicking team on kicks, as
+    CFBD); yard_line / yards_to_goal / down / distance from start; yards_gained = statYardage. Drive numbers
+    are ESPN's drive order; a drive's yards to goal come from its yardLine (distance from the home goal line)
+    and which side has the ball. Per-play timeouts and PPA are not in the summary (null). team_pk_by_espn
+    holds this game's two teams only; a row naming any other team is skipped and counted."""
+    drives, plays, skipped = [], [], Counter()
+    home_espn = next((int(c["team"]["id"]) for c in
+                      ((data.get("header") or {}).get("competitions") or [{}])[0].get("competitors", [])
+                      if c.get("homeAway") == "home"), None)
+    home_pk = team_pk_by_espn.get(home_espn)
+
+    def other(pk):
+        return next((v for v in team_pk_by_espn.values() if v != pk), None)
+
+    def ytg(yard_line, offense_pk):
+        if yard_line is None or home_pk is None:
+            return None
+        return 100 - yard_line if offense_pk == home_pk else yard_line
+
+    for n, dr in enumerate((data.get("drives") or {}).get("previous") or [], start=1):
+        drive_team = team_pk_by_espn.get(to_int((dr.get("team") or {}).get("id")))
+        drive_id = to_int(dr.get("id"))
+        start, end = dr.get("start") or {}, dr.get("end") or {}
+        if drive_team is None or drive_id is None:
+            skipped["drive_team_unmatched"] += 1
+        else:
+            drives.append({
+                "espn_id": drive_id,
+                "drive_number": n,
+                "offense_id": drive_team,
+                "defense_id": other(drive_team),
+                "is_home_offense": drive_team == home_pk,
+                "scoring": bool(dr.get("isScore")),
+                "result": (dr.get("result") or dr.get("displayResult") or "")[:40],
+                "start_period": to_int((start.get("period") or {}).get("number")),
+                "start_yards_to_goal": ytg(to_int(start.get("yardLine")), drive_team),
+                "start_clock": display_clock_seconds(start.get("clock")),
+                "end_period": to_int((end.get("period") or {}).get("number")),
+                "end_yards_to_goal": ytg(to_int(end.get("yardLine")), drive_team),
+                "end_clock": display_clock_seconds(end.get("clock")),
+                "elapsed": display_clock_seconds(dr.get("timeElapsed")),
+                "plays": to_int(dr.get("offensivePlays")),
+                "yards": to_int(dr.get("yards")),
+            })
+        for k, p in enumerate(dr.get("plays") or [], start=1):
+            pstart = p.get("start") or {}
+            participants = {t.get("type"): to_int(t.get("id")) for t in p.get("teamParticipants") or []}
+            offense = (team_pk_by_espn.get(to_int((pstart.get("team") or {}).get("id")))
+                       or team_pk_by_espn.get(participants.get("offense")) or drive_team)
+            if offense is None or to_int(p.get("id")) is None:
+                skipped["play_team_unmatched"] += 1
+                continue
+            plays.append({
+                "espn_id": int(p["id"]),
+                "drive_espn_id": drive_id,
+                "drive_number": n,
+                "play_number": k,
+                "offense_id": offense,
+                "defense_id": other(offense),
+                "period": to_int((p.get("period") or {}).get("number")) or 0,
+                "clock": display_clock_seconds(p.get("clock")),
+                "offense_timeouts": None,
+                "defense_timeouts": None,
+                "down": to_int(pstart.get("down")),
+                "distance": to_int(pstart.get("distance")),
+                "yard_line": to_int(pstart.get("yardLine")),
+                "yards_to_goal": to_int(pstart.get("yardsToEndzone")),
+                "yards_gained": to_int(p.get("statYardage")),
+                "play_type": ((p.get("type") or {}).get("text") or "")[:60],
+                "play_text": p.get("text") or "",
+                "scoring": bool(p.get("scoringPlay")),
+                "wallclock": parse_dt(p.get("wallclock")),
+                "cfbd_ppa": None,
+            })
+    return drives, plays, skipped
+
+
+def dedupe_by_id(rows: list[dict]) -> tuple[list[dict], int, list]:
+    """One row per espn_id: identical duplicates dropped (count returned); ids whose rows differ returned."""
+    by_id: dict = {}
+    dropped, differing = 0, []
+    for r in rows:
+        prev = by_id.get(r["espn_id"])
+        if prev is None:
+            by_id[r["espn_id"]] = r
+        elif prev == r:
+            dropped += 1
+        else:
+            differing.append(r["espn_id"])
+    return list(by_id.values()), dropped, differing
+
+
+def closes(derived: dict | None, game: CFBGame) -> bool | None:
+    """Whether a source's derived final equals the game's final; None when the source had no plays."""
+    if derived is None:
+        return None
+    return (derived["home"], derived["away"]) == (game.home_points, game.away_points)
+
+
+def choose_source(cfbd: dict | None, espn: dict | None, game: CFBGame) -> str | None:
+    """The source a game's drives and plays are stored from, whole: CFBD when its plays close, else ESPN when
+    its plays close, else CFBD when it has plays, else ESPN when it has plays, else None. cfbd / espn: the
+    derived final {home, away} or None when that source had no plays."""
+    if closes(cfbd, game):
+        return SOURCE_CFBD
+    if closes(espn, game):
+        return SOURCE_ESPN
+    if cfbd is not None:
+        return SOURCE_CFBD
+    if espn is not None:
+        return SOURCE_ESPN
+    return None
+
+
 def derive_game(plays: list[dict], home_id: int) -> dict:
     """Order a game's parsed plays by play id, derive the running score and score events in place.
     Returns {home, away} (the derived final)."""
@@ -199,15 +330,20 @@ def _bulk(model, objs):
 
 @transaction.atomic
 def write_drives_and_plays(games: dict[int, CFBGame], drives: dict[int, list[dict]],
-                           plays: dict[int, list[dict]]) -> dict:
+                           plays: dict[int, list[dict]], sources: dict[int, str] | None = None,
+                           per_source: dict[int, dict] | None = None) -> dict:
     """Replace drives, plays and play checks of `games` (espn id -> CFBGame). drives / plays: game espn id ->
-    parsed rows (plays already derived). Returns counts and the per-game checks."""
+    parsed rows (plays already derived), each game's rows from one source: sources[gid] (default CFBD).
+    per_source[gid]: {"cfbd": derived final or None, "cfbd_plays", "espn": ..., "espn_plays"} for the check.
+    Returns counts and the per-game checks."""
+    sources = sources or {}
+    per_source = per_source or {}
     game_pks = [g.pk for g in games.values()]
     CFBPlay.objects.filter(game_id__in=game_pks).delete()
     CFBDrive.objects.filter(game_id__in=game_pks).delete()
     CFBGamePlayCheck.objects.filter(game_id__in=game_pks).delete()
 
-    drive_objs = [CFBDrive(game_id=games[gid].pk, source=SOURCE_CFBD, **d)
+    drive_objs = [CFBDrive(game_id=games[gid].pk, source=sources.get(gid, SOURCE_CFBD), **d)
                   for gid, rows in drives.items() for d in rows]
     _bulk(CFBDrive, drive_objs)
     drive_pk = dict(CFBDrive.objects.filter(game_id__in=game_pks).values_list("espn_id", "id"))
@@ -224,15 +360,25 @@ def write_drives_and_plays(games: dict[int, CFBGame], drives: dict[int, list[dic
                 no_drive += 1
             else:
                 by_drive[p["drive_espn_id"]].append(p["clock"])
-            play_objs.append(CFBPlay(game_id=game.pk, drive_id=dpk, source=SOURCE_CFBD, **values))
+            play_objs.append(CFBPlay(game_id=game.pk, drive_id=dpk, source=sources.get(gid, SOURCE_CFBD), **values))
         frozen = [d for d, clocks in by_drive.items() if frozen_clock(clocks)]
         frozen_ids += frozen
         last = rows[-1] if rows else {"home_score": 0, "away_score": 0}
+        alt = per_source.get(gid, {})
+        alt_fields = {}
+        for src in (SOURCE_CFBD, SOURCE_ESPN):
+            derived = alt.get(src)
+            alt_fields.update({
+                f"{src}_plays": alt.get(f"{src}_plays"),
+                f"{src}_derived_home": derived["home"] if derived else None,
+                f"{src}_derived_away": derived["away"] if derived else None,
+                f"{src}_closes": closes(derived, game),
+            })
         checks.append(CFBGamePlayCheck(
-            game_id=game.pk, source=SOURCE_CFBD, plays=len(rows), drives=len(drives.get(gid, [])),
+            game_id=game.pk, source=sources.get(gid, SOURCE_CFBD), plays=len(rows), drives=len(drives.get(gid, [])),
             derived_home=last["home_score"], derived_away=last["away_score"],
             matches_final=(last["home_score"], last["away_score"]) == (game.home_points, game.away_points),
-            frozen_clock_drives=len(frozen), plays_without_drive=no_drive))
+            frozen_clock_drives=len(frozen), plays_without_drive=no_drive, **alt_fields))
     _bulk(CFBPlay, play_objs)
     _bulk(CFBGamePlayCheck, checks)
     if frozen_ids:

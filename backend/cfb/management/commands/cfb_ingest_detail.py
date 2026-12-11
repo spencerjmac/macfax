@@ -13,9 +13,18 @@ CFBD calls for a season: /drives x2 (regular, postseason), /plays, /games/teams 
 week, plus one each for rankings, recruiting players, recruiting teams, talent, roster, portal, returning,
 lines. Raw responses are cached gzipped under CFB_CACHE_DIR; a rerun spends no calls unless --refresh.
 
-Asserts: one row per drive and play id; every game's final unchanged by the run; derived-score closure
+Drives and plays (CFB-2b ruling, Dec 10): ESPN's /summary is fetched for every game of the season too (one
+request per game, >= 1.1 s apart, raw-cached under CFB_CACHE_DIR/espn; --espn none skips it). Both sources'
+plays are parsed and each one's running score derived per game; a game is stored whole from the source whose
+derived final equals the game's final, CFBD first; when neither closes it is stored from CFBD (ESPN when CFBD
+has no plays) and flagged (matches_final False). Sources are never spliced within a game.
+
+Disk: the floor (CFB_DISK_FLOOR_GIB, default 10) is checked before every network request and before each
+part's writes (cfb/disk.py); under it the run stops.
+
+Asserts: one row per drive and play id; every game's final unchanged by the run; stored derived-score closure
 >= 99% of completed games with plays (plan stop condition). Exit 1 on a failed assertion, HTTP 403/429,
-or the run budget (--max-calls). Writes only cfb_* tables, never CFBGame.
+the disk floor, or the run budget (--max-calls). Writes only cfb_* tables, never CFBGame.
 """
 
 import hashlib
@@ -28,15 +37,22 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Count
 
 from cfb import ingest_detail as D
+from cfb.disk import GIB, DiskFloorReached, check_floor
 from cfb.models import (CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPlay, CFBPlayer, CFBPlayerGameStats,
                         CFBPollRanking, CFBRecruit, CFBReturningProduction, CFBRosterEntry, CFBTeam,
                         CFBTeamGameStats, CFBTeamRecruiting, CFBTeamTalent, CFBTransfer)
+from cfb.models import SOURCE_CFBD, SOURCE_ESPN
+from cfb.providers.cache import FetchSkipped
 from cfb.providers.cfbd import CallBudgetExceeded, CFBDClient
-from cfb.providers.http import SourceBlocked
+from cfb.providers.espn import ESPNClient
+from cfb.providers.http import FetchFailed, SourceBlocked
 
 PARTS = ["plays", "teamstats", "playerstats", "rankings", "recruiting", "talent", "roster", "portal", "returning",
          "lines"]
 CLOSURE_FLOOR = 0.99
+FETCH_BYTES = 1 * 1024 ** 2          # one raw response, generously
+WRITE_BYTES = {"plays": 200 * 1024 ** 2, "playerstats": 60 * 1024 ** 2}   # table + index + WAL, per season
+WRITE_BYTES_OTHER = 10 * 1024 ** 2
 
 
 class Command(BaseCommand):
@@ -50,23 +66,28 @@ class Command(BaseCommand):
         parser.add_argument("--refresh", action="store_true")
         parser.add_argument("--max-calls", type=int, default=120, help="CFBD calls this run may spend")
         parser.add_argument("--mismatch-out", default="", help="Write closure mismatches (JSON) to this path")
+        parser.add_argument("--espn", choices=["all", "none"], default="all",
+                            help="Fetch ESPN /summary plays for every game (all) or not (none)")
 
     def handle(self, *args, **o):
         parts = PARTS if o["parts"] == "all" else [p.strip() for p in o["parts"].split(",") if p.strip()]
         unknown = set(parts) - set(PARTS)
         if unknown:
             raise CommandError(f"unknown parts {sorted(unknown)}")
-        cfbd = CFBDClient(max_calls=o["max_calls"])
+        guard = lambda: check_floor(FETCH_BYTES, "fetch")  # noqa: E731
+        cfbd = CFBDClient(max_calls=o["max_calls"], disk_guard=guard)
+        self.espn = ESPNClient(disk_guard=guard)
         ok = False
         try:
             ok = self._run(cfbd, o["season"], parts, o)
-        except (SourceBlocked, CallBudgetExceeded) as exc:
+        except (SourceBlocked, CallBudgetExceeded, DiskFloorReached) as exc:
             self.stderr.write(self.style.ERROR(f"STOP: {exc}"))
         except AssertionError as exc:
             self.stderr.write(self.style.ERROR(f"ASSERTION FAILED: {exc}"))
         finally:
             self.stdout.write(f"\nCFBD requests this run: {cfbd.requests_made} (cache hits {cfbd.cache_hits}); "
                               f"calls counted this month: {cfbd.counter.this_month()}")
+            self.stdout.write(f"ESPN requests this run: {self.espn.requests_made} (cache hits {self.espn.cache_hits})")
         if not ok:
             sys.exit(1)
 
@@ -88,7 +109,7 @@ class Command(BaseCommand):
         self.stdout.write(f"{season}: {len(games)} games; weeks {Counter(st for st, _ in weeks)}")
 
         # 1. Fetch everything first
-        raw = self._fetch(cfbd, season, parts, weeks, refresh)
+        raw = self._fetch(cfbd, season, parts, weeks, refresh, games, o["espn"])
         if o["fetch_only"]:
             self.stdout.write(self.style.SUCCESS("Fetch only: nothing written."))
             return True
@@ -97,16 +118,23 @@ class Command(BaseCommand):
         by_school = D.team_by_cfbd_school()
         team_pk_by_espn = dict(CFBTeam.objects.values_list("espn_id", "id"))
 
-        # 2. Writes
+        # 2. Writes, each after a disk check
+        free = check_floor(sum(WRITE_BYTES.get(p, WRITE_BYTES_OTHER) for p in parts), "writes")
+        self.stdout.write(f"Disk before writes: {free / GIB:.2f} GiB free")
         if "plays" in parts:
+            check_floor(WRITE_BYTES["plays"], "plays write")
             if not self._plays(season, games, sides, raw, o):
                 return False
         if "teamstats" in parts:
+            check_floor(WRITE_BYTES_OTHER, "teamstats write")
             res = D.write_team_game_stats(games, [r for rows in raw["teamstats"] for r in rows])
             self.stdout.write(f"Team box scores: {res}")
         if "playerstats" in parts:
+            check_floor(WRITE_BYTES["playerstats"], "playerstats write")
             res = D.write_player_game_stats(games, [r for rows in raw["playerstats"] for r in rows])
             self.stdout.write(f"Player box scores: {res}")
+        if set(parts) - {"plays", "teamstats", "playerstats"}:
+            check_floor(WRITE_BYTES_OTHER, "season tables write")
         if "rankings" in parts:
             self.stdout.write(f"Rankings: {D.write_rankings(season, raw['rankings'], team_pk_by_espn)}")
         if "recruiting" in parts:
@@ -134,13 +162,25 @@ class Command(BaseCommand):
         return True
 
     # ─────────────────────────────────────────────────────────────────────────
-    def _fetch(self, cfbd, season, parts, weeks, refresh) -> dict:
+    def _fetch(self, cfbd, season, parts, weeks, refresh, games, espn_mode) -> dict:
         raw: dict = {}
         if "plays" in parts:
             raw["drives"] = []
             for st in sorted({st for st, _ in weeks}):
                 raw["drives"] += cfbd.drives(season, st, refresh=refresh)
             raw["plays"] = [cfbd.plays(season, w, st, refresh=refresh) for st, w in weeks]
+            raw["espn"], raw["espn_failed"] = {}, {}
+            if espn_mode == "all":
+                for i, gid in enumerate(sorted(games), start=1):
+                    try:
+                        raw["espn"][gid] = self.espn.summary(gid, refresh=refresh)
+                    except (FetchFailed, FetchSkipped) as exc:
+                        raw["espn_failed"][gid] = str(exc)
+                    if i % 100 == 0:
+                        self.stdout.write(f"  ESPN summaries {i}/{len(games)} (requests {self.espn.requests_made}, "
+                                          f"failed {len(raw['espn_failed'])})")
+                self.stdout.write(f"ESPN summaries: {len(raw['espn'])} of {len(games)} games; failed "
+                                  f"{len(raw['espn_failed'])} {sorted(raw['espn_failed'])[:10]}")
         if "teamstats" in parts:
             raw["teamstats"] = [cfbd.game_team_stats(season, w, st, refresh=refresh) for st, w in weeks]
         if "playerstats" in parts:
@@ -160,41 +200,35 @@ class Command(BaseCommand):
             raw["returning"] = cfbd.returning(season, refresh=refresh)
         if "lines" in parts:
             raw["lines"] = cfbd.lines(season, refresh=refresh)
-        sizes = {k: (sum(len(x) for x in v) if v and isinstance(v[0], list) else len(v)) for k, v in raw.items()}
+        sizes = {k: (sum(len(x) for x in v) if isinstance(v, list) and v and isinstance(v[0], list) else len(v))
+                 for k, v in raw.items()}
         self.stdout.write(f"Fetched (rows, all divisions): {sizes}")
         return raw
 
     def _plays(self, season, games, sides, raw, o) -> bool:
-        # Drives: keep our games; one row per id
-        drives, skipped = defaultdict(list), Counter()
-        drive_rows = [r for r in raw["drives"] if int(r["gameId"]) in games]
-        skipped["drives_other_games"] = len(raw["drives"]) - len(drive_rows)
-        drive_rows = dedupe(drive_rows, "drive", self)
-        for r in drive_rows:
-            gid = int(r["gameId"])
-            d = D.parse_drive(r, sides[gid])
-            if d is None:
-                skipped["drive_team_unmatched"] += 1
-                continue
-            drives[gid].append(d)
-        # Plays
-        play_rows = [r for week in raw["plays"] for r in week if int(r["gameId"]) in games]
-        skipped["plays_other_games"] = sum(len(w) for w in raw["plays"]) - len(play_rows)
-        play_rows = dedupe(play_rows, "play", self)
-        plays = defaultdict(list)
-        for r in play_rows:
-            gid = int(r["gameId"])
-            p = D.parse_play(r, sides[gid])
-            if p is None:
-                skipped["play_team_unmatched"] += 1
-                continue
-            plays[gid].append(p)
-        for gid, rows in plays.items():
-            D.derive_game(rows, games[gid].home_team_id)
-        self.stdout.write(f"Drives/plays parsed: {sum(map(len, drives.values()))} drives, "
-                          f"{sum(map(len, plays.values()))} plays; skipped {dict(skipped)}")
+        cfbd_drives, cfbd_plays = self._parse_cfbd(games, sides, raw)
+        espn_drives, espn_plays = self._parse_espn(games, raw)
 
-        res = D.write_drives_and_plays(games, drives, plays)
+        # Derive each source's running score per game, then store each game whole from one source
+        derived = {SOURCE_CFBD: {}, SOURCE_ESPN: {}}
+        for src, plays in ((SOURCE_CFBD, cfbd_plays), (SOURCE_ESPN, espn_plays)):
+            for gid, rows in plays.items():
+                if rows:
+                    derived[src][gid] = D.derive_game(rows, games[gid].home_team_id)
+        drives, plays, sources, per_source = {}, {}, {}, {}
+        for gid, game in games.items():
+            c, e = derived[SOURCE_CFBD].get(gid), derived[SOURCE_ESPN].get(gid)
+            src = D.choose_source(c, e, game)
+            per_source[gid] = {SOURCE_CFBD: c, "cfbd_plays": len(cfbd_plays.get(gid, [])) if c else None,
+                               SOURCE_ESPN: e, "espn_plays": len(espn_plays.get(gid, [])) if e else None}
+            if src is None:
+                continue
+            sources[gid] = src
+            plays[gid] = (cfbd_plays if src == SOURCE_CFBD else espn_plays)[gid]
+            drives[gid] = (cfbd_drives if src == SOURCE_CFBD else espn_drives).get(gid, [])
+        self.stdout.write(f"Stored source per game: {dict(Counter(sources.values()))}")
+
+        res = D.write_drives_and_plays(games, drives, plays, sources, per_source)
         self.stdout.write(f"Written: {res['drives']} drives, {res['plays']} plays, {len(res['checks'])} game checks, "
                           f"{res['frozen_drives']} frozen-clock drives")
 
@@ -205,34 +239,101 @@ class Command(BaseCommand):
             dup = model.objects.values("espn_id").annotate(n=Count("id")).filter(n__gt=1)
             assert not dup.exists(), f"{model.__name__}: duplicate espn ids {list(dup[:5])}"
 
-        # Closure on completed games with plays
+        # Closure on completed games: each source alone, and as stored
         completed = {gid for gid, g in games.items() if g.completed and g.home_points is not None}
+        n = len(completed)
+
+        def alone(src):
+            have = [gid for gid in completed if gid in derived[src]]
+            ok = sum(1 for gid in have if D.closes(derived[src][gid], games[gid]))
+            return ok, len(have)
+
+        for src, label in ((SOURCE_CFBD, "CFBD alone"), (SOURCE_ESPN, "ESPN alone")):
+            ok, have = alone(src)
+            self.stdout.write(f"Closure {label}: {ok}/{have} completed games with its plays = "
+                              f"{ok / have if have else 0:.2%}; {ok}/{n} of all completed = {ok / n if n else 0:.2%}")
         checks = [c for c in res["checks"] if _gid(c, games) in completed]
         s = D.summarize_checks(checks)
         no_plays = sorted(completed - set(plays))
         rate = s["matches"] / s["games"] if s["games"] else 0.0
-        self.stdout.write(f"Closure: {s['matches']}/{s['games']} completed games with plays = {rate:.2%} "
-                          f"(floor {CLOSURE_FLOOR:.0%}); {len(no_plays)} completed games without plays "
-                          f"{no_plays[:10]}")
+        by_src = Counter((c.source, c.matches_final) for c in checks)
+        self.stdout.write(f"Closure stored: {s['matches']}/{s['games']} completed games with plays = {rate:.2%} "
+                          f"(floor {CLOSURE_FLOOR:.0%}); by source {dict(sorted(by_src.items()))}; "
+                          f"{len(no_plays)} completed games with no plays from either source {no_plays[:10]}")
         self.stdout.write(f"Plays per game: min {s['plays_min']}, median {s['plays_median']}, max {s['plays_max']};"
                           f" plays without a drive {s['plays_without_drive']}")
         n_drives = res["drives"] or 1
         self.stdout.write(f"Frozen-clock drives: {res['frozen_drives']} of {res['drives']} "
                           f"({res['frozen_drives'] / n_drives:.1%})")
-        mismatches = [{"espn_id": _gid(c, games), "game": str(games[_gid(c, games)]),
-                       "final": [games[_gid(c, games)].home_points, games[_gid(c, games)].away_points],
-                       "derived": [c.derived_home, c.derived_away], "plays": c.plays}
-                      for c in checks if not c.matches_final]
+        mismatches = []
+        for c in checks:
+            if c.matches_final:
+                continue
+            gid = _gid(c, games)
+            g = games[gid]
+            mismatches.append({"espn_id": gid, "game": str(g), "final": [g.home_points, g.away_points],
+                               "stored_source": c.source, "plays": c.plays,
+                               "cfbd": [c.cfbd_derived_home, c.cfbd_derived_away], "cfbd_plays": c.cfbd_plays,
+                               "espn": [c.espn_derived_home, c.espn_derived_away], "espn_plays": c.espn_plays,
+                               "espn_fetch_failed": raw.get("espn_failed", {}).get(gid)})
         if o["mismatch_out"]:
             Path(o["mismatch_out"]).write_text(json.dumps(mismatches, indent=1))
-            self.stdout.write(f"Mismatches written to {o['mismatch_out']}")
-        for m in mismatches[:15]:
-            self.stdout.write(f"  mismatch {m['espn_id']} {m['game']}: final {m['final']} derived {m['derived']} "
-                              f"({m['plays']} plays)")
+            self.stdout.write(f"Flagged games (neither source closes) written to {o['mismatch_out']}")
+        for m in mismatches[:20]:
+            self.stdout.write(f"  flagged {m['espn_id']} {m['game']}: final {m['final']} CFBD {m['cfbd']} "
+                              f"ESPN {m['espn']} (stored {m['stored_source']}, {m['plays']} plays)")
         if rate < CLOSURE_FLOOR:
             self.stderr.write(self.style.ERROR(f"STOP: closure {rate:.2%} under {CLOSURE_FLOOR:.0%}"))
             return False
         return True
+
+    def _parse_cfbd(self, games, sides, raw):
+        drives, skipped = defaultdict(list), Counter()
+        drive_rows = [r for r in raw["drives"] if int(r["gameId"]) in games]
+        skipped["drives_other_games"] = len(raw["drives"]) - len(drive_rows)
+        drive_rows = dedupe(drive_rows, "CFBD drive", self)
+        for r in drive_rows:
+            gid = int(r["gameId"])
+            d = D.parse_drive(r, sides[gid])
+            if d is None:
+                skipped["drive_team_unmatched"] += 1
+                continue
+            drives[gid].append(d)
+        play_rows = [r for week in raw["plays"] for r in week if int(r["gameId"]) in games]
+        skipped["plays_other_games"] = sum(len(w) for w in raw["plays"]) - len(play_rows)
+        play_rows = dedupe(play_rows, "CFBD play", self)
+        plays = defaultdict(list)
+        for r in play_rows:
+            gid = int(r["gameId"])
+            p = D.parse_play(r, sides[gid])
+            if p is None:
+                skipped["play_team_unmatched"] += 1
+                continue
+            plays[gid].append(p)
+        self.stdout.write(f"CFBD parsed: {sum(map(len, drives.values()))} drives, {sum(map(len, plays.values()))} "
+                          f"plays in {len(plays)} games; skipped {dict(skipped)}")
+        return drives, plays
+
+    def _parse_espn(self, games, raw):
+        drives, plays, skipped = {}, {}, Counter()
+        dropped = Counter()
+        for gid, data in raw.get("espn", {}).items():
+            g = games[gid]
+            team_pk = {g.home_team.espn_id: g.home_team_id, g.away_team.espn_id: g.away_team_id}
+            d, p, sk = D.parse_espn_summary(data, team_pk)
+            skipped.update(sk)
+            d, nd, diff_d = D.dedupe_by_id(d)
+            p, np_, diff_p = D.dedupe_by_id(p)
+            assert not diff_d and not diff_p, \
+                f"ESPN {gid}: ids with differing duplicate rows: drives {diff_d[:5]} plays {diff_p[:5]}"
+            dropped["drives"] += nd
+            dropped["plays"] += np_
+            if p:
+                drives[gid], plays[gid] = d, p
+        self.stdout.write(f"ESPN parsed: {sum(map(len, drives.values()))} drives, {sum(map(len, plays.values()))} "
+                          f"plays in {len(plays)} games; skipped {dict(skipped)}; identical duplicates dropped "
+                          f"{dict(dropped)}")
+        return drives, plays
 
     def _row_counts(self, season):
         counts = {

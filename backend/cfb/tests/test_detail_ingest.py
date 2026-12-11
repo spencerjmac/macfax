@@ -209,3 +209,105 @@ class WriterTests(TestCase):
         self.assertEqual(res["team_recruiting"]["rows"], 1)
         self.assertEqual(res["talent"]["rows"], 1)
         self.assertEqual((res["returning"]["rows"], res["returning"]["unmatched"]), (1, ["Not Ours"]))
+
+    def test_game_stored_whole_from_the_source_that_closes(self):
+        # CFBD is missing the field goal (does not close); ESPN has both scores (closes): ESPN is stored whole
+        drives, plays = self._plays()
+        cfbd_plays = [p for p in plays[401] if p["play_type"] != "Field Goal Good"]
+        cfbd = D.derive_game(cfbd_plays, self.home.pk)
+        espn = D.derive_game(plays[401], self.home.pk)
+        src = D.choose_source(cfbd, espn, self.game)
+        self.assertEqual(src, "espn")
+        D.write_drives_and_plays(self.games, drives, plays, {401: src},
+                                 {401: {"cfbd": cfbd, "cfbd_plays": 1, "espn": espn, "espn_plays": 2}})
+        check = CFBGamePlayCheck.objects.get(game=self.game)
+        self.assertEqual((check.source, check.matches_final, check.cfbd_closes, check.espn_closes),
+                         ("espn", True, False, True))
+        self.assertEqual((check.cfbd_derived_home, check.cfbd_derived_away), (7, 0))
+        self.assertEqual(set(CFBPlay.objects.values_list("source", flat=True)), {"espn"})
+        self.assertEqual(set(CFBDrive.objects.values_list("source", flat=True)), {"espn"})
+
+
+class SourceChoiceTests(SimpleTestCase):
+    class G:
+        home_points, away_points = 21, 14
+
+    def test_cfbd_first_then_espn_then_flagged(self):
+        ok, bad = {"home": 21, "away": 14}, {"home": 14, "away": 14}
+        self.assertEqual(D.choose_source(ok, ok, self.G), "cfbd")
+        self.assertEqual(D.choose_source(bad, ok, self.G), "espn")
+        self.assertEqual(D.choose_source(None, ok, self.G), "espn")
+        self.assertEqual(D.choose_source(bad, bad, self.G), "cfbd")      # neither closes: CFBD, flagged
+        self.assertEqual(D.choose_source(None, bad, self.G), "espn")
+        self.assertIsNone(D.choose_source(None, None, self.G))
+        self.assertIsNone(D.closes(None, self.G))
+
+    def test_dedupe_by_id(self):
+        rows, dropped, differing = D.dedupe_by_id([{"espn_id": 1, "x": 1}, {"espn_id": 1, "x": 1},
+                                                   {"espn_id": 2, "x": 1}, {"espn_id": 2, "x": 2}])
+        self.assertEqual((len(rows), dropped, differing), (2, 1, [2]))
+
+
+class ESPNSummaryParserTests(SimpleTestCase):
+    """Field mapping checked against CFBD on shared plays (2025 Washington-Purdue, Arizona-Kansas State)."""
+
+    def summary(self):
+        def play(pid, team, typ, text, scoring=False, yl=75, ytg=75):
+            return {"id": pid, "sequenceNumber": "1", "type": {"text": typ}, "text": text, "awayScore": 99,
+                    "homeScore": 99, "period": {"number": 1}, "clock": {"displayValue": "14:53"},
+                    "scoringPlay": scoring, "wallclock": "2025-11-16T00:10:47Z", "statYardage": 5,
+                    "teamParticipants": [{"id": "999", "type": "offense"}],
+                    "start": {"down": 1, "distance": 10, "yardLine": yl, "yardsToEndzone": ytg, "team": {"id": team}}}
+        return {
+            "header": {"competitions": [{"competitors": [{"homeAway": "home", "team": {"id": "264"}},
+                                                         {"homeAway": "away", "team": {"id": "2509"}}]}]},
+            "drives": {"previous": [
+                {"id": "4017529022", "team": {"id": "264"}, "result": "TD", "isScore": True, "yards": 75,
+                 "offensivePlays": 2, "timeElapsed": {"displayValue": "1:36"},
+                 "start": {"period": {"number": 1}, "clock": {"displayValue": "14:53"}, "yardLine": 25},
+                 "end": {"period": {"number": 1}, "clock": {"displayValue": "13:17"}, "yardLine": 100},
+                 "plays": [play("4017529023", "2509", "Kickoff", "kickoff 60 yards", yl=65, ytg=65),
+                           play("40175290214", "264", "Rush", "rush for 75 yards TOUCHDOWN, clock 13:17 "
+                                "#95 G.Gross kick attempt good", scoring=True)]},
+                {"id": "4017529023", "team": {"id": "2509"}, "result": "PUNT", "isScore": False,
+                 "start": {"period": {"number": 1}, "clock": {"displayValue": "13:08"}, "yardLine": 42},
+                 "end": {"period": {"number": 1}, "clock": {"displayValue": "11:40"}, "yardLine": 43},
+                 "plays": [play("40175290230", "777", "Rush", "x")]},
+            ]},
+        }
+
+    def test_drives_and_plays(self):
+        drives, plays, skipped = D.parse_espn_summary(self.summary(), {264: 10, 2509: 20})
+        self.assertEqual([d["espn_id"] for d in drives], [4017529022, 4017529023])
+        d1, d2 = drives
+        self.assertEqual((d1["offense_id"], d1["defense_id"], d1["is_home_offense"], d1["drive_number"]),
+                         (10, 20, True, 1))
+        self.assertEqual((d1["start_yards_to_goal"], d1["end_yards_to_goal"], d1["elapsed"], d1["start_clock"]),
+                         (75, 0, 96, 893))
+        self.assertEqual((d2["start_yards_to_goal"], d2["end_yards_to_goal"]), (42, 43))  # away: yardLine as is
+        # Kickoff: offense is the kicking team (start.team), as CFBD; source scores are never read
+        k = plays[0]
+        self.assertEqual((k["offense_id"], k["defense_id"], k["yard_line"], k["yards_to_goal"], k["clock"]),
+                         (20, 10, 65, 65, 893))
+        self.assertNotIn("homeScore", k)
+        # A play whose start.team is neither side falls back to the drive's team
+        self.assertEqual((plays[2]["offense_id"], plays[2]["drive_espn_id"], plays[2]["play_number"]),
+                         (20, 4017529023, 1))
+        self.assertEqual(skipped, {})
+        self.assertEqual(D.derive_game(plays, 10), {"home": 7, "away": 0})
+
+
+class DiskFloorTests(SimpleTestCase):
+    def test_floor(self):
+        from django.test import override_settings
+
+        from cfb.disk import DiskFloorReached, check_floor, free_bytes
+        free = free_bytes()
+        self.assertGreater(free, 0)
+        with override_settings(CFB_DISK_FLOOR_GIB=0):
+            self.assertGreater(check_floor(0), 0)
+            with self.assertRaises(DiskFloorReached):
+                check_floor(free + 1024 ** 3)
+        with override_settings(CFB_DISK_FLOOR_GIB=free / 1024 ** 3 + 1):
+            with self.assertRaises(DiskFloorReached):
+                check_floor(0)

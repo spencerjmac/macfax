@@ -3,7 +3,8 @@ Cached, rate-limited JSON GETs for the CFB providers (CFBD and ESPN).
 
 Every request goes through CachedJSONClient.get():
   - a cached response is returned without a request (refresh=True refetches);
-  - otherwise at least min_interval seconds since the last request, then one GET;
+  - otherwise disk_guard() (when given: raises to stop before a fetch, e.g. under the disk floor), at least
+    min_interval seconds since the last request, then one GET;
   - HTTP 403 / 429 raise SourceBlocked and are never retried (plan stop condition);
   - other failures are retried up to `tries` times with backoff, then recorded as .failed.
 """
@@ -36,7 +37,7 @@ class CachedJSONClient:
     base_url = ""
 
     def __init__(self, cache_root: Path, min_interval: float = 1.1, timeout: int = 90, tries: int = 3,
-                 session: requests.Session | None = None):
+                 session: requests.Session | None = None, disk_guard=None):
         self.cache = RawCache(cache_root, self.source)
         self.min_interval = min_interval
         self.timeout = timeout
@@ -46,6 +47,7 @@ class CachedJSONClient:
         self._last_request = 0.0
         self.requests_made = 0
         self.cache_hits = 0
+        self.disk_guard = disk_guard
 
     # Subclasses: headers (auth) and accounting around each network request
     def _headers(self) -> dict:
@@ -64,6 +66,8 @@ class CachedJSONClient:
                 self.cache_hits += 1
                 return cached
         self.cache.check_failed(name, retry_failed=retry_failed)
+        if self.disk_guard is not None:
+            self.disk_guard()
 
         last_error, status = None, None
         for attempt in range(1, self.tries + 1):

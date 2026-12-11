@@ -325,7 +325,12 @@ class CFBPlay(models.Model):
 
 
 class CFBGamePlayCheck(models.Model):
-    """Per game: plays and drives loaded, the derived final against the game's final, frozen-clock drives."""
+    """Per game: the stored source's plays and drives, its derived final against the game's final, frozen-clock
+    drives; and each source's derived final, so a game's choice of source can be audited.
+
+    A game is stored whole from one source (CFBD first, ESPN when only ESPN's plays close); when neither
+    closes it is stored from CFBD (ESPN when CFBD has no plays) with matches_final False. Sources are never
+    spliced within a game. The per-source fields are null when that source had no plays for the game."""
 
     game = models.OneToOneField(CFBGame, on_delete=models.CASCADE, related_name="play_check")
     source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default=SOURCE_CFBD)
@@ -336,6 +341,14 @@ class CFBGamePlayCheck(models.Model):
     matches_final = models.BooleanField()
     frozen_clock_drives = models.IntegerField(default=0)
     plays_without_drive = models.IntegerField(default=0)
+    cfbd_plays = models.IntegerField(null=True, blank=True)
+    cfbd_derived_home = models.IntegerField(null=True, blank=True)
+    cfbd_derived_away = models.IntegerField(null=True, blank=True)
+    cfbd_closes = models.BooleanField(null=True)
+    espn_plays = models.IntegerField(null=True, blank=True)
+    espn_derived_home = models.IntegerField(null=True, blank=True)
+    espn_derived_away = models.IntegerField(null=True, blank=True)
+    espn_closes = models.BooleanField(null=True)
     checked_at = models.DateTimeField(auto_now=True)
 
 
