@@ -58,10 +58,14 @@ PIPELINE_VERSION = "6.2"
 # Updated 2026-12-03: box prior rates per 100 box-score possessions (team box possessions x minute share), every
 # season recomputed, constants re-derived from 2024-25 + 2025-26 (closure slope 1.039, $653M). Steinbach, Wilson,
 # Dybantsa and Toppin in for Hoiberg, Bidunga, Sandfort and Burries.
+# Updated 2026-12-12: the 3.2a lineup re-sync (stints rebuilt in clock order, TipShot attempts counted) adds
+# 4-10% lineup possessions per player and pulls the extreme ratings in. Fears and Anderson in for Wilson and
+# Toppin; places 10-16 sit within about 0.06 marginal wins of each other. Reviewed by the operator from the
+# rehearsal on the 2026-12-09 prod copy (~/macfax-runs/3-2a/review).
 STAGE1_TOP10_2026 = {
     "Cameron Boozer", "Yaxel Lendeborg", "Keaton Wagler", "Ja'Kobi Gillespie",
-    "Joshua Dent", "Hannes Steinbach", "Bennett Stirtz", "Caleb Wilson",
-    "AJ Dybantsa", "JT Toppin",
+    "Joshua Dent", "Hannes Steinbach", "Bennett Stirtz", "AJ Dybantsa",
+    "Jeremy Fears Jr.", "Christian Anderson",
 }
 CLOSURE_PROGRAMS = ["duke", "florida", "kansas", "gonzaga", "vermont"]
 
