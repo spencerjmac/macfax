@@ -13,6 +13,25 @@ fields are unreliable on single rows, so they are never used. Points come from e
 Only plays the source flags as scoring, or whose type is itself a score, can score. derive_running_score()
 walks one game's plays in order and returns the score after each play; the game's final is compared with
 the derived total (closure).
+
+Text rules added after the 2025 closure audit (CFB-2b, Dec 11), for every source:
+- A field goal wiped out by a penalty ("NO PLAY", or the kick "GOOD for a 1ST down" after an accepted
+  penalty) does not score.
+- A flagged return with a written try and no "TD" word ("recovered by TENN X, return for 22 yds (Y KICK)")
+  is a touchdown, to the side its type gives (the end-zone rule may move it). The text alone does not say
+  which team recovered a fumble ("recovered by J. Dwyer" can be either), so a fumble is never given to the
+  defense on its wording.
+- A safety goes to the team that does not kick off next (the conceding team free-kicks), when a kickoff
+  follows; otherwise to the defense.
+- A return touchdown wiped by the returning team's own accepted live-ball foul ("returns for 76 yds for a TD
+  SMU Penalty, Offensive Holding"; not declined, not a dead-ball foul such as unsportsmanlike conduct, which
+  is enforced on the kickoff) does not score. Needs the game's team names (derive_running_score team_names).
+- A scoring-summary field goal ("Connor Hawkins 27 Yd Field Goal") on a flagged play is 3 to the offense.
+
+ESPN plays carry their own scoring fields (scoringType, pointAfterAttempt, end.team); an ESPN play is scored
+from those (espn_score_event), with the text rules as the fallback when a field is missing or "Not
+Available". CFBD plays have no such fields and are scored from type + text only; ESPN fields are never
+applied to CFBD plays.
 """
 
 from __future__ import annotations
@@ -46,6 +65,11 @@ _PAREN = re.compile(r"\(([^()]*)\)")
 # The end zone a touchdown reached: "to the CIN00 TOUCHDOWN" (gamebook), "to the ORST 0, for a TD" (older)
 _ENDZONE = re.compile(r"\bto the ([A-Za-z&.' ]{2,14}?) ?0?0\b,?\s*(?:QB hurried by [^T]*?)?(?:TOUCHDOWN|for a TD)", re.I)
 _KICK_WORD = re.compile(r"\b(kick|pat|extra point)\b", re.I)
+_FG_WIPED = re.compile(r"\bNO PLAY\b|\bgood\b.{0,40}\bfor a 1ST down\b", re.I)
+_RETURN = re.compile(r"\breturn", re.I)
+_FG_SUMMARY = re.compile(r"\b\d+\s*(?:Yd|yards?)\s+Field Goal\b(?!.*\b(?:missed|no good|blocked)\b)", re.I)
+_DEAD_BALL_FOUL = re.compile(r"unsportsmanlike|\bUNS\b|unnecessary roughness|\bUNR\b|personal ?foul|taunting"
+                             r"|roughing|face ?mask|sideline", re.I)
 
 
 @dataclass(frozen=True)
@@ -79,11 +103,19 @@ def try_points(text: str) -> int:
     return 0
 
 
+def has_try(text: str) -> bool:
+    """Whether the text writes a try: a "(... KICK)" / two-point parenthetical or a gamebook attempt."""
+    text = text or ""
+    return bool(_ATTEMPT.search(text)) or any(_TWO_PT.search(g) or _KICK_WORD.search(g) for g in _PAREN.findall(text))
+
+
 def score_event(play_type: str, scoring: bool, text: str) -> ScoreEvent | None:
     """The score a play produces, or None."""
     play_type = play_type or ""
     text = text or ""
     if play_type == "Field Goal Good":
+        if _FG_WIPED.search(text):
+            return None
         return ScoreEvent(OFFENSE, 3, "fg")
     if play_type == "Safety":
         return ScoreEvent(DEFENSE, 2, "safety")
@@ -104,12 +136,54 @@ def score_event(play_type: str, scoring: bool, text: str) -> ScoreEvent | None:
     # A flagged play whose type is not itself a score: read the text
     if _SAFETY.search(text) and not _TD.search(text):
         return ScoreEvent(DEFENSE, 2, "safety")
-    if _TD.search(text) or re.search(r"\d+ Yd .*(Return|Run|pass)", text, re.I):
+    if (_TD.search(text) or re.search(r"\d+ Yd .*(Return|Run|pass)", text, re.I)
+            or (has_try(text) and _RETURN.search(text))):
         side = DEFENSE if play_type in DEFENSE_SIDE_TYPES else OFFENSE
         return ScoreEvent(side, 6 + try_points(text), "td")
-    if _FG_GOOD.search(text):
-        return ScoreEvent(OFFENSE, 3, "fg")
+    if _FG_GOOD.search(text) or _FG_SUMMARY.search(text):
+        return None if _FG_WIPED.search(text) else ScoreEvent(OFFENSE, 3, "fg")
     return None
+
+
+def wiped_by_own_foul(text: str, names) -> bool:
+    """Whether a return touchdown's text shows an accepted live-ball foul by the returning team (names: that
+    team's names as the text writes them): "<name> Penalty, <foul>" after the score, not declined, not a
+    dead-ball foul."""
+    text = text or ""
+    for name in names or ():
+        for m in re.finditer(rf"\b{re.escape(name)} Penalty\b", text):
+            clause = text[m.end():].split("Penalty")[0][:100]
+            if "declined" in clause.lower() or "offsetting" in clause.lower() or _DEAD_BALL_FOUL.search(clause):
+                continue
+            return True
+    return False
+
+
+# ESPN scoringType abbreviations -> (kind, base points)
+ESPN_SCORING = {"TD": ("td", 6), "FG": ("fg", 3), "SF": ("safety", 2), "D2P": ("def_try", 2)}
+ESPN_PAT_NOT_AVAILABLE = 0
+
+
+def espn_score_event(espn: dict, scoring: bool, play_type: str, text: str) -> tuple[int, str, int | None] | None:
+    """(points, kind, scoring team id or None) for an ESPN play from its own fields, or None for no score.
+
+    espn: {"scoring_type": scoringType abbreviation, "pat_id", "pat_value": pointAfterAttempt id / value,
+    "end_team_id": the play's end.team as a team id of this game, or None}. Only flagged plays score. Points:
+    TD 6 + pointAfterAttempt.value (the text's try when ESPN marks it "Not Available"), FG 3, safety 2,
+    defensive two-point 2. The scoring team is end.team (checked against ESPN's scoring list on all 2025 TDs
+    and safeties). Without a scoringType the text rules decide (returned with team None: the caller assigns
+    the side)."""
+    if not scoring:
+        return None
+    kind_base = ESPN_SCORING.get(espn.get("scoring_type"))
+    if kind_base is None:
+        ev = score_event(play_type, scoring, text)
+        return (ev.points, ev.kind, None) if ev else None
+    kind, points = kind_base
+    if kind == "td":
+        pat_id = espn.get("pat_id")
+        points += try_points(text) if pat_id in (None, ESPN_PAT_NOT_AVAILABLE) else int(espn.get("pat_value") or 0)
+    return points, kind, espn.get("end_team_id")
 
 
 def endzone_abbr(text: str) -> str | None:
@@ -131,9 +205,21 @@ def learn_endzones(plays: list[dict]) -> dict[str, int]:
     return {abbr: next(iter(teams)) for abbr, teams in seen.items() if len(teams) == 1}
 
 
-def derive_running_score(plays: list[dict], home_id: int) -> tuple[list[tuple[int, int]], list[dict]]:
-    """plays: one game's plays in order, each {offense_id, defense_id, play_type, scoring, text}.
-    Returns (score after each play as (home, away), score events [{index, team_id, points, kind}]).
+def _next_kicker(plays: list[dict], i: int, window: int = 6) -> int | None:
+    """The kicking team (offense, in both sources' convention) of the first kickoff within `window` plays
+    after play i, or None."""
+    for q in plays[i + 1:i + 1 + window]:
+        if q["play_type"] in ("Kickoff", "Kickoff Return (Offense)", "Kickoff Return Touchdown"):
+            return q["offense_id"]
+    return None
+
+
+def derive_running_score(plays: list[dict], home_id: int,
+                         team_names: dict[int, list[str]] | None = None) -> tuple[list[tuple[int, int]], list[dict]]:
+    """plays: one game's plays in order, each {offense_id, defense_id, play_type, scoring, text} and, for ESPN
+    plays only, "espn" (see espn_score_event). team_names: team id -> names the play text uses (for the
+    return-touchdown foul rule). Returns (score after each play as (home, away), score events
+    [{index, team_id, points, kind, by_fields}]; by_fields: scored from ESPN's own fields).
 
     The side of a touchdown whose type is not an offensive touchdown (returns, and turnovers the source types
     as e.g. "Fumble Recovery (Own)") is read from the end zone its text names, when this game's text
@@ -142,9 +228,32 @@ def derive_running_score(plays: list[dict], home_id: int) -> tuple[list[tuple[in
     home = away = 0
     after, events = [], []
     for i, p in enumerate(plays):
-        ev = score_event(p["play_type"], p["scoring"], p["text"])
+        espn = p.get("espn")
+        if espn is not None:
+            res = espn_score_event(espn, p["scoring"], p["play_type"], p["text"])
+            if res is not None and res[2] in (p["offense_id"], p["defense_id"]):
+                points, kind, team = res
+                if team == home_id:
+                    home += points
+                else:
+                    away += points
+                events.append({"index": i, "team_id": team, "points": points, "kind": kind, "by_fields": True})
+                after.append((home, away))
+                continue
+            # ESPN's points without a team of this game: the text rules (or the score's kind) pick the side
+            ev = None
+            if res is not None:
+                text_ev = score_event(p["play_type"], p["scoring"], p["text"])
+                side = text_ev.side if text_ev else (DEFENSE if res[1] in ("safety", "def_try") else OFFENSE)
+                ev = ScoreEvent(side, res[0], res[1])
+        else:
+            ev = score_event(p["play_type"], p["scoring"], p["text"])
         if ev is not None:
             team = p["offense_id"] if ev.side == OFFENSE else p["defense_id"]
+            if ev.kind == "safety":
+                kicker = _next_kicker(plays, i)
+                if kicker in (p["offense_id"], p["defense_id"]):
+                    team = p["defense_id"] if kicker == p["offense_id"] else p["offense_id"]
             if ev.kind == "td" and p["play_type"] not in OFFENSIVE_TD_TYPES:
                 abbr = endzone_abbr(p["text"])
                 defender = zones.get(abbr) if abbr else None
@@ -155,11 +264,15 @@ def derive_running_score(plays: list[dict], home_id: int) -> tuple[list[tuple[in
                         defender = p["offense_id"] if known_team == p["defense_id"] else p["defense_id"]
                 if defender in (p["offense_id"], p["defense_id"]):
                     team = p["defense_id"] if defender == p["offense_id"] else p["offense_id"]
+            if ev.kind == "td" and team == p["defense_id"] and team_names \
+                    and wiped_by_own_foul(p["text"], team_names.get(team)):
+                after.append((home, away))
+                continue
             if team == home_id:
                 home += ev.points
             else:
                 away += ev.points
-            events.append({"index": i, "team_id": team, "points": ev.points, "kind": ev.kind})
+            events.append({"index": i, "team_id": team, "points": ev.points, "kind": ev.kind, "by_fields": False})
         after.append((home, away))
     return after, events
 

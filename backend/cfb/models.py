@@ -349,7 +349,16 @@ class CFBGamePlayCheck(models.Model):
     espn_derived_home = models.IntegerField(null=True, blank=True)
     espn_derived_away = models.IntegerField(null=True, blank=True)
     espn_closes = models.BooleanField(null=True)
+    flag_cause = models.CharField(max_length=80, blank=True, default="",
+                                  help_text="Why neither source closes (matches_final False); blank otherwise")
     checked_at = models.DateTimeField(auto_now=True)
+
+
+def ep_wp_training_games(seasons=None):
+    """Games EP / WP models may train on: those whose stored plays derive the game's final. Flagged games
+    (matches_final False, a flag_cause) stay out of EP / WP training (CFB-2b ruling, Dec 11)."""
+    qs = CFBGame.objects.filter(play_check__matches_final=True)
+    return qs.filter(season__in=seasons) if seasons is not None else qs
 
 
 class CFBTeamGameStats(models.Model):

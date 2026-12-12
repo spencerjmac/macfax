@@ -16,7 +16,8 @@ from django.test import SimpleTestCase, TestCase
 from cfb import ingest_detail as D
 from cfb.models import (CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPlay, CFBPlayer, CFBPlayerGameStats,
                         CFBPollRanking, CFBTeam, CFBTeamExternalId)
-from cfb.pbp_score import derive_running_score, endzone_abbr, frozen_clock, score_event, try_points
+from cfb.pbp_score import (derive_running_score, endzone_abbr, espn_score_event, frozen_clock, score_event,
+                           try_points, wiped_by_own_foul)
 
 
 class TryPointsTests(SimpleTestCase):
@@ -294,7 +295,9 @@ class ESPNSummaryParserTests(SimpleTestCase):
         self.assertEqual((plays[2]["offense_id"], plays[2]["drive_espn_id"], plays[2]["play_number"]),
                          (20, 4017529023, 1))
         self.assertEqual(skipped, {})
-        self.assertEqual(D.derive_game(plays, 10), {"home": 7, "away": 0})
+        self.assertEqual(D.derive_game(plays, 10, "espn"), {"home": 7, "away": 0})
+        with self.assertRaises(ValueError):          # ESPN fields are never applied to plays derived as CFBD
+            D.derive_game(plays, 10, "cfbd")
 
 
 class DiskFloorTests(SimpleTestCase):
@@ -311,3 +314,134 @@ class DiskFloorTests(SimpleTestCase):
         with override_settings(CFB_DISK_FLOOR_GIB=free / 1024 ** 3 + 1):
             with self.assertRaises(DiskFloorReached):
                 check_floor(0)
+
+
+class ESPNFieldScoringTests(SimpleTestCase):
+    """ESPN plays are scored from scoringType + pointAfterAttempt + end.team; text only where ESPN says the
+    try is "Not Available" or a scoring play has no scoringType."""
+
+    def play(self, espn, typ="Rush", text="x", off=10, de=20, scoring=True):
+        return {"offense_id": off, "defense_id": de, "play_type": typ, "scoring": scoring, "text": text,
+                "espn": espn}
+
+    def test_fields_decide_points_and_team(self):
+        # The text has no try, ESPN's field says the extra point was good: 7
+        self.assertEqual(espn_score_event({"scoring_type": "TD", "pat_id": 61, "pat_value": 1, "end_team_id": 10},
+                                          True, "Rush", "run for 46 yds for a TD"), (7, "td", 10))
+        # "Not Available": the text's try decides
+        self.assertEqual(espn_score_event({"scoring_type": "TD", "pat_id": 0, "pat_value": 0, "end_team_id": 10},
+                                          True, "Rush", "run for 4 yds for a TD (K KICK)")[0], 7)
+        # Unflagged: no score, whatever the fields say
+        self.assertIsNone(espn_score_event({"scoring_type": "TD", "pat_id": 61, "pat_value": 1}, False, "Rush", ""))
+        # A sack-fumble returned by the defense: end.team (the defense) scores, as ESPN's scoring list does
+        after, events = derive_running_score([self.play(
+            {"scoring_type": "TD", "pat_id": 61, "pat_value": 1, "end_team_id": 20}, "Sack",
+            "sacked ... fumbled, recovered by TCU X, return for 0 yards ,")], home_id=10)
+        self.assertEqual((after[-1], events[0]["team_id"], events[0]["by_fields"]), ((0, 7), 20, True))
+        # Safety: end.team scores even though the row's offense did
+        after, _ = derive_running_score([self.play({"scoring_type": "SF", "end_team_id": 10}, "Safety",
+                                                   "Team Safety")], home_id=10)
+        self.assertEqual(after[-1], (2, 0))
+
+    def test_no_scoring_type_falls_back_to_text(self):
+        after, events = derive_running_score([self.play({"scoring_type": None, "end_team_id": 20}, "End of Game",
+                                                        "Connor Hawkins 27 Yd Field Goal")], home_id=10)
+        self.assertEqual((after[-1], events[0]["by_fields"]), ((3, 0), False))
+
+
+class TextRuleTests(SimpleTestCase):
+    """Text rules from the 2025 closure audit; they apply to CFBD plays and to ESPN's text fallback."""
+
+    def test_field_goal_wiped_by_penalty(self):
+        self.assertIsNone(score_event("Field Goal Good", True, "#84 J.McFadden field goal attempt from 29 yards "
+                                                                "GOOD (H: #39 B, LS: #51 C), NO PLAY"))
+        self.assertIsNone(score_event("Field Goal Good", True, "Tanner Rinker 36 yd FG GOOD for a 1ST down Air Force "
+                                                                "Penalty, personal foul (R) to the AF 9 for a 1ST down"))
+        # A penalty after a good kick, enforced on the kickoff, leaves the field goal
+        self.assertEqual(score_event("Field Goal Good", True, "Max Gilbert 37 yd FG GOOD East Tennessee State "
+                                                               "Penalty, unsportsmanlike conduct (M) to the 50").points, 3)
+
+    def test_return_with_written_try(self):
+        ev = score_event("Fumble Recovery (Opponent)", True, "Steve Angeli run for a loss of 7 yards Steve Angeli "
+                         "fumbled, recovered by TENN Colton Hood , return for 22 yds (Max Gilbert KICK)")
+        self.assertEqual((ev.side, ev.points), ("defense", 7))
+        # A flagged fumble return with no try and no "TD" is not a score
+        self.assertIsNone(score_event("Uncategorized", True, "X fumbled, forced by Y, recovered by Z, Z return for 5"))
+        # Recovered and returned by the offense itself: the type's side (offense), not the defense
+        ev = score_event("Uncategorized", True, "J. Hoover pass to J. Manjack IV for 44 yds for a 1ST down, J. Hoover "
+                         "fumbled, forced by J. Sanks, recovered by J. Dwyer, J. Dwyer returned for a TD (N KICK)")
+        self.assertEqual((ev.side, ev.points), ("offense", 7))
+
+    def test_safety_goes_to_the_team_not_kicking_off_next(self):
+        plays = [{"offense_id": 2294, "defense_id": 158, "play_type": "Safety", "scoring": True, "text": "Team Safety"},
+                 {"offense_id": 158, "defense_id": 2294, "play_type": "Kickoff", "scoring": False, "text": "kickoff"}]
+        after, events = derive_running_score(plays, home_id=158)
+        self.assertEqual((after[-1], events[0]["team_id"]), ((0, 2), 2294))
+        # No kickoff follows: the defense, as before
+        after, _ = derive_running_score(plays[:1], home_id=158)
+        self.assertEqual(after[-1], (2, 0))
+
+    def test_return_touchdown_wiped_by_the_returning_teams_foul(self):
+        text = ("Ben Mahen punt for 52 yds , Marcellus Barnes Jr. returns for 76 yds for a TD SMU Penalty, "
+                "Offensive Holding (J) to the ETAM 0")
+        self.assertTrue(wiped_by_own_foul(text, ["SMU"]))
+        self.assertFalse(wiped_by_own_foul(text, ["East Texas A&M"]))
+        self.assertFalse(wiped_by_own_foul("returns for 60 yds for a TD SMU Penalty, (Yards) declined", ["SMU"]))
+        self.assertFalse(wiped_by_own_foul("for a TD SMU Penalty, UNS: Unsportsmanlike Conduct (X)", ["SMU"]))
+        plays = [{"offense_id": 1, "defense_id": 2, "play_type": "Punt", "scoring": True, "text": text}]
+        self.assertEqual(derive_running_score(plays, 2, {2: ["SMU"]})[0][-1], (0, 0))
+        self.assertEqual(derive_running_score(plays, 2)[0][-1], (6, 0))       # without names: unchanged
+        # An offensive touchdown with the scorer's own dead-ball foul stands
+        plays = [{"offense_id": 2, "defense_id": 1, "play_type": "Rushing Touchdown", "scoring": True,
+                  "text": "S run for 2 yds for a TD SMU Penalty, UNS: Unsportsmanlike Conduct (S) (K KICK)"}]
+        self.assertEqual(derive_running_score(plays, 2, {2: ["SMU"]})[0][-1], (7, 0))
+
+    def test_non_espn_ids(self):
+        self.assertTrue(D.is_espn_id("401752692103915401"))
+        self.assertFalse(D.is_espn_id(-22444))
+        self.assertFalse(D.is_espn_id(None))
+
+
+class ClassifyFlaggedTests(SimpleTestCase):
+    class G:
+        home_points, away_points = 14, 0
+
+    def plays(self, rows):
+        return [{"espn_id": i, "period": per, "clock": clk, "score_points": pts, "score_team_id": team,
+                 "_by_fields": bf} for i, per, clk, pts, team, bf in rows]
+
+    def listed(self, rows):
+        out, h = [], 0
+        for i, per, clk, pts in rows:
+            h += pts
+            out.append({"id": i, "team_id": 10, "points": pts, "home": h, "away": 0, "backwards": False,
+                        "period": per, "clock": clk})
+        return out
+
+    def test_causes(self):
+        slist = self.listed([(1, 1, 600, 7), (2, 2, 300, 7)])
+        # A listed score missing from both sources, everything else agrees: source-side, CFBD stored
+        p = self.plays([(1, 1, 600, 7, 10, False)])
+        res = D.classify_flagged(self.G, slist, {"cfbd": p, "espn": p})
+        self.assertEqual((res["cause"], res["source_side"], res["store"]), (D.CAUSE_MISSING, True, "cfbd"))
+        # CFBD's text gets a listed play wrong (parser); ESPN only lacks a play: ESPN is stored, source-side
+        cfbd = self.plays([(1, 1, 600, 6, 10, False)])
+        res = D.classify_flagged(self.G, slist, {"cfbd": cfbd, "espn": p})
+        self.assertEqual((res["source_side"], res["store"]), (True, "espn"))
+        # Only a text-scored mismatch: the parser's
+        res = D.classify_flagged(self.G, slist, {"cfbd": self.plays([(1, 1, 600, 6, 10, False),
+                                                                      (2, 2, 300, 7, 10, False)])})
+        self.assertEqual((res["cause"], res["source_side"]), (D.CAUSE_PARSER, False))
+        # ESPN's own fields credit a listed play differently from its list: source-side
+        res = D.classify_flagged(self.G, slist, {"espn": self.plays([(1, 1, 600, 7, 10, True),
+                                                                      (2, 2, 300, 8, 10, True)])})
+        self.assertEqual((res["cause"], res["store"]), (D.CAUSE_CONTRADICTS, "espn"))
+        # List ids that are not play ids: matched by period + clock + team
+        res = D.classify_flagged(self.G, self.listed([(91, 1, 600, 7), (92, 2, 300, 7)]),
+                                 {"cfbd": self.plays([(1, 1, 600, 7, 10, False)])})
+        self.assertEqual((res["cause"], res["detail"]["cfbd"]["missing"], res["detail"]["cfbd"]["extra"]),
+                         (D.CAUSE_MISSING, [92], []))
+        # No plays; a list that does not sum to the final
+        self.assertEqual(D.classify_flagged(self.G, slist, {})["cause"], D.CAUSE_NO_PLAYS)
+        self.assertEqual(D.classify_flagged(self.G, self.listed([(1, 1, 600, 7)]), {"cfbd": p})["cause"],
+                         D.CAUSE_LIST_FINAL)
