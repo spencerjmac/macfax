@@ -354,11 +354,13 @@ class CFBGamePlayCheck(models.Model):
     checked_at = models.DateTimeField(auto_now=True)
 
 
-def ep_wp_training_games(seasons=None):
-    """Games EP / WP models may train on: those whose stored plays derive the game's final. Flagged games
-    (matches_final False, a flag_cause) stay out of EP / WP training (CFB-2b ruling, Dec 11)."""
+def play_based_games(seasons=None):
+    """Games play-based work may use (EP / WP training, L2, drive metrics): those whose stored plays derive the
+    game's final. Flagged games (matches_final False, a flag_cause) stay out of all play-based work (rulings
+    Dec 11 and Dec 12) but stay in score-based work, which reads CFBGame unfiltered."""
     qs = CFBGame.objects.filter(play_check__matches_final=True)
     return qs.filter(season__in=seasons) if seasons is not None else qs
+
 
 
 class CFBTeamGameStats(models.Model):

@@ -15,7 +15,7 @@ from django.test import SimpleTestCase, TestCase
 
 from cfb import ingest_detail as D
 from cfb.models import (CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPlay, CFBPlayer, CFBPlayerGameStats,
-                        CFBPollRanking, CFBTeam, CFBTeamExternalId)
+                        CFBPollRanking, CFBTeam, CFBTeamExternalId, play_based_games)
 from cfb.pbp_score import (derive_running_score, endzone_abbr, espn_score_event, frozen_clock, score_event,
                            try_points, wiped_by_own_foul)
 
@@ -227,6 +227,21 @@ class WriterTests(TestCase):
         self.assertEqual((check.cfbd_derived_home, check.cfbd_derived_away), (7, 0))
         self.assertEqual(set(CFBPlay.objects.values_list("source", flat=True)), {"espn"})
         self.assertEqual(set(CFBDrive.objects.values_list("source", flat=True)), {"espn"})
+
+    def test_flagged_game_out_of_play_based_work_kept_for_scores(self):
+        # Neither source closes (field goal missing from both): flagged, out of play_based_games, game row kept
+        drives, plays = self._plays()
+        plays[401] = [p for p in plays[401] if p["play_type"] != "Field Goal Good"]
+        c = D.derive_game(plays[401], self.home.pk)
+        D.write_drives_and_plays(self.games, drives, plays, {401: "cfbd"},
+                                 {401: {"cfbd": c, "cfbd_plays": 1, "espn": None, "espn_plays": None,
+                                        "flag_cause": D.CAUSE_MISSING}})
+        self.assertFalse(CFBGamePlayCheck.objects.get(game=self.game).matches_final)
+        self.assertFalse(play_based_games().filter(pk=self.game.pk).exists())
+        self.assertFalse(play_based_games([self.game.season]).exists())
+        self.assertTrue(CFBGame.objects.filter(pk=self.game.pk, home_points__isnull=False).exists())
+        D.write_drives_and_plays(self.games, *self._plays())
+        self.assertTrue(play_based_games([self.game.season]).filter(pk=self.game.pk).exists())
 
 
 class SourceChoiceTests(SimpleTestCase):
@@ -445,3 +460,38 @@ class ClassifyFlaggedTests(SimpleTestCase):
         self.assertEqual(D.classify_flagged(self.G, slist, {})["cause"], D.CAUSE_NO_PLAYS)
         self.assertEqual(D.classify_flagged(self.G, self.listed([(1, 1, 600, 7)]), {"cfbd": p})["cause"],
                          D.CAUSE_LIST_FINAL)
+
+
+class PassBarTests(SimpleTestCase):
+    """2025 on: 1.5% cap (Dec 11). 2014-2024: no cap, stop above 10% (Dec 12). Every season: zero parser."""
+
+    def flags(self, k, parser=0):
+        return [{"source_side": True}] * k + [{"source_side": False}] * parser
+
+    def test_cap_from_2025(self):
+        self.assertTrue(D.pass_bar(2025, 934, self.flags(13))["passed"])
+        self.assertFalse(D.pass_bar(2026, 901, self.flags(14))["passed"])
+
+    def test_no_cap_before_2025_but_stop_above_ten_percent(self):
+        self.assertTrue(D.pass_bar(2024, 919, self.flags(64))["passed"])
+        self.assertTrue(D.pass_bar(2014, 900, self.flags(90))["passed"])
+        self.assertFalse(D.pass_bar(2014, 900, self.flags(91))["passed"])
+
+    def test_any_parser_failure_fails_every_season(self):
+        for season in (2014, 2024, 2025):
+            self.assertFalse(D.pass_bar(season, 900, self.flags(0, parser=1))["passed"])
+
+
+class FlagsByTeamTests(SimpleTestCase):
+    def test_each_side_counts_once(self):
+        class T:
+            def __init__(self, school):
+                self.school = school
+
+        class G:
+            def __init__(self, h, a):
+                self.home_team, self.away_team = T(h), T(a)
+
+        games = {1: G("A", "B"), 2: G("A", "C"), 3: G("C", "A")}
+        got = D.flags_by_team([{"espn_id": 1}, {"espn_id": 2}, {"espn_id": 3}], games)
+        self.assertEqual(got, {"A": 3, "B": 1, "C": 2})

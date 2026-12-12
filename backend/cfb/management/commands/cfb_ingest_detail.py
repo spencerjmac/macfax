@@ -25,10 +25,13 @@ part's writes (cfb/disk.py); under it the run stops.
 Scoring (Dec 11 ruling): each source by its own fields. ESPN plays from scoringType + pointAfterAttempt +
 end.team (the text's try where ESPN says "Not Available"); CFBD plays from type + text only.
 
-Pass bar (Dec 11), checked before anything is written: zero parser-caused failures; every game neither source
-closes is source-side (proven with ESPN's scoring list, or no plays: ingest_detail.classify_flagged), flagged
-(matches_final False, flag_cause) and at most 1.5% of the season's completed games. Flagged games stay out of
-EP / WP training (models.ep_wp_training_games). A failing run, or --dry-run, writes nothing.
+Pass bar, checked before anything is written (ingest_detail.pass_bar): zero parser-caused failures; every game
+neither source closes is source-side (proven with ESPN's scoring list, or no plays: ingest_detail.classify_flagged)
+and flagged (matches_final False, flag_cause). 2025 on (Dec 11): at most 1.5% of the season's completed games
+flagged. 2014-2024 (Dec 12): no cap, but more than 10% flagged stops the season. Flagged games stay out of all
+play-based work (EP / WP training, L2, drive metrics: models.play_based_games) and stay in score-based work.
+Flagged games per team are reported; teams with more than 2 are listed. A failing run, or --dry-run, writes
+nothing.
 
 Writes run in one transaction; inside it: stored plays and drives equal the chosen ones (no leftovers from an
 earlier run), one row per drive and play id, every game's final unchanged. Exit 1 on a failed pass bar or
@@ -59,7 +62,6 @@ from cfb.providers.http import FetchFailed, SourceBlocked
 
 PARTS = ["plays", "teamstats", "playerstats", "rankings", "recruiting", "talent", "roster", "portal", "returning",
          "lines"]
-FLAG_CAP = 0.015       # pass bar (Dec 11): flagged games, all source-side, at most 1.5% of completed games
 FETCH_BYTES = 1 * 1024 ** 2          # one raw response, generously
 WRITE_BYTES = {"plays": 200 * 1024 ** 2, "playerstats": 60 * 1024 ** 2}   # table + index + WAL, per season
 WRITE_BYTES_OTHER = 10 * 1024 ** 2
@@ -305,21 +307,26 @@ class Command(BaseCommand):
                           **cls})
         self.stdout.write(f"Stored source per game, after flagged games' choice: {dict(Counter(sources.values()))}")
         by_cause = Counter(f["cause"] for f in flags)
-        parser = [f for f in flags if not f["source_side"]]
-        cap = int(FLAG_CAP * n)
-        self.stdout.write(f"\nFlagged games by cause ({len(flags)}; cap {FLAG_CAP:.1%} of {n} = {cap}):")
+        bar = D.pass_bar(o["season"], n, flags)
+        self.stdout.write(f"\nFlagged games by cause ({len(flags)} of {n} completed = "
+                          f"{len(flags) / n if n else 0:.2%}):")
         for cause, k in by_cause.most_common():
             self.stdout.write(f"  {k:3d}  {cause}")
         for f in flags:
             self.stdout.write(f"  {f['espn_id']} {f['game']}: final {f['final']} CFBD {f['cfbd']} ESPN {f['espn']} "
                               f"stored {f['stored_source']} | {f['cause']} {json.dumps(f['detail'])[:300]}")
+        per_team = D.flags_by_team(flags, games)
+        many = {t: k for t, k in per_team.most_common() if k > 2}
+        self.stdout.write(f"Flagged games per team ({len(per_team)} teams): "
+                          f"{json.dumps(dict(per_team.most_common()))}")
+        self.stdout.write(f"Teams with more than 2 flagged games: {json.dumps(many) if many else 'none'}")
         if o["mismatch_out"]:
             Path(o["mismatch_out"]).write_text(json.dumps(flags, indent=1))
             self.stdout.write(f"Flagged games written to {o['mismatch_out']}")
-        passed = not parser and len(flags) <= cap
-        self.stdout.write(f"Pass bar (zero parser/unproven failures, flagged <= {cap}): "
-                          f"{'MET' if passed else 'NOT MET'} ({len(parser)} parser/unproven, {len(flags)} flagged)")
-        return {"passed": passed, "drives": drives, "plays": plays, "sources": sources, "per_source": per_source,
+        passed = bar["passed"]
+        self.stdout.write(f"Pass bar ({bar['rule']}): {'MET' if passed else 'NOT MET'} "
+                          f"({bar['parser']} parser/unproven, {bar['flagged']} flagged)")
+        return {"passed": passed, "per_team": dict(per_team), "drives": drives, "plays": plays, "sources": sources, "per_source": per_source,
                 "completed": completed, "flags": flags}
 
     def _write_plays(self, season, games, plan):

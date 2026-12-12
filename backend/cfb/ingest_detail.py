@@ -358,6 +358,34 @@ def _source_items(scoring_list: list[dict], plays: list[dict]) -> dict:
     return {"missing": missing, "wrong": wrong, "extra": extra}
 
 
+FLAG_CAP = 0.015           # 2025+ (Dec 11): flagged games, all source-side, at most 1.5% of completed games
+FLAG_STOP = 0.10           # 2014-2024 (Dec 12): no cap, but a season with more than 10% flagged stops
+CAP_FROM_SEASON = 2025
+
+
+def pass_bar(season: int, n_completed: int, flags: list[dict]) -> dict:
+    """The pass bar, checked before any write. Every season: zero parser-caused or unproven failures.
+    2025 on (Dec 11): flagged games at most 1.5% of completed games. 2014-2024 (Dec 12): every source-side
+    failure proven and flagged, no cap; the season stops if more than 10% of its completed games are flagged."""
+    parser = [f for f in flags if not f["source_side"]]
+    if season >= CAP_FROM_SEASON:
+        limit, rule = int(FLAG_CAP * n_completed), f"flagged <= {FLAG_CAP:.1%} of {n_completed}"
+    else:
+        limit, rule = int(FLAG_STOP * n_completed), f"no cap; stop if flagged > {FLAG_STOP:.0%} of {n_completed}"
+    return {"passed": not parser and len(flags) <= limit, "parser": len(parser), "flagged": len(flags),
+            "limit": limit, "rule": f"zero parser/unproven failures; {rule} (= {limit})"}
+
+
+def flags_by_team(flags: list[dict], games: dict) -> Counter:
+    """Flagged games per team (each team in a flagged game counts it once)."""
+    c = Counter()
+    for f in flags:
+        g = games[f["espn_id"]]
+        c[g.home_team.school] += 1
+        c[g.away_team.school] += 1
+    return c
+
+
 def classify_flagged(game: CFBGame, scoring_list: list[dict] | None, source_plays: dict[str, list[dict]]) -> dict:
     """Why a game's plays close from neither source, and which source to store. source_plays: source -> that
     source's derived plays (score_points / score_team_id / _by_fields set), only sources with plays.
