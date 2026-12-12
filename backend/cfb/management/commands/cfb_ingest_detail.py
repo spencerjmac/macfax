@@ -63,6 +63,7 @@ FLAG_CAP = 0.015       # pass bar (Dec 11): flagged games, all source-side, at m
 FETCH_BYTES = 1 * 1024 ** 2          # one raw response, generously
 WRITE_BYTES = {"plays": 200 * 1024 ** 2, "playerstats": 60 * 1024 ** 2}   # table + index + WAL, per season
 WRITE_BYTES_OTHER = 10 * 1024 ** 2
+SEASON_RAW_BYTES = 80 * 1024 ** 2   # CFBD + ESPN raw responses for a season (2025: 68 MB)
 
 
 class Command(BaseCommand):
@@ -106,6 +107,10 @@ class Command(BaseCommand):
     # ─────────────────────────────────────────────────────────────────────────
     def _run(self, cfbd, season, parts, o) -> bool:
         refresh = o["refresh"]
+        # The season's projected end state (raw responses + every part's writes) must stay above the floor
+        need = SEASON_RAW_BYTES + sum(WRITE_BYTES.get(p, WRITE_BYTES_OTHER) for p in parts)
+        free = check_floor(need, f"{season} projected end state")
+        self.stdout.write(f"Disk: {free / GIB:.2f} GiB free; projected end of {season} {(free - need) / GIB:.2f} GiB")
         info = cfbd.info()
         self.stdout.write(f"CFBD {info['tierName']}: {info['remainingCalls']}/{info['monthlyLimit']} calls left")
 
@@ -402,6 +407,11 @@ class Command(BaseCommand):
         self.stdout.write(f"ESPN parsed: {sum(map(len, drives.values()))} drives, {sum(map(len, plays.values()))} "
                           f"plays in {len(plays)} games; skipped {dict(skipped)}; identical duplicates dropped "
                           f"{dict(dropped)}")
+        cov = D.espn_field_coverage(plays)
+        self.stdout.write(f"ESPN field coverage (before scoring): {cov.get('scoring_plays', 0)} flagged scoring plays; "
+                          f"scoringType {cov['pct_scoring_type']:.2%}, end.team {cov['pct_end_team']:.2%}; "
+                          f"{cov.get('touchdowns', 0)} TDs, try field (not 'Not Available') {cov['pct_td_try_field']:.2%}")
+        self.coverage = cov
         return drives, plays
 
     def _row_counts(self, season):

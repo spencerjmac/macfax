@@ -249,6 +249,26 @@ def parse_espn_summary(data: dict, team_pk_by_espn: dict[int, int]) -> tuple[lis
     return drives, plays, skipped
 
 
+def espn_field_coverage(plays_by_game: dict[int, list[dict]]) -> dict:
+    """How much of ESPN's flagged scoring plays carry the fields ESPN plays are scored from (before scoring):
+    scoringType; on touchdowns a pointAfterAttempt that is not "Not Available"; an end.team of the game."""
+    c = Counter()
+    for rows in plays_by_game.values():
+        for p in rows:
+            if not p["scoring"]:
+                continue
+            e = p.get("_espn") or {}
+            c["scoring_plays"] += 1
+            c["with_scoring_type"] += bool(e.get("scoring_type"))
+            c["with_end_team"] += e.get("end_team_id") is not None
+            if e.get("scoring_type") == "TD":
+                c["touchdowns"] += 1
+                c["td_with_try_field"] += e.get("pat_id") not in (None, 0)
+    n, t = c["scoring_plays"] or 1, c["touchdowns"] or 1
+    return {**c, "pct_scoring_type": c["with_scoring_type"] / n, "pct_end_team": c["with_end_team"] / n,
+            "pct_td_try_field": c["td_with_try_field"] / t}
+
+
 def dedupe_by_id(rows: list[dict]) -> tuple[list[dict], int, list]:
     """One row per espn_id: identical duplicates dropped (count returned); ids whose rows differ returned."""
     by_id: dict = {}
