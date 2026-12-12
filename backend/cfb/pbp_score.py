@@ -171,14 +171,19 @@ def espn_score_event(espn: dict, scoring: bool, play_type: str, text: str) -> tu
     "end_team_id": the play's end.team as a team id of this game, or None}. Only flagged plays score. Points:
     TD 6 + pointAfterAttempt.value (the text's try when ESPN marks it "Not Available"), FG 3, safety 2,
     defensive two-point 2. The scoring team is end.team (checked against ESPN's scoring list on all 2025 TDs
-    and safeties). Without a scoringType the text rules decide (returned with team None: the caller assigns
-    the side)."""
+    and safeties). Without a scoringType the text rules give the points and kind; for a stand-alone try the
+    scoring team is end.team (the third-overtime two-point pass of Akron @ Indiana 2023, which both sources put
+    on Akron's drive; ESPN's scoring list credits end.team), for anything else None (the caller assigns the
+    side: end.team is the conceding offense on a safety, and on Baylor @ SMU 2025 an overtime field goal typed
+    "End of Game" carries the other team's end.team)."""
     if not scoring:
         return None
     kind_base = ESPN_SCORING.get(espn.get("scoring_type"))
     if kind_base is None:
         ev = score_event(play_type, scoring, text)
-        return (ev.points, ev.kind, None) if ev else None
+        if ev is None:
+            return None
+        return ev.points, ev.kind, espn.get("end_team_id") if ev.kind == "try" else None
     kind, points = kind_base
     if kind == "td":
         pat_id = espn.get("pat_id")

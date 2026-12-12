@@ -339,6 +339,16 @@ class ESPNFieldScoringTests(SimpleTestCase):
         return {"offense_id": off, "defense_id": de, "play_type": typ, "scoring": scoring, "text": text,
                 "espn": espn}
 
+    def test_no_scoring_type_try_goes_to_end_team(self):
+        # Akron @ Indiana 2023, third overtime: the winning two-point pass sits on Akron's drive in both sources;
+        # ESPN has no scoringType, end.team Indiana (20 here), and its scoring list credits Indiana
+        text = "Tayven Jackson Pass to DeQuece Carter for Two-Point Conversion"
+        self.assertEqual(espn_score_event({"end_team_id": 20}, True, "Two Point Pass", text), (2, "try", 20))
+        after, events = derive_running_score([self.play({"end_team_id": 20}, "Two Point Pass", text)], home_id=20)
+        self.assertEqual((after[-1], events[0]["team_id"], events[0]["by_fields"]), ((2, 0), 20, True))
+        # A safety without a scoringType: end.team is the conceding offense, so the text rules keep the side
+        self.assertIsNone(espn_score_event({"end_team_id": 10}, True, "Safety", "sacked in the end zone for a SAFETY")[2])
+
     def test_fields_decide_points_and_team(self):
         # The text has no try, ESPN's field says the extra point was good: 7
         self.assertEqual(espn_score_event({"scoring_type": "TD", "pat_id": 61, "pat_value": 1, "end_team_id": 10},
