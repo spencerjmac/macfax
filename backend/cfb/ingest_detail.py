@@ -441,7 +441,8 @@ def derive_game(plays: list[dict], home_id: int, source: str = SOURCE_CFBD,
     rows = []
     for p in plays:
         row = {"offense_id": p["offense_id"], "defense_id": p["defense_id"], "play_type": p["play_type"],
-               "scoring": p["scoring"], "text": p["play_text"]}
+               "scoring": p["scoring"], "text": p["play_text"], "period": p.get("period"),
+               "clock": p.get("clock"), "drive": p.get("drive_espn_id")}
         if source == SOURCE_ESPN and p.get("_espn") is not None:
             row["espn"] = p["_espn"]
         rows.append(row)

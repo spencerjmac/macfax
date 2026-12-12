@@ -505,3 +505,36 @@ class FlagsByTeamTests(SimpleTestCase):
         games = {1: G("A", "B"), 2: G("A", "C"), 3: G("C", "A")}
         got = D.flags_by_team([{"espn_id": 1}, {"espn_id": 2}, {"espn_id": 3}], games)
         self.assertEqual(got, {"A": 3, "B": 1, "C": 2})
+
+
+class DuplicateTouchdownTests(SimpleTestCase):
+    """A touchdown repeated as a second row (same period, clock, drive, team) counts once (2022 week 2)."""
+
+    def row(self, text, typ="Passing Touchdown", clock=806, drive=7, off=10, de=20, espn=None):
+        r = {"offense_id": off, "defense_id": de, "play_type": typ, "scoring": True, "text": text,
+             "period": 3, "clock": clock, "drive": drive}
+        if espn is not None:
+            r["espn"] = espn
+        return r
+
+    def test_gamebook_and_summary_rows_count_once(self):
+        rows = [self.row("Noah Kim pass complete to Tre Mosley for 16 yds for a TD (Jack Stone KICK)"),
+                self.row("Tre Mosley 16 Yd pass from Noah Kim (Jack Stone Kick)")]
+        after, events = derive_running_score(rows, home_id=10)
+        self.assertEqual((after, len(events)), ([(7, 0), (7, 0)], 1))
+        td = {"scoring_type": "TD", "pat_id": 61, "pat_value": 1, "end_team_id": 10}
+        after, _ = derive_running_score([dict(r, espn=td) for r in rows], home_id=10)
+        self.assertEqual(after[-1], (7, 0))
+
+    def test_duplicate_adds_only_the_try_the_first_lacked(self):
+        rows = [self.row("Eli Sawyer pass complete to Ivan Drobocky for 13 yds for a TD"),
+                self.row("Ivan Drobocky 13 Yd pass from Eli Sawyer (Mateo Rengifo Kick)")]
+        self.assertEqual(derive_running_score(rows, home_id=10)[0][-1], (7, 0))
+
+    def test_different_clock_drive_or_team_still_scores(self):
+        a = self.row("A 5 Yd Run (K Kick)", typ="Rushing Touchdown")
+        for b in (dict(a, clock=700), dict(a, drive=8), self.row("B 5 Yd Run (K Kick)", "Rushing Touchdown",
+                                                                 off=20, de=10)):
+            self.assertEqual(sum(derive_running_score([a, b], home_id=10)[0][-1]), 14)
+        # No drive or clock: never treated as a duplicate
+        self.assertEqual(derive_running_score([dict(a, drive=None), dict(a, drive=None)], home_id=10)[0][-1], (14, 0))

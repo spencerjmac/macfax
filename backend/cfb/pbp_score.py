@@ -228,16 +228,36 @@ def derive_running_score(plays: list[dict], home_id: int,
 
     The side of a touchdown whose type is not an offensive touchdown (returns, and turnovers the source types
     as e.g. "Fumble Recovery (Own)") is read from the end zone its text names, when this game's text
-    identifies that abbreviation: the team defending that end zone did not score. Otherwise the type decides."""
+    identifies that abbreviation: the team defending that end zone did not score. Otherwise the type decides.
+
+    A touchdown repeating one already counted (same period, clock, drive and team; plays may carry "period",
+    "clock", "drive") is a duplicate row: it adds only try points the first lacked, never a second 6. Both
+    sources repeat touchdowns this way (2022 week 2: a gamebook row "... for a TD" and a summary row
+    "16 Yd pass from ..."; ESPN's scoring list re-lists it with an unchanged score)."""
     zones = learn_endzones(plays)
     home = away = 0
     after, events = [], []
+    td_seen: dict[tuple, int] = {}   # (period, clock, drive, team) -> points counted
+
+    def td_points(p: dict, team: int, kind: str, points: int) -> int:
+        """Points a touchdown adds: all of them, or for a duplicate row only the try points it adds."""
+        if kind != "td" or p.get("drive") is None or p.get("clock") is None:
+            return points
+        key = (p.get("period"), p["clock"], p["drive"], team)
+        counted = td_seen.get(key)
+        td_seen[key] = max(points, counted or 0)
+        return points if counted is None else max(0, points - counted)
+
     for i, p in enumerate(plays):
         espn = p.get("espn")
         if espn is not None:
             res = espn_score_event(espn, p["scoring"], p["play_type"], p["text"])
             if res is not None and res[2] in (p["offense_id"], p["defense_id"]):
                 points, kind, team = res
+                points = td_points(p, team, kind, points)
+                if points == 0:
+                    after.append((home, away))
+                    continue
                 if team == home_id:
                     home += points
                 else:
@@ -273,11 +293,13 @@ def derive_running_score(plays: list[dict], home_id: int,
                     and wiped_by_own_foul(p["text"], team_names.get(team)):
                 after.append((home, away))
                 continue
-            if team == home_id:
-                home += ev.points
-            else:
-                away += ev.points
-            events.append({"index": i, "team_id": team, "points": ev.points, "kind": ev.kind, "by_fields": False})
+            points = td_points(p, team, ev.kind, ev.points)
+            if points:
+                if team == home_id:
+                    home += points
+                else:
+                    away += points
+                events.append({"index": i, "team_id": team, "points": points, "kind": ev.kind, "by_fields": False})
         after.append((home, away))
     return after, events
 
