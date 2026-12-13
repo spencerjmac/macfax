@@ -1,4 +1,6 @@
-# Prod read-only checks (prepared by MS-2b, NOT run)
+# Prod read-only checks (prepared by MS-2b; run 2026-12-13)
+
+Output: `evidence/N2/prod_checks_2026-12-12.txt` (also in `evidence/N10/`).
 
 Both are `SELECT`s only, run inside a read-only transaction setting. They need no prod write lock (CLAUDE.md: the lock is for writes). Per the standing rule for sands.usu.edu, they wait for Spencer's go-ahead in chat. Table and column names were checked against the local schema (`validation_*`, `core_game`, `core_teamseasonmetrics`, `core_season`); the SQL ran locally for syntax only (local forecast tables are empty).
 

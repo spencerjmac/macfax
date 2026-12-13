@@ -6,7 +6,8 @@ One place that says how accurate each MacFax rating and model is: what it is tes
 
 - Findings that differ from the plan, and the models the registry misses: [MS-1_findings.md](MS-1_findings.md)
 - What MS-2b changed and where v1 disagreed with the evidence: [MS-2b_changes.md](MS-2b_changes.md); the rulings that followed: [MS-2c_changes.md](MS-2c_changes.md)
-- Prod read-only checks, prepared and not run: [PROD_CHECKS.md](PROD_CHECKS.md)
+- Prod read-only checks: [PROD_CHECKS.md](PROD_CHECKS.md) (run 2026-12-13; output in `evidence/N2/`, `evidence/N10/`)
+- Pre-registered bars: [prereg/](prereg/)
 - Evidence copies, one folder per card with a `sources.md` (original path, date): [evidence/](evidence/)
 
 ## Status scale
@@ -46,7 +47,7 @@ From the plan's validation standard (`~/macfax-notes/model-validation-plan.md`),
 | ID | Model | Status (registry v1) | Last tested | Headline result | Baseline beaten | Next action |
 |---|---|---|---|---|---|---|
 | [N1](N1.md) | Team ratings (AdjO / AdjD / AdjEM, tempo; preseason projection fading over 30 games) | Untested | 2026-12-12 replay (one season, in-sample); KenPom level agreement | In-sample replay 2026: margin MAE 9.460, Brier 0.1890; KenPom Spearman 0.995 (level agreement only); 2012-13 as-of closure misses | k=0 only | Audit step 1: fix the as-of look-ahead (and the 2012-13 closure misses, or keep them outside the bar), then walk-forward vs baselines (last season's rating, Elo, closing line). |
-| [N2](N2.md) | Matchup forecast (`forecast_game`: margin, total, win prob) | Untested | not tested | No result in local DB (forecast log tables empty) | none | Run the prod forecast-log check (PROD_CHECKS.md, needs Spencer's go); then audit step 1. |
+| [N2](N2.md) | Matchup forecast (`forecast_game`: margin, total, win prob) | Untested | prod log counted 2026-12-13 (no baselines) | Dec 7-13, 215 scored: margin MAE 9.44, total MAE 14.38, Brier 0.1492 | none yet | Rule on the preseason baseline; bar in prereg/N2_live_2026-27.md |
 | [N3](N3.md) | Preseason projection / Outlook (`TeamSeasonProjection`) | Partial | 2026-04-20 report (stale?) | Talent-only MAE 7.4-7.7 vs prior-year 5.63; blend 5.59 | no (talent-only loses to last year's rating) | Audit step 1. |
 | [N4](N4.md) | MPR / O-MPR / D-MPR (NCAA player rating) | Partial | 2026-09-21 (docs 14/15) | 2025→26: RMSE 12.68 vs EvanMiya 12.55, AdjEM 13.52 | box MPR, AdjEM, home-only; not EvanMiya | Rerun the EvanMiya head-to-head on the current model (season floor 2025); D5 (EvanMiya dependency). |
 | [N5](N5.md) | Wins Added + market value (NCAA) | Partial | 2026-11-26 gate (ALL PASS); 2026-12-03 gate (G3 missed by 0.005) | Closure slopes 0.960 / 0.930 (1.0/1.0); LOYO 0.945 / 1.041 | none | Closure check each new season; fix the methodology doc's stale slopes. |
@@ -54,7 +55,7 @@ From the plan's validation standard (`~/macfax-notes/model-validation-plan.md`),
 | [N7](N7.md) | Power 30 | Partial | 2026-11-29 (v1 vs committee); v2 vs AP 2026-12-08 | v2 held out: 60.4% vs AP 58.4% (9/14 seasons), ρ 0.746 vs 0.772; v1 vs committee: ρ 0.903, seed-line MAE 0.829 | v1: AdjEM 7/7, WAB 7/7, NET 5/7 MAE, 7/7 ρ (bar file post-dates the run); v2: AP in games only, no pass bar | Rerun on the fixed as-of harness (audit step 1); commit a v2 pass bar before the next run; quote held-out numbers only. |
 | [N8](N8.md) | Crystal Ball (15 checks) | In-sample | 2026-12-12 rerun | 19/19 non-exempt champions at 15/15; 57 at 15/15: 19 titles, 32 Final Fours | none | Leave-one-champion-out. |
 | [N9](N9.md) | Trapezoid + NCAA Landscape lines | In-sample | 2026-11-27 audit | Champions inside 19/21; Final Four inside 45/84 | none | LOYO + no-tempo comparison. |
-| [N10](N10.md) | Team-profile metrics (Luck, Kill Shot Margin, FFI, Game Score, Form, Consistency, Opponent/Pace split) | Correctness | 2026-12-08 (Game Score check) | Game Score closure 0 of 365 over 0.01; Luck r(AdjEM) +0.04 | — | Prod kill-shot check (PROD_CHECKS.md, needs go). |
+| [N10](N10.md) | Team-profile metrics (Luck, Kill Shot Margin, FFI, Game Score, Form, Consistency, Opponent/Pace split) | Correctness | 2026-12-08 (Game Score check) | Game Score closure 0 of 365 over 0.01; Luck r(AdjEM) +0.04 | — | Closure check for kill shots and Luck |
 | [N11](N11.md) | In-game win probability (game page) | Untested | never | None | none | Later. |
 | [N12](N12.md) | Cinderella Index | Untested | never | None | none | Later. |
 | [N13](N13.md) | NCAA player projections (season projections, minutes allocator, roster fit) | Untested | never (component regressions only) | Returners r 0.585 (doc 13) | none | Test with N3. |
