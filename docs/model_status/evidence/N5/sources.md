@@ -13,3 +13,12 @@ Copied 2026-12-12 (MS-2b). `Date` is the source file's modification time. Files 
 | wadd_closure_em_report.txt | `~/Workspace/macfax-runs/playeradds/wadd_closure_em_report.txt` | 2026-11-25 17:39 | 2585 | closure vs AdjEM |
 | s3_loyo.md | `~/Workspace/macfax-runs/mpr-centering/s3_loyo.md` | 2026-11-28 14:52 | 3553 | LOYO closure, centred MPR (2026-11-28) |
 | s3_derive.md | `~/Workspace/macfax-runs/mpr-centering/s3_derive.md` | 2026-11-28 14:52 | 681 | constants derivation |
+
+| boxposs_diag_tworow.json | `~/Workspace/macfax-runs/boxposs/diag/tworow.json` | 2026-12-02 17:28 | 218 | Anthony Lindauer (player 24166): the only two-row D-I player 2015-2027 (team 111, 26 gp; team 14, 1 gp) |
+| boxposs_diag_tworow.py | `~/Workspace/macfax-runs/boxposs/diag/tworow.py` | 2026-12-02 17:28 | 933 | script that finds two-row players |
+| boxposs_diag_train2026.json | `~/Workspace/macfax-runs/boxposs/diag/train2026.json` | 2026-12-02 17:27 | 352 | 2026 held-out fold: training features identical to Q7's, no duplicates (so 2026's G4 difference arrives through the chain only) |
+| boxposs_diag_train2026.py | `~/Workspace/macfax-runs/boxposs/diag/train2026.py` | 2026-12-02 17:15 | 6326 | script for the above |
+| boxposs_diag_repro2015.py | `~/Workspace/macfax-runs/boxposs/diag/repro2015.py` | 2026-12-02 14:43 | 6394 | reproduces the 2015 Q7 top-15 with and without the patch |
+| boxposs_diag_repro2015.out | `~/Workspace/macfax-runs/boxposs/diag/repro2015.out` | 2026-12-02 14:45 | 6771 | output of the above |
+
+Added 2026-12-12 (MS-2c). Not copied: `~/Workspace/macfax-runs/boxposs/deploy_accept.log` (1.1 MB, over the limit). No file records the 2026-12-03 acceptance itself; it is Spencer's ruling, recorded in the N5 card on his instruction.

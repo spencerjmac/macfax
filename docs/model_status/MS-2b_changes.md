@@ -1,5 +1,7 @@
 # MS-2b: what changed, and where v1 disagrees with the evidence
 
+> Superseded in part by [MS-2c_changes.md](MS-2c_changes.md): N7, B7 and B5 were ruled Partial, and the G3/G4 acceptance is recorded.
+
 2026-12-12, branch `docs/model-status`, from `main` `59bd738`. DB and prod read-only. Source: registry v1 and rule R1 in `~/macfax-notes/model-validation-plan.md`.
 
 ## Status changes, v0 (MS-1 cards) to v1
