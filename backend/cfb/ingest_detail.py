@@ -310,11 +310,10 @@ CAUSE_NO_PLAYS = "source: no plays from either source"
 CAUSE_LIST_FINAL = "source: ESPN's scoring list does not sum to the final"
 CAUSE_MISSING = "source: listed scoring play missing from the stored source's plays"
 CAUSE_CONTRADICTS = "source: ESPN's play fields contradict its own scoring list"
-CAUSE_LIST_BACKWARDS = "source: ESPN's scoring list goes backwards (re-listed or reversed scores)"
 CAUSE_ID_MISMATCH = "source: the source's play ids carry different plays than ESPN's list"
 CAUSE_TRY_MISSING = "source: touchdown try missing from the source's text"
 CAUSE_PARSER = "parser or unproven"
-SOURCE_SIDE_CAUSES = {CAUSE_NO_PLAYS, CAUSE_LIST_FINAL, CAUSE_MISSING, CAUSE_CONTRADICTS, CAUSE_LIST_BACKWARDS,
+SOURCE_SIDE_CAUSES = {CAUSE_NO_PLAYS, CAUSE_LIST_FINAL, CAUSE_MISSING, CAUSE_CONTRADICTS,
                       CAUSE_ID_MISMATCH, CAUSE_TRY_MISSING}
 ID_MISMATCH_MIN = 3   # Dec 13 ruling: at least 3 id-matched plays with a different period or team
 
@@ -436,7 +435,8 @@ def classify_flagged(game: CFBGame, scoring_list: list[dict] | None, source_play
     A source's failure is source-side (proven with ESPN's scoring list) when every difference is one of:
     a listed score its plays lack; or, for ESPN plays scored from ESPN's own fields, a score those fields
     credit differently from ESPN's list. With no differences at all but no closure, it is source-side only
-    when ESPN's list itself goes backwards and every score came from ESPN's fields. Any other difference is
+    when ESPN's list itself goes backwards and every score came from ESPN's fields; that is filed as
+    CAUSE_CONTRADICTS (Dec 13 ruling; the evidence carries list_backwards). Any other difference is
     the parser's (or unproven). The game is source-side when some source's failure is; that source is stored
     (CFBD first). Also source-side: no plays from either source; ESPN's list not summing to the final.
 
@@ -473,7 +473,8 @@ def classify_flagged(game: CFBGame, scoring_list: list[dict] | None, source_play
             verdict[src] = CAUSE_TRY_MISSING
         elif src == SOURCE_ESPN and backwards and all(p.get("_by_fields") for p in source_plays[src]
                                                       if p["score_points"]):
-            verdict[src] = CAUSE_LIST_BACKWARDS
+            verdict[src] = CAUSE_CONTRADICTS
+            detail[src]["list_backwards"] = True
         else:
             verdict[src] = None
     for src in (SOURCE_CFBD, SOURCE_ESPN):

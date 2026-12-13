@@ -678,3 +678,22 @@ class RosterRuleTests(SimpleTestCase):
         rows = [{"id": 7, "team": "Houston"}, {"id": 7, "team": "Tulsa"}, {"id": -1, "team": "Tulsa"},
                 {"id": 8, "team": "Nowhere"}]
         self.assertEqual(D.roster_team_ids(rows, {"Houston": 1, "Tulsa": 2}), {7: {1, 2}})
+
+
+class ListBackwardsTests(SimpleTestCase):
+    """Dec 13 ruling: ESPN's list going backwards is filed under CAUSE_CONTRADICTS (evidence: list_backwards)."""
+
+    def test_backwards_filed_as_contradicts(self):
+        class G:
+            home_points, away_points = 7, 0
+        slist = [{"id": 1, "team_id": 10, "listed_team_id": 10, "points": 7, "zero": False, "home": 7, "away": 0,
+                  "backwards": False, "period": 1, "clock": 600},
+                 {"id": 2, "team_id": 10, "listed_team_id": 10, "points": 7, "zero": False, "home": 14, "away": 0,
+                  "backwards": False, "period": 1, "clock": 300},
+                 {"id": 3, "team_id": 10, "listed_team_id": 10, "points": None, "zero": False, "home": 7, "away": 0,
+                  "backwards": True, "period": 1, "clock": 300}]
+        plays = [{"espn_id": i, "period": 1, "clock": c, "score_points": 7, "score_team_id": 10, "_by_fields": True,
+                  "play_text": ""} for i, c in ((1, 600), (2, 300))]
+        res = D.classify_flagged(G, slist, {"espn": plays})
+        self.assertEqual((res["cause"], res["source_side"], res["detail"]["espn"]["list_backwards"]),
+                         (D.CAUSE_CONTRADICTS, True, True))
