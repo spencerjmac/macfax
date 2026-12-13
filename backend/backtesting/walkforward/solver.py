@@ -1,0 +1,284 @@
+"""
+As-of rating solve, vectorised: the same arithmetic as compute_adjusted_ratings (the production solve) on
+arrays, so a season can be solved at every daily cutoff and for every grid point in reasonable time.
+
+Line references are to ncaa/management/commands/compute_adjusted_ratings.py at 86144e5. The closure check
+(walkforward_ratings closure) compares this solve with that command's own --as-of output and with the stored
+final ratings; nothing here is trusted without it.
+
+A SeasonData holds one season's D-I v D-I team-game rows (both sides) sorted by date. solve(data, cutoff,
+inputs) uses the rows dated on or before the cutoff, exactly as the command's --as-of path does.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from datetime import date
+
+import numpy as np
+
+# Hard-coded in the production solve (not tuned; listed in the pre-registration)
+IMP_C, IMP_FLOOR, CLOSE_M, BOOST_MAX = 40.0, 0.35, 12.0, 1.40          # :221-225
+HOME_OFF, HOME_DEF = 0.9862, 1.0140                                     # :553-555
+ELEV_PER_1000 = 0.001                                                   # :566-570
+TIME_SCALE_CLIP = (0.80, 1.25)                                          # recency rescale clip
+IMP_SCALE_CLIP = (0.85, 1.30)                                           # importance rescale clip
+
+
+@dataclass
+class SeasonData:
+    year: int
+    team_ids: np.ndarray            # team id per index (the solve's team set)
+    team_elev: np.ndarray
+    # team-game rows, sorted by date
+    date: np.ndarray                # ordinal
+    game: np.ndarray                # game id
+    team: np.ndarray                # index into team_ids, -1 if not in the team set
+    opp: np.ndarray                 # index, -1 if not in the team set
+    fga: np.ndarray
+    oreb: np.ndarray
+    tov: np.ndarray
+    fta: np.ndarray
+    pts: np.ndarray
+    opp_pts: np.ndarray             # NaN when the opponent row is missing
+    opp_fga: np.ndarray
+    opp_poss: np.ndarray
+    minutes: np.ndarray             # stored minutes, else 40 + 5 per OT
+    home_away: np.ndarray           # 'H' / 'A' / 'N'
+    neutral: np.ndarray             # Game.neutral_site
+    game_elev: np.ndarray
+    opp_elev: np.ndarray            # Team.elevation of the opponent (0 if unset)
+    # all final games of the season (any division), for the recency reference date and weights
+    all_game_ids: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
+    all_game_dates: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
+
+    @property
+    def n_teams(self) -> int:
+        return len(self.team_ids)
+
+
+@dataclass
+class SolveInputs:
+    avg_ortg: float
+    avg_pace: float
+    shrink_floor: float
+    shrink_ceiling: float
+    shrink_decay: float
+    recency_lambda: float
+    importance: bool = True
+    iterations: int = 150
+    convergence: float = 0.001
+    prior: dict | None = None         # team index -> (adj_o, adj_d); None = flat prior
+    prior_decay_games: float = 30.0
+    prior_min_coverage: float = 0.95
+    init: str = "raw"                 # "raw" (as-of path) or an (n_teams, 3) array (stored-metrics path)
+
+
+@dataclass
+class Solved:
+    aor: np.ndarray
+    adr: np.ndarray
+    pace: np.ndarray
+    games: np.ndarray                 # valid rating games per team at the cutoff
+    iterations: int
+    converged: bool
+    shrinkage_k: float
+    prior_used: bool
+
+
+def _poss(fga, oreb, tov, fta):
+    return fga - oreb + tov + 0.44 * fta
+
+
+def raw_init(d: SeasonData, n: int, avg_ortg: float, avg_pace: float) -> np.ndarray:
+    """_raw_ratings (:939-958): per team over rows where both teams have a box; game possessions = mean."""
+    m = slice(0, n)
+    ok = (d.team[m] >= 0) & (d.fga[m] > 0) & ~np.isnan(d.opp_pts[m]) & (d.opp_fga[m] > 0)
+    t = d.team[m][ok]
+    poss = 0.5 * (_poss(d.fga[m], d.oreb[m], d.tov[m], d.fta[m])[ok] + d.opp_poss[m][ok])
+    k = d.n_teams
+    pts = np.bincount(t, d.pts[m][ok], k)
+    allowed = np.bincount(t, d.opp_pts[m][ok], k)
+    p = np.bincount(t, poss, k)
+    mins = np.bincount(t, d.minutes[m][ok], k)
+    out = np.empty((k, 3))
+    out[:] = (avg_ortg, avg_ortg, avg_pace)
+    has = (p > 0) & (mins > 0)
+    out[has, 0] = 100 * pts[has] / p[has]
+    out[has, 1] = 100 * allowed[has] / p[has]
+    out[has, 2] = 40 * p[has] / mins[has]
+    return out
+
+
+def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
+    n = int(np.searchsorted(d.date, cutoff.toordinal(), side="right"))
+    k_teams = d.n_teams
+    sl = slice(0, n)
+    team_all, opp_all = d.team[sl], d.opp[sl]
+
+    # dynamic shrinkage (:316-341): team-games over D-I teams (all rows, any team in the solve's D-I set)
+    avg_games = n / k_teams if k_teams else 0.0
+    k = min(x.shrink_ceiling, max(x.shrink_floor, x.shrink_ceiling - avg_games * x.shrink_decay))
+    freeze = max(4, min(20, int(avg_games / 2.0)))                     # :349
+
+    # recency (:362-421)
+    gw = {}
+    if x.recency_lambda > 0:
+        gm = d.all_game_dates <= cutoff.toordinal()
+        if gm.any():
+            today = min(int(d.all_game_dates[gm].max()), cutoff.toordinal())
+        else:
+            today = cutoff.toordinal()
+        gw_ids = d.all_game_ids[gm]
+        gw_val = np.exp(-x.recency_lambda * np.maximum(0, today - d.all_game_dates[gm]))
+        gw = dict(zip(gw_ids.tolist(), gw_val.tolist()))
+    poss_all = _poss(d.fga[sl], d.oreb[sl], d.tov[sl], d.fta[sl])
+    if x.recency_lambda > 0:
+        w_game_all = np.array([gw.get(g, 1.0) for g in d.game[sl].tolist()])
+        in_set = team_all >= 0
+        sp = np.bincount(team_all[in_set], poss_all[in_set], k_teams)
+        spw = np.bincount(team_all[in_set], (poss_all * w_game_all)[in_set], k_teams)
+        has_rows = np.bincount(team_all[in_set], minlength=k_teams) > 0
+        scale = np.ones(k_teams)
+        pos = spw > 0
+        scale[pos] = sp[pos] / spw[pos]
+        scale = np.where(has_rows, np.clip(scale, *TIME_SCALE_CLIP), 1.0)
+    else:
+        w_game_all = np.ones(n)
+        scale = np.ones(k_teams)
+
+    # valid rating rows (:520-545)
+    valid = (team_all >= 0) & (opp_all >= 0) & (poss_all > 0) & ~np.isnan(d.opp_pts[sl])
+    vi = np.flatnonzero(valid)
+    t, o = team_all[vi], opp_all[vi]
+    poss = poss_all[vi]
+    raw_oe = 100 * d.pts[sl][vi] / poss
+    raw_de = 100 * d.opp_pts[sl][vi] / poss
+    raw_pace = 40 * poss / d.minutes[sl][vi]
+    ha, neu = d.home_away[sl][vi], d.neutral[sl][vi]
+    site_neutral = neu | (ha == "N")
+    off_sf = np.where(site_neutral, 1.0, np.where(ha == "H", HOME_OFF, HOME_DEF))
+    def_sf = np.where(site_neutral, 1.0, np.where(ha == "H", HOME_DEF, HOME_OFF))
+    ge = d.game_elev[sl][vi]
+    e_team = np.maximum(0, ge - d.team_elev[t]) / 1000.0
+    e_opp = np.maximum(0, ge - d.team_elev[o]) / 1000.0
+    not_neu = ~neu
+    off_sf = off_sf + np.where(not_neu & (e_team > 0), ELEV_PER_1000 * e_team, 0) \
+        - np.where(not_neu & (e_opp > 0), ELEV_PER_1000 * e_opp, 0)
+    def_sf = def_sf - np.where(not_neu & (e_team > 0), ELEV_PER_1000 * e_team, 0) \
+        + np.where(not_neu & (e_opp > 0), ELEV_PER_1000 * e_opp, 0)
+    w_time = (w_game_all[vi] * scale[t]) if x.recency_lambda > 0 else np.ones(len(vi))
+    n_valid = np.bincount(t, minlength=k_teams)
+
+    # prior (:268-310, :619-627)
+    prior_used = False
+    p_o = np.full(k_teams, x.avg_ortg)
+    p_d = np.full(k_teams, x.avg_ortg)
+    if x.prior:
+        coverage = len(x.prior) / k_teams if k_teams else 0
+        if coverage >= x.prior_min_coverage:
+            prior_used = True
+            idx = np.array(list(x.prior), int)
+            vals = np.array([x.prior[i] for i in idx])
+            alpha = np.maximum(0.0, 1.0 - n_valid[idx] / x.prior_decay_games)
+            p_o[idx] = alpha * vals[:, 0] + (1 - alpha) * x.avg_ortg
+            p_d[idx] = alpha * vals[:, 1] + (1 - alpha) * x.avg_ortg
+
+    # initial ratings (:468-485)
+    if isinstance(x.init, str):
+        r = raw_init(d, n, x.avg_ortg, x.avg_pace)
+    else:
+        r = np.array(x.init, float)
+    aor, adr, pace = r[:, 0].copy(), r[:, 1].copy(), r[:, 2].copy()
+
+    imp_scale = np.ones(k_teams)
+    w_imp_frozen = None
+    converged = False
+    it = 0
+    for it in range(1, x.iterations + 1):
+        oa, od, op = aor[o], adr[o], pace[o]
+        aor_g = np.where(od > 0, raw_oe * (x.avg_ortg / np.where(od > 0, od, 1)) * off_sf, raw_oe)
+        adr_g = np.where(oa > 0, raw_de * (x.avg_ortg / np.where(oa > 0, oa, 1)) * def_sf, raw_de)
+        pace_g = np.where(op > 0, raw_pace * (x.avg_pace / np.where(op > 0, op, 1)), raw_pace)
+        if not x.importance:
+            w_imp = np.ones(len(vi))
+        elif it <= freeze:
+            team_aem = aor[t] - adr[t]
+            opp_aem = oa - od
+            gap = np.abs(team_aem - opp_aem)
+            base = np.maximum(IMP_FLOOR, 1.0 / (1.0 + (gap / IMP_C) ** 2))
+            closer = np.maximum(0.0, np.abs(team_aem - opp_aem) - np.abs(aor_g - adr_g))
+            boost = 1.0 + (BOOST_MAX - 1.0) * (1.0 - np.exp(-closer / CLOSE_M))
+            w_imp = np.minimum(1.0, base * boost)
+        else:
+            w_imp = w_imp_frozen
+        w = poss * w_time * w_imp * imp_scale[t]
+        sw = np.bincount(t, w, k_teams)
+        so = np.bincount(t, w * aor_g, k_teams)
+        sd = np.bincount(t, w * adr_g, k_teams)
+        spc = np.bincount(t, w * pace_g, k_teams)
+        has = sw > 0
+        new_o = np.where(has, (so + k * p_o) / np.where(has, sw + k, 1), p_o)
+        new_d = np.where(has, (sd + k * p_d) / np.where(has, sw + k, 1), p_d)
+        new_p = np.where(has, (spc + k * x.avg_pace) / np.where(has, sw + k, 1), x.avg_pace)
+
+        if x.importance and it == freeze:
+            w_imp_frozen = w_imp.copy()
+            # rescale over every loaded row with poss > 0; rows that never got a weight count 1.0 (:660-690)
+            m = (team_all >= 0) & (poss_all > 0)
+            wi_full = np.ones(n)
+            wi_full[vi] = w_imp_frozen
+            wt_full = (w_game_all * scale[np.where(team_all >= 0, team_all, 0)]) if x.recency_lambda > 0 else np.ones(n)
+            base_ = poss_all * wt_full
+            sb = np.bincount(team_all[m], base_[m], k_teams)
+            swi = np.bincount(team_all[m], (base_ * wi_full)[m], k_teams)
+            seen = np.bincount(team_all[m], minlength=k_teams) > 0
+            sc = np.ones(k_teams)
+            pos = swi > 0
+            sc[pos] = sb[pos] / swi[pos]
+            imp_scale = np.where(seen, np.clip(sc, *IMP_SCALE_CLIP), 1.0)
+
+        change = np.abs((new_o - new_d) - (aor - adr)).max() if k_teams else 0.0
+        aor, adr, pace = new_o, new_d, new_p
+        if change < x.convergence:
+            converged = True
+            break
+    return Solved(aor=aor, adr=adr, pace=pace, games=n_valid, iterations=it, converged=converged,
+                  shrinkage_k=k, prior_used=prior_used)
+
+
+def nat_avg_asof(d: SeasonData, cutoff: date) -> tuple[float, float, int]:
+    """compute_national_averages over rows dated on or before the cutoff: (avg_ortg, avg_pace, games).
+    Rows of games where both teams have a box (fga > 0); possessions = mean of both teams'."""
+    n = int(np.searchsorted(d.date, cutoff.toordinal(), side="right"))
+    sl = slice(0, n)
+    ok = (d.fga[sl] > 0) & ~np.isnan(d.opp_pts[sl]) & (d.opp_fga[sl] > 0)
+    poss = 0.5 * (_poss(d.fga[sl], d.oreb[sl], d.tov[sl], d.fta[sl]) + d.opp_poss[sl])
+    ok &= poss != 0
+    tp, tposs, tmin = d.pts[sl][ok].sum(), poss[ok].sum(), d.minutes[sl][ok].sum()
+    games = len(np.unique(d.game[sl][ok]))
+    if tposs <= 0 or tmin <= 0:
+        return math.nan, math.nan, 0
+    return 100 * tp / tposs, 40 * tposs / tmin, games
+
+
+def hca_asof(d: SeasonData, cutoff: date, s: Solved) -> tuple[float, int]:
+    """compute_hca's strength-adjusted estimate (:104-152) over home rows dated on or before the cutoff,
+    against the as-of ratings: mean of margin - (em_h - em_a) * mean tempo / 100. Returns (estimate, n)."""
+    n = int(np.searchsorted(d.date, cutoff.toordinal(), side="right"))
+    sl = slice(0, n)
+    t, o = d.team[sl], d.opp[sl]
+    m = (d.home_away[sl] == "H") & ~d.neutral[sl] & (t >= 0) & (o >= 0) & ~np.isnan(d.opp_pts[sl])
+    if not m.any():
+        return math.nan, 0
+    played = s.games > 0
+    t, o = t[m], o[m]
+    keep = played[t] & played[o]
+    t, o = t[keep], o[keep]
+    if not len(t):
+        return math.nan, 0
+    em = s.aor - s.adr
+    margin = d.pts[sl][m][keep] - d.opp_pts[sl][m][keep]
+    expected = (em[t] - em[o]) * (s.pace[t] + s.pace[o]) / 2 / 100
+    return float(np.mean(margin - expected)), int(len(t))
