@@ -1,0 +1,212 @@
+[
+ {
+  "season": 2012,
+  "cutoff": "2012-01-15",
+  "teams": 346,
+  "max_abs_diff": 4.994969479810152e-05,
+  "pass": true
+ },
+ {
+  "season": 2012,
+  "cutoff": "2012-04-02",
+  "teams": 346,
+  "max_abs_diff": 4.9898132033376896e-05,
+  "pass": true
+ },
+ {
+  "season": 2013,
+  "cutoff": "2013-01-15",
+  "teams": 347,
+  "max_abs_diff": 4.996179261240741e-05,
+  "pass": true
+ },
+ {
+  "season": 2013,
+  "cutoff": "2013-04-08",
+  "teams": 347,
+  "max_abs_diff": 4.998680394407984e-05,
+  "pass": true
+ },
+ {
+  "season": 2014,
+  "cutoff": "2014-01-15",
+  "teams": 351,
+  "max_abs_diff": 4.9987858659505946e-05,
+  "pass": true
+ },
+ {
+  "season": 2014,
+  "cutoff": "2014-04-07",
+  "teams": 351,
+  "max_abs_diff": 4.999374279179847e-05,
+  "pass": true
+ },
+ {
+  "season": 2015,
+  "cutoff": "2015-01-15",
+  "teams": 351,
+  "max_abs_diff": 4.983843822969902e-05,
+  "pass": true
+ },
+ {
+  "season": 2015,
+  "cutoff": "2015-04-06",
+  "teams": 351,
+  "max_abs_diff": 4.9994048353596554e-05,
+  "pass": true
+ },
+ {
+  "season": 2016,
+  "cutoff": "2016-01-15",
+  "teams": 351,
+  "max_abs_diff": 4.9927968333918216e-05,
+  "pass": true
+ },
+ {
+  "season": 2016,
+  "cutoff": "2016-04-04",
+  "teams": 351,
+  "max_abs_diff": 4.9934165900822336e-05,
+  "pass": true
+ },
+ {
+  "season": 2017,
+  "cutoff": "2017-01-15",
+  "teams": 351,
+  "max_abs_diff": 4.99135983176302e-05,
+  "pass": true
+ },
+ {
+  "season": 2017,
+  "cutoff": "2017-04-03",
+  "teams": 351,
+  "max_abs_diff": 4.997431858555501e-05,
+  "pass": true
+ },
+ {
+  "season": 2018,
+  "cutoff": "2018-01-15",
+  "teams": 351,
+  "max_abs_diff": 4.9904278029089255e-05,
+  "pass": true
+ },
+ {
+  "season": 2018,
+  "cutoff": "2018-04-02",
+  "teams": 351,
+  "max_abs_diff": 4.999440388075982e-05,
+  "pass": true
+ },
+ {
+  "season": 2019,
+  "cutoff": "2019-01-15",
+  "teams": 353,
+  "max_abs_diff": 4.9951750682453167e-05,
+  "pass": true
+ },
+ {
+  "season": 2019,
+  "cutoff": "2019-04-08",
+  "teams": 353,
+  "max_abs_diff": 4.99708393704168e-05,
+  "pass": true
+ },
+ {
+  "season": 2020,
+  "cutoff": "2020-01-15",
+  "teams": 353,
+  "max_abs_diff": 4.998302284775491e-05,
+  "pass": true
+ },
+ {
+  "season": 2020,
+  "cutoff": "2020-03-11",
+  "teams": 353,
+  "max_abs_diff": 4.987047471161077e-05,
+  "pass": true
+ },
+ {
+  "season": 2021,
+  "cutoff": "2021-01-15",
+  "teams": 347,
+  "max_abs_diff": 4.995225864945496e-05,
+  "pass": true
+ },
+ {
+  "season": 2021,
+  "cutoff": "2021-04-05",
+  "teams": 347,
+  "max_abs_diff": 4.996627941977749e-05,
+  "pass": true
+ },
+ {
+  "season": 2022,
+  "cutoff": "2022-01-15",
+  "teams": 358,
+  "max_abs_diff": 4.9925106239356865e-05,
+  "pass": true
+ },
+ {
+  "season": 2022,
+  "cutoff": "2022-04-04",
+  "teams": 358,
+  "max_abs_diff": 4.998336395090064e-05,
+  "pass": true
+ },
+ {
+  "season": 2023,
+  "cutoff": "2023-01-15",
+  "teams": 363,
+  "max_abs_diff": 4.9959884421468814e-05,
+  "pass": true
+ },
+ {
+  "season": 2023,
+  "cutoff": "2023-04-03",
+  "teams": 363,
+  "max_abs_diff": 4.9940530942649275e-05,
+  "pass": true
+ },
+ {
+  "season": 2024,
+  "cutoff": "2024-01-15",
+  "teams": 362,
+  "max_abs_diff": 4.996180051364263e-05,
+  "pass": true
+ },
+ {
+  "season": 2024,
+  "cutoff": "2024-04-08",
+  "teams": 362,
+  "max_abs_diff": 4.996831798109724e-05,
+  "pass": true
+ },
+ {
+  "season": 2025,
+  "cutoff": "2025-01-15",
+  "teams": 364,
+  "max_abs_diff": 4.9995060734886465e-05,
+  "pass": true
+ },
+ {
+  "season": 2025,
+  "cutoff": "2025-04-07",
+  "teams": 364,
+  "max_abs_diff": 4.9996016301179225e-05,
+  "pass": true
+ },
+ {
+  "season": 2026,
+  "cutoff": "2026-01-15",
+  "teams": 365,
+  "max_abs_diff": 4.997933487516093e-05,
+  "pass": true
+ },
+ {
+  "season": 2026,
+  "cutoff": "2026-04-06",
+  "teams": 365,
+  "max_abs_diff": 4.9983585881818726e-05,
+  "pass": true
+ }
+]

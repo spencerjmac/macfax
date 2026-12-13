@@ -1,0 +1,30 @@
+2012 games whose UTC date differs: 3739
+2012 UTC-date solve vs stored: 0.209323
+2013 games whose UTC date differs: 3588
+2013 UTC-date solve vs stored: 0.198513
+2014 games whose UTC date differs: 3563
+2014 UTC-date solve vs stored: 0.002918
+2015 games whose UTC date differs: 3549
+2015 UTC-date solve vs stored: 0.001283
+2016 games whose UTC date differs: 3587
+2016 UTC-date solve vs stored: 0.003158
+2018 games whose UTC date differs: 3646
+2018 UTC-date solve vs stored: 0.001846
+2019 games whose UTC date differs: 3421
+2019 UTC-date solve vs stored: 0.004397
+2020 games whose UTC date differs: 3317
+2020 UTC-date solve vs stored: 0.010146
+2022 games whose UTC date differs: 3597
+2022 UTC-date solve vs stored: 0.017345
+2023 games whose UTC date differs: 3472
+2023 UTC-date solve vs stored: 0.001091
+2024 games whose UTC date differs: 3391
+2024 UTC-date solve vs stored: 0.001004
+2026 games whose UTC date differs: 3371
+2026 UTC-date solve vs stored: 0.014981
+2025 games whose UTC date differs: 3285
+2025 UTC-date solve vs stored: 0.003788
+2017 games whose UTC date differs: 3576
+2017 UTC-date solve vs stored: 0.004266
+2021 games whose UTC date differs: 2239
+2021 UTC-date solve vs stored: 0.017341
