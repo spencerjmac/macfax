@@ -431,9 +431,11 @@ class ClassifyFlaggedTests(SimpleTestCase):
     class G:
         home_points, away_points = 14, 0
 
-    def plays(self, rows):
+    KICK = "A run for 2 yds for a TD (K KICK)"
+
+    def plays(self, rows, text=KICK):
         return [{"espn_id": i, "period": per, "clock": clk, "score_points": pts, "score_team_id": team,
-                 "_by_fields": bf} for i, per, clk, pts, team, bf in rows]
+                 "_by_fields": bf, "play_text": text} for i, per, clk, pts, team, bf in rows]
 
     def listed(self, rows):
         out, h = [], 0
@@ -575,3 +577,56 @@ class SkipNoPlaysTests(SimpleTestCase):
     def test_never_from_2025_and_never_when_passed(self):
         self.assertFalse(self.run_rule(2025, self.flags(10, 20), range(1000, 1020))[1]["skip"])
         self.assertFalse(self.run_rule(2021, self.flags(10, 5), range(1000, 1005))[1]["skip"])
+
+
+class ClassifyDec13Tests(SimpleTestCase):
+    """Dec 13 ruling: ids carrying different plays (>= 3), touchdown try missing from the source's text,
+    +0 listed entries skipped, listed side judged by score movement."""
+
+    class G:
+        home_points, away_points = 21, 0
+
+    def summary(self, rows):
+        # rows: (id, period, clock, listed espn team, home, away)
+        return {"scoringPlays": [{"id": str(i), "period": {"number": per}, "clock": {"displayValue": clk},
+                                  "team": {"id": str(t)}, "homeScore": h, "awayScore": a}
+                                 for i, per, clk, t, h, a in rows]}
+
+    def play(self, i, per, pts, team, text="A run for 2 yds for a TD (K KICK)"):
+        return {"espn_id": i, "period": per, "clock": 600, "score_points": pts, "score_team_id": team,
+                "_by_fields": False, "play_text": text}
+
+    def test_side_from_score_movement_and_zero_entries(self):
+        sl = D.espn_scoring_list(self.summary([(1, 1, "10:00", 200, 7, 0), (2, 2, "0:03", 200, 7, 3),
+                                               (3, 2, "0:00", 200, 7, 3)]), {100: 10, 200: 20}, 10, 20)
+        self.assertEqual([(e["team_id"], e["listed_team_id"], e["zero"]) for e in sl],
+                         [(10, 20, False), (20, 20, False), (20, 20, True)])
+
+    def test_zero_entry_not_missing(self):
+        sl = D.espn_scoring_list(self.summary([(1, 1, "10:00", 100, 7, 0), (2, 1, "10:00", 100, 7, 0)]),
+                                 {100: 10, 200: 20}, 10, 20)
+        items = D._source_items(sl, [self.play(1, 1, 7, 10)])
+        self.assertEqual((items["missing"], items["wrong"], items["extra"]), ([], [], []))
+
+    def test_try_missing_from_text(self):
+        sl = D.espn_scoring_list(self.summary([(1, 1, "10:00", 100, 7, 0), (2, 2, "10:00", 100, 14, 0),
+                                               (3, 3, "10:00", 100, 21, 0)]), {100: 10, 200: 20}, 10, 20)
+        plays = [self.play(1, 1, 7, 10), self.play(2, 2, 6, 10, "A pass complete to B for 31 yds for a TD"),
+                 self.play(3, 3, 7, 10)]
+        res = D.classify_flagged(self.G, sl, {"cfbd": plays})
+        self.assertEqual((res["cause"], res["source_side"], len(res["detail"]["cfbd"]["try_missing"])),
+                         (D.CAUSE_TRY_MISSING, True, 1))
+        # The same 6 with a try written in the text is the parser's
+        plays[1] = self.play(2, 2, 6, 10, "A pass complete to B for 31 yds for a TD (K KICK)")
+        self.assertEqual(D.classify_flagged(self.G, sl, {"cfbd": plays})["cause"], D.CAUSE_PARSER)
+
+    def test_ids_carry_different_plays(self):
+        sl = D.espn_scoring_list(self.summary([(1, 1, "10:00", 100, 7, 0), (2, 1, "5:00", 100, 14, 0),
+                                               (3, 1, "1:00", 100, 21, 0)]), {100: 10, 200: 20}, 10, 20)
+        three = [self.play(1, 2, 7, 20), self.play(2, 3, 7, 10), self.play(3, 4, 7, 10)]
+        res = D.classify_flagged(self.G, sl, {"cfbd": three})
+        self.assertEqual((res["cause"], res["source_side"], len(res["detail"]["cfbd"]["id_mismatch"])),
+                         (D.CAUSE_ID_MISMATCH, True, 3))
+        # Two are not enough: the unexplained wrong side stays the parser's
+        two = [self.play(1, 2, 7, 20), self.play(2, 3, 7, 10), self.play(3, 1, 7, 10)]
+        self.assertEqual(D.classify_flagged(self.G, sl, {"cfbd": two})["cause"], D.CAUSE_PARSER)

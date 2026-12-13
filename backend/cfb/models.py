@@ -351,6 +351,8 @@ class CFBGamePlayCheck(models.Model):
     espn_closes = models.BooleanField(null=True)
     flag_cause = models.CharField(max_length=80, blank=True, default="",
                                   help_text="Why neither source closes (matches_final False); blank otherwise")
+    flag_evidence = models.JSONField(default=dict, blank=True,
+                                     help_text="Per-source differences from ESPN's scoring list behind flag_cause")
     checked_at = models.DateTimeField(auto_now=True)
 
 

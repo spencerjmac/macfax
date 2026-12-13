@@ -23,7 +23,7 @@ from django.db import transaction
 from .models import (SOURCE_CFBD, SOURCE_ESPN, CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPlay, CFBPlayer,
                      CFBPlayerGameStats, CFBPollRanking, CFBRecruit, CFBReturningProduction, CFBRosterEntry,
                      CFBTeamExternalId, CFBTeamGameStats, CFBTeamRecruiting, CFBTeamTalent, CFBTransfer)
-from .pbp_score import derive_running_score, frozen_clock
+from .pbp_score import derive_running_score, frozen_clock, has_try
 
 BATCH = 2000
 
@@ -311,14 +311,21 @@ CAUSE_LIST_FINAL = "source: ESPN's scoring list does not sum to the final"
 CAUSE_MISSING = "source: listed scoring play missing from the stored source's plays"
 CAUSE_CONTRADICTS = "source: ESPN's play fields contradict its own scoring list"
 CAUSE_LIST_BACKWARDS = "source: ESPN's scoring list goes backwards (re-listed or reversed scores)"
+CAUSE_ID_MISMATCH = "source: the source's play ids carry different plays than ESPN's list"
+CAUSE_TRY_MISSING = "source: touchdown try missing from the source's text"
 CAUSE_PARSER = "parser or unproven"
-SOURCE_SIDE_CAUSES = {CAUSE_NO_PLAYS, CAUSE_LIST_FINAL, CAUSE_MISSING, CAUSE_CONTRADICTS, CAUSE_LIST_BACKWARDS}
+SOURCE_SIDE_CAUSES = {CAUSE_NO_PLAYS, CAUSE_LIST_FINAL, CAUSE_MISSING, CAUSE_CONTRADICTS, CAUSE_LIST_BACKWARDS,
+                      CAUSE_ID_MISMATCH, CAUSE_TRY_MISSING}
+ID_MISMATCH_MIN = 3   # Dec 13 ruling: at least 3 id-matched plays with a different period or team
 
 
-def espn_scoring_list(summary: dict | None, team_pk_by_espn: dict[int, int]) -> list[dict] | None:
-    """ESPN's scoringPlays as [{id, team_id, points or None, home, away, period, clock}], in ESPN's order;
-    None without a summary. points is the change in ESPN's running score, None when that change is not one
-    side's gain (the list then went backwards or listed a score twice)."""
+def espn_scoring_list(summary: dict | None, team_pk_by_espn: dict[int, int], home_id: int | None = None,
+                      away_id: int | None = None) -> list[dict] | None:
+    """ESPN's scoringPlays as [{id, team_id, listed_team_id, points or None, zero, home, away, period, clock}], in
+    ESPN's order; None without a summary. points is the change in ESPN's running score, None when that change
+    is not one side's gain (the list then went backwards). zero: the entry changes neither score (a re-listing).
+    team_id is the side the score moved for when home_id / away_id are given (Dec 13 ruling: the list's own
+    team field sometimes names the other team), else the listed team; listed_team_id is the team field."""
     if summary is None:
         return None
     out, prev = [], (0, 0)
@@ -327,8 +334,11 @@ def espn_scoring_list(summary: dict | None, team_pk_by_espn: dict[int, int]) -> 
         dh, da = h - prev[0], a - prev[1]
         prev = (h, a)
         points = dh if dh > 0 and da == 0 else da if da > 0 and dh == 0 else None
-        out.append({"id": to_int(sp.get("id")), "team_id": team_pk_by_espn.get(to_int((sp.get("team") or {}).get("id"))),
-                    "points": points, "home": h, "away": a, "backwards": dh < 0 or da < 0,
+        listed = team_pk_by_espn.get(to_int((sp.get("team") or {}).get("id")))
+        mover = (home_id if dh > 0 else away_id) if points is not None and home_id is not None else None
+        out.append({"id": to_int(sp.get("id")), "team_id": mover or listed, "listed_team_id": listed,
+                    "points": points, "zero": dh == 0 and da == 0, "home": h, "away": a,
+                    "backwards": dh < 0 or da < 0,
                     "period": to_int((sp.get("period") or {}).get("number")),
                     "clock": display_clock_seconds(sp.get("clock"))})
     return out
@@ -338,12 +348,22 @@ def _source_items(scoring_list: list[dict], plays: list[dict]) -> dict:
     """One source's differences from ESPN's scoring list: listed scores it lacks (matched by play id, then by
     period + clock + team for lists whose ids are not play ids), listed scores it credits differently, and
     scores it credits that the list does not have. Each wrong / extra item notes whether the source scored it
-    from ESPN's own play fields (by_fields)."""
+    from ESPN's own play fields (by_fields).
+
+    Dec 13 ruling: listed entries that change no score (+0 re-listings) are not scores and are skipped. Also
+    returned: id_mismatch, the listed scores whose play id the source uses for a play in a different period or
+    scored for a different team; try_missing, listed 7- or 8-point touchdowns the source credits to the same
+    team for 6 because its text has no try."""
     by_id = {p["espn_id"]: p for p in plays}
     scored = {p["espn_id"]: p for p in plays if p["score_points"]}
-    matched, missing, wrong = set(), [], []
+    matched, missing, wrong, id_mismatch, try_missing = set(), [], [], [], []
     for e in scoring_list:
+        if e.get("zero"):
+            continue
         p = by_id.get(e["id"])
+        if p is not None and (p["period"] != e["period"] or (p["score_points"] and p["score_team_id"] != e["team_id"])):
+            id_mismatch.append({"id": e["id"], "list": [e["period"], e["team_id"]],
+                                "source": [p["period"], p["score_team_id"]]})
         if p is None:
             p = next((q for q in scored.values() if q["espn_id"] not in matched and q["period"] == e["period"]
                       and q["clock"] == e["clock"] and q["score_team_id"] == e["team_id"]), None)
@@ -352,11 +372,17 @@ def _source_items(scoring_list: list[dict], plays: list[dict]) -> dict:
             continue
         matched.add(p["espn_id"])
         if p["score_team_id"] != e["team_id"] or (e["points"] is not None and p["score_points"] != e["points"]):
-            wrong.append({"id": p["espn_id"], "list": [e["team_id"], e["points"]],
-                          "derived": [p["score_team_id"], p["score_points"]], "by_fields": p.get("_by_fields", False)})
+            item = {"id": p["espn_id"], "list": [e["team_id"], e["points"]],
+                    "derived": [p["score_team_id"], p["score_points"]], "by_fields": p.get("_by_fields", False)}
+            if (not item["by_fields"] and p["score_team_id"] == e["team_id"] and p["score_points"] == 6
+                    and e["points"] in (7, 8) and not has_try(p.get("play_text") or "")):
+                try_missing.append(item)
+            else:
+                wrong.append(item)
     extra = [{"id": i, "points": p["score_points"], "by_fields": p.get("_by_fields", False)}
              for i, p in scored.items() if i not in matched]
-    return {"missing": missing, "wrong": wrong, "extra": extra}
+    return {"missing": missing, "wrong": wrong, "extra": extra, "id_mismatch": id_mismatch,
+            "try_missing": try_missing}
 
 
 FLAG_CAP = 0.015           # 2025+ (Dec 11): flagged games, all source-side, at most 1.5% of completed games
@@ -412,7 +438,13 @@ def classify_flagged(game: CFBGame, scoring_list: list[dict] | None, source_play
     credit differently from ESPN's list. With no differences at all but no closure, it is source-side only
     when ESPN's list itself goes backwards and every score came from ESPN's fields. Any other difference is
     the parser's (or unproven). The game is source-side when some source's failure is; that source is stored
-    (CFBD first). Also source-side: no plays from either source; ESPN's list not summing to the final."""
+    (CFBD first). Also source-side: no plays from either source; ESPN's list not summing to the final.
+
+    Dec 13 ruling: a source whose play ids carry different plays than the list (at least ID_MISMATCH_MIN
+    id-matched plays in a different period or for a different team) is source-side whatever its other
+    differences. A touchdown the source credits 6 where the list has 7 or 8, same team, with no try in its text,
+    is source-side: the cause is CAUSE_TRY_MISSING when those are its only differences, else the evidence keeps
+    them under try_missing."""
     if not source_plays:
         return {"cause": CAUSE_NO_PLAYS, "source_side": True, "store": None, "detail": {}}
     first = SOURCE_CFBD if SOURCE_CFBD in source_plays else SOURCE_ESPN
@@ -429,12 +461,16 @@ def classify_flagged(game: CFBGame, scoring_list: list[dict] | None, source_play
         items = _source_items(scoring_list, source_plays[src])
         detail[src] = items
         unexplained = [w for w in items["wrong"] + items["extra"] if not (src == SOURCE_ESPN and w["by_fields"])]
-        if unexplained:
+        if len(items["id_mismatch"]) >= ID_MISMATCH_MIN:
+            verdict[src] = CAUSE_ID_MISMATCH
+        elif unexplained:
             verdict[src] = None
         elif items["missing"]:
             verdict[src] = CAUSE_MISSING
         elif items["wrong"] or items["extra"]:
             verdict[src] = CAUSE_CONTRADICTS
+        elif items["try_missing"]:
+            verdict[src] = CAUSE_TRY_MISSING
         elif src == SOURCE_ESPN and backwards and all(p.get("_by_fields") for p in source_plays[src]
                                                       if p["score_points"]):
             verdict[src] = CAUSE_LIST_BACKWARDS
@@ -564,7 +600,8 @@ def write_drives_and_plays(games: dict[int, CFBGame], drives: dict[int, list[dic
             derived_home=last["home_score"], derived_away=last["away_score"],
             matches_final=(last["home_score"], last["away_score"]) == (game.home_points, game.away_points),
             frozen_clock_drives=len(frozen), plays_without_drive=no_drive,
-            flag_cause=(alt.get("flag_cause") or "")[:80], **alt_fields))
+            flag_cause=(alt.get("flag_cause") or "")[:80], flag_evidence=alt.get("flag_evidence") or {},
+            **alt_fields))
     _bulk(CFBPlay, play_objs)
     _bulk(CFBGamePlayCheck, checks)
     if frozen_ids:

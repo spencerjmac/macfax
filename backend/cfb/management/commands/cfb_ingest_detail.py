@@ -298,11 +298,12 @@ class Command(BaseCommand):
         for gid in flagged:
             g = games[gid]
             team_pk = {g.home_team.espn_id: g.home_team_id, g.away_team.espn_id: g.away_team_id}
-            slist = D.espn_scoring_list(raw.get("espn", {}).get(gid), team_pk)
+            slist = D.espn_scoring_list(raw.get("espn", {}).get(gid), team_pk, g.home_team_id, g.away_team_id)
             src_plays = {src: (cfbd_plays if src == SOURCE_CFBD else espn_plays)[gid]
                          for src in (SOURCE_CFBD, SOURCE_ESPN) if gid in derived[src]}
             cls = D.classify_flagged(g, slist, src_plays)
             per_source[gid]["flag_cause"] = cls["cause"]
+            per_source[gid]["flag_evidence"] = {"stored": cls["store"], **cls["detail"]}
             if cls["store"] and cls["store"] != sources.get(gid):
                 # store the source whose failure is proven source-side, whole
                 src = cls["store"]
