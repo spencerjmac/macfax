@@ -89,6 +89,10 @@ def load_season(year: int, team_ids: list[int], played_only: bool) -> SeasonData
     if played_only:
         gq = gq.filter(played_games_q())
     all_games = sorted(gq.values_list("id", "game_date"))
+    all_ids = np.array([g for g, _ in all_games], np.int64)
+    row_gidx = np.searchsorted(all_ids, games)
+    if n and not np.array_equal(all_ids[np.minimum(row_gidx, len(all_ids) - 1)], games):
+        raise ValueError(f"{year}: a team-game row's game is missing from the season's final games")
     return SeasonData(
         year=year, team_ids=np.array(team_ids, np.int64),
         team_elev=np.array([float(elev.get(t) or 0) for t in team_ids]),
@@ -96,8 +100,9 @@ def load_season(year: int, team_ids: list[int], played_only: bool) -> SeasonData
         fta=out["fta"], pts=out["pts"], opp_pts=opp_pts, opp_fga=opp_fga, opp_poss=opp_poss,
         minutes=out["minutes"], home_away=ha, neutral=neutral, game_elev=out["game_elev"],
         opp_elev=np.zeros(n),
-        all_game_ids=np.array([g for g, _ in all_games], np.int64),
+        all_game_ids=all_ids,
         all_game_dates=np.array([d.toordinal() for _, d in all_games], np.int64),
+        row_gidx=row_gidx,
     )
 
 

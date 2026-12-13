@@ -52,6 +52,7 @@ class SeasonData:
     # all final games of the season (any division), for the recency reference date and weights
     all_game_ids: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
     all_game_dates: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
+    row_gidx: np.ndarray | None = None   # per team-game row, its index in all_game_ids (None: look up by id)
 
     @property
     def n_teams(self) -> int:
@@ -123,19 +124,25 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
     freeze = max(4, min(20, int(avg_games / 2.0)))                     # :349
 
     # recency (:362-421)
-    gw = {}
     if x.recency_lambda > 0:
         gm = d.all_game_dates <= cutoff.toordinal()
         if gm.any():
             today = min(int(d.all_game_dates[gm].max()), cutoff.toordinal())
         else:
             today = cutoff.toordinal()
-        gw_ids = d.all_game_ids[gm]
-        gw_val = np.exp(-x.recency_lambda * np.maximum(0, today - d.all_game_dates[gm]))
-        gw = dict(zip(gw_ids.tolist(), gw_val.tolist()))
+        if d.row_gidx is not None:
+            # every loaded row's game is a final game dated on or before the cutoff, so it has a weight
+            w_full = np.exp(-x.recency_lambda * np.maximum(0, today - d.all_game_dates))
+        else:
+            gw_ids = d.all_game_ids[gm]
+            gw_val = np.exp(-x.recency_lambda * np.maximum(0, today - d.all_game_dates[gm]))
+            gw = dict(zip(gw_ids.tolist(), gw_val.tolist()))
     poss_all = _poss(d.fga[sl], d.oreb[sl], d.tov[sl], d.fta[sl])
     if x.recency_lambda > 0:
-        w_game_all = np.array([gw.get(g, 1.0) for g in d.game[sl].tolist()])
+        if d.row_gidx is not None:
+            w_game_all = w_full[d.row_gidx[sl]]
+        else:
+            w_game_all = np.array([gw.get(g, 1.0) for g in d.game[sl].tolist()])
         in_set = team_all >= 0
         sp = np.bincount(team_all[in_set], poss_all[in_set], k_teams)
         spw = np.bincount(team_all[in_set], (poss_all * w_game_all)[in_set], k_teams)
