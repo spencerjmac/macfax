@@ -538,3 +538,40 @@ class DuplicateTouchdownTests(SimpleTestCase):
             self.assertEqual(sum(derive_running_score([a, b], home_id=10)[0][-1]), 14)
         # No drive or clock: never treated as a duplicate
         self.assertEqual(derive_running_score([dict(a, drive=None), dict(a, drive=None)], home_id=10)[0][-1], (14, 0))
+
+
+class SkipNoPlaysTests(SimpleTestCase):
+    """Pre-ruling after 2022: over the 10% stop only by no-plays games where CFBD has only its other feed ->
+    skip the season (write nothing, go on); anything else stops."""
+
+    def flags(self, missing, no_plays, parser=0, odd=0):
+        out = [{"espn_id": i, "cause": D.CAUSE_MISSING, "source_side": True} for i in range(missing)]
+        out += [{"espn_id": 1000 + i, "cause": D.CAUSE_NO_PLAYS, "source_side": True} for i in range(no_plays)]
+        out += [{"espn_id": 2000 + i, "cause": D.CAUSE_PARSER, "source_side": False} for i in range(parser)]
+        out += [{"espn_id": 3000 + i, "cause": "source: something new", "source_side": True} for i in range(odd)]
+        return out
+
+    def run_rule(self, season, flags, neg_games):
+        bar = D.pass_bar(season, 900, flags)
+        return bar, D.skip_no_plays(season, bar, flags, {g: 50 for g in neg_games})
+
+    def test_excess_all_other_feed_no_plays_skips(self):
+        flags = self.flags(80, 20)
+        bar, skip = self.run_rule(2021, flags, range(1000, 1020))
+        self.assertFalse(bar["passed"])
+        self.assertTrue(skip["skip"])
+        self.assertEqual((skip["no_plays"], skip["flagged_without_them"]), (20, 80))
+
+    def test_excess_not_covered_stops(self):
+        # 95 other flags alone are over the limit (90)
+        self.assertFalse(self.run_rule(2021, self.flags(95, 20), range(1000, 1020))[1]["skip"])
+        # no-plays games where CFBD has nothing at all do not count toward the excess
+        self.assertFalse(self.run_rule(2021, self.flags(80, 20), [])[1]["skip"])
+
+    def test_parser_or_new_cause_stops(self):
+        self.assertFalse(self.run_rule(2021, self.flags(80, 20, parser=1), range(1000, 1020))[1]["skip"])
+        self.assertFalse(self.run_rule(2021, self.flags(80, 20, odd=1), range(1000, 1020))[1]["skip"])
+
+    def test_never_from_2025_and_never_when_passed(self):
+        self.assertFalse(self.run_rule(2025, self.flags(10, 20), range(1000, 1020))[1]["skip"])
+        self.assertFalse(self.run_rule(2021, self.flags(10, 5), range(1000, 1005))[1]["skip"])

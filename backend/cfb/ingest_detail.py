@@ -312,6 +312,7 @@ CAUSE_MISSING = "source: listed scoring play missing from the stored source's pl
 CAUSE_CONTRADICTS = "source: ESPN's play fields contradict its own scoring list"
 CAUSE_LIST_BACKWARDS = "source: ESPN's scoring list goes backwards (re-listed or reversed scores)"
 CAUSE_PARSER = "parser or unproven"
+SOURCE_SIDE_CAUSES = {CAUSE_NO_PLAYS, CAUSE_LIST_FINAL, CAUSE_MISSING, CAUSE_CONTRADICTS, CAUSE_LIST_BACKWARDS}
 
 
 def espn_scoring_list(summary: dict | None, team_pk_by_espn: dict[int, int]) -> list[dict] | None:
@@ -374,6 +375,21 @@ def pass_bar(season: int, n_completed: int, flags: list[dict]) -> dict:
         limit, rule = int(FLAG_STOP * n_completed), f"no cap; stop if flagged > {FLAG_STOP:.0%} of {n_completed}"
     return {"passed": not parser and len(flags) <= limit, "parser": len(parser), "flagged": len(flags),
             "limit": limit, "rule": f"zero parser/unproven failures; {rule} (= {limit})"}
+
+
+def skip_no_plays(season: int, bar: dict, flags: list[dict], non_espn_by_game: dict) -> dict:
+    """Pre-ruling (Dec 12, after 2022): a 2014-2024 season over the 10% stop whose excess is entirely no-plays
+    games where CFBD has only its other-feed (non-ESPN-id) plays is skipped (nothing written, the run goes on to
+    the next season). Anything else that fails the bar stops the run: a parser / unproven game, a cause outside
+    the known source-side ones, or an excess not covered by those no-plays games."""
+    no_plays_neg = [f["espn_id"] for f in flags
+                    if f["cause"] == CAUSE_NO_PLAYS and non_espn_by_game.get(f["espn_id"], 0) > 0]
+    known = all(f["cause"] in SOURCE_SIDE_CAUSES for f in flags)
+    skip = (not bar["passed"] and season < CAP_FROM_SEASON and bar["parser"] == 0 and known
+            and bar["flagged"] - len(no_plays_neg) <= bar["limit"])
+    return {"skip": skip, "no_plays": sum(1 for f in flags if f["cause"] == CAUSE_NO_PLAYS),
+            "no_plays_cfbd_other_feed_only": len(no_plays_neg), "known_causes": known,
+            "flagged_without_them": bar["flagged"] - len(no_plays_neg)}
 
 
 def flags_by_team(flags: list[dict], games: dict) -> Counter:

@@ -65,6 +65,7 @@ PARTS = ["plays", "teamstats", "playerstats", "rankings", "recruiting", "talent"
 FETCH_BYTES = 1 * 1024 ** 2          # one raw response, generously
 WRITE_BYTES = {"plays": 200 * 1024 ** 2, "playerstats": 60 * 1024 ** 2}   # table + index + WAL, per season
 WRITE_BYTES_OTHER = 10 * 1024 ** 2
+SKIP_EXIT = 3   # season skipped under the Dec 12 no-plays pre-ruling: nothing written, the driver goes on
 SEASON_RAW_BYTES = 80 * 1024 ** 2   # CFBD + ESPN raw responses for a season (2025: 68 MB)
 
 
@@ -93,6 +94,7 @@ class Command(BaseCommand):
         cfbd = CFBDClient(max_calls=o["max_calls"], disk_guard=guard)
         self.espn = ESPNClient(disk_guard=guard)
         ok = False
+        self.skipped_season = False
         try:
             ok = self._run(cfbd, o["season"], parts, o)
         except (SourceBlocked, CallBudgetExceeded, DiskFloorReached) as exc:
@@ -103,6 +105,8 @@ class Command(BaseCommand):
             self.stdout.write(f"\nCFBD requests this run: {cfbd.requests_made} (cache hits {cfbd.cache_hits}); "
                               f"calls counted this month: {cfbd.counter.this_month()}")
             self.stdout.write(f"ESPN requests this run: {self.espn.requests_made} (cache hits {self.espn.cache_hits})")
+        if self.skipped_season:
+            sys.exit(SKIP_EXIT)
         if not ok:
             sys.exit(1)
 
@@ -137,6 +141,12 @@ class Command(BaseCommand):
         plan = None
         if "plays" in parts:
             plan = self._plan_plays(games, sides, raw, o)
+            if not plan["passed"] and plan["skip"]["skip"]:
+                self.skipped_season = True
+                self.stderr.write(self.style.WARNING(
+                    f"SKIP {season}: over the 10% stop only by no-plays games where CFBD has only its other feed "
+                    f"({json.dumps(plan['skip'])}); nothing written, exit {SKIP_EXIT}"))
+                return False
             if not plan["passed"]:
                 self.stderr.write(self.style.ERROR("STOP: pass bar not met; nothing written"))
                 return False
@@ -324,9 +334,12 @@ class Command(BaseCommand):
             Path(o["mismatch_out"]).write_text(json.dumps(flags, indent=1))
             self.stdout.write(f"Flagged games written to {o['mismatch_out']}")
         passed = bar["passed"]
+        skip = D.skip_no_plays(o["season"], bar, flags, getattr(self, "non_espn_by_game", {}))
         self.stdout.write(f"Pass bar ({bar['rule']}): {'MET' if passed else 'NOT MET'} "
                           f"({bar['parser']} parser/unproven, {bar['flagged']} flagged)")
-        return {"passed": passed, "per_team": dict(per_team), "drives": drives, "plays": plays, "sources": sources, "per_source": per_source,
+        self.stdout.write(f"No-plays games: {skip['no_plays']} ({skip['no_plays_cfbd_other_feed_only']} where CFBD "
+                          f"has only its other feed); flagged without those {skip['flagged_without_them']}")
+        return {"passed": passed, "skip": skip, "per_team": dict(per_team), "drives": drives, "plays": plays, "sources": sources, "per_source": per_source,
                 "completed": completed, "flags": flags}
 
     def _write_plays(self, season, games, plan):
@@ -380,7 +393,8 @@ class Command(BaseCommand):
         play_rows = [r for week in raw["plays"] for r in week if int(r["gameId"]) in games]
         skipped["plays_other_games"] = sum(len(w) for w in raw["plays"]) - len(play_rows)
         skipped["play_not_espn_id"] = sum(1 for r in play_rows if not D.is_espn_id(r["id"]))
-        skipped["games_with_non_espn_ids"] = len({int(r["gameId"]) for r in play_rows if not D.is_espn_id(r["id"])})
+        self.non_espn_by_game = Counter(int(r["gameId"]) for r in play_rows if not D.is_espn_id(r["id"]))
+        skipped["games_with_non_espn_ids"] = len(self.non_espn_by_game)
         play_rows = [r for r in play_rows if D.is_espn_id(r["id"])]
         play_rows = dedupe(play_rows, "CFBD play", self)
         plays = defaultdict(list)
