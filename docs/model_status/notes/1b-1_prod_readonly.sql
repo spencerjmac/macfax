@@ -1,0 +1,6 @@
+-- 1b-1 read-only prod checks (prepared 2026-12-13, NOT run). SELECT only; run under default_transaction_read_only.
+SELECT id, use_bpr_prior, bpr_prior_decay_games, bpr_prior_min_coverage, recency_lambda, importance_enabled, adj_ratings_iterations, adj_ratings_convergence, adj_ratings_shrinkage_floor, adj_ratings_shrinkage_ceiling, adj_ratings_shrinkage_decay, fallback_hca, fallback_sigma, fallback_avg_ortg FROM core_pipelineconfig ORDER BY id;
+SELECT p.projected_season_year, s.year AS from_season, count(*) AS teams, count(p.projected_adj_o) AS with_adj_o, min(p.computed_at) AS first_written, max(p.computed_at) AS last_written FROM core_teamseasonprojection p JOIN core_season s ON s.id = p.from_season_id GROUP BY 1, 2 ORDER BY 1, 2;
+SELECT date_trunc('hour', computed_at) AS written_hour, count(*) FROM core_teamseasonprojection WHERE projected_season_year = 2027 GROUP BY 1 ORDER BY 1;
+SELECT projected_season_year, count(*) AS players, min(computed_at) AS first_written, max(computed_at) AS last_written FROM core_playerseasonprojection WHERE projected_season_year >= 2027 GROUP BY 1 ORDER BY 1;
+SELECT s.year, n.avg_ortg, n.avg_pace, n.hca_points, n.prediction_sigma FROM core_nationalaverages n JOIN core_season s ON s.id = n.season_id WHERE s.year >= 2026 ORDER BY 1;
