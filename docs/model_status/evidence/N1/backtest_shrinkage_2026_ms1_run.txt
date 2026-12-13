@@ -1,0 +1,66 @@
+Loading data...
+  11502 team-game stats loaded
+  5751 D1vD1 final games loaded
+  20 cutoffs: 2025-11-17 → 2026-03-30  (step=7d, window=7d)
+  k values: [150, 0]
+  [ 1/20] 2025-11-17  train= 1224 rows  spread_test=285  wp_test=299
+  [ 2/20] 2025-11-24  train= 1822 rows  spread_test=319  wp_test=334
+  [ 3/20] 2025-12-01  train= 2490 rows  spread_test=287  wp_test=302
+  [ 4/20] 2025-12-08  train= 3094 rows  spread_test=179  wp_test=191
+  [ 5/20] 2025-12-15  train= 3476 rows  spread_test=247  wp_test=259
+  [ 6/20] 2025-12-22  train= 3994 rows  spread_test= 72  wp_test= 74
+  [ 7/20] 2025-12-29  train= 4142 rows  spread_test=348  wp_test=367
+  [ 8/20] 2026-01-05  train= 4876 rows  spread_test=322  wp_test=342
+  [ 9/20] 2026-01-12  train= 5560 rows  spread_test=299  wp_test=325
+  [10/20] 2026-01-19  train= 6210 rows  spread_test=318  wp_test=339
+  [11/20] 2026-01-26  train= 6888 rows  spread_test=315  wp_test=338
+  [12/20] 2026-02-02  train= 7564 rows  spread_test=318  wp_test=337
+  [13/20] 2026-02-09  train= 8238 rows  spread_test=317  wp_test=339
+  [14/20] 2026-02-16  train= 8916 rows  spread_test=325  wp_test=348
+  [15/20] 2026-02-23  train= 9612 rows  spread_test=327  wp_test=342
+  [16/20] 2026-03-02  train=10296 rows  spread_test=297  wp_test=318
+  [17/20] 2026-03-09  train=10932 rows  spread_test=166  wp_test=180
+  [18/20] 2026-03-16  train=11292 rows  spread_test= 73  wp_test= 76
+  [19/20] 2026-03-23  train=11444 rows  spread_test= 16  wp_test= 16
+  [20/20] 2026-03-30  train=11476 rows  spread_test=  8  wp_test= 12
+
+========================================================================
+BACKTEST RESULTS — season 2026
+========================================================================
+
+SPREAD ACCURACY  (D1vD1, regulation only)
+       k       n       MAE      RMSE      bias
+----------------------------------------------
+     150    4838     9.460    11.980    +0.046
+       0    4838     9.672    12.282    +0.706
+
+WIN PROBABILITY ACCURACY  (D1vD1, including OT)
+       k       n     Brier    LogLoss    Acc%
+---------------------------------------------
+     150    5138    0.1890     0.5525    69.7
+       0    5138    0.1926     0.5693    69.8
+
+PER-CUTOFF SPREAD MAE
+  cutoff        n_reg     k=150       k=0
+-------------------------------------------
+  2025-11-17      285    11.253    13.600
+  2025-11-24      319    10.925    10.694
+  2025-12-01      287    10.259    10.559
+  2025-12-08      179     9.679     9.707
+  2025-12-15      247     9.443     9.720
+  2025-12-22       72    11.073    10.710
+  2025-12-29      348     8.359     8.632
+  2026-01-05      322     9.272     9.588
+  2026-01-12      299     9.526     9.623
+  2026-01-19      318     8.917     8.956
+  2026-01-26      315     9.754     9.854
+  2026-02-02      318     8.466     8.531
+  2026-02-09      317     9.195     9.170
+  2026-02-16      325     8.635     8.663
+  2026-02-23      327     9.432     9.448
+  2026-03-02      297     9.538     9.593
+  2026-03-09      166     7.994     8.034
+  2026-03-16       73     9.881     9.574
+  2026-03-23       16     8.335     8.271
+  2026-03-30        8    13.293    13.147
+

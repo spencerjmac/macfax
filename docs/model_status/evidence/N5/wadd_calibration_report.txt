@@ -1,0 +1,91 @@
+═══ a. NCAA 2025-26 by side (final AdjO / AdjD; D-I means AdjO 109.68, AdjD 109.63) ═══
+  reproduction check: max |SLOPE_OFF·off + SLOPE_DEF·def − stored marginal_wins| = 1.8e-15
+  all teams — offense                n=361  slope 0.701  intercept +6.98  r 0.980  RMSE 1.22
+  all teams — defense                n=361  slope 0.614  intercept +1.15  r 0.965  RMSE 1.19
+  all teams — total (AdjEM)          n=361  slope 0.686  intercept +8.12  r 0.984  RMSE 1.75
+
+═══ b. Stability ═══
+  random half A (seed 42) — offense  n=180  slope 0.695  intercept +6.94  r 0.979  RMSE 1.22
+  random half A (seed 42) — defense  n=180  slope 0.620  intercept +1.18  r 0.963  RMSE 1.21
+  random half A (seed 42) — total (AdjEM) n=180  slope 0.688  intercept +8.11  r 0.984  RMSE 1.68
+  random half B (seed 42) — offense  n=181  slope 0.707  intercept +7.01  r 0.981  RMSE 1.20
+  random half B (seed 42) — defense  n=181  slope 0.608  intercept +1.12  r 0.966  RMSE 1.17
+  random half B (seed 42) — total (AdjEM) n=181  slope 0.684  intercept +8.13  r 0.983  RMSE 1.81
+  power conferences — offense        n=78   slope 0.681  intercept +7.42  r 0.970  RMSE 1.25
+  power conferences — defense        n=78   slope 0.699  intercept +0.61  r 0.969  RMSE 1.06
+  power conferences — total (AdjEM)  n=78   slope 0.722  intercept +7.42  r 0.982  RMSE 1.60
+  non-power — offense                n=283  slope 0.689  intercept +6.89  r 0.965  RMSE 1.19
+  non-power — defense                n=283  slope 0.581  intercept +1.06  r 0.946  RMSE 1.17
+  non-power — total (AdjEM)          n=283  slope 0.676  intercept +8.09  r 0.969  RMSE 1.77
+
+═══ c. NBA live W.Add vs schedule-neutral expected wins (native-1 seasons) ═══
+  k from logistic P(home win) = σ(h + k·Δadj_net) on the season's regular games; expected = G·(k/4)·adj_net
+  season   games       k W/pt/82  HCA h teams   slope   icept      r   RMSE
+  2006      1230  0.1469    3.01  0.483    30   0.787  +17.13  0.952   3.03
+  2007      1230  0.1432    2.93  0.422    30   0.810  +14.97  0.929   3.70
+  2008      1230  0.1479    3.03  0.524    30   0.728  +15.99  0.955   3.71
+  2009      1230  0.1787    3.66  0.576    30   0.680  +16.50  0.955   3.68
+  2010      1230  0.1632    3.35  0.479    30   0.696  +15.66  0.946   3.68
+  2011      1230  0.1609    3.30  0.526    30   0.727  +15.53  0.959   3.25
+  2012       990  0.1528    3.13  0.425    30   0.693   +4.11  0.913   3.79
+  2013      1229  0.1517    3.11  0.560    30   0.714  +17.09  0.937   3.97
+  2014      1230  0.1588    3.26  0.403    30   0.717  +17.65  0.912   4.96
+  2015      1230  0.1669    3.42  0.381    30   0.662  +16.20  0.913   4.79
+  2016      1230  0.1659    3.40  0.457    30   0.704  +18.38  0.948   3.93
+  2017      1230  0.1470    3.01  0.391    30   0.755  +20.80  0.928   3.65
+  2018      1230  0.1502    3.08  0.376    30   0.795  +25.71  0.923   4.34
+  2019      1230  0.1515    3.10  0.448    30   0.764  +27.55  0.901   4.98
+  2020      1059  0.1564    3.21  0.267    30   0.574  +23.32  0.888   3.53
+  2021      1080  0.1306    2.68  0.202    30   0.840  +15.58  0.919   3.71
+  2022      1230  0.1286    2.64  0.204    30   0.923  +25.29  0.942   3.90
+  2023      1230  0.1310    2.69  0.363    30   0.883  +26.52  0.923   3.80
+  2024      1230  0.1490    3.06  0.213    30   0.732  +25.19  0.933   4.26
+  2025      1230  0.1394    2.86  0.214    30   0.777  +23.67  0.953   3.79
+  2026      1230  0.1435    2.94  0.283    30   0.816  +24.19  0.967   3.43
+  2027       257  0.1762    3.61  0.189    30   0.517   +4.14  0.790   1.34
+  pooled 2006-2026 (full seasons)    n=630  slope 0.589  intercept +19.51  r 0.822  RMSE 6.41
+
+═══ d. Proposed fix (what-if only; no constants changed) ═══
+  NCAA: scale offense ×1.426 and defense ×1.630  ⇔  SLOPE_OFF 0.73 → 1.041, SLOPE_DEF 0.66 → 1.076 in the market-value chain only
+  NBA: pooled slope 0.589 → factor ×1.698 if applied
+  NCAA total after fix (check)       n=361  slope 1.036  intercept +11.81  r 0.984  RMSE 2.62
+
+  NCAA 2025-26 top 10 W.Add to date (full season):
+     # player                      now  fixed rank now
+     1 Yaxel Lendeborg            9.49  14.25        1
+     2 Cameron Boozer             9.07  13.63        2
+     3 Ja'Kobi Gillespie          8.45  12.60        3
+     4 Brayden Burries            8.08  12.17        4
+     5 Milan Momcilovic           7.97  11.94        6
+     6 Keaton Wagler              7.97  11.70        5
+     7 Sam Hoiberg                7.63  11.68        7
+     8 Jaden Bradley              7.09  10.72        9
+     9 Bennett Stirtz             7.19  10.72        8
+    10 Jeremy Fears Jr.           6.98  10.44       10
+
+  NBA 2026-27 top 10 W.Add (live), now vs ×1.698:
+     1 Victor Wembanyama          4.05   6.88
+     2 Nikola Jokić               3.86   6.55
+     3 Shai Gilgeous-Alexander    2.99   5.08
+     4 Amen Thompson              2.55   4.32
+     5 Karl-Anthony Towns         2.32   3.94
+     6 Luka Dončić                2.30   3.90
+     7 Walker Kessler             2.23   3.78
+     8 Giannis Antetokounmpo      2.22   3.77
+     9 Derrick White              2.17   3.68
+    10 Bam Adebayo                2.13   3.62
+
+  NCAA dollars: median power roster Σ+mWins now 18.76 (constant 18.77; n=78) → fixed 28.09
+  $/win now $192.9k–$261.0k; re-derived after fix $128.9k–$174.4k
+     # player                          now ($k)   fix, $/win held   fix, $/win re-derived
+     1 Cameron Boozer                 1418–1919         2133–2885               1425–1928
+     2 Yaxel Lendeborg                1372–1857         2061–2789               1378–1864
+     3 Ja'Kobi Gillespie              1322–1788         1971–2666               1317–1782
+     4 Sam Hoiberg                    1262–1708         1931–2613               1291–1746
+     5 Milan Momcilovic               1247–1687         1867–2527               1248–1689
+     6 Keaton Wagler                  1247–1688         1831–2477               1223–1655
+     7 Brayden Burries                1199–1622         1806–2444               1207–1633
+     8 Joshua Dent                    1207–1633         1801–2436               1203–1628
+     9 Jeremy Fears Jr.               1154–1561         1727–2337               1154–1562
+    10 Flory Bidunga                  1133–1533         1707–2309               1141–1543
+  D-I total positive value (low anchor): now $678M; fix with $/win held $1000M; fix re-derived $668M

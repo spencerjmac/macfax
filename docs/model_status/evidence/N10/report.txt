@@ -1,0 +1,65 @@
+rows without the opponent's box (pace from own possessions): 24
+team-games (D1 v D1, Game Score stored): 133918; seasons 2015-2027
+
+== 1. Split-half reliability (odd vs even games, Spearman-Brown), 2015-2026, teams with >=10 games
+  consistency              15:+0.12 16:+0.06 17:-0.01 18:-0.15 19:+0.00 20:+0.18 21:+0.07 22:+0.04 23:+0.07 24:+0.17 25:+0.18 26:+0.18   median +0.07  (raw half r median +0.04)
+  opp_split                15:-0.03 16:+0.17 17:+0.14 18:+0.10 19:-0.10 20:+0.08 21:-0.04 22:+0.07 23:+0.05 24:-0.06 25:-0.20 26:-0.12   median +0.01  (raw half r median +0.01)
+  pace_split               15:+0.11 16:+0.15 17:-0.02 18:+0.03 19:+0.20 20:-0.02 21:+0.25 22:+0.09 23:+0.13 24:-0.02 25:+0.06 26:+0.28   median +0.10  (raw half r median +0.05)
+  opp_split (capped +-25)  15:-0.05 16:+0.20 17:+0.17 18:+0.13 19:-0.01 20:+0.14 21:-0.08 22:+0.07 23:+0.03 24:-0.05 25:-0.13 26:-0.02   median +0.01  (raw half r median +0.01)
+  resid_sd (schedule-free) 15:+0.16 16:+0.02 17:+0.05 18:-0.11 19:+0.00 20:+0.18 21:+0.02 22:+0.02 23:+0.07 24:+0.09 25:+0.18 26:+0.15   median +0.06  (raw half r median +0.03)
+  mean Game Score (ref)    15:+0.95 16:+0.95 17:+0.96 18:+0.95 19:+0.94 20:+0.94 21:+0.91 22:+0.94 23:+0.94 24:+0.95 25:+0.96 26:+0.96   median +0.95  (raw half r median +0.90)
+  teams per season: 344-365
+
+== 2. Form: does Form after game N predict the residual over the next 5 games?
+   form_N = mean(games N-4..N) - mean(games 1..N); target = mean(games N+1..N+5) - mean(games 1..N); N >= 6
+  r(form, next-5 residual) by season: 15:+0.041 16:+0.080 17:+0.031 18:+0.021 19:+0.059 20:+0.068 21:+0.095 22:+0.110 23:+0.050 24:+0.040 25:+0.046 26:+0.050
+  pooled r +0.056 (n=87996), median by season +0.050
+  shuffled game order (null): r -0.002
+  next5 = +0.34 + 0.834 x avg + 0.033 x form   (form coefficient: share of the last-5 deviation that carries forward)
+  N 6-10: r +0.033 (n=21314)
+  N 11-20: r +0.059 (n=41637)
+  N 21-40: r +0.069 (n=25045)
+  (for scale: a +0.10 r means Form explains 1% of the next-5 residual's variance)
+
+== 3. Confounds (Pearson r across teams, median of 2015-2026 seasons; teams with >=10 games)
+  r(consistency, AdjEM) +0.09
+  r(form, AdjEM) -0.06
+  r(opp_split, AdjEM) -0.00
+  r(pace_split, AdjEM) +0.07
+  r(consistency, SD of opponent AdjEM) +0.08
+  R^2 of consistency on (opponent SD, AdjEM, AdjEM^2): median 0.02
+  r(consistency, resid_sd = SD after removing the opponent-strength line) +0.97
+  r(opp_split, opp_split capped +-25) +0.87
+  r(opp_split capped, AdjEM) -0.02
+  mean opp_split -0.219, capped -0.062;  top-25 AdjEM teams: -0.208 vs capped +0.083
+  team-games with |margin| > 25: 9.1%
+  SD across teams: consistency 2.30, opp_split 0.333, pace_split 0.703; mean consistency 15.62
+
+== 4. Reliability by games played (first k games, odd vs even, Spearman-Brown; median of 2015-2026)
+  consistency  6:+0.05  8:+0.06  10:+0.04  12:+0.06  14:+0.05  16:+0.07  20:+0.07  24:+0.06
+  opp_split    6:-0.04  8:+0.02  10:+0.08  12:+0.05  14:+0.07  16:+0.03  20:+0.02  24:+0.03
+  pace_split   6:+0.04  8:-0.00  10:+0.05  12:+0.03  14:+0.03  16:+0.07  20:+0.09  24:+0.09
+
+== 5. 2025-26 top / bottom 5 (all games; teams with >=10)
+  consistency (lowest SD = steadiest)
+    top    Massachusetts +10.59 (AdjEM -1.5, 32 g); Toledo +10.92 (AdjEM +3.4, 32 g); VCU +10.93 (AdjEM +16.3, 36 g); Norfolk St. +11.10 (AdjEM -13.2, 28 g); Utah +11.11 (AdjEM +2.0, 32 g)
+    bottom Central Michigan +21.95 (AdjEM -8.1, 29 g); NJIT +22.09 (AdjEM -15.0, 32 g); Penn St. +22.40 (AdjEM -0.0, 32 g); Northern Illinois +22.44 (AdjEM -17.8, 28 g); Delaware +22.97 (AdjEM -11.0, 30 g)
+  opp_split (highest = better vs strong)
+    top    Jacksonville St. +0.86 (AdjEM -2.4, 29 g); IU Indy +0.80 (AdjEM -12.6, 30 g); Delaware +0.63 (AdjEM -11.0, 30 g); Loyola Chicago +0.52 (AdjEM -8.8, 33 g); Montana St. +0.51 (AdjEM +2.4, 29 g)
+    bottom Cleveland St. -0.91 (AdjEM -14.1, 30 g); Green Bay -0.93 (AdjEM -3.4, 31 g); The Citadel -0.94 (AdjEM -17.6, 30 g); Canisius -1.04 (AdjEM -16.6, 30 g); Louisiana Tech -1.30 (AdjEM -1.6, 31 g)
+  pace_split (highest = better when faster)
+    top    Morgan St. +2.39 (AdjEM -19.6, 27 g); Yale +2.07 (AdjEM +11.0, 29 g); Oregon +1.85 (AdjEM +5.1, 32 g); East Tennessee St. +1.72 (AdjEM +2.4, 32 g); San Jose St. +1.63 (AdjEM -5.8, 32 g)
+    bottom North Alabama -1.73 (AdjEM -18.2, 28 g); Southern Utah -1.82 (AdjEM -8.6, 29 g); Western Carolina -1.95 (AdjEM -3.8, 29 g); Le Moyne -2.37 (AdjEM -9.9, 31 g); Bowling Green -2.55 (AdjEM +2.1, 29 g)
+  form (highest = hottest)
+    top    Ball St. +20.03 (AdjEM -9.2, 29 g); Louisiana Tech +18.83 (AdjEM -1.6, 31 g); Tennessee St. +18.32 (AdjEM +0.3, 30 g); Oral Roberts +17.91 (AdjEM -11.7, 30 g); Loyola Chicago +17.34 (AdjEM -8.8, 33 g)
+    bottom USC -14.54 (AdjEM +7.2, 31 g); Gonzaga -15.42 (AdjEM +25.8, 35 g); Elon -15.84 (AdjEM -6.2, 30 g); Texas Tech -16.64 (AdjEM +22.6, 34 g); Northern Illinois -16.87 (AdjEM -17.8, 28 g)
+
+== 6. 2026-27 so far: teams with a value
+  games per team: median 9, min 6, max 12; teams 365; >=8 games 320, >=10 116
+
+== 7. Year-to-year persistence (same team, season s vs s+1, 2015-2026 pairs)
+  r(consistency) +0.07
+  r(opp_split) +0.02
+  r(pace_split) +0.07
+  r(adj_em) +0.80
+  consistency spread across teams 2.28 vs pure sampling noise ~2.04 -> true-difference share ~0.20

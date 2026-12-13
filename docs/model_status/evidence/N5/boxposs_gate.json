@@ -1,0 +1,386 @@
+{
+ "gates": [
+  [
+   "G1 AdjO/AdjD/AdjEM unchanged 2015-2027",
+   true,
+   "8904 rows, max |diff| 0.0e+00"
+  ],
+  [
+   "G2 D-I means 2015-2027 (final \u00b10.001, raw \u00b10.07)",
+   true,
+   "13 seasons; max |final| 0.0002, max |raw| 0.0434"
+  ],
+  [
+   "G3 LOYO slopes 0.95-1.05",
+   false,
+   "2024-25 0.945 (from 2025-26), 2025-26 1.041 (from 2024-25)"
+  ],
+  [
+   "G4 Wooden ranks + top 10s match Q7 (2015-2026)",
+   false,
+   "2015: wooden 1->1, top10 Q7 ['Frank Kaminsky', 'Justin Anderson', 'Malcolm Brogdon', 'Rondae Hollis Jefferson', 'Delon Wright', 'T.J. McConnell', 'Quinn Cook', 'Karl-Anthony Towns', 'Anthony Gill', 'Kevin Pangos'] vs ['Frank Kaminsky', 'Justin Anderson', 'Rondae Hollis Jefferson', 'Malcolm Brogdon', 'Delon Wright', 'T.J. McConnell', 'Anthony Gill', 'Quinn Cook', 'Karl-Anthony Towns', 'Jahlil Okafor']; 2026: wooden None->None, top10 Q7 ['Cameron Boozer', 'Yaxel Lendeborg', 'Aday Mara', 'Oscar Cluff', 'Brayden Burries', 'Rueben Chinyelu', 'Keaton Wagler', 'Motiejus Krivas', 'Caleb Wilson', \"Ja'Kobi Gillespie\"] vs ['Cameron Boozer', 'Yaxel Lendeborg', 'Aday Mara', 'Brayden Burries', 'Oscar Cluff', 'Keaton Wagler', 'Rueben Chinyelu', 'Motiejus Krivas', 'Caleb Wilson', 'Milan Momcilovic']; max |MPR diff| in matching top 10s 0.000"
+  ],
+  [
+   "G5 no live top-100 row under 200 stint possessions",
+   true,
+   "DB view 2015-2027 offenders none (min poss 205); live 2020-2027 offenders none (min poss 205)"
+  ],
+  [
+   "G6 2025-26 dollars \u00b110% of $651M",
+   true,
+   "$653M (+0.3%) with the re-derived (c)"
+  ]
+ ],
+ "constants": [
+  -1.665592434033356,
+  -0.37906597308120366,
+  26.162062742484878
+ ],
+ "pool": [
+  1458,
+  158
+ ],
+ "top10_2026": [
+  [
+   "Cameron Boozer",
+   "duke",
+   12.81
+  ],
+  [
+   "Yaxel Lendeborg",
+   "michigan",
+   10.65
+  ],
+  [
+   "Keaton Wagler",
+   "illinois",
+   9.82
+  ],
+  [
+   "Ja'Kobi Gillespie",
+   "tennessee",
+   9.6
+  ],
+  [
+   "Joshua Dent",
+   "saint-marys",
+   8.92
+  ],
+  [
+   "Hannes Steinbach",
+   "washington",
+   8.89
+  ],
+  [
+   "Bennett Stirtz",
+   "iowa",
+   8.8
+  ],
+  [
+   "Caleb Wilson",
+   "north-carolina",
+   8.8
+  ],
+  [
+   "AJ Dybantsa",
+   "byu",
+   8.77
+  ],
+  [
+   "JT Toppin",
+   "texas-tech",
+   8.68
+  ]
+ ],
+ "slope_2026": 1.0393591938388727,
+ "dollars_2026": 653152288.4420574,
+ "slope_2027": 0.8709489645643581,
+ "dollars_2027": 587659469.4257284,
+ "loyo": {
+  "e25": {
+   "slope": 0.9450167070172532,
+   "intercept": 9.638233279501181,
+   "dollars": 565661915.5337268,
+   "top10": [
+    [
+     "Cooper Flagg",
+     "duke",
+     10.03
+    ],
+    [
+     "Braden Smith",
+     "purdue",
+     9.95
+    ],
+    [
+     "Zakai Zeigler",
+     "tennessee",
+     9.35
+    ],
+    [
+     "Bennett Stirtz",
+     "drake",
+     9.25
+    ],
+    [
+     "Johni Broome",
+     "auburn",
+     9.02
+    ],
+    [
+     "Walter Clayton Jr.",
+     "florida",
+     8.75
+    ],
+    [
+     "Chucky Hepburn",
+     "louisville",
+     8.52
+    ],
+    [
+     "Ryan Nembhard",
+     "gonzaga",
+     8.4
+    ],
+    [
+     "Kon Knueppel",
+     "duke",
+     8.36
+    ],
+    [
+     "Ryan Kalkbrenner",
+     "creighton",
+     8.25
+    ]
+   ]
+  },
+  "e26": {
+   "slope": 1.041073862786332,
+   "intercept": 11.168231270644036,
+   "dollars": 680350571.400169,
+   "top10": [
+    [
+     "Cameron Boozer",
+     "duke",
+     12.91
+    ],
+    [
+     "Yaxel Lendeborg",
+     "michigan",
+     10.73
+    ],
+    [
+     "Keaton Wagler",
+     "illinois",
+     9.91
+    ],
+    [
+     "Ja'Kobi Gillespie",
+     "tennessee",
+     9.69
+    ],
+    [
+     "Joshua Dent",
+     "saint-marys",
+     9.02
+    ],
+    [
+     "Hannes Steinbach",
+     "washington",
+     8.99
+    ],
+    [
+     "Bennett Stirtz",
+     "iowa",
+     8.9
+    ],
+    [
+     "Caleb Wilson",
+     "north-carolina",
+     8.88
+    ],
+    [
+     "AJ Dybantsa",
+     "byu",
+     8.86
+    ],
+    [
+     "JT Toppin",
+     "texas-tech",
+     8.77
+    ]
+   ]
+  }
+ },
+ "means": {
+  "2015": {
+   "obpr": 2.5358695774710226e-05,
+   "dbpr": 2.540158089834467e-05,
+   "bpr": 5.076027667305088e-05,
+   "baseline_obpr": -2.8809451787568814e-05,
+   "baseline_dbpr": 3.3802814663293984e-05,
+   "box_obpr": -4.967235112728671e-05,
+   "box_dbpr": -7.967171726364443e-06,
+   "prior_mean_obpr": 0.0010591745411908011,
+   "prior_mean_dbpr": 0.00041122355006606003,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2016": {
+   "obpr": 4.582241752295368e-05,
+   "dbpr": 3.321867952516732e-05,
+   "bpr": 8.199216087823006e-05,
+   "baseline_obpr": -1.4552539173954418e-05,
+   "baseline_dbpr": 4.016773247694387e-05,
+   "box_obpr": -0.014808361449962159,
+   "box_dbpr": -0.005273849833929993,
+   "prior_mean_obpr": -0.014424377125809159,
+   "prior_mean_dbpr": -0.007227103343206494,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2017": {
+   "obpr": -7.379210475246431e-06,
+   "dbpr": 1.7602686882222472e-05,
+   "bpr": -3.5080448589416245e-06,
+   "baseline_obpr": -3.739148431716877e-05,
+   "baseline_dbpr": 2.9290897344223974e-05,
+   "box_obpr": 1.0553622153763289e-05,
+   "box_dbpr": 3.794656004151715e-05,
+   "prior_mean_obpr": -0.00029493410931583216,
+   "prior_mean_dbpr": -0.0008165702776314551,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2018": {
+   "obpr": 3.74857106584057e-05,
+   "dbpr": -2.4643148805436273e-05,
+   "bpr": 1.2842561852967219e-05,
+   "baseline_obpr": -4.96959875073227e-05,
+   "baseline_dbpr": -1.9434814758235387e-05,
+   "box_obpr": 0.002033674265694132,
+   "box_dbpr": 0.00038049565599475023,
+   "prior_mean_obpr": 0.0022149636299201602,
+   "prior_mean_dbpr": -0.0006774640238780027,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2019": {
+   "obpr": 4.1766585786977674e-05,
+   "dbpr": -3.795948638797115e-05,
+   "bpr": -2.8197137106053607e-06,
+   "baseline_obpr": -2.6160628171827957e-05,
+   "baseline_dbpr": 3.3729748351520323e-06,
+   "box_obpr": -0.04215479019036519,
+   "box_dbpr": -0.0022402136733745853,
+   "prior_mean_obpr": -0.04339294313565605,
+   "prior_mean_dbpr": -0.0025775875792974686,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2020": {
+   "obpr": -1.2186471932428078e-05,
+   "dbpr": 2.4216287622024708e-05,
+   "bpr": -2.904359032068626e-07,
+   "baseline_obpr": 2.415201703018297e-05,
+   "baseline_dbpr": -2.3462221597753775e-05,
+   "box_obpr": -8.843175076767359e-06,
+   "box_dbpr": -3.7838007785084425e-05,
+   "prior_mean_obpr": -0.0029735373292183683,
+   "prior_mean_dbpr": -0.0005949473378211869,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2021": {
+   "obpr": 2.407887353719958e-05,
+   "dbpr": -9.670876876453458e-06,
+   "bpr": -2.078272156890859e-05,
+   "baseline_obpr": 2.5677234136225658e-05,
+   "baseline_dbpr": 2.7913196644611654e-05,
+   "box_obpr": -1.5762209693379826e-05,
+   "box_dbpr": 9.280979762859886e-06,
+   "prior_mean_obpr": -0.0010518974844990522,
+   "prior_mean_dbpr": -7.832994587295448e-05,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2022": {
+   "obpr": 6.593639552803909e-06,
+   "dbpr": 1.2238671836541252e-05,
+   "bpr": 1.9406179818038186e-05,
+   "baseline_obpr": 3.585422596649806e-05,
+   "baseline_dbpr": -3.745979995225174e-05,
+   "box_obpr": 2.805486637455504e-05,
+   "box_dbpr": -4.9247423846647664e-05,
+   "prior_mean_obpr": -0.001082543091095375,
+   "prior_mean_dbpr": -0.00010305800832814492,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2023": {
+   "obpr": -9.499536891065433e-06,
+   "dbpr": 8.77378749699842e-06,
+   "bpr": -7.257493940669725e-07,
+   "baseline_obpr": 2.8091418135914042e-05,
+   "baseline_dbpr": -6.029434715031564e-06,
+   "box_obpr": 9.876031160768603e-05,
+   "box_dbpr": 0.00012311035361694546,
+   "prior_mean_obpr": -0.00048053492118118994,
+   "prior_mean_dbpr": -0.0004268477577865288,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2024": {
+   "obpr": 3.619744768554956e-05,
+   "dbpr": 4.7142875520989614e-05,
+   "bpr": 8.718539885602929e-05,
+   "baseline_obpr": -2.5034781377167398e-05,
+   "baseline_dbpr": 1.7972956552283312e-05,
+   "box_obpr": 0.0009165296107263594,
+   "box_dbpr": 1.1120746666085667e-05,
+   "prior_mean_obpr": 0.0002524481508806964,
+   "prior_mean_dbpr": -0.0003280927933800289,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2025": {
+   "obpr": -1.0030388714699877e-05,
+   "dbpr": -2.6982093046194973e-05,
+   "bpr": -4.423592029756542e-05,
+   "baseline_obpr": -6.2663824765263685e-06,
+   "baseline_dbpr": -3.960552074906715e-05,
+   "box_obpr": 0.017073483442681045,
+   "box_dbpr": 0.003702715524220055,
+   "prior_mean_obpr": 0.017148514453696306,
+   "prior_mean_dbpr": 0.0011733992529503576,
+   "preseason_obpr": null,
+   "preseason_dbpr": null
+  },
+  "2026": {
+   "obpr": 1.4399683832534493e-05,
+   "dbpr": -8.200623533586544e-06,
+   "bpr": 3.778208409225514e-05,
+   "baseline_obpr": 2.6453127087497256e-05,
+   "baseline_dbpr": -2.1638214032912594e-05,
+   "box_obpr": 4.6725248555022285e-05,
+   "box_dbpr": 4.4038955712181e-05,
+   "prior_mean_obpr": 0.001275981147993014,
+   "prior_mean_dbpr": -0.0022704697521431275,
+   "preseason_obpr": 4.9482561307802354e-05,
+   "preseason_dbpr": -3.6744831998607846e-05
+  },
+  "2027": {
+   "obpr": -2.5292596219190695e-05,
+   "dbpr": 4.849542577240871e-05,
+   "bpr": -0.0002064391292437895,
+   "baseline_obpr": -4.1115849281680086e-05,
+   "baseline_dbpr": 2.8767028693330227e-05,
+   "box_obpr": 3.0151493645576967e-05,
+   "box_dbpr": -1.8426807979853297e-05,
+   "prior_mean_obpr": -0.011283206111393735,
+   "prior_mean_dbpr": -0.014868243805402906,
+   "preseason_obpr": 2.545836627256116e-05,
+   "preseason_dbpr": 7.170604670913776e-06
+  }
+ }
+}

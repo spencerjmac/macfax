@@ -1,0 +1,64 @@
+config,season,top40_spearman,line_mae,line_exact,line_within1,all68_spearman,hits,k,model_only,committee_only
+AdjEM (prior),2012,0.672795,1.8,0.25,0.475,0.848952,31,37,UCLA; Drexel; Arizona; Miami (FL); La Salle; Oregon,San Diego St.; Southern Miss; Xavier; Colorado St.; NC State; South Florida
+AdjEM (prior),2013,0.716886,1.6,0.2,0.625,0.857083,31,37,Virginia; Denver; Kentucky; Iowa; Baylor; Stanford,Butler; Illinois; Temple; Colorado; California; Boise St.
+AdjEM (prior),2014,0.77167,1.5,0.2,0.625,0.895561,29,36,SMU; Louisiana Tech; Arkansas; St. John's; Florida St.; Utah; Maryland,Massachusetts; Colorado; George Washington; BYU; Dayton; Nebraska; NC State
+AdjEM (prior),2015,0.82045,1.15,0.35,0.725,0.928961,32,36,Miami (FL); Florida; Stanford; Vanderbilt,Oregon; St. John's; LSU; UCLA
+AdjEM (prior),2016,0.81182,1.45,0.2,0.55,0.893499,30,36,Saint Mary's; Florida; Valparaiso; BYU; San Diego St.; Houston,Oregon St.; Texas Tech; Colorado; Providence; Temple; Tulsa
+AdjEM (prior),2017,0.69531,1.65,0.25,0.575,0.910982,31,36,Indiana; Houston; Syracuse; TCU; Clemson,Seton Hall; Michigan St.; Virginia Tech; Providence; USC
+AdjEM (prior),2018,0.915572,0.95,0.3,0.775,0.961179,29,36,Saint Mary's; Penn St.; Louisville; USC; Notre Dame; Maryland; Baylor,Kansas St.; Providence; Alabama; Oklahoma; UCLA; St. Bonaventure; Syracuse
+AdjEM (prior),2019,0.91257,0.8,0.45,0.75,0.962515,28,36,NC State; Clemson; Texas; Nebraska; Indiana; Penn St.; Creighton; TCU,Washington; Seton Hall; Minnesota; Ohio St.; Belmont; Temple; Arizona St.; St. John's
+AdjEM (prior),2021,0.719325,1.55,0.3,0.625,0.868687,31,37,Memphis; Saint Louis; Duke; Wright St.; Davidson; Mississippi,Clemson; Missouri; Virginia Tech; Rutgers; Michigan St.; Wichita St.
+AdjEM (prior),2022,0.744465,1.45,0.25,0.675,0.898805,28,36,Oklahoma; Wake Forest; Dayton; SMU; Utah St.; Texas A&M; Florida; North Texas,USC; Creighton; Marquette; Miami (FL); Iowa St.; Wyoming; Rutgers; Notre Dame
+AdjEM (prior),2023,0.70469,1.85,0.175,0.525,0.923426,30,36,Rutgers; North Texas; North Carolina; Cincinnati; Liberty; Michigan,Missouri; NC State; Mississippi St.; Pittsburgh; Arizona St.; Nevada
+AdjEM (prior),2024,0.855159,1.05,0.4,0.7,0.952934,30,36,St. John's; Indiana St.; Wake Forest; Cincinnati; Pittsburgh; Ohio St.,South Carolina; Utah St.; Texas A&M; Northwestern; Virginia; Colorado St.
+AdjEM (prior),2025,0.83546,1.05,0.4,0.75,0.936672,35,37,Ohio St.; Boise St.,Vanderbilt; San Diego St.
+AdjEM (prior),2026,0.933396,0.75,0.425,0.825,0.9766,34,37,Auburn; Oklahoma; Indiana,UCF; Missouri; Miami (OH)
+Résumé pillar,2012,0.88424,1.0,0.35,0.75,0.935947,35,37,Drexel; Middle Tennessee,Xavier; Colorado St.
+Résumé pillar,2013,0.896623,1.05,0.3,0.725,0.93965,34,37,Kentucky; Iowa; Southern Miss,Villanova; California; Boise St.
+Résumé pillar,2014,0.904128,0.95,0.35,0.75,0.958201,32,36,SMU; Louisiana Tech; Florida St.; Southern Miss,Kansas St.; BYU; Dayton; NC State
+Résumé pillar,2015,0.91182,0.75,0.575,0.775,0.956407,34,36,Colorado St.; Miami (FL),Indiana; Mississippi
+Résumé pillar,2016,0.909006,1.0,0.275,0.775,0.941176,32,36,Saint Mary's; South Carolina; Valparaiso; Florida,Oregon St.; Temple; Syracuse; Tulsa
+Résumé pillar,2017,0.876548,1.05,0.325,0.75,0.957362,35,36,Illinois St.,Providence
+Résumé pillar,2018,0.96454,0.6,0.475,0.925,0.977058,31,36,Saint Mary's; Louisville; Nebraska; Middle Tennessee; USC,Missouri; Providence; Alabama; Arizona St.; Syracuse
+Résumé pillar,2019,0.937336,0.7,0.425,0.875,0.972974,31,36,NC State; Clemson; TCU; UNC Greensboro; Lipscomb,Baylor; Seton Hall; Temple; Arizona St.; St. John's
+Résumé pillar,2021,0.830206,1.2,0.375,0.65,0.914074,35,37,Louisville; Colorado St.,Maryland; Michigan St.
+Résumé pillar,2022,0.923452,0.8,0.425,0.8,0.97118,31,36,SMU; Texas A&M; Oklahoma; VCU; Wake Forest,Marquette; Michigan; Rutgers; Indiana; Notre Dame
+Résumé pillar,2023,0.822326,1.3,0.275,0.675,0.948925,34,36,North Texas; Oklahoma St.,Pittsburgh; Arizona St.
+Résumé pillar,2024,0.888931,1.0,0.325,0.75,0.953048,33,36,Indiana St.; Oklahoma; St. John's,Texas A&M; Boise St.; Virginia
+Résumé pillar,2025,0.947092,0.6,0.525,0.95,0.98225,36,37,West Virginia,Texas
+Résumé pillar,2026,0.968293,0.5,0.575,0.925,0.98141,36,37,Belmont,Texas
+WAB,2012,0.920826,0.9,0.3,0.85,0.946673,33,37,Drexel; Oral Roberts; Oregon; Nevada,West Virginia; Xavier; Colorado St.; BYU
+WAB,2013,0.919512,0.9,0.35,0.8,0.946559,34,37,Southern Miss; Kentucky; Tennessee,Villanova; California; Boise St.
+WAB,2014,0.913884,0.95,0.3,0.8,0.967859,31,36,Southern Miss; Missouri; SMU; Florida St.; Toledo,Kansas St.; BYU; Dayton; Tennessee; NC State
+WAB,2015,0.918949,0.75,0.5,0.775,0.959766,32,36,Colorado St.; Miami (FL); Temple; Murray St.,Cincinnati; Indiana; UCLA; Mississippi
+WAB,2016,0.930206,0.75,0.425,0.85,0.959461,32,36,South Carolina; Saint Mary's; Monmouth; Valparaiso,Syracuse; VCU; Vanderbilt; Tulsa
+WAB,2017,0.902814,1.0,0.3,0.775,0.954499,35,36,Illinois St.,Vanderbilt
+WAB,2018,0.952158,0.55,0.55,0.9,0.968699,31,36,Nebraska; Saint Mary's; Middle Tennessee; Louisville; Marquette,Missouri; Alabama; UCLA; Arizona St.; Syracuse
+WAB,2019,0.923265,0.8,0.425,0.775,0.968737,32,36,UNC Greensboro; NC State; TCU; Clemson,Baylor; Florida; Arizona St.; St. John's
+WAB,2021,0.84803,1.4,0.2,0.55,0.929877,34,37,Louisville; Western Kentucky; Navy,Oklahoma; Maryland; Utah St.
+WAB,2022,0.87955,1.05,0.35,0.675,0.950987,32,36,SMU; VCU; Texas A&M; North Texas,Marquette; Michigan; Rutgers; Indiana
+WAB,2023,0.809006,1.35,0.35,0.575,0.928045,34,36,North Texas; Santa Clara,Iowa; Pittsburgh
+WAB,2024,0.826454,1.2,0.3,0.725,0.937397,33,36,Indiana St.; Princeton; Oklahoma,Mississippi St.; Michigan St.; Texas A&M
+WAB,2025,0.893621,1.0,0.325,0.75,0.969004,35,37,UC Irvine; West Virginia,Texas; Xavier
+WAB,2026,0.948968,0.75,0.375,0.9,0.974768,35,37,Belmont; San Diego St.,Texas; SMU
+NET,2019,0.915009,0.65,0.525,0.85,0.970111,30,36,NC State; Clemson; Texas; Furman; Memphis; Nebraska,Seton Hall; Minnesota; Ohio St.; Temple; Arizona St.; St. John's
+NET,2021,0.81257,1.15,0.35,0.7,0.907394,35,37,Penn St.; Saint Louis,Michigan St.; Wichita St.
+NET,2022,0.835647,1.15,0.3,0.775,0.944459,30,36,Oklahoma; Xavier; Texas A&M; SMU; North Texas; Wake Forest,Creighton; Miami (FL); Iowa St.; Wyoming; Rutgers; Notre Dame
+NET,2023,0.74878,1.7,0.175,0.525,0.937397,30,36,North Texas; Rutgers; Oklahoma St.; Liberty; North Carolina; Oregon,Penn St.; USC; Providence; Mississippi St.; Pittsburgh; Arizona St.
+NET,2024,0.861538,1.1,0.325,0.725,0.954995,31,36,Indiana St.; St. John's; Cincinnati; Pittsburgh; Villanova,South Carolina; Washington St.; Texas A&M; Northwestern; Virginia
+NET,2025,0.858912,1.05,0.325,0.825,0.954651,35,37,Ohio St.; Boise St.,Vanderbilt; San Diego St.
+NET,2026,0.957786,0.6,0.5,0.9,0.986487,34,37,Auburn; Indiana; New Mexico,UCF; Missouri; Miami (OH)
+Default composite,2012,0.88424,1.0,0.35,0.75,0.935947,35,37,Drexel; Middle Tennessee,Xavier; Colorado St.
+Default composite,2013,0.896623,1.05,0.3,0.725,0.93965,34,37,Kentucky; Iowa; Southern Miss,Villanova; California; Boise St.
+Default composite,2014,0.904128,0.95,0.35,0.75,0.958201,32,36,SMU; Louisiana Tech; Florida St.; Southern Miss,Kansas St.; BYU; Dayton; NC State
+Default composite,2015,0.91182,0.75,0.575,0.775,0.956407,34,36,Colorado St.; Miami (FL),Indiana; Mississippi
+Default composite,2016,0.909006,1.0,0.275,0.775,0.941176,32,36,Saint Mary's; South Carolina; Valparaiso; Florida,Oregon St.; Temple; Syracuse; Tulsa
+Default composite,2017,0.876548,1.05,0.325,0.75,0.957362,35,36,Illinois St.,Providence
+Default composite,2018,0.96454,0.6,0.475,0.925,0.977058,31,36,Saint Mary's; Louisville; Nebraska; Middle Tennessee; USC,Missouri; Providence; Alabama; Arizona St.; Syracuse
+Default composite,2019,0.937336,0.7,0.425,0.875,0.972974,31,36,NC State; Clemson; TCU; UNC Greensboro; Lipscomb,Baylor; Seton Hall; Temple; Arizona St.; St. John's
+Default composite,2021,0.830206,1.2,0.375,0.65,0.914074,35,37,Louisville; Colorado St.,Maryland; Michigan St.
+Default composite,2022,0.923452,0.8,0.425,0.8,0.97118,31,36,SMU; Texas A&M; Oklahoma; VCU; Wake Forest,Marquette; Michigan; Rutgers; Indiana; Notre Dame
+Default composite,2023,0.822326,1.3,0.275,0.675,0.948925,34,36,North Texas; Oklahoma St.,Pittsburgh; Arizona St.
+Default composite,2024,0.888931,1.0,0.325,0.75,0.953048,33,36,Indiana St.; Oklahoma; St. John's,Texas A&M; Boise St.; Virginia
+Default composite,2025,0.947092,0.6,0.525,0.95,0.98225,36,37,West Virginia,Texas
+Default composite,2026,0.968293,0.5,0.575,0.925,0.98141,36,37,Belmont,Texas

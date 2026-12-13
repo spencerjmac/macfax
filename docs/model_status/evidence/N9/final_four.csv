@@ -1,0 +1,85 @@
+season,finish,team,seed,rank,adj_tempo,adj_em,inside,margin
+2005,Champ,North Carolina,1,1,74.51,30.94,True,0.65
+2005,Runner-Up,Illinois,1,2,66.11,30.8,True,5.08
+2005,Final Four,Louisville,4,5,68.88,25.61,True,3.12
+2005,Final Four,Michigan St.,5,9,66.71,22.97,True,0.35
+2006,Champ,Florida,3,7,67.87,22.62,True,1.99
+2006,Runner-Up,UCLA,2,10,63.37,20.81,False,-5.67
+2006,Final Four,LSU,4,13,68.84,19.3,False,-1.33
+2006,Final Four,George Mason,11,26,63.95,15.23,False,-10.05
+2007,Champ,Florida,1,2,65.94,28.06,True,5.73
+2007,Runner-Up,Ohio St.,1,5,65.44,26.73,True,4.4
+2007,Final Four,Georgetown,2,6,60.55,26.42,False,-4.24
+2007,Final Four,UCLA,2,10,64.69,22.69,True,0.05
+2008,Champ,Kansas,1,1,68.57,33.98,True,12.07
+2008,Runner-Up,Memphis,1,2,69.84,29.46,True,7.55
+2008,Final Four,UCLA,1,3,65.34,28.44,True,6.53
+2008,Final Four,North Carolina,1,4,73.45,27.77,False,-3.98
+2009,Champ,North Carolina,1,1,73.16,28.72,True,0.33
+2009,Final Four,Connecticut,1,4,66.21,26.56,True,3.82
+2009,Runner-Up,Michigan St.,2,15,67.36,20.76,False,-1.98
+2009,Final Four,Villanova,3,16,67.79,20.66,False,-2.07
+2010,Champ,Duke,1,2,66.22,31.56,True,8.53
+2010,Final Four,West Virginia,2,6,63.15,24.05,False,-2.68
+2010,Final Four,Michigan St.,5,23,67.04,18.93,False,-4.1
+2010,Runner-Up,Butler,5,28,64.6,18.26,False,-6.07
+2011,Final Four,Kentucky,4,6,65.76,25.19,True,2.52
+2011,Champ,Connecticut,3,16,65.35,20.4,False,-2.27
+2011,Runner-Up,Butler,8,47,64.63,13.85,False,-8.82
+2011,Final Four,VCU,11,83,66.13,8.04,False,-14.62
+2012,Champ,Kentucky,1,1,64.94,31.42,True,7.37
+2012,Final Four,Ohio St.,2,2,67.04,27.93,True,7.13
+2012,Runner-Up,Kansas,2,3,66.79,27.71,True,6.95
+2012,Final Four,Louisville,4,28,66.97,15.93,False,-4.83
+2013,Champ,Louisville,1,3,65.5,27.54,True,6.03
+2013,Runner-Up,Michigan,4,8,63.86,22.62,False,-0.26
+2013,Final Four,Syracuse,4,11,64.98,21.51,True,0.0
+2013,Final Four,Wichita St.,9,38,63.9,15.7,False,-7.09
+2014,Final Four,Florida,1,3,62.62,27.06,True,2.16
+2014,Final Four,Wisconsin,2,12,63.27,22.63,False,-0.79
+2014,Runner-Up,Kentucky,8,17,65.32,20.54,False,-2.09
+2014,Champ,Connecticut,7,25,64.12,18.27,False,-4.36
+2015,Final Four,Kentucky,1,1,62.74,36.61,True,13.85
+2015,Runner-Up,Wisconsin,1,2,58.65,33.73,True,0.57
+2015,Champ,Duke,1,6,65.38,29.19,True,4.84
+2015,Final Four,Michigan St.,7,17,63.19,20.42,False,-2.34
+2016,Runner-Up,North Carolina,1,4,71.54,26.53,False,-1.01
+2016,Champ,Villanova,2,5,67.03,25.02,True,2.62
+2016,Final Four,Oklahoma,2,10,70.01,22.77,False,-1.03
+2016,Final Four,Syracuse,10,40,65.34,14.62,False,-9.58
+2017,Runner-Up,Gonzaga,1,1,71.13,32.64,True,7.61
+2017,Champ,North Carolina,1,3,71.6,27.45,True,1.03
+2017,Final Four,Oregon,3,14,67.81,23.99,False,-2.29
+2017,Final Four,South Carolina,7,38,69.23,15.16,False,-9.56
+2018,Champ,Villanova,1,1,68.8,30.14,True,8.76
+2018,Final Four,Kansas,1,9,69.04,22.97,True,1.6
+2018,Runner-Up,Michigan,3,10,65.06,22.64,False,-1.75
+2018,Final Four,Loyola Chicago,11,45,65.89,14.2,False,-9.22
+2019,Champ,Virginia,1,2,60.76,33.88,True,0.69
+2019,Final Four,Michigan St.,2,4,67.91,28.99,True,6.12
+2019,Runner-Up,Texas Tech,3,9,67.01,24.61,True,1.74
+2019,Final Four,Auburn,5,12,68.8,22.77,False,-0.1
+2021,Runner-Up,Gonzaga,1,1,74.24,31.98,True,2.09
+2021,Final Four,Houston,2,2,65.42,26.39,True,0.26
+2021,Champ,Baylor,1,3,68.84,25.32,True,6.73
+2021,Final Four,UCLA,11,45,65.24,12.26,False,-14.6
+2022,Champ,Kansas,1,5,69.28,24.76,True,2.33
+2022,Final Four,Villanova,2,11,63.41,22.57,False,-7.96
+2022,Final Four,Duke,2,13,67.78,22.22,False,-0.21
+2022,Runner-Up,North Carolina,8,30,70.31,14.79,False,-7.64
+2023,Champ,Connecticut,4,6,66.77,23.39,True,3.74
+2023,Runner-Up,San Diego St.,5,15,66.34,18.31,False,-1.34
+2023,Final Four,Florida Atlantic,9,21,68.2,17.5,False,-2.16
+2023,Final Four,Miami (FL),5,43,68.63,13.8,False,-5.85
+2024,Champ,Connecticut,1,2,64.78,30.59,True,3.55
+2024,Runner-Up,Purdue,1,3,67.34,27.91,True,6.45
+2024,Final Four,Alabama,4,11,72.67,22.04,False,-6.53
+2024,Final Four,NC State,11,60,68.17,11.67,False,-9.79
+2025,Final Four,Duke,1,1,65.81,37.04,True,12.66
+2025,Champ,Florida,1,2,69.67,33.99,True,9.42
+2025,Final Four,Auburn,1,3,67.36,33.7,True,9.32
+2025,Runner-Up,Houston,1,4,62.0,33.05,False,-2.32
+2026,Champ,Michigan,1,2,70.91,35.14,True,1.14
+2026,Final Four,Arizona,1,3,69.21,34.8,True,8.91
+2026,Final Four,Illinois,3,7,66.03,30.1,True,5.14
+2026,Runner-Up,Connecticut,2,12,64.79,24.96,False,-6.19

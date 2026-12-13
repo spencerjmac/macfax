@@ -1,0 +1,61 @@
+## 2025-26 (2026)
+backfill: 10.9s; Game scores: 11502 team-games set, 0 cleared, 11502 rows written
+TeamGameStats rows: 12594, with values 11502, null 1092
+closure vs stored AdjO/AdjD: 365 D1 teams, 0 over 0.01, max err 0.000050 (Northern Illinois)
+closure vs this solve (unrounded): max err 7.11e-14 (Northwestern St.)
+plain mean Game Score - AdjEM: teams 365, mean -0.05, mean |gap| 1.32, median |gap| 1.14, max |gap| 4.94
+  D1 games with a Game Score per team: median 31, min 25, max 40
+  largest gaps (team, games, plain mean, AdjEM, gap):
+    Gonzaga                       35   +30.67   +25.73   +4.94
+    Coppin St.                    30   -29.44   -25.02   -4.42
+    Mississippi Valley St.        32   -35.42   -31.49   -3.94
+    South Carolina St.            30   -25.16   -21.31   -3.85
+    Morgan St.                    27   -23.36   -19.62   -3.75
+    The Citadel                   30   -21.37   -17.65   -3.72
+    Gardner Webb                  30   -28.91   -25.21   -3.70
+    Duke                          38   +39.54   +35.87   +3.67
+5 best single games 2025-26:
+    2025-12-22 Illinois               N vs Missouri                91-48  O  150.9  D   71.3  GS  +79.6
+    2026-03-11 Iowa St.               N vs Arizona St.             91-42  O  135.4  D   57.5  GS  +77.9
+    2025-11-17 Gonzaga                H vs Southern Utah          122-50  O  142.1  D   64.7  GS  +77.4
+    2025-11-26 Michigan               N vs Gonzaga                101-61  O  145.4  D   69.1  GS  +76.3
+    2025-11-05 Georgia                H vs Maryland Eastern Shore  94-29  O  121.6  D   46.0  GS  +75.6
+5 worst single games 2025-26:
+    2025-12-02 Western Illinois       A vs Drake                   57-108 O   90.4  D  169.8  GS  -79.4
+    2026-03-07 Delaware               H vs Louisiana Tech          38-81  O   62.2  D  138.4  GS  -76.2
+    2026-02-28 Northern Illinois      H vs Ball St.                43-79  O   69.5  D  143.2  GS  -73.7
+    2025-11-08 New Haven              H vs Penn St.                43-87  O   66.9  D  139.0  GS  -72.1
+    2025-11-05 Maryland Eastern Shore A vs Georgia                 29-94  O   42.3  D  113.8  GS  -71.5
+
+## 2026-27 (2027)
+backfill: 3.3s; Game scores: 3212 team-games set, 0 cleared, 3212 rows written
+TeamGameStats rows: 3984, with values 3212, null 772
+closure vs stored AdjO/AdjD: 365 D1 teams, 365 over 0.01, max err 5.370578 (Detroit Mercy)
+closure vs this solve (unrounded): max err 4.26e-14 (Northwestern St.)
+  FAIL ('West Virginia', 117.1566, 117.778, 98.1754, 99.3974)
+  FAIL ('Montana', 101.1505, 100.6068, 109.5969, 110.1644)
+  FAIL ('Howard', 102.5825, 104.7394, 105.8719, 107.9134)
+  FAIL ('Fairleigh Dickinson', 103.6822, 101.9286, 112.4426, 111.7286)
+  FAIL ('South Carolina St.', 95.6327, 95.6499, 106.9847, 108.0907)
+  FAIL ('Chicago St.', 100.7636, 102.9612, 112.8692, 116.3188)
+  FAIL ('South Carolina', 112.069, 113.3627, 100.3609, 101.9492)
+  FAIL ('Denver', 103.5875, 104.4485, 107.8633, 108.2695)
+  FAIL ('NC State', 123.4051, 120.4195, 107.262, 105.5246)
+  FAIL ('West Georgia', 99.8106, 99.3662, 113.5251, 113.0824)
+  FAIL ('UC Irvine', 107.1463, 106.3666, 101.5738, 101.9097)
+  FAIL ('Southeastern Louisiana', 101.9146, 101.7742, 113.6239, 114.8791)
+  FAIL ('Yale', 106.6684, 108.3062, 109.4018, 109.0984)
+  FAIL ('Tennessee Tech', 116.222, 115.1625, 108.3163, 106.966)
+  FAIL ('Milwaukee', 106.1394, 105.7444, 113.7245, 110.7418)
+plain mean Game Score - AdjEM: teams 365, mean +0.00, mean |gap| 4.34, median |gap| 3.92, max |gap| 20.08
+  D1 games with a Game Score per team: median 9, min 5, max 12
+  largest gaps (team, games, plain mean, AdjEM, gap):
+    Arkansas Pine Bluff           10   -52.10   -32.02  -20.08
+    Illinois                       9   +50.64   +35.62  +15.02
+    Marquette                     10   +29.79   +15.50  +14.29
+    Houston                       10   +44.38   +30.36  +14.02
+    Loyola MD                      7   -28.18   -14.39  -13.79
+    Vanderbilt                    10   +39.10   +26.34  +12.76
+    Oklahoma St.                  10   +29.68   +17.09  +12.59
+    Missouri St.                   6   -18.95    -6.78  -12.16
+

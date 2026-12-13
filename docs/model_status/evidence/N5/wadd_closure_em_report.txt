@@ -1,0 +1,32 @@
+
+FINAL AdjEM: 361 D-I teams
+  W.Add sum = +8.08 + 0.686 × [1.007 × GP/30 × AdjEM];  r = 0.984;  RMSE 1.75
+  mean x 0.67, mean W.Add sum 8.54
+  10 biggest misses (W.Add sum − fitted):
+    team                      record  AdjEM      x W.Add sum  fitted   miss rated cov rated cov all
+    Hawaii                    24-9     +5.2   5.78      4.61   12.04  -7.43     9       45%     46%
+    SIU Edwardsville          19-13    -4.6  -4.92     -0.45    4.71  -5.15    12       86%     88%
+    Tennessee Martin          22-11    -2.5  -2.78      1.13    6.17  -5.04    12       87%     88%
+    Albany                    11-21   -13.2 -14.14      2.99   -1.62  +4.61    12       93%     94%
+    High Point                31-5    +11.2  13.48     21.72   17.32  +4.40    12       99%    101%
+    North Dakota              18-17    -9.7 -11.37      4.67    0.28  +4.39    10       91%     95%
+    South Alabama             21-12    -1.8  -2.04     10.88    6.68  +4.20    10      102%    102%
+    Arkansas                  28-9    +23.7  29.38     32.14   28.22  +3.92     9      101%    101%
+    Richmond                  15-17    +2.2   2.35      5.78    9.69  -3.91    12       97%     97%
+    UMass Lowell              15-18   -12.3 -13.58      2.65   -1.24  +3.89    11       93%     94%
+
+PRE-TOURNAMENT AdjEM: 361 D-I teams
+  W.Add sum = +8.03 + 0.682 × [1.007 × GP/30 × AdjEM];  r = 0.983;  RMSE 1.80
+  mean x 0.74, mean W.Add sum 8.54
+  10 biggest misses (W.Add sum − fitted):
+    team                      record  AdjEM      x W.Add sum  fitted   miss rated cov rated cov all
+    Hawaii                    24-9     +5.7   6.37      4.61   12.37  -7.77     9       45%     46%
+    SIU Edwardsville          19-13    -4.5  -4.88     -0.45    4.71  -5.15    12       86%     88%
+    Tennessee Martin          22-11    -2.4  -2.71      1.13    6.18  -5.06    12       87%     88%
+    High Point                31-5    +10.5  12.72     21.72   16.71  +5.00    12       99%    101%
+    Albany                    11-21   -13.3 -14.33      2.99   -1.75  +4.74    12       93%     94%
+    South Alabama             21-12    -2.0  -2.17     10.88    6.55  +4.33    10      102%    102%
+    North Dakota              18-17    -9.4 -11.01      4.67    0.52  +4.15    10       91%     95%
+    Florida                   27-8    +31.0  36.48     37.00   32.92  +4.09     8       95%    100%
+    UMass Lowell              15-18   -12.5 -13.82      2.65   -1.40  +4.05    11       93%     94%
+    Richmond                  15-17    +2.3   2.45      5.78    9.70  -3.92    12       97%     97%
