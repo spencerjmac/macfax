@@ -22,9 +22,11 @@ margin into a probability with the production Normal CDF.
   home_court   margin = HCA (0 on a neutral floor).
   last_season  the production forecast formula on last season's final ratings (AdjO, AdjD, tempo) with last
                season's national average efficiency.
-  preseason    the same formula on the stored preseason projection (AdjO, AdjD), with last season's tempo
-               and national average (a projection has neither). Used only if every projection row of the
-               season was last written before the season's first game; otherwise it is unavailable.
+  preseason    the same formula on a frozen preseason projection (AdjO, AdjD), with last season's tempo and
+               national average (a projection has neither). The values are a file in validation/data, keyed
+               on ESPN team ids, not TeamSeasonProjection: the stored rows are rewritten by later runs. Used
+               only if the file's computed date is before the season's first game. A game with a team that
+               has no row is left out of this baseline; the report counts those games and names the teams.
   constant     (totals) mean combined score of the season's played D-I v D-I games dated before the game.
 
 Differences are model minus baseline on the games both cover, with a paired standard error: the SD of the
@@ -33,14 +35,16 @@ per-game difference over sqrt(n); a jackknife for the RMSE difference. Games are
 
 from __future__ import annotations
 
-from collections import Counter
+import csv
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 from django.db.models import Min
 
 from api.matchup_engine import compute_win_probability, forecast_game_unrounded
-from ncaa.models import Game, NationalAverages, Season, TeamSeasonProjection, TeamSeasonRatings
+from ncaa.models import Game, NationalAverages, Season, Team, TeamExternalId, TeamSeasonRatings
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.game_time import ET, listed_tip
 from ncaa.utils.played_games import played_games_q
@@ -51,9 +55,11 @@ BASELINES = ("home_court", "last_season", "preseason")
 PROB_FLOOR = 1e-7
 CALIBRATION_BINS = 10
 STALE_DAYS = 2
+# Season -> the frozen preseason projection (N2 ruling, 2026-12-13). Source: docs/model_status/evidence/N2.
+FROZEN_PRESEASON = {2027: Path(__file__).resolve().parent / "data" / "preseason_2027_projection.csv"}
 SELECTION_COUNTS = ("locked_in_window", "graded", "graded_neutral", "locked_2plus_days_early",
-                    "graded_without_hca_or_sigma", "excluded_not_played", "excluded_not_final",
-                    "excluded_locked_after_start")
+                    "graded_without_hca_or_sigma", "preseason_excluded_games", "excluded_not_played",
+                    "excluded_not_final", "excluded_locked_after_start")
 
 
 def locked_before_start(snapshot, game) -> bool:
@@ -85,26 +91,37 @@ def last_season_inputs(season_year: int):
 
 
 def preseason_inputs(season_year: int, last: dict):
-    """({team_id: (adj_o, adj_d, tempo)}, note); empty unless the projection is shown to predate the season."""
-    rows = list(TeamSeasonProjection.objects.filter(projected_season_year=season_year)
-                .values("team_id", "projected_adj_o", "projected_adj_d", "computed_at"))
-    if not rows:
-        return {}, f"unavailable: no stored projection for {season_year}"
+    """({team_id: (adj_o, adj_d, tempo)}, note) from the frozen file; empty unless it predates the season."""
+    path = FROZEN_PRESEASON.get(season_year)
+    if path is None:
+        return {}, f"unavailable: no frozen preseason file for {season_year}"
+    with path.open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    computed = max(date.fromisoformat(r["computed_date"]) for r in rows)
     first = (Game.objects.filter(played_games_q(), season_year=season_year)
              .aggregate(d=Min("game_date"))["d"])
     if first is None:
         return {}, f"unavailable: no games stored for {season_year}, so nothing to date the projection against"
-    written = [r["computed_at"].astimezone(ET).date() for r in rows]
-    late = sum(d >= first for d in written)
-    if late:
-        return {}, (f"unavailable: {late} of {len(rows)} projection rows were last written on or after the first "
-                    f"game ({first}); latest {max(written)}")
-    out = {
-        r["team_id"]: (r["projected_adj_o"], r["projected_adj_d"], last[r["team_id"]][2])
-        for r in rows
-        if r["team_id"] in last and r["projected_adj_o"] is not None and r["projected_adj_d"] is not None
-    }
-    return out, f"{len(out)} teams, last written {max(written)} (before the first game, {first})"
+    if computed >= first:
+        return {}, f"unavailable: {path.name} was computed {computed}, on or after the first game ({first})"
+
+    teams = defaultdict(list)
+    for team_id, espn_id in (TeamExternalId.objects
+                             .filter(source="espn", external_id__in=[r["espn_team_id"] for r in rows])
+                             .values_list("team_id", "external_id")):
+        teams[espn_id].append(team_id)
+    out, unmatched = {}, []
+    for r in rows:
+        if r["espn_team_id"] not in teams:
+            unmatched.append(r["espn_team_id"])
+        for team_id in teams.get(r["espn_team_id"], []):
+            if team_id in last:
+                out[team_id] = (float(r["projected_adj_o"]), float(r["projected_adj_d"]), last[team_id][2])
+    note = (f"{path.name}: {len(rows)} frozen rows, computed {computed} (before the first game, {first}); "
+            f"{len(out)} teams matched")
+    if unmatched:
+        note += f"; ESPN ids with no team here: {', '.join(unmatched)}"
+    return out, note
 
 
 def constant_totals(season_year: int):
@@ -141,6 +158,7 @@ def load(season_year: int, date_from: date | None = None, date_to: date | None =
     """(graded rows, selection counts, notes on the baselines). See the module docstring for the rules."""
     counts = Counter(dict.fromkeys(SELECTION_COUNTS, 0))
     after_tip = []
+    no_preseason = Counter()     # team id -> graded games the preseason baseline loses for want of its row
     last, last_avg, last_note = last_season_inputs(season_year)
     pre, pre_note = preseason_inputs(season_year, last)
     const = constant_totals(season_year)
@@ -181,6 +199,9 @@ def load(season_year: int, date_from: date | None = None, date_to: date | None =
                 if s.home_team_id in table and s.away_team_id in table:
                     margins[name] = rating_margin(table[s.home_team_id], table[s.away_team_id], last_avg,
                                                   hca, sigma, g.neutral_site)
+            missing = [t for t in (s.home_team_id, s.away_team_id) if t not in pre] if pre else []
+            counts["preseason_excluded_games"] += bool(missing)
+            no_preseason.update(missing)
             for name, m in margins.items():
                 preds[name] = (m, float(compute_win_probability(m, sigma)[0]))
         rows.append({
@@ -188,7 +209,10 @@ def load(season_year: int, date_from: date | None = None, date_to: date | None =
             "margin": g.home_score - g.away_score, "total": g.home_score + g.away_score,
             "model_total": s.projected_total, "constant_total": const(g.game_date), "preds": preds,
         })
-    notes = {"last_season": last_note, "preseason": pre_note, "locked_after_start_game_ids": after_tip}
+    names = Team.objects.in_bulk(list(no_preseason))
+    excluded = dict(sorted((names[t].name, n) for t, n in no_preseason.items()))
+    notes = {"last_season": last_note, "preseason": pre_note, "preseason_excluded_teams": excluded,
+             "locked_after_start_game_ids": after_tip}
     return rows, dict(counts), notes
 
 

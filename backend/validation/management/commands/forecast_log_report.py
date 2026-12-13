@@ -72,6 +72,10 @@ def render(report: dict) -> str:
         out += ["", f"Locked after start, game ids: {report['notes']['locked_after_start_game_ids']}"]
     out += ["", f"Baseline last_season: {report['notes']['last_season']}",
             f"Baseline preseason: {report['notes']['preseason']}"]
+    excluded = report["notes"].get("preseason_excluded_teams")
+    if excluded:
+        out += ["Preseason baseline, teams with no row (games excluded): "
+                + ", ".join(f"{name} ({n})" for name, n in excluded.items())]
     if not report["versions"]:
         out += ["", "No graded games in this window."]
     for version, v in report["versions"].items():

@@ -1,5 +1,6 @@
 """forecast_log_report on a small fixture with hand-computed numbers."""
 
+import csv
 import json
 import math
 import tempfile
@@ -12,7 +13,7 @@ from django.core.management import call_command
 from django.db import InternalError, connection
 from django.test import TestCase
 
-from ncaa.models import Game, NationalAverages, Season, Team, TeamSeasonProjection, TeamSeasonRatings
+from ncaa.models import Game, NationalAverages, Season, Team, TeamExternalId, TeamSeasonRatings
 from ncaa.utils.game_time import ET
 from validation import report
 from validation.models import PredictionSnapshot
@@ -68,11 +69,25 @@ class Fixture(TestCase):
             projected_away_score=(total - margin) / 2, projected_home_margin=margin, projected_total=total,
             home_win_probability=p_home, away_win_probability=1 - p_home, hca_points=HCA, sigma_used=SIGMA)
 
-    def project(self, computed):
-        for team, o, d in ((self.a, 112, 100), (self.b, 100, 100)):
-            TeamSeasonProjection.objects.create(team=team, from_season=self.prev, projected_season_year=2027,
-                                                projected_adj_o=o, projected_adj_d=d, projected_adj_em=o - d)
-        TeamSeasonProjection.objects.update(computed_at=computed)
+    def setUp(self):
+        # the committed 2027 file must not leak into the fixture; tests that want a file call freeze()
+        patcher = mock.patch.dict(report.FROZEN_PRESEASON, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def freeze(self, computed, extra=()):
+        """A frozen file with rows for A and B under ESPN ids 9001 and 9002."""
+        for team, espn in ((self.a, "9001"), (self.b, "9002")):
+            TeamExternalId.objects.create(team=team, source="espn", external_id=espn, external_name=team.name)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "frozen.csv"
+        with path.open("w", newline="") as handle:
+            w = csv.writer(handle)
+            w.writerow(["espn_team_id", "team_name", "projected_adj_o", "projected_adj_d", "computed_date"])
+            for espn, o, d in (("9001", 112, 100), ("9002", 100, 100), *extra):
+                w.writerow([espn, "x", o, d, computed])
+        report.FROZEN_PRESEASON[2027] = path
 
 
 class SelectionTests(Fixture):
@@ -148,26 +163,44 @@ class MetricTests(Fixture):
 
 
 class PreseasonTests(Fixture):
-    def test_unavailable_without_a_projection(self):
+    def test_unavailable_without_a_file(self):
+        rows, counts, notes = report.load(2027)
+        self.assertIn("unavailable", notes["preseason"])
+        self.assertNotIn("preseason", rows[0]["preds"])
+        self.assertEqual((counts["preseason_excluded_games"], notes["preseason_excluded_teams"]), (0, {}))
+
+    def test_matches_by_espn_id_and_names_the_excluded(self):
+        self.freeze("2026-07-08", extra=(("424242", 100, 100),))
+        rows, counts, notes = report.load(2027)
+        self.assertEqual(["preseason" in r["preds"] for r in rows], [True, False, True])
+        self.assertAlmostEqual(rows[0]["preds"]["preseason"][0], 12 * 0.7 + HCA)
+        self.assertEqual(counts["preseason_excluded_games"], 1)
+        self.assertEqual(notes["preseason_excluded_teams"], {"C": 1, "D": 1})
+        self.assertIn("424242", notes["preseason"])
+        self.assertEqual(report.build(2027)["versions"]["1.0"]["windows"]["all"]["baselines"]["preseason"]
+                         ["baseline"]["n"], 2)
+        out = StringIO()
+        call_command("forecast_log_report", season=2027, stdout=out)
+        self.assertIn("teams with no row (games excluded): C (1), D (1)", out.getvalue())
+
+    def test_a_file_dated_in_season_is_unavailable(self):
+        self.freeze("2026-11-26")
         rows, _, notes = report.load(2027)
         self.assertIn("unavailable", notes["preseason"])
         self.assertNotIn("preseason", rows[0]["preds"])
 
-    def test_used_only_when_written_before_the_first_game(self):
-        self.project(et(10, 1, 12))
-        rows, _, notes = report.load(2027)
-        self.assertNotIn("unavailable", notes["preseason"])
-        self.assertEqual([r["preds"].get("preseason", (None,))[0] is not None for r in rows], [True, False, True])
-        self.assertAlmostEqual(rows[0]["preds"]["preseason"][0], 12 * 0.7 + HCA)
-        self.assertEqual(report.build(2027)["versions"]["1.0"]["windows"]["all"]["baselines"]["preseason"]
-                         ["baseline"]["n"], 2)
 
-    def test_one_late_row_makes_it_unavailable(self):
-        self.project(et(10, 1, 12))
-        TeamSeasonProjection.objects.filter(team=self.a).update(computed_at=et(11, 26, 12))
-        rows, _, notes = report.load(2027)
-        self.assertIn("unavailable: 1 of 2", notes["preseason"])
-        self.assertNotIn("preseason", rows[0]["preds"])
+class FrozenFileTests(TestCase):
+    def test_the_committed_2027_file(self):
+        with report.FROZEN_PRESEASON[2027].open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertEqual(list(rows[0]), ["espn_team_id", "team_name", "projected_adj_o", "projected_adj_d",
+                                         "computed_date"])
+        self.assertEqual(len(rows), 361)
+        ids = [r["espn_team_id"] for r in rows]
+        self.assertEqual(len(set(ids)), 361)
+        self.assertTrue(all(i.isdigit() for i in ids))
+        self.assertEqual({r["computed_date"] for r in rows}, {"2026-07-08"})
 
 
 class CommandTests(Fixture):
