@@ -324,16 +324,29 @@ def espn_scoring_list(summary: dict | None, team_pk_by_espn: dict[int, int], hom
     ESPN's order; None without a summary. points is the change in ESPN's running score, None when that change
     is not one side's gain (the list then went backwards). zero: the entry changes neither score (a re-listing).
     team_id is the side the score moved for when home_id / away_id are given (Dec 13 ruling: the list's own
-    team field sometimes names the other team), else the listed team; listed_team_id is the team field."""
+    team field sometimes names the other team), else the listed team; listed_team_id is the team field.
+
+    An entry where both sides gain (ESPN folding an unlisted score, e.g. a defensive two-point return, into the
+    next one) is split into one entry per side's gain, both with split True and the entry's id and totals
+    (Dec 13 ruling), unless the list has already gone backwards: such an entry re-adds what a reversal took away
+    (Kansas @ Oklahoma 2022: -7/-7, then +7/+14) and stays one entry with points None."""
     if summary is None:
         return None
-    out, prev = [], (0, 0)
+    out, prev, went_back = [], (0, 0), False
     for sp in summary.get("scoringPlays") or []:
         h, a = to_int(sp.get("homeScore")) or 0, to_int(sp.get("awayScore")) or 0
         dh, da = h - prev[0], a - prev[1]
         prev = (h, a)
         points = dh if dh > 0 and da == 0 else da if da > 0 and dh == 0 else None
         listed = team_pk_by_espn.get(to_int((sp.get("team") or {}).get("id")))
+        period, clock = to_int((sp.get("period") or {}).get("number")), display_clock_seconds(sp.get("clock"))
+        if dh > 0 and da > 0 and home_id is not None and not went_back:
+            for team, gain in ((home_id, dh), (away_id, da)):
+                out.append({"id": to_int(sp.get("id")), "team_id": team, "listed_team_id": listed, "points": gain,
+                            "zero": False, "home": h, "away": a, "backwards": False, "split": True,
+                            "period": period, "clock": clock})
+            continue
+        went_back = went_back or dh < 0 or da < 0
         mover = (home_id if dh > 0 else away_id) if points is not None and home_id is not None else None
         out.append({"id": to_int(sp.get("id")), "team_id": mover or listed, "listed_team_id": listed,
                     "points": points, "zero": dh == 0 and da == 0, "home": h, "away": a,
@@ -360,6 +373,8 @@ def _source_items(scoring_list: list[dict], plays: list[dict]) -> dict:
         if e.get("zero"):
             continue
         p = by_id.get(e["id"])
+        if p is not None and e.get("split") and p["score_team_id"] != e["team_id"]:
+            p = None   # the other side's half of a split entry: matched by period + clock + team, or missing
         if p is not None and (p["period"] != e["period"] or (p["score_points"] and p["score_team_id"] != e["team_id"])):
             id_mismatch.append({"id": e["id"], "list": [e["period"], e["team_id"]],
                                 "source": [p["period"], p["score_team_id"]]})

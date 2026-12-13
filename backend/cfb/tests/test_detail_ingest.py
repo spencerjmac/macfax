@@ -697,3 +697,35 @@ class ListBackwardsTests(SimpleTestCase):
         res = D.classify_flagged(G, slist, {"espn": plays})
         self.assertEqual((res["cause"], res["source_side"], res["detail"]["espn"]["list_backwards"]),
                          (D.CAUSE_CONTRADICTS, True, True))
+
+
+class SplitEntryTests(SimpleTestCase):
+    """Dec 13 ruling: a list entry where both sides gain is split per side; an unmatched gain is a listed scoring
+    play missing (NMSU @ New Mexico 2017: a defensive two-point return folded into the next touchdown's entry)."""
+
+    def test_split_and_missing(self):
+        class G:
+            home_points, away_points = 2, 13
+        summary = {"scoringPlays": [
+            {"id": "1", "period": {"number": 1}, "clock": {"displayValue": "12:56"}, "team": {"id": "200"},
+             "homeScore": 0, "awayScore": 6},
+            {"id": "2", "period": {"number": 1}, "clock": {"displayValue": "4:25"}, "team": {"id": "200"},
+             "homeScore": 2, "awayScore": 13}]}
+        sl = D.espn_scoring_list(summary, {100: 10, 200: 20}, 10, 20)
+        self.assertEqual([(e["id"], e["team_id"], e["points"], e.get("split", False)) for e in sl],
+                         [(1, 20, 6, False), (2, 10, 2, True), (2, 20, 7, True)])
+        plays = [{"espn_id": 1, "period": 1, "clock": 776, "score_points": 6, "score_team_id": 20, "_by_fields": False,
+                  "play_text": "A pass complete to B for 30 yds for a TD (C fumbled)"},
+                 {"espn_id": 2, "period": 1, "clock": 265, "score_points": 7, "score_team_id": 20, "_by_fields": False,
+                  "play_text": "A pass complete to D for 81 yds for a TD (K KICK)"}]
+        # After the list has gone backwards, a both-sides entry re-adds what was reversed: not split
+        back = {"scoringPlays": summary["scoringPlays"][:1] + [
+            {"id": "5", "period": {"number": 1}, "clock": {"displayValue": "5:00"}, "team": {"id": "200"},
+             "homeScore": 0, "awayScore": 0}] + [dict(summary["scoringPlays"][1])]}
+        sl_back = D.espn_scoring_list(back, {100: 10, 200: 20}, 10, 20)
+        self.assertEqual([(e["id"], e["points"], e.get("split", False)) for e in sl_back],
+                         [(1, 6, False), (5, None, False), (2, None, False)])
+        res = D.classify_flagged(G, sl, {"cfbd": plays})
+        self.assertEqual((res["cause"], res["source_side"], res["detail"]["cfbd"]["missing"],
+                          res["detail"]["cfbd"]["wrong"], res["detail"]["cfbd"]["id_mismatch"]),
+                         (D.CAUSE_MISSING, True, [2], [], []))
