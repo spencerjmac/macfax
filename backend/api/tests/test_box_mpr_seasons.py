@@ -4,12 +4,12 @@
 """
 from django.test import SimpleTestCase
 
-from api.pre_lineup_mpr import served_mpr_field
+from api.pre_lineup_mpr import FACTOR_IMPACT_FIELDS, RAPM_FIT_FIELDS, served_mpr_field
 from api.tests.base import IsolatedCacheTestCase
 from ncaa.constants import (
     NCAA_FIRST_PLAYER_SEASON, NCAA_FIRST_SUBSTITUTION_SEASON, has_lineup_data, is_box_mpr_season,
 )
-from ncaa.models import Player, PlayerSeasonStats, Season, Team
+from ncaa.models import Player, PlayerMarketValue, PlayerSeasonStats, Season, Team
 
 
 class SeasonRangeTests(SimpleTestCase):
@@ -50,6 +50,12 @@ class BoxMprServingTests(IsolatedCacheTestCase):
                     box_bpr=box[0], box_obpr=box[1], box_dbpr=box[2],
                     off_poss=900.0, def_poss=880.0, mpir=7.0, on_court_ortg=111.0, on_court_ffi=55.0,
                     on_court_off_poss=850.0, on_court_secs_pg=1500.0,
+                    **{field: 1.5 for field in FACTOR_IMPACT_FIELDS + RAPM_FIT_FIELDS},
+                )
+                PlayerMarketValue.objects.create(
+                    player=player, season=season, bpr=rapm[0], minutes_share=0.75,
+                    marginal_em=2.0, marginal_wins=1.0, value_low=100.0, value_high=200.0,
+                    pipeline_version="6.2", constants_hash="testhash",
                 )
 
     def league(self, season, **params):
@@ -127,3 +133,48 @@ class BoxMprServingTests(IsolatedCacheTestCase):
         self.assertEqual(len(strict), 4)
         strict_2025 = [r["player_name"] for r in self.league(2025, bpr_mode="strict_bpr")]
         self.assertIn("nobox 2025", strict_2025)
+
+    # 3.2d: the Four Factor Impact fields and the market value (both RAPM-based) for 2020-2024
+
+    def test_factor_impact_fields_are_null_in_2022(self):
+        row = self.roster(2022)["star 2022"]
+        for field in FACTOR_IMPACT_FIELDS + RAPM_FIT_FIELDS:
+            self.assertIn(field, row)
+            self.assertIsNone(row[field], field)
+        # the league list serves the same serializer
+        league_row = next(r for r in self.league(2022) if r["player_name"] == "star 2022")
+        for field in FACTOR_IMPACT_FIELDS:
+            self.assertIsNone(league_row[field], field)
+
+    def test_factor_impact_fields_are_kept_in_2019_and_2025(self):
+        for year in (2019, 2025):
+            row = self.roster(year)[f"star {year}"]
+            for field in FACTOR_IMPACT_FIELDS + RAPM_FIT_FIELDS:
+                self.assertEqual(row[field], 1.5, f"{field} {year}")
+
+    def test_market_value_list_is_unavailable_for_2020_2024(self):
+        data = self.client.get("/api/market-value/players/?season=2022").json()
+        self.assertEqual(data["season"], 2022)
+        self.assertIs(data["available"], False)
+        self.assertIn("lineup", data["reason"])
+        self.assertEqual((data["count"], data["results"]), (0, []))
+
+    def test_market_value_team_is_unavailable_for_2020_2024(self):
+        response = self.client.get("/api/market-value/teams/team-a/?season=2022")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIs(data["available"], False)
+        self.assertEqual(data["players"], [])
+        self.assertIsNone(data["team_total_value_low"])
+        self.assertIsNone(data["team_total_value_high"])
+        self.assertEqual(self.client.get("/api/market-value/teams/no-team/?season=2022").status_code, 404)
+
+    def test_market_value_other_seasons_are_unchanged(self):
+        for year in (2019, 2025):
+            data = self.client.get(f"/api/market-value/players/?season={year}").json()
+            self.assertNotIn("available", data)
+            self.assertEqual(data["count"], 5)
+            team = self.client.get(f"/api/market-value/teams/team-a/?season={year}").json()
+            self.assertNotIn("available", team)
+            self.assertEqual(len(team["players"]), 5)
+            self.assertEqual(team["team_total_value_low"], 500)

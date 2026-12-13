@@ -38,11 +38,12 @@ import {
   BOX_MPR_NOTE, LINEUP_INCOMPLETE_NOTE, NCAA_FIRST_PLAYER_SEASON, NCAA_LINEUP_INCOMPLETE_SEASONS, isBoxMprSeason,
 } from '@macfax/core/config/ncaa';
 import { withNullsLast } from '@/lib/nullsLast';
+import { playerTableTabs, tabAfterSeasonChange, type PlayerTabId } from '@/lib/playerTableTabs';
 import { ncaaTeamHref } from '@/lib/teamLinks';
 import { pickCurrentSeason } from '@macfax/core/lib/season';
 import HeatLegend from './HeatLegend';
 
-type TabId = 'traditional' | 'impact' | 'advanced' | 'fourfactors';
+type TabId = PlayerTabId;
 
 const BOX_ESTIMATE_NOTE = 'Box-score estimate (all or part) — not enough lineup data yet';
 
@@ -199,12 +200,8 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
   // Off = lineup-based (RAPM) BPR only; on = also box-score and partial estimates
   const [includeBoxEstimates, setIncludeBoxEstimates] = useState(false);
 
-  const tabs: Array<{ id: TabId; label: string }> = [
-    { id: 'impact',       label: 'Impact'       },
-    { id: 'traditional',  label: 'Traditional'  },
-    ...(hasAdvanced ? [{ id: 'advanced' as TabId, label: 'Advanced' }] : []),
-    { id: 'fourfactors',  label: 'Four Factors' },
-  ];
+  // Four Factors (Four Factor Impact, all lineup-based) is not offered for 2020-2024
+  const tabs = playerTableTabs({ hasAdvanced, boxMpr });
 
   const switchTab = (tab: TabId) => {
     setActiveTab(tab);
@@ -223,6 +220,13 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
     if (!hasAdvanced && activeTab === 'advanced') switchTab('traditional');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasAdvanced]);
+
+  // Same for a box-MPR season (2020-2024), which has no Four Factor Impact: leave that tab
+  useEffect(() => {
+    const next = tabAfterSeasonChange(activeTab, { hasAdvanced, boxMpr, hasBpr });
+    if (next !== activeTab) switchTab(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boxMpr]);
 
   // ── Conference list ───────────────────────────────────────────────────────
   const conferences = useMemo(() => {

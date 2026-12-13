@@ -6,7 +6,9 @@ ESPN play-by-play had no substitutions before 2024-25, so for those seasons:
   * every on_court_* field is null (all seasons before 2025);
   * for 2020-2024 (is_box_mpr_season) MPR / O-MPR / D-MPR are the box-score estimates (box_bpr / box_obpr /
     box_dbpr) in place of the RAPM blend, with source "box_bpr", and the other lineup-derived fields
-    (off_poss, def_poss, the MPIR trio, the on-court team adjustments, wins_added) are null;
+    (off_poss, def_poss, the MPIR trio, the on-court team adjustments, wins_added), the Four Factor
+    Impact fields (FFII and the eight impact components and four margins, all RAPM) and the RAPM fit
+    internals (baseline_*, prior_*) are null;
   * a player with no box estimate has no MPR (null), never the RAPM value.
 
 Nothing is written to the database: the stored bpr/obpr/dbpr stay as they are.
@@ -20,6 +22,24 @@ LINEUP_ONLY_FIELDS = (
     "off_poss", "def_poss", "o_mpir", "d_mpir", "mpir",
     "adj_team_off_eff_on", "adj_team_def_eff_on",
     "wins_added",  # built from the RAPM-blend MPR and minutes, so not a box-score number
+)
+
+# Four Factor Impact: RAPM-based (player-specific), so built on the placeholder lineups too
+FACTOR_IMPACT_FIELDS = (
+    "four_factor_impact_index",
+    "off_efg_impact", "def_efg_impact", "off_tov_impact", "def_tov_impact",
+    "off_orb_impact", "def_reb_impact", "off_ftr_impact", "def_ftr_impact",
+    "efg_impact_margin", "tov_impact_margin", "reb_impact_margin", "ftr_impact_margin",
+)
+
+# RAPM fit internals: the baseline RAPM estimate and the prior the fit started from
+RAPM_FIT_FIELDS = (
+    "baseline_obpr", "baseline_dbpr",
+    "prior_mean_obpr", "prior_mean_dbpr", "prior_sd_obpr", "prior_sd_dbpr",
+)
+
+MARKET_VALUE_UNAVAILABLE_REASON = (
+    "Market value is derived from the lineup-based (RAPM) MPR, and lineup data isn't available before 2024-25."
 )
 
 # Served MPR field -> the stored box field it reads in a box-MPR season
@@ -43,7 +63,7 @@ def serve_pre_lineup_mpr(data: dict, season_year) -> dict:
             data[served] = data.get(stored)
         for key in ("bpr_source", "obpr_source", "dbpr_source"):  # the stored value for box rows is "box_bpr" on all three
             data[key] = BOX_SOURCE if data.get(f"box_{key.split('_')[0]}") is not None else None
-        for key in LINEUP_ONLY_FIELDS:
+        for key in LINEUP_ONLY_FIELDS + FACTOR_IMPACT_FIELDS + RAPM_FIT_FIELDS:
             if key in data:
                 data[key] = None
     return data

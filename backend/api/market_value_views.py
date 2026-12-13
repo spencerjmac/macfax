@@ -7,6 +7,11 @@ removing the methodology sign-off banner.
 
 GET /api/market-value/players/?season=&ordering=&min_gp=&limit=
 GET /api/market-value/teams/<slug>/?season=
+
+2020-2024 (ncaa/constants.py is_box_mpr_season): market value is built from the lineup-based (RAPM) MPR,
+and those seasons' lineups are placeholders (api/pre_lineup_mpr.py). Both endpoints answer 200 with no
+players, "available": false and a "reason" (team totals null) instead of serving or ranking those values.
+Other seasons answer exactly as before. Nothing is read from or written to the stored rows.
 """
 
 from __future__ import annotations
@@ -15,6 +20,8 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api.pre_lineup_mpr import MARKET_VALUE_UNAVAILABLE_REASON
+from ncaa.constants import is_box_mpr_season
 from ncaa.models import PlayerMarketValue, PlayerSeasonStats, Season, Team
 from ncaa.analytics.market_value.constants import METHODOLOGY_VERSION
 
@@ -48,6 +55,16 @@ def _serialize(mv: PlayerMarketValue, team_name=None, team_slug=None) -> dict:
     }
 
 
+def _unavailable(season: Season) -> dict:
+    """Body fragment for a season whose market value would rest on placeholder lineups."""
+    return {
+        "season": season.year,
+        "methodology_version": METHODOLOGY_VERSION,
+        "available": False,
+        "reason": MARKET_VALUE_UNAVAILABLE_REASON,
+    }
+
+
 class MarketValuePlayerListView(APIView):
     """League-wide market value list, descending by marginal wins by default."""
 
@@ -55,6 +72,9 @@ class MarketValuePlayerListView(APIView):
         season = _resolve_season(request.query_params.get("season"))
         if season is None:
             return Response({"error": "No market value data"}, status=status.HTTP_404_NOT_FOUND)
+
+        if is_box_mpr_season(season.year):
+            return Response({**_unavailable(season), "count": 0, "results": []})
 
         ordering = request.query_params.get("ordering", "-marginal_wins")
         if ordering.lstrip("-") not in {"marginal_wins", "value_high", "bpr", "minutes_share"}:
@@ -106,6 +126,15 @@ class MarketValueTeamView(APIView):
         team = Team.objects.filter(slug=slug).first()
         if team is None:
             return Response({"error": f"Team '{slug}' not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        if is_box_mpr_season(season.year):
+            return Response({
+                **_unavailable(season),
+                "team": {"name": team.name, "slug": team.slug},
+                "team_total_value_low": None,
+                "team_total_value_high": None,
+                "players": [],
+            })
 
         player_ids = list(
             PlayerSeasonStats.objects.filter(season=season, team=team)
