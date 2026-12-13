@@ -661,8 +661,44 @@ def write_team_game_stats(games: dict[int, CFBGame], rows: list[dict]) -> dict:
     return {"rows": len(objs), "skipped": dict(skipped)}
 
 
+ROSTER_RULE_MAX_ROWS = 20   # Dec 13 ruling: a season with more affected player box rows stops
+
+
+def roster_team_ids(rows: list[dict], by_school: dict[str, int]) -> dict[int, set[int]]:
+    """CFBD season roster rows -> {athlete id: team ids whose roster lists it}."""
+    out: dict[int, set[int]] = {}
+    for r in rows:
+        pid, tid = to_int(r.get("id")), by_school.get(r.get("team"))
+        if pid is not None and pid > 0 and tid is not None:
+            out.setdefault(pid, set()).add(tid)
+    return out
+
+
+def resolve_both_teams(parsed: list[tuple], roster: dict[int, set[int]]) -> tuple[list[tuple], list[dict]]:
+    """Roster rule (Dec 13 ruling) for an athlete id CFBD lists for both teams of a game: keep the side whose
+    season roster lists the id and drop the other; drop both when neither or both rosters list it. parsed:
+    [(game pk, team pk, athlete id, stats)]. Returns (rows kept, one log entry per case)."""
+    sides: dict[tuple, list[int]] = {}
+    for g, t, pid, _ in parsed:
+        sides.setdefault((g, pid), []).append(t)
+    cases, keep = [], {}
+    for (g, pid), teams in sides.items():
+        if len(teams) < 2:
+            continue
+        listed = [t for t in teams if t in roster.get(pid, set())]
+        kept = listed[0] if len(listed) == 1 else None
+        keep[(g, pid)] = kept
+        cases.append({"game": g, "athlete": pid, "teams": teams, "roster_lists": listed, "kept": kept,
+                      "rows": len(teams), "dropped": len(teams) - (kept is not None)})
+    out = [r for r in parsed if (r[0], r[2]) not in keep or keep[(r[0], r[2])] == r[1]]
+    return out, cases
+
+
 @transaction.atomic
-def write_player_game_stats(games: dict[int, CFBGame], rows: list[dict]) -> dict:
+def write_player_game_stats(games: dict[int, CFBGame], rows: list[dict],
+                            roster: dict[int, set[int]] | None = None) -> dict:
+    """roster: {athlete id: team ids} from the season roster (roster_team_ids) for the roster rule; an id
+    listed for both teams of a game with no roster is dropped from both."""
     game_pks = [g.pk for g in games.values()]
     CFBPlayerGameStats.objects.filter(game_id__in=game_pks).delete()
     parsed, skipped = [], Counter()
@@ -677,14 +713,21 @@ def write_player_game_stats(games: dict[int, CFBGame], rows: list[dict]) -> dict
         for (team_pk, pid), v in stats.items():
             parsed.append((game.pk, team_pk, pid, v["stats"]))
             players.setdefault(pid, {"name": v["name"]})
-    created = upsert_players(players)
-    player_pk = dict(CFBPlayer.objects.filter(espn_id__in=list(players)).values_list("espn_id", "id"))
+    parsed, cases = resolve_both_teams(parsed, roster or {})
+    affected = sum(c["rows"] for c in cases)
+    if affected > ROSTER_RULE_MAX_ROWS:
+        raise AssertionError(f"roster rule: {affected} player box rows affected (> {ROSTER_RULE_MAX_ROWS}): "
+                             f"{cases[:5]}")
     dup = duplicates((g, pid) for g, _, pid, _ in parsed)
     if dup:
-        raise AssertionError(f"player listed for both teams of a game: {dup[:5]}")
+        raise AssertionError(f"player listed for both teams of a game after the roster rule: {dup[:5]}")
+    created = upsert_players(players)
+    player_pk = dict(CFBPlayer.objects.filter(espn_id__in=list(players)).values_list("espn_id", "id"))
     _bulk(CFBPlayerGameStats, [CFBPlayerGameStats(game_id=g, team_id=t, player_id=player_pk[pid], stats=s,
                                                   source=SOURCE_CFBD) for g, t, pid, s in parsed])
-    return {"rows": len(parsed), "players_created": created, "skipped": dict(skipped)}
+    return {"rows": len(parsed), "players_created": created, "skipped": dict(skipped),
+            "roster_rule": {"cases": len(cases), "rows_affected": affected,
+                            "rows_dropped": sum(c["dropped"] for c in cases)}, "roster_rule_cases": cases}
 
 
 @transaction.atomic

@@ -171,8 +171,12 @@ class Command(BaseCommand):
                 self.stdout.write(f"Team box scores: {res}")
             if "playerstats" in parts:
                 check_floor(WRITE_BYTES["playerstats"], "playerstats write")
-                res = D.write_player_game_stats(games, [r for rows in raw["playerstats"] for r in rows])
+                res = D.write_player_game_stats(games, [r for rows in raw["playerstats"] for r in rows],
+                                                D.roster_team_ids(raw.get("roster", []), by_school))
+                cases = res.pop("roster_rule_cases")
                 self.stdout.write(f"Player box scores: {res}")
+                for c in cases:
+                    self.stdout.write(f"  roster rule: {json.dumps(c)}")
             if "rankings" in parts:
                 check_floor(WRITE_BYTES_OTHER, "rankings write")
                 self.stdout.write(f"Rankings: {D.write_rankings(season, raw['rankings'], team_pk_by_espn)}")
@@ -237,7 +241,7 @@ class Command(BaseCommand):
             raw["recruiting_teams"] = cfbd.recruiting_teams(season, refresh=refresh)
         if "talent" in parts:
             raw["talent"] = cfbd.talent(season, refresh=refresh)
-        if "roster" in parts:
+        if {"roster", "playerstats"} & set(parts):   # the player box roster rule reads the season roster
             raw["roster"] = cfbd.roster(season, refresh=refresh)
         if "portal" in parts:
             raw["portal"] = cfbd.portal(season, refresh=refresh)

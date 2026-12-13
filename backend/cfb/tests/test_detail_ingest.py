@@ -630,3 +630,23 @@ class ClassifyDec13Tests(SimpleTestCase):
         # Two are not enough: the unexplained wrong side stays the parser's
         two = [self.play(1, 2, 7, 20), self.play(2, 3, 7, 10), self.play(3, 1, 7, 10)]
         self.assertEqual(D.classify_flagged(self.G, sl, {"cfbd": two})["cause"], D.CAUSE_PARSER)
+
+
+class RosterRuleTests(SimpleTestCase):
+    """Dec 13 ruling: an athlete id CFBD lists for both teams of a game keeps the side whose season roster
+    lists it; both rows drop when neither or both rosters list it."""
+
+    def test_rule(self):
+        parsed = [(1, 10, 7, {}), (1, 20, 7, {}),      # roster: 7 at 10 only -> keep 10
+                  (2, 10, 8, {}), (2, 20, 8, {}),      # roster: 8 at both -> drop both
+                  (3, 10, 9, {}), (3, 20, 9, {}),      # not on either roster -> drop both
+                  (3, 10, 5, {})]                      # one side only: untouched
+        kept, cases = D.resolve_both_teams(parsed, {7: {10}, 8: {10, 20}})
+        self.assertEqual(sorted((g, t, pid) for g, t, pid, _ in kept), [(1, 10, 7), (3, 10, 5)])
+        self.assertEqual([(c["athlete"], c["kept"], c["dropped"]) for c in cases], [(7, 10, 1), (8, None, 2), (9, None, 2)])
+        self.assertEqual(sum(c["rows"] for c in cases), 6)
+
+    def test_roster_team_ids(self):
+        rows = [{"id": 7, "team": "Houston"}, {"id": 7, "team": "Tulsa"}, {"id": -1, "team": "Tulsa"},
+                {"id": 8, "team": "Nowhere"}]
+        self.assertEqual(D.roster_team_ids(rows, {"Houston": 1, "Tulsa": 2}), {7: {1, 2}})
