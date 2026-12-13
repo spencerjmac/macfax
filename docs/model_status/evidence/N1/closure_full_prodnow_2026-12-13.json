@@ -1,0 +1,92 @@
+[
+ {
+  "season": 2012,
+  "teams": 346,
+  "numpy_vs_prod_now": 4.989813201916604e-05,
+  "stored_vs_prod_now": 0.20489999999999498
+ },
+ {
+  "season": 2013,
+  "teams": 347,
+  "numpy_vs_prod_now": 4.998680395829069e-05,
+  "stored_vs_prod_now": 0.19670000000000698
+ },
+ {
+  "season": 2014,
+  "teams": 351,
+  "numpy_vs_prod_now": 4.999374282022018e-05,
+  "stored_vs_prod_now": 0.0146000000000015
+ },
+ {
+  "season": 2015,
+  "teams": 351,
+  "numpy_vs_prod_now": 4.9994048296753135e-05,
+  "stored_vs_prod_now": 0.015799999999998704
+ },
+ {
+  "season": 2016,
+  "teams": 351,
+  "numpy_vs_prod_now": 4.9934165900822336e-05,
+  "stored_vs_prod_now": 0.013999999999995794
+ },
+ {
+  "season": 2017,
+  "teams": 351,
+  "numpy_vs_prod_now": 4.9974318571344156e-05,
+  "stored_vs_prod_now": 0.01839999999999975
+ },
+ {
+  "season": 2018,
+  "teams": 351,
+  "numpy_vs_prod_now": 4.999440388075982e-05,
+  "stored_vs_prod_now": 0.013600000000010937
+ },
+ {
+  "season": 2019,
+  "teams": 353,
+  "numpy_vs_prod_now": 4.997083935620594e-05,
+  "stored_vs_prod_now": 0.016099999999994452
+ },
+ {
+  "season": 2020,
+  "teams": 353,
+  "numpy_vs_prod_now": 4.987047472582162e-05,
+  "stored_vs_prod_now": 0.02420000000000755
+ },
+ {
+  "season": 2021,
+  "teams": 347,
+  "numpy_vs_prod_now": 4.996627940556664e-05,
+  "stored_vs_prod_now": 0.0
+ },
+ {
+  "season": 2022,
+  "teams": 358,
+  "numpy_vs_prod_now": 4.9983363965111494e-05,
+  "stored_vs_prod_now": 0.0
+ },
+ {
+  "season": 2023,
+  "teams": 363,
+  "numpy_vs_prod_now": 4.994053092843842e-05,
+  "stored_vs_prod_now": 0.015100000000003888
+ },
+ {
+  "season": 2024,
+  "teams": 362,
+  "numpy_vs_prod_now": 4.996831798109724e-05,
+  "stored_vs_prod_now": 0.014300000000005753
+ },
+ {
+  "season": 2025,
+  "teams": 364,
+  "numpy_vs_prod_now": 4.9996016329600934e-05,
+  "stored_vs_prod_now": 0.016999999999995907
+ },
+ {
+  "season": 2026,
+  "teams": 365,
+  "numpy_vs_prod_now": 4.998358586760787e-05,
+  "stored_vs_prod_now": 0.0
+ }
+]
