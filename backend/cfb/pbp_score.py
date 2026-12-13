@@ -219,6 +219,32 @@ def _next_kicker(plays: list[dict], i: int, window: int = 6) -> int | None:
     return None
 
 
+_TRY_PAREN = re.compile(r"\([^)]*\)")
+_YARDS = re.compile(r"\b(\d+)\s*(?:Yd|Yds|yd|yds|yards?)\b", re.I)
+_NAME = re.compile(r"\b[A-Z][A-Za-z'\-]{2,}\b")
+_NOT_NAMES = {"Yd", "Yds", "Run", "Rush", "Pass", "Kick", "KICK", "PAT", "Two", "Point", "Conversion", "Return",
+              "Returns", "Interception", "Fumble", "Punt", "Kickoff", "Field", "Goal", "Safety", "Blocked", "Penalty",
+              "Recovery", "Failed", "Good", "Run", "Lateral", "Touchdown", "TD", "Missed"}
+
+
+def same_td_text(a: str, b: str) -> bool:
+    """Two touchdown rows describe the same play: identical text, or a yardage in common (a kickoff row writes
+    the kick's yards first: "Trenton Gill kickoff 65 yards, Lideatrick Griffin returns 100 yards ... TOUCHDOWN")
+    and one row's player surnames all in the other's (a summary row "Tre Mosley 16 Yd pass from Noah Kim" and the gamebook row "N. Kim
+    pass,to T. Mosley for 16 yds for a TD"). The try in parentheses is ignored. Overtime plays share one clock
+    (0) and, in both sources, sometimes one drive: Stanford @ UCLA 2020 has two UCLA touchdowns of 21 yards
+    there, by different receivers."""
+    if (a or "").strip() == (b or "").strip():
+        return True
+    a, b = _TRY_PAREN.sub(" ", a or ""), _TRY_PAREN.sub(" ", b or "")
+    if not set(_YARDS.findall(a)) & set(_YARDS.findall(b)):
+        return False
+    na = {w for w in _NAME.findall(a) if w not in _NOT_NAMES}
+    nb = {w for w in _NAME.findall(b) if w not in _NOT_NAMES}
+    small, large = sorted((na, nb), key=len)
+    return bool(small) and small <= large
+
+
 def derive_running_score(plays: list[dict], home_id: int,
                          team_names: dict[int, list[str]] | None = None) -> tuple[list[tuple[int, int]], list[dict]]:
     """plays: one game's plays in order, each {offense_id, defense_id, play_type, scoring, text} and, for ESPN
@@ -237,16 +263,22 @@ def derive_running_score(plays: list[dict], home_id: int,
     zones = learn_endzones(plays)
     home = away = 0
     after, events = [], []
-    td_seen: dict[tuple, int] = {}   # (period, clock, drive, team) -> points counted
+    td_seen: dict[tuple, list] = {}   # (period, clock, drive, team) -> [[text, points counted]]
 
     def td_points(p: dict, team: int, kind: str, points: int) -> int:
-        """Points a touchdown adds: all of them, or for a duplicate row only the try points it adds."""
+        """Points a touchdown adds: all of them, or for a duplicate row only the try points it adds. A duplicate
+        has the same key; in overtime (period 5 on: every play at clock 0, and both sources sometimes put all
+        overtime scores on one drive) it must also describe the same play (same_td_text)."""
         if kind != "td" or p.get("drive") is None or p.get("clock") is None:
             return points
-        key = (p.get("period"), p["clock"], p["drive"], team)
-        counted = td_seen.get(key)
-        td_seen[key] = max(points, counted or 0)
-        return points if counted is None else max(0, points - counted)
+        rows = td_seen.setdefault((p.get("period"), p["clock"], p["drive"], team), [])
+        for prev in rows:
+            if (p.get("period") or 0) < 5 or same_td_text(prev[0], p["text"]):
+                add = max(0, points - prev[1])
+                prev[1] = max(prev[1], points)
+                return add
+        rows.append([p["text"], points])
+        return points
 
     for i, p in enumerate(plays):
         espn = p.get("espn")

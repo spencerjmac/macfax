@@ -533,6 +533,34 @@ class DuplicateTouchdownTests(SimpleTestCase):
                 self.row("Ivan Drobocky 13 Yd pass from Eli Sawyer (Mateo Rengifo Kick)")]
         self.assertEqual(derive_running_score(rows, home_id=10)[0][-1], (7, 0))
 
+    def test_overtime_touchdowns_on_one_drive_both_score(self):
+        # Stanford @ UCLA 2020: both sources put every overtime score on one drive at clock 0 in period 5
+        rows = [self.row("Greg Dulcich 21 Yd pass from Chase Griffin (Nicholas Barr-Mira Kick)", clock=0, drive=23),
+                self.row("C. Griffin pass,to K. Philips for 21 yds for a TD, (Two-point Conversion failed)",
+                         clock=0, drive=23),
+                self.row("Simi Fehoko 14 Yd pass from Davis Mills (Jet Toner Kick)", clock=0, drive=23, off=20, de=10),
+                self.row("Davis Mills pass complete to Simi Fehoko for 14 yds for a TD ( KICK)", clock=0, drive=23,
+                         off=20, de=10)]
+        rows = [dict(r, period=5) for r in rows]
+        self.assertEqual(derive_running_score(rows, home_id=10)[0][-1], (13, 7))
+        # In regulation the same key alone marks a repeat, even when the rows disagree on yardage
+        # (Oklahoma @ Texas Tech 2020: "Mikey Henderson run for 4 yds" and "... run for 3 yds")
+        reg = [self.row("Mikey Henderson run for 4 yds for a TD (Gabe Brkic KICK)", "Rushing Touchdown"),
+               self.row("Mikey Henderson run for 3 yds for a TD", "Rushing Touchdown")]
+        self.assertEqual(derive_running_score(reg, home_id=10)[0][-1], (7, 0))
+
+    def test_same_td_text(self):
+        from cfb.pbp_score import same_td_text
+        self.assertTrue(same_td_text("Tre Mosley 16 Yd pass from Noah Kim (Jack Stone Kick)",
+                                     "N. Kim pass,to T. Mosley for 16 yds for a TD, (J. Stone KICK)"))
+        self.assertFalse(same_td_text("Greg Dulcich 21 Yd pass from Chase Griffin (Nicholas Barr-Mira Kick)",
+                                      "Chase Griffin pass complete to Kyle Philips for 21 yds for a TD"))
+        self.assertTrue(same_td_text("Lideatrick Griffin 100 Yd Kickoff Return (Brandon Ruiz Kick)",
+                                     "Trenton Gill kickoff 65 yards, Lideatrick Griffin returns 100 yards to NCS00, "
+                                     "TOUCHDOWN (Brandon Ruiz Kick)"))
+        self.assertFalse(same_td_text("Isaiah Sanders 3 Yd Run (Jet Toner Kick)",
+                                      "Simi Fehoko 14 Yd pass from Davis Mills (Jet Toner Kick)"))
+
     def test_different_clock_drive_or_team_still_scores(self):
         a = self.row("A 5 Yd Run (K Kick)", typ="Rushing Touchdown")
         for b in (dict(a, clock=700), dict(a, drive=8), self.row("B 5 Yd Run (K Kick)", "Rushing Touchdown",
