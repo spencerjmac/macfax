@@ -693,7 +693,7 @@ class ListBackwardsTests(SimpleTestCase):
                  {"id": 3, "team_id": 10, "listed_team_id": 10, "points": None, "zero": False, "home": 7, "away": 0,
                   "backwards": True, "period": 1, "clock": 300}]
         plays = [{"espn_id": i, "period": 1, "clock": c, "score_points": 7, "score_team_id": 10, "_by_fields": True,
-                  "play_text": ""} for i, c in ((1, 600), (2, 300))]
+                  "play_text": ""} for i, c in ((1, 600), (2, 300), (3, 300))]
         res = D.classify_flagged(G, slist, {"espn": plays})
         self.assertEqual((res["cause"], res["source_side"], res["detail"]["espn"]["list_backwards"]),
                          (D.CAUSE_CONTRADICTS, True, True))
