@@ -1,0 +1,153 @@
+{
+ "meta": {
+  "started_utc": "2026-12-14T20:54:14+00:00",
+  "commit": "f99dcd4",
+  "finished_utc": "2026-12-14T20:54:23+00:00"
+ },
+ "non_d1": [
+  {
+   "season": 2015,
+   "torvik_counts_non_d1": false,
+   "torvik_file": "2015-04-06",
+   "our_non_d1_games": 150,
+   "our_teams_with_non_d1": 111,
+   "torvik_minus_our_d1": 0,
+   "torvik_teams_with_excess": 0,
+   "torvik_teams_with_deficit": 0,
+   "teams": 351,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2016,
+   "torvik_counts_non_d1": false,
+   "torvik_file": "2016-04-04",
+   "our_non_d1_games": 157,
+   "our_teams_with_non_d1": 118,
+   "torvik_minus_our_d1": 0,
+   "torvik_teams_with_excess": 0,
+   "torvik_teams_with_deficit": 0,
+   "teams": 351,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2017,
+   "torvik_counts_non_d1": false,
+   "torvik_file": "2017-04-03",
+   "our_non_d1_games": 159,
+   "our_teams_with_non_d1": 127,
+   "torvik_minus_our_d1": 16,
+   "torvik_teams_with_excess": 16,
+   "torvik_teams_with_deficit": 0,
+   "teams": 351,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2018,
+   "torvik_counts_non_d1": false,
+   "torvik_file": "2018-04-02",
+   "our_non_d1_games": 202,
+   "our_teams_with_non_d1": 146,
+   "torvik_minus_our_d1": 0,
+   "torvik_teams_with_excess": 0,
+   "torvik_teams_with_deficit": 0,
+   "teams": 351,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2019,
+   "torvik_counts_non_d1": false,
+   "torvik_file": "2019-04-08",
+   "our_non_d1_games": 165,
+   "our_teams_with_non_d1": 129,
+   "torvik_minus_our_d1": 0,
+   "torvik_teams_with_excess": 0,
+   "torvik_teams_with_deficit": 0,
+   "teams": 353,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2020,
+   "torvik_counts_non_d1": true,
+   "torvik_file": "2020-03-11",
+   "our_non_d1_games": 182,
+   "our_teams_with_non_d1": 138,
+   "torvik_minus_our_d1": 432,
+   "torvik_teams_with_excess": 234,
+   "torvik_teams_with_deficit": 0,
+   "teams": 353,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2021,
+   "torvik_counts_non_d1": true,
+   "torvik_file": "2021-04-05",
+   "our_non_d1_games": 106,
+   "our_teams_with_non_d1": 80,
+   "torvik_minus_our_d1": 331,
+   "torvik_teams_with_excess": 167,
+   "torvik_teams_with_deficit": 7,
+   "teams": 347,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2022,
+   "torvik_counts_non_d1": true,
+   "torvik_file": "2022-04-04",
+   "our_non_d1_games": 201,
+   "our_teams_with_non_d1": 143,
+   "torvik_minus_our_d1": 470,
+   "torvik_teams_with_excess": 234,
+   "torvik_teams_with_deficit": 7,
+   "teams": 358,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2023,
+   "torvik_counts_non_d1": true,
+   "torvik_file": "2023-04-03",
+   "our_non_d1_games": 202,
+   "our_teams_with_non_d1": 146,
+   "torvik_minus_our_d1": 493,
+   "torvik_teams_with_excess": 248,
+   "torvik_teams_with_deficit": 1,
+   "teams": 363,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2024,
+   "torvik_counts_non_d1": true,
+   "torvik_file": "2024-04-08",
+   "our_non_d1_games": 215,
+   "our_teams_with_non_d1": 157,
+   "torvik_minus_our_d1": 517,
+   "torvik_teams_with_excess": 256,
+   "torvik_teams_with_deficit": 0,
+   "teams": 362,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2025,
+   "torvik_counts_non_d1": true,
+   "torvik_file": "2025-04-07",
+   "our_non_d1_games": 268,
+   "our_teams_with_non_d1": 192,
+   "torvik_minus_our_d1": 529,
+   "torvik_teams_with_excess": 260,
+   "torvik_teams_with_deficit": 0,
+   "teams": 364,
+   "stored_games_played_minus_our_all": 0
+  },
+  {
+   "season": 2026,
+   "torvik_counts_non_d1": true,
+   "torvik_file": "2026-04-06",
+   "our_non_d1_games": 545,
+   "our_teams_with_non_d1": 268,
+   "torvik_minus_our_d1": 550,
+   "torvik_teams_with_excess": 268,
+   "torvik_teams_with_deficit": 0,
+   "teams": 365,
+   "stored_games_played_minus_our_all": 0
+  }
+ ]
+}

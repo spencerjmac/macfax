@@ -11,3 +11,10 @@ Copied 2026-12-12 (MS-2b). `Date` is the source file's modification time. Files 
 | notes.md | `~/Workspace/macfax-runs/trapezoid/notes.md` | 2026-11-27 16:24 | 10643 | audit notes |
 | landscape_compare.py | `~/Workspace/macfax-runs/landscape-lines/landscape_compare.py` | 2026-11-27 12:19 | 8995 | Landscape line calibration script |
 | landscape_lines.csv | `~/Workspace/macfax-runs/landscape-lines/landscape_lines.csv` | 2026-11-27 12:19 | 3115 | calibration table |
+
+S2 (2026-12-14). No network, no external data.
+
+| File here | Original path | Date | Bytes | What it is |
+|---|---|---|---|---|
+| S2_loco_2026-12-14.md | `~/Workspace/macfax-runs/scorecard-s2/run1/loco.md` | 2026-12-14 20:54 UTC | 10422 | S2(2) leave-one-champion-out (same file in N8); written by `manage.py scorecard_s2` at f99dcd4, local DB read-only |
+| S2_loco_summary_2026-12-14.json | `~/Workspace/macfax-runs/scorecard-s2/run1/summary.json` (section) | 2026-12-14 20:54 UTC | 51206 | loco section of summary.json (same file in N8); written by `manage.py scorecard_s2` at f99dcd4, local DB read-only |
