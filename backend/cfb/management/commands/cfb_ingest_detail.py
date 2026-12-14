@@ -29,7 +29,8 @@ Pass bar, checked before anything is written (ingest_detail.pass_bar): zero pars
 neither source closes is source-side (proven with ESPN's scoring list, or no plays: ingest_detail.classify_flagged)
 and flagged (matches_final False, flag_cause). 2025 on (Dec 11): at most 1.5% of the season's completed games
 flagged. 2014-2024 (Dec 12): no cap, but more than 10% flagged stops the season. Flagged games stay out of all
-play-based work (EP / WP training, L2, drive metrics: models.play_based_games) and stay in score-based work.
+play-based work (EP training, L2, drive metrics: models.play_based_games) and stay in score-based work, except the
+try-only cause, which is out of WP training only (models.wp_training_games, Dec 14).
 Flagged games per team are reported; teams with more than 2 are listed. A failing run, or --dry-run, writes
 nothing.
 
@@ -75,6 +76,8 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--season", type=int, required=True, help="Start year")
+        parser.add_argument("--cache-only", action="store_true",
+                            help="No CFBD requests at all (not even /info): rerun from the raw cache")
         parser.add_argument("--parts", default="all", help=f"Comma list of {PARTS} or 'all'")
         parser.add_argument("--fetch-only", action="store_true", help="Fetch into the raw cache; no DB writes")
         parser.add_argument("--refresh", action="store_true")
@@ -91,7 +94,7 @@ class Command(BaseCommand):
         if unknown:
             raise CommandError(f"unknown parts {sorted(unknown)}")
         guard = lambda: check_floor(FETCH_BYTES, "fetch")  # noqa: E731
-        cfbd = CFBDClient(max_calls=o["max_calls"], disk_guard=guard)
+        cfbd = CFBDClient(max_calls=0 if o["cache_only"] else o["max_calls"], disk_guard=guard)
         self.espn = ESPNClient(disk_guard=guard)
         ok = False
         self.skipped_season = False
@@ -117,8 +120,9 @@ class Command(BaseCommand):
         need = SEASON_RAW_BYTES + sum(WRITE_BYTES.get(p, WRITE_BYTES_OTHER) for p in parts)
         free = check_floor(need, f"{season} projected end state")
         self.stdout.write(f"Disk: {free / GIB:.2f} GiB free; projected end of {season} {(free - need) / GIB:.2f} GiB")
-        info = cfbd.info()
-        self.stdout.write(f"CFBD {info['tierName']}: {info['remainingCalls']}/{info['monthlyLimit']} calls left")
+        if not o["cache_only"]:
+            info = cfbd.info()
+            self.stdout.write(f"CFBD {info['tierName']}: {info['remainingCalls']}/{info['monthlyLimit']} calls left")
 
         games = {g.espn_id: g for g in CFBGame.objects.filter(season=season).select_related("home_team", "away_team")}
         if not games:

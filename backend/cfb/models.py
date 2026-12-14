@@ -36,6 +36,10 @@ SOURCE_CFBD, SOURCE_ESPN = "cfbd", "espn"
 SOURCE_CHOICES = [(SOURCE_CFBD, "CollegeFootballData.com"), (SOURCE_ESPN, "ESPN")]
 
 
+# Flag cause (ingest_detail.CAUSE_TRY_MISSING) whose games stay in play-based work but out of WP training
+TRY_ONLY_CAUSE = "source: touchdown try missing from the source's text"
+
+
 class CFBTeam(models.Model):
     """One school's football program. espn_id is canonical."""
 
@@ -357,9 +361,17 @@ class CFBGamePlayCheck(models.Model):
 
 
 def play_based_games(seasons=None):
-    """Games play-based work may use (EP / WP training, L2, drive metrics): those whose stored plays derive the
-    game's final. Flagged games (matches_final False, a flag_cause) stay out of all play-based work (rulings
-    Dec 11 and Dec 12) but stay in score-based work, which reads CFBGame unfiltered."""
+    """Games play-based work may use (EP training, L2, drive metrics): those whose stored plays derive the game's
+    final, plus the try-only games (TRY_ONLY_CAUSE: only a touchdown's try is missing from the source's text, so
+    the scrimmage plays are intact; Dec 14 ruling). Every other flagged game (matches_final False) stays out of all
+    play-based work (rulings Dec 11 and Dec 12) but stays in score-based work, which reads CFBGame unfiltered."""
+    qs = CFBGame.objects.filter(Q(play_check__matches_final=True) | Q(play_check__flag_cause=TRY_ONLY_CAUSE))
+    return qs.filter(season__in=seasons) if seasons is not None else qs
+
+
+def wp_training_games(seasons=None):
+    """Games WP models may train on: play_based_games without the try-only games, whose running score is off by a
+    point or two (Dec 14 ruling)."""
     qs = CFBGame.objects.filter(play_check__matches_final=True)
     return qs.filter(season__in=seasons) if seasons is not None else qs
 

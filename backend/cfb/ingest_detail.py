@@ -20,7 +20,7 @@ from datetime import datetime
 
 from django.db import transaction
 
-from .models import (SOURCE_CFBD, SOURCE_ESPN, CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPlay, CFBPlayer,
+from .models import (SOURCE_CFBD, SOURCE_ESPN, TRY_ONLY_CAUSE, CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPlay, CFBPlayer,
                      CFBPlayerGameStats, CFBPollRanking, CFBRecruit, CFBReturningProduction, CFBRosterEntry,
                      CFBTeamExternalId, CFBTeamGameStats, CFBTeamRecruiting, CFBTeamTalent, CFBTransfer)
 from .pbp_score import derive_running_score, frozen_clock, has_try
@@ -311,7 +311,7 @@ CAUSE_LIST_FINAL = "source: ESPN's scoring list does not sum to the final"
 CAUSE_MISSING = "source: listed scoring play missing from the stored source's plays"
 CAUSE_CONTRADICTS = "source: ESPN's play fields contradict its own scoring list"
 CAUSE_ID_MISMATCH = "source: the source's play ids carry different plays than ESPN's list"
-CAUSE_TRY_MISSING = "source: touchdown try missing from the source's text"
+CAUSE_TRY_MISSING = TRY_ONLY_CAUSE
 CAUSE_PARSER = "parser or unproven"
 SOURCE_SIDE_CAUSES = {CAUSE_NO_PLAYS, CAUSE_LIST_FINAL, CAUSE_MISSING, CAUSE_CONTRADICTS,
                       CAUSE_ID_MISMATCH, CAUSE_TRY_MISSING}
