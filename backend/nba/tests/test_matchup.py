@@ -260,10 +260,10 @@ class NBASeriesEngineTest(TestCase):
         from nba.matchup_engine import compute_series_probability
         sp = compute_series_probability(0.6, 0.5, "a")
         sites = [g["site"] for g in sp["game_schedule"]]
-        self.assertEqual(sites, ["home", "home", "away", "away", "away", "home", "home"])
+        self.assertEqual(sites, ["home", "home", "away", "away", "home", "away", "home"])
 
     def test_home_court_format_b(self):
         from nba.matchup_engine import compute_series_probability
         sp = compute_series_probability(0.6, 0.5, "b")
         sites = [g["site"] for g in sp["game_schedule"]]
-        self.assertEqual(sites, ["away", "away", "home", "home", "home", "away", "away"])
+        self.assertEqual(sites, ["away", "away", "home", "home", "away", "home", "away"])
