@@ -31,7 +31,7 @@ from .market_value_views import MarketValuePlayerListView, MarketValueTeamView
 from .validation_views import ValidationSummaryView, ValidationWeeklyView, ValidationRecentGamesView
 from .game_detail_views import ncaa_game_detail
 from .power30_views import Power30View, Power30DatesView
-from .cfb_views import CFBRatingsView
+from .cfb_views import CFBPlayoffView, CFBRatingsView
 
 router = DefaultRouter()
 router.register(r"seasons", SeasonViewSet, basename="season")
@@ -91,4 +91,5 @@ urlpatterns = [
     path("ncaa/power30/dates/", Power30DatesView.as_view(), name="ncaa-power30-dates"),
     # College football (cfb app); L1 v0 margin ratings, no probabilities
     path("cfb/ratings/", CFBRatingsView.as_view(), name="cfb-ratings"),
+    path("cfb/cfp/<int:season>/", CFBPlayoffView.as_view(), name="cfb-cfp"),
 ]

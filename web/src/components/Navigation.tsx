@@ -46,6 +46,7 @@ const NAV_ITEMS: NavSection[] = [
     href: '/cfb',
     items: [
       { label: 'Team Ratings', href: '/cfb/ratings' },
+      { label: 'Visualizations', href: '/cfb/bracket' },
     ],
   },
 ];
