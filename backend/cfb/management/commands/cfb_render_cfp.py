@@ -22,10 +22,10 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 from PIL import Image
 
+from cfb.cfp import LEAN_BELOW
 from ncaa.management.commands.render_power30 import (FONT_FILE, AssetCache, Command as Power30Command,
                                                      _data_uri, _export_slides, pick_style)
 
-LEAN_BELOW = 3.0
 TITLE_GAME = "Las Vegas, Jan 25"
 BANNED = ("%", "percent", "probab", "odds", "chance")
 

@@ -601,6 +601,43 @@ export interface VizScatterData {
   last_updated: string | null;
 }
 
+/** One side (player on, or off, the floor) of /api/team/<slug>/on-off/. Ratings are per 100 possessions. */
+export interface TeamOnOffSide {
+  secs: number;
+  poss: number;
+  opp_poss: number;
+  pts: number;
+  opp_pts: number;
+  ortg: number | null;
+  drtg: number | null;
+  net: number | null;
+}
+
+export interface TeamOnOffRow {
+  player_id: string;
+  player_name: string;
+  position: string;
+  headshot_url: string;
+  games: number;
+  /** Minutes on the floor, counted from the plays. */
+  minutes: number;
+  on: TeamOnOffSide;
+  off: TeamOnOffSide;
+  /** On net minus off net; null unless both sides have at least min_possessions. */
+  on_off_net: number | null;
+}
+
+export interface TeamOnOffResponse {
+  season: number;
+  team_slug: string;
+  /** false before 2024-25 (no lineup data); rows is then empty. */
+  available: boolean;
+  min_possessions: number;
+  games: number;
+  team: TeamOnOffSide | null;
+  rows: TeamOnOffRow[];
+}
+
 export interface NCAAPlayerSeasonStats {
   player_name: string;
   player_id: string;

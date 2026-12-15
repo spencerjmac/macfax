@@ -11,6 +11,7 @@ export default function PlayersTab({
   failed = false,
   seasonDisplay,
   season,
+  teamSlug,
 }: {
   players: NCAAPlayerSeasonStats[];
   loading: boolean;
@@ -19,6 +20,8 @@ export default function PlayersTab({
   seasonDisplay?: string;
   /** Season ending year (2027 for 2026-27); lets the table apply the lineup-data notes of that season. */
   season?: number;
+  /** For the On/Off view (2024-25 on). */
+  teamSlug?: string;
 }) {
   if (loading) {
     return <div className="text-text-muted py-8 text-center">Loading roster...</div>;
@@ -36,5 +39,5 @@ export default function PlayersTab({
     );
   }
 
-  return <NCAAPlayerRankingsTable teamMode data={players} selectedSeason={season} />;
+  return <NCAAPlayerRankingsTable teamMode data={players} selectedSeason={season} teamSlug={teamSlug} />;
 }
