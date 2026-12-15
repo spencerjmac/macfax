@@ -121,6 +121,13 @@ class CFBDClient(CachedJSONClient):
 
     # ── Phase 1 (CFB-2b) ─────────────────────────────────────────────────────
     # Every division is requested (no classification filter); the ingest keeps rows of our games / teams.
+    def week_fetched_at(self, path: str, year: int, week: int, season_type: str):
+        """When /plays, /games/teams or /games/players was cached for one week, or None."""
+        return self.fetched_at(path, {"year": year, "week": week, "seasonType": season_type})
+
+    def drives_fetched_at(self, year: int, season_type: str):
+        return self.fetched_at("/drives", {"year": year, "seasonType": season_type})
+
     def drives(self, year: int, season_type: str, refresh: bool = False) -> list:
         return self.get("/drives", {"year": year, "seasonType": season_type}, refresh=refresh)
 

@@ -11,7 +11,14 @@ committee rankings ("rankings"), recruits and team classes ("recruiting"), talen
 
 CFBD calls for a season: /drives x2 (regular, postseason), /plays, /games/teams and /games/players once per
 week, plus one each for rankings, recruiting players, recruiting teams, talent, roster, portal, returning,
-lines. Raw responses are cached gzipped under CFB_CACHE_DIR; a rerun spends no calls unless --refresh.
+lines. Raw responses are cached gzipped under CFB_CACHE_DIR; a rerun spends no calls unless --refresh, or unless a
+game has finished since its response was cached (below).
+
+Stale responses (V0-8a): a cached per-game response (drives, plays, team and player box scores, ESPN summary) is
+refetched when a completed game it covers was not yet final when it was cached: cached less than FINAL_AFTER
+after that game's kickoff, or an ESPN summary that says the game wasn't completed. Only the season types, weeks
+and games concerned are refetched; the season-level parts (rankings, recruiting, talent, roster, portal,
+returning, lines) still need --refresh. --cache-only refetches nothing and says what it used.
 
 Drives and plays (CFB-2b ruling, Dec 10): ESPN's /summary is fetched for every game of the season too (one
 request per game, >= 1.1 s apart, raw-cached under CFB_CACHE_DIR/espn; --espn none skips it). Both sources'
@@ -44,6 +51,7 @@ import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
+from datetime import timedelta
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
@@ -58,7 +66,7 @@ from cfb.models import (CFBDrive, CFBGame, CFBGameLine, CFBGamePlayCheck, CFBPla
 from cfb.models import SOURCE_CFBD, SOURCE_ESPN
 from cfb.providers.cache import FetchSkipped
 from cfb.providers.cfbd import CallBudgetExceeded, CFBDClient
-from cfb.providers.espn import ESPNClient
+from cfb.providers.espn import ESPNClient, summary_not_final
 from cfb.providers.http import FetchFailed, SourceBlocked
 
 PARTS = ["plays", "teamstats", "playerstats", "rankings", "recruiting", "talent", "roster", "portal", "returning",
@@ -68,6 +76,12 @@ WRITE_BYTES = {"plays": 200 * 1024 ** 2, "playerstats": 60 * 1024 ** 2}   # tabl
 WRITE_BYTES_OTHER = 10 * 1024 ** 2
 SKIP_EXIT = 3   # season skipped under the Dec 12 no-plays pre-ruling: nothing written, the driver goes on
 SEASON_RAW_BYTES = 80 * 1024 ** 2   # CFBD + ESPN raw responses for a season (2025: 68 MB)
+FINAL_AFTER = timedelta(hours=12)    # from kickoff: a response cached earlier may predate the final
+
+
+def predates_final(fetched_at, games) -> bool:
+    """True when a response cached at fetched_at may lack the finished version of a completed game in games."""
+    return fetched_at is not None and any(g.completed and fetched_at < g.start_date + FINAL_AFTER for g in games)
 
 
 class Command(BaseCommand):
@@ -136,7 +150,7 @@ class Command(BaseCommand):
         self.stdout.write(f"{season}: {len(games)} games; weeks {Counter(st for st, _ in weeks)}")
 
         # 1. Fetch everything first
-        raw = self._fetch(cfbd, season, parts, weeks, refresh, games, o["espn"])
+        raw = self._fetch(cfbd, season, parts, weeks, refresh, games, o["espn"], o["cache_only"])
         if o["fetch_only"]:
             self.stdout.write(self.style.SUCCESS("Fetch only: nothing written."))
             return True
@@ -215,18 +229,36 @@ class Command(BaseCommand):
         return True
 
 
-    def _fetch(self, cfbd, season, parts, weeks, refresh, games, espn_mode) -> dict:
+    def _fetch(self, cfbd, season, parts, weeks, refresh, games, espn_mode, cache_only) -> dict:
         raw: dict = {}
+        by_week, by_type = defaultdict(list), defaultdict(list)
+        for g in games.values():
+            by_week[(g.season_type, g.week)].append(g)
+            by_type[g.season_type].append(g)
+        stale: list[str] = []
+
+        def redo(label, fetched_at, covered) -> bool:
+            """--refresh, or (unless --cache-only) a cached response that predates a covered game's final."""
+            if not refresh and predates_final(fetched_at, covered):
+                stale.append(label)
+                return not cache_only
+            return refresh
+
+        def weekly(method, path, st, w):
+            return method(season, w, st, refresh=redo(f"{path} {st} week {w}",
+                                                      cfbd.week_fetched_at(path, season, w, st), by_week[(st, w)]))
+
         if "plays" in parts:
             raw["drives"] = []
-            for st in sorted({st for st, _ in weeks}):
-                raw["drives"] += cfbd.drives(season, st, refresh=refresh)
-            raw["plays"] = [cfbd.plays(season, w, st, refresh=refresh) for st, w in weeks]
+            for st in sorted(by_type):
+                raw["drives"] += cfbd.drives(season, st, refresh=redo(
+                    f"/drives {st}", cfbd.drives_fetched_at(season, st), by_type[st]))
+            raw["plays"] = [weekly(cfbd.plays, "/plays", st, w) for st, w in weeks]
             raw["espn"], raw["espn_failed"] = {}, {}
             if espn_mode == "all":
                 for i, gid in enumerate(sorted(games), start=1):
                     try:
-                        raw["espn"][gid] = self.espn.summary(gid, refresh=refresh)
+                        raw["espn"][gid] = self._summary(games[gid], redo, refresh, cache_only, stale)
                     except (FetchFailed, FetchSkipped) as exc:
                         raw["espn_failed"][gid] = str(exc)
                     if i % 100 == 0:
@@ -235,9 +267,12 @@ class Command(BaseCommand):
                 self.stdout.write(f"ESPN summaries: {len(raw['espn'])} of {len(games)} games; failed "
                                   f"{len(raw['espn_failed'])} {sorted(raw['espn_failed'])[:10]}")
         if "teamstats" in parts:
-            raw["teamstats"] = [cfbd.game_team_stats(season, w, st, refresh=refresh) for st, w in weeks]
+            raw["teamstats"] = [weekly(cfbd.game_team_stats, "/games/teams", st, w) for st, w in weeks]
         if "playerstats" in parts:
-            raw["playerstats"] = [cfbd.game_player_stats(season, w, st, refresh=refresh) for st, w in weeks]
+            raw["playerstats"] = [weekly(cfbd.game_player_stats, "/games/players", st, w) for st, w in weeks]
+        if stale:
+            verb = "used as they are (--cache-only)" if cache_only else "refetched"
+            self.stdout.write(f"Cached before a game was final, {verb}: {len(stale)} responses {stale[:12]}")
         if "rankings" in parts:
             raw["rankings"] = cfbd.rankings(season, refresh=refresh)
         if "recruiting" in parts:
@@ -257,6 +292,18 @@ class Command(BaseCommand):
                  for k, v in raw.items()}
         self.stdout.write(f"Fetched (rows, all divisions): {sizes}")
         return raw
+
+    def _summary(self, game, redo, refresh, cache_only, stale) -> dict:
+        """One game's ESPN summary, refetched when the cached one predates the final (by time or by its own
+        completed flag)."""
+        label = f"/summary {game.espn_id}"
+        again = redo(label, self.espn.summary_fetched_at(game.espn_id), [game])
+        data = self.espn.summary(game.espn_id, refresh=again)
+        if not again and not refresh and label not in stale and game.completed and summary_not_final(data):
+            stale.append(label)
+            if not cache_only:
+                data = self.espn.summary(game.espn_id, refresh=True)
+        return data
 
     def _plan_plays(self, games, sides, raw, o) -> dict:
         """Parse and derive both sources, choose each game's source, classify every game neither source

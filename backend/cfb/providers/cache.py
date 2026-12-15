@@ -49,6 +49,13 @@ class RawCache:
     def failed_path(self, name: str) -> Path:
         return self.dir / f"{name}.failed"
 
+    def fetched_at(self, name: str) -> datetime | None:
+        """When the cached body was written (file mtime, UTC), or None when not cached."""
+        try:
+            return datetime.fromtimestamp(self.path(name).stat().st_mtime, tz=timezone.utc)
+        except FileNotFoundError:
+            return None
+
     def read(self, name: str):
         """The cached body parsed as JSON, or None when not cached."""
         path = self.path(name)

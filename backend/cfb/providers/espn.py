@@ -26,8 +26,17 @@ class ESPNClient(CachedJSONClient):
         params = {"year": year, "week": week, "seasontype": season_type, "groups": group, "limit": 500}
         return self.get("/scoreboard", params, refresh=refresh)
 
+    def summary_fetched_at(self, event_id: int):
+        return self.fetched_at("/summary", {"event": event_id})
+
     def summary(self, event_id: int, refresh: bool = False) -> dict:
         return self.get("/summary", {"event": event_id}, refresh=refresh)
+
+
+def summary_not_final(data: dict) -> bool:
+    """True when a /summary body says its game was not completed (False when it doesn't say)."""
+    comp = ((data.get("header") or {}).get("competitions") or [{}])[0]
+    return ((comp.get("status") or {}).get("type") or {}).get("completed") is False
 
 
 def scoreboard_events(data: dict) -> list[dict]:

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import logging
 import time
+from datetime import datetime
 from pathlib import Path
 
 import requests
@@ -55,6 +56,10 @@ class CachedJSONClient:
 
     def _before_request(self, path: str) -> None:
         pass
+
+    def fetched_at(self, path: str, params: dict | None = None) -> datetime | None:
+        """When the response for this request was cached, or None when it isn't."""
+        return self.cache.fetched_at(cache_name(path, params))
 
     def get(self, path: str, params: dict | None = None, *, refresh: bool = False, name: str | None = None,
             retry_failed: bool = False):
