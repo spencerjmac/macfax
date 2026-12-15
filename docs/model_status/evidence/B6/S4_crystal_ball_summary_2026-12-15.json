@@ -1,0 +1,593 @@
+{
+ "meta": {
+  "started_utc": "2026-12-15T02:19:31+00:00",
+  "commit": "7232d05",
+  "elo_join": {
+   "candidates": 11607,
+   "matched": 11603,
+   "unmatched": 4,
+   "matched_off_by_a_day": 0,
+   "codes": 35,
+   "max_forecast_formula_error": 0.0
+  },
+  "finished_utc": "2026-12-15T02:20:08+00:00"
+ },
+ "crystal_ball": {
+  "champions": [
+   {
+    "season": 2016,
+    "champion": "CLE",
+    "record_pct": 0.695122,
+    "net_rank": 5,
+    "best_mpr": null,
+    "record_rank": 3,
+    "loco_passed": 10,
+    "loco_rank": 2,
+    "loco_failed": [],
+    "shipped_passed": 10,
+    "shipped_rank": 2,
+    "shipped_failed": []
+   },
+   {
+    "season": 2017,
+    "champion": "GSW",
+    "record_pct": 0.817073,
+    "net_rank": 1,
+    "best_mpr": null,
+    "record_rank": 1,
+    "loco_passed": 10,
+    "loco_rank": 1,
+    "loco_failed": [],
+    "shipped_passed": 10,
+    "shipped_rank": 1,
+    "shipped_failed": []
+   },
+   {
+    "season": 2018,
+    "champion": "GSW",
+    "record_pct": 0.707317,
+    "net_rank": 2,
+    "best_mpr": null,
+    "record_rank": 3,
+    "loco_passed": 8,
+    "loco_rank": 4,
+    "loco_failed": [
+     "tov_edge_z",
+     "no_glaring_weakness"
+    ],
+    "shipped_passed": 8,
+    "shipped_rank": 4,
+    "shipped_failed": [
+     "tov_edge_z",
+     "no_glaring_weakness"
+    ]
+   },
+   {
+    "season": 2019,
+    "champion": "TOR",
+    "record_pct": 0.707317,
+    "net_rank": 3,
+    "best_mpr": null,
+    "record_rank": 2,
+    "loco_passed": 10,
+    "loco_rank": 2,
+    "loco_failed": [],
+    "shipped_passed": 10,
+    "shipped_rank": 2,
+    "shipped_failed": []
+   },
+   {
+    "season": 2020,
+    "champion": "LAL",
+    "record_pct": 0.732394,
+    "net_rank": 3,
+    "best_mpr": null,
+    "record_rank": 3,
+    "loco_passed": 10,
+    "loco_rank": 2,
+    "loco_failed": [],
+    "shipped_passed": 10,
+    "shipped_rank": 2,
+    "shipped_failed": []
+   },
+   {
+    "season": 2021,
+    "champion": "MIL",
+    "record_pct": 0.638889,
+    "net_rank": 6,
+    "best_mpr": null,
+    "record_rank": 7,
+    "loco_passed": 10,
+    "loco_rank": 3,
+    "loco_failed": [],
+    "shipped_passed": 10,
+    "shipped_rank": 2,
+    "shipped_failed": []
+   },
+   {
+    "season": 2022,
+    "champion": "GSW",
+    "record_pct": 0.646341,
+    "net_rank": 3,
+    "best_mpr": 6.722038,
+    "record_rank": 3,
+    "loco_passed": 9,
+    "loco_rank": 3,
+    "loco_failed": [
+     "elite_offense"
+    ],
+    "shipped_passed": 10,
+    "shipped_rank": 1,
+    "shipped_failed": []
+   },
+   {
+    "season": 2023,
+    "champion": "DEN",
+    "record_pct": 0.646341,
+    "net_rank": 7,
+    "best_mpr": 11.588684,
+    "record_rank": 4,
+    "loco_passed": 6,
+    "loco_rank": 6,
+    "loco_failed": [
+     "net_rating_rank",
+     "net_rating_z",
+     "elite_defense",
+     "tov_edge_z"
+    ],
+    "shipped_passed": 8,
+    "shipped_rank": 4,
+    "shipped_failed": [
+     "net_rating_z",
+     "tov_edge_z"
+    ]
+   },
+   {
+    "season": 2024,
+    "champion": "BOS",
+    "record_pct": 0.780488,
+    "net_rank": 1,
+    "best_mpr": 4.491369,
+    "record_rank": 1,
+    "loco_passed": 9,
+    "loco_rank": 1,
+    "loco_failed": [
+     "star_player"
+    ],
+    "shipped_passed": 9,
+    "shipped_rank": 1,
+    "shipped_failed": [
+     "star_player"
+    ]
+   },
+   {
+    "season": 2025,
+    "champion": "OKC",
+    "record_pct": 0.829268,
+    "net_rank": 1,
+    "best_mpr": 7.714173,
+    "record_rank": 1,
+    "loco_passed": 9,
+    "loco_rank": 2,
+    "loco_failed": [
+     "no_glaring_weakness"
+    ],
+    "shipped_passed": 9,
+    "shipped_rank": 2,
+    "shipped_failed": [
+     "no_glaring_weakness"
+    ]
+   },
+   {
+    "season": 2026,
+    "champion": "NYK",
+    "record_pct": 0.646341,
+    "net_rank": 5,
+    "best_mpr": 6.740331,
+    "record_rank": 6,
+    "loco_passed": 9,
+    "loco_rank": 5,
+    "loco_failed": [
+     "efg_margin_z"
+    ],
+    "shipped_passed": 9,
+    "shipped_rank": 5,
+    "shipped_failed": [
+     "efg_margin_z"
+    ]
+   }
+  ],
+  "rules": {
+   "loco|10|checklist": {
+    "champions": 5,
+    "of": 11,
+    "flagged": 22,
+    "per_season": 2.0,
+    "min": 0,
+    "max": 4,
+    "title_rate": 0.227273,
+    "finals_rate": 0.318182,
+    "conf_finals_rate": 0.590909
+   },
+   "loco|10|best_record": {
+    "champions": 4,
+    "of": 11,
+    "flagged": 22,
+    "per_season": 2.0,
+    "min": 0,
+    "max": 4,
+    "title_rate": 0.181818,
+    "finals_rate": 0.318182,
+    "conf_finals_rate": 0.545455
+   },
+   "loco|10|top_net": {
+    "champions": 4,
+    "of": 11,
+    "flagged": 22,
+    "per_season": 2.0,
+    "min": 0,
+    "max": 4,
+    "title_rate": 0.181818,
+    "finals_rate": 0.363636,
+    "conf_finals_rate": 0.636364
+   },
+   "loco|9|checklist": {
+    "champions": 9,
+    "of": 11,
+    "flagged": 41,
+    "per_season": 3.727273,
+    "min": 2,
+    "max": 5,
+    "title_rate": 0.219512,
+    "finals_rate": 0.317073,
+    "conf_finals_rate": 0.536585
+   },
+   "loco|9|best_record": {
+    "champions": 8,
+    "of": 11,
+    "flagged": 41,
+    "per_season": 3.727273,
+    "min": 2,
+    "max": 5,
+    "title_rate": 0.195122,
+    "finals_rate": 0.268293,
+    "conf_finals_rate": 0.487805
+   },
+   "loco|9|top_net": {
+    "champions": 7,
+    "of": 11,
+    "flagged": 41,
+    "per_season": 3.727273,
+    "min": 2,
+    "max": 5,
+    "title_rate": 0.170732,
+    "finals_rate": 0.292683,
+    "conf_finals_rate": 0.512195
+   },
+   "loco|8|checklist": {
+    "champions": 10,
+    "of": 11,
+    "flagged": 52,
+    "per_season": 4.727273,
+    "min": 4,
+    "max": 6,
+    "title_rate": 0.192308,
+    "finals_rate": 0.288462,
+    "conf_finals_rate": 0.480769
+   },
+   "loco|8|best_record": {
+    "champions": 9,
+    "of": 11,
+    "flagged": 52,
+    "per_season": 4.727273,
+    "min": 4,
+    "max": 6,
+    "title_rate": 0.173077,
+    "finals_rate": 0.269231,
+    "conf_finals_rate": 0.519231
+   },
+   "loco|8|top_net": {
+    "champions": 8,
+    "of": 11,
+    "flagged": 52,
+    "per_season": 4.727273,
+    "min": 4,
+    "max": 6,
+    "title_rate": 0.153846,
+    "finals_rate": 0.25,
+    "conf_finals_rate": 0.461538
+   },
+   "shipped|10|checklist": {
+    "champions": 6,
+    "of": 11,
+    "flagged": 22,
+    "per_season": 2.0,
+    "min": 0,
+    "max": 4,
+    "title_rate": 0.272727,
+    "finals_rate": 0.363636,
+    "conf_finals_rate": 0.636364
+   },
+   "shipped|10|best_record": {
+    "champions": 4,
+    "of": 11,
+    "flagged": 22,
+    "per_season": 2.0,
+    "min": 0,
+    "max": 4,
+    "title_rate": 0.181818,
+    "finals_rate": 0.318182,
+    "conf_finals_rate": 0.545455
+   },
+   "shipped|10|top_net": {
+    "champions": 4,
+    "of": 11,
+    "flagged": 22,
+    "per_season": 2.0,
+    "min": 0,
+    "max": 4,
+    "title_rate": 0.181818,
+    "finals_rate": 0.363636,
+    "conf_finals_rate": 0.636364
+   },
+   "shipped|9|checklist": {
+    "champions": 9,
+    "of": 11,
+    "flagged": 40,
+    "per_season": 3.636364,
+    "min": 2,
+    "max": 5,
+    "title_rate": 0.225,
+    "finals_rate": 0.325,
+    "conf_finals_rate": 0.55
+   },
+   "shipped|9|best_record": {
+    "champions": 8,
+    "of": 11,
+    "flagged": 40,
+    "per_season": 3.636364,
+    "min": 2,
+    "max": 5,
+    "title_rate": 0.2,
+    "finals_rate": 0.275,
+    "conf_finals_rate": 0.475
+   },
+   "shipped|9|top_net": {
+    "champions": 7,
+    "of": 11,
+    "flagged": 40,
+    "per_season": 3.636364,
+    "min": 2,
+    "max": 5,
+    "title_rate": 0.175,
+    "finals_rate": 0.3,
+    "conf_finals_rate": 0.525
+   },
+   "shipped|8|checklist": {
+    "champions": 11,
+    "of": 11,
+    "flagged": 50,
+    "per_season": 4.545455,
+    "min": 3,
+    "max": 6,
+    "title_rate": 0.22,
+    "finals_rate": 0.32,
+    "conf_finals_rate": 0.52
+   },
+   "shipped|8|best_record": {
+    "champions": 9,
+    "of": 11,
+    "flagged": 50,
+    "per_season": 4.545455,
+    "min": 3,
+    "max": 6,
+    "title_rate": 0.18,
+    "finals_rate": 0.28,
+    "conf_finals_rate": 0.54
+   },
+   "shipped|8|top_net": {
+    "champions": 8,
+    "of": 11,
+    "flagged": 50,
+    "per_season": 4.545455,
+    "min": 3,
+    "max": 6,
+    "title_rate": 0.16,
+    "finals_rate": 0.26,
+    "conf_finals_rate": 0.46
+   }
+  },
+  "ranks": {
+   "best record": {
+    "mean": 3.090909,
+    "median": 3.0,
+    "top1": 3,
+    "top3": 8,
+    "top5": 9,
+    "worst": 7
+   },
+   "top net rating": {
+    "mean": 3.363636,
+    "median": 3.0,
+    "top1": 3,
+    "top3": 7,
+    "top5": 9,
+    "worst": 7
+   },
+   "checklist (leave-one-out)": {
+    "mean": 2.818182,
+    "median": 2.0,
+    "top1": 2,
+    "top3": 8,
+    "top5": 10,
+    "worst": 6
+   },
+   "checklist (shipped)": {
+    "mean": 2.363636,
+    "median": 2.0,
+    "top1": 3,
+    "top3": 8,
+    "top5": 11,
+    "worst": 5
+   }
+  },
+  "shipped": {
+   "net_rating_rank": 7,
+   "net_rating_z": 1.0,
+   "top_conference_seed": 3,
+   "elite_offense": 15,
+   "elite_defense": 18,
+   "ffi_z": 0.75,
+   "efg_margin_z": 0.75,
+   "tov_edge_z": -0.5,
+   "no_glaring_weakness": 25,
+   "star_player": 5
+  },
+  "reproduced_2016_2025": {
+   "net_rating_rank": 7,
+   "net_rating_z": 1.0,
+   "top_conference_seed": 3,
+   "elite_offense": 15,
+   "elite_defense": 18,
+   "ffi_z": 0.75,
+   "efg_margin_z": 0.75,
+   "tov_edge_z": -0.5,
+   "no_glaring_weakness": 25,
+   "star_player": 4
+  },
+  "folds": {
+   "2016": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   },
+   "2017": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   },
+   "2018": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   },
+   "2019": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   },
+   "2020": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   },
+   "2021": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   },
+   "2022": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 12,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   },
+   "2023": {
+    "net_rating_rank": 6,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 10,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   },
+   "2024": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 6
+   },
+   "2025": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.5,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   },
+   "2026": {
+    "net_rating_rank": 7,
+    "net_rating_z": 1.0,
+    "top_conference_seed": 3,
+    "elite_offense": 15,
+    "elite_defense": 18,
+    "ffi_z": 0.75,
+    "efg_margin_z": 0.75,
+    "tov_edge_z": -0.5,
+    "no_glaring_weakness": 25,
+    "star_player": 4
+   }
+  }
+ }
+}

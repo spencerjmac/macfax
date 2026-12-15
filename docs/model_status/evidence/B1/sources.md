@@ -14,3 +14,10 @@ Copied 2026-12-12 (MS-2b). `Date` is the source file's modification time. Files 
 | constants.txt | `~/Workspace/macfax-runs/nba-centering/followup/constants.txt` | 2026-11-27 21:52 | 499 | re-derived constants |
 | centering_notes.md | `~/Workspace/macfax-runs/nba-centering/notes.md` | 2026-11-27 21:46 | 23434 | centering diagnosis (2026-11-28) |
 | a1_notes.md | `~/Workspace/macfax-runs/nba-centering/a1/notes.md` | 2026-11-27 22:03 | 6095 | Option A local recompute before/after table |
+
+S4 (2026-12-15). No external data.
+
+| File here | Original path | Date | Bytes | What it is |
+|---|---|---|---|---|
+| S4_ffi_vs_oliver_2026-12-15.md | `~/Workspace/macfax-runs/scorecard-s4/run1/ffi.md` | 2026-12-15 02:20 UTC | 3625 | S4(2) NBA Four Factor Index weights vs Oliver and fitted, held-out margins (matchup report: evidence/B2); written by `manage.py scorecard_s4` at 7232d05, local DB, read-only session |
+| S4_ffi_summary_2026-12-15.json | `~/Workspace/macfax-runs/scorecard-s4/run1/summary.json` (section) | 2026-12-15 02:20 UTC | 49777 | numbers behind the file above |
