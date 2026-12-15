@@ -1,0 +1,5109 @@
+{
+ "meta": {
+  "started_utc": "2026-12-15T02:39:30+00:00",
+  "commit": "cf73427",
+  "dirty": false,
+  "finished_utc": "2026-12-15T02:39:35+00:00"
+ },
+ "stints": {
+  "crosswalk": {
+   "rs_rows": 9485,
+   "ids_mapped": 1838,
+   "ids_with_conflicting_votes": 0,
+   "nba_ids_claimed_twice": 0
+  },
+  "raptor_coverage": {
+   "2006": {
+    "poss_share_mapped": 0.995373,
+    "players": 455
+   },
+   "2007": {
+    "poss_share_mapped": 0.997461,
+    "players": 456
+   },
+   "2008": {
+    "poss_share_mapped": 0.998015,
+    "players": 449
+   },
+   "2009": {
+    "poss_share_mapped": 0.995759,
+    "players": 441
+   },
+   "2010": {
+    "poss_share_mapped": 0.995428,
+    "players": 439
+   },
+   "2011": {
+    "poss_share_mapped": 0.99663,
+    "players": 449
+   },
+   "2012": {
+    "poss_share_mapped": 0.998779,
+    "players": 477
+   },
+   "2013": {
+    "poss_share_mapped": 1.0,
+    "players": 471
+   },
+   "2014": {
+    "poss_share_mapped": 1.0,
+    "players": 482
+   },
+   "2015": {
+    "poss_share_mapped": 0.999018,
+    "players": 491
+   },
+   "2016": {
+    "poss_share_mapped": 0.99988,
+    "players": 477
+   },
+   "2017": {
+    "poss_share_mapped": 0.999477,
+    "players": 484
+   },
+   "2018": {
+    "poss_share_mapped": 0.999821,
+    "players": 540
+   },
+   "2019": {
+    "poss_share_mapped": 1.0,
+    "players": 530
+   },
+   "2020": {
+    "poss_share_mapped": 1.0,
+    "players": 530
+   },
+   "2021": {
+    "poss_share_mapped": 1.0,
+    "players": 540
+   },
+   "2022": {
+    "poss_share_mapped": 0.99997,
+    "players": 605
+   }
+  },
+  "lebron_coverage": {
+   "2016": {
+    "players": 384,
+    "in_db_season": 384
+   },
+   "2017": {
+    "players": 381,
+    "in_db_season": 381
+   },
+   "2018": {
+    "players": 403,
+    "in_db_season": 403
+   },
+   "2019": {
+    "players": 405,
+    "in_db_season": 405
+   },
+   "2020": {
+    "players": 399,
+    "in_db_season": 399
+   },
+   "2021": {
+    "players": 407,
+    "in_db_season": 407
+   },
+   "2022": {
+    "players": 423,
+    "in_db_season": 423
+   },
+   "2023": {
+    "players": 406,
+    "in_db_season": 406
+   },
+   "2024": {
+    "players": 410,
+    "in_db_season": 410
+   },
+   "2025": {
+    "players": 428,
+    "in_db_season": 428
+   },
+   "2026": {
+    "players": 435,
+    "in_db_season": 435
+   }
+  },
+  "raptor": {
+   "name": "raptor",
+   "labels": [
+    "MPR",
+    "RAPTOR",
+    "PREDATOR"
+   ],
+   "common": true,
+   "seasons": [
+    {
+     "source": 2006,
+     "target": 2007,
+     "partial": false,
+     "games": 1228,
+     "poss": 172919.48,
+     "mse_zero": 3910.020658,
+     "MPR": {
+      "players": 454,
+      "mse": 3880.263259,
+      "gain": 29.757399,
+      "slot_share": 0.909124,
+      "slope_loso": 0.918372,
+      "gain_calibrated": 30.293293
+     },
+     "RAPTOR": {
+      "players": 454,
+      "mse": 3896.091053,
+      "gain": 13.929604,
+      "slot_share": 0.909124,
+      "slope_loso": 0.758799,
+      "gain_calibrated": 20.302107
+     },
+     "PREDATOR": {
+      "players": 454,
+      "mse": 3895.605138,
+      "gain": 14.41552,
+      "slot_share": 0.909124,
+      "slope_loso": 0.750528,
+      "gain_calibrated": 20.68307
+     }
+    },
+    {
+     "source": 2007,
+     "target": 2008,
+     "partial": false,
+     "games": 1230,
+     "poss": 175535.88,
+     "mse_zero": 3851.032063,
+     "MPR": {
+      "players": 456,
+      "mse": 3811.933298,
+      "gain": 39.098764,
+      "slot_share": 0.91154,
+      "slope_loso": 0.911205,
+      "gain_calibrated": 38.877692
+     },
+     "RAPTOR": {
+      "players": 456,
+      "mse": 3812.591208,
+      "gain": 38.440855,
+      "slot_share": 0.91154,
+      "slope_loso": 0.736976,
+      "gain_calibrated": 35.252936
+     },
+     "PREDATOR": {
+      "players": 456,
+      "mse": 3812.789715,
+      "gain": 38.242347,
+      "slot_share": 0.91154,
+      "slope_loso": 0.730143,
+      "gain_calibrated": 35.003613
+     }
+    },
+    {
+     "source": 2008,
+     "target": 2009,
+     "partial": false,
+     "games": 1229,
+     "poss": 175553.2,
+     "mse_zero": 3829.139076,
+     "MPR": {
+      "players": 449,
+      "mse": 3792.378704,
+      "gain": 36.760373,
+      "slot_share": 0.883265,
+      "slope_loso": 0.915853,
+      "gain_calibrated": 37.073595
+     },
+     "RAPTOR": {
+      "players": 449,
+      "mse": 3799.14212,
+      "gain": 29.996956,
+      "slot_share": 0.883265,
+      "slope_loso": 0.744527,
+      "gain_calibrated": 30.330453
+     },
+     "PREDATOR": {
+      "players": 449,
+      "mse": 3799.498481,
+      "gain": 29.640595,
+      "slot_share": 0.883265,
+      "slope_loso": 0.737751,
+      "gain_calibrated": 30.185701
+     }
+    },
+    {
+     "source": 2009,
+     "target": 2010,
+     "partial": false,
+     "games": 1230,
+     "poss": 177272.08,
+     "mse_zero": 3806.635444,
+     "MPR": {
+      "players": 441,
+      "mse": 3779.986604,
+      "gain": 26.64884,
+      "slot_share": 0.880435,
+      "slope_loso": 0.924092,
+      "gain_calibrated": 27.709758
+     },
+     "RAPTOR": {
+      "players": 441,
+      "mse": 3783.598177,
+      "gain": 23.037267,
+      "slot_share": 0.880435,
+      "slope_loso": 0.748282,
+      "gain_calibrated": 24.688282
+     },
+     "PREDATOR": {
+      "players": 441,
+      "mse": 3784.51252,
+      "gain": 22.122924,
+      "slot_share": 0.880435,
+      "slope_loso": 0.741951,
+      "gain_calibrated": 24.26816
+     }
+    },
+    {
+     "source": 2010,
+     "target": 2011,
+     "partial": false,
+     "games": 1229,
+     "poss": 176328.04,
+     "mse_zero": 3718.827718,
+     "MPR": {
+      "players": 438,
+      "mse": 3688.104311,
+      "gain": 30.723408,
+      "slot_share": 0.906302,
+      "slope_loso": 0.915263,
+      "gain_calibrated": 30.917724
+     },
+     "RAPTOR": {
+      "players": 438,
+      "mse": 3693.178175,
+      "gain": 25.649543,
+      "slot_share": 0.906302,
+      "slope_loso": 0.745107,
+      "gain_calibrated": 25.767252
+     },
+     "PREDATOR": {
+      "players": 438,
+      "mse": 3695.314566,
+      "gain": 23.513152,
+      "slot_share": 0.906302,
+      "slope_loso": 0.739401,
+      "gain_calibrated": 24.250277
+     }
+    },
+    {
+     "source": 2011,
+     "target": 2012,
+     "partial": false,
+     "games": 989,
+     "poss": 140687.12,
+     "mse_zero": 3753.917204,
+     "MPR": {
+      "players": 448,
+      "mse": 3717.114067,
+      "gain": 36.803137,
+      "slot_share": 0.886677,
+      "slope_loso": 0.912755,
+      "gain_calibrated": 36.656705
+     },
+     "RAPTOR": {
+      "players": 448,
+      "mse": 3719.849907,
+      "gain": 34.067297,
+      "slot_share": 0.886677,
+      "slope_loso": 0.74279,
+      "gain_calibrated": 32.712259
+     },
+     "PREDATOR": {
+      "players": 448,
+      "mse": 3720.515301,
+      "gain": 33.401904,
+      "slot_share": 0.886677,
+      "slope_loso": 0.736,
+      "gain_calibrated": 32.131904
+     }
+    },
+    {
+     "source": 2012,
+     "target": 2013,
+     "partial": false,
+     "games": 1229,
+     "poss": 176517.8,
+     "mse_zero": 3917.547989,
+     "MPR": {
+      "players": 477,
+      "mse": 3888.422332,
+      "gain": 29.125657,
+      "slot_share": 0.885142,
+      "slope_loso": 0.916167,
+      "gain_calibrated": 29.409447
+     },
+     "RAPTOR": {
+      "players": 477,
+      "mse": 3890.758079,
+      "gain": 26.78991,
+      "slot_share": 0.885142,
+      "slope_loso": 0.744578,
+      "gain_calibrated": 26.745784
+     },
+     "PREDATOR": {
+      "players": 477,
+      "mse": 3891.660762,
+      "gain": 25.887227,
+      "slot_share": 0.885142,
+      "slope_loso": 0.737968,
+      "gain_calibrated": 26.050193
+     }
+    },
+    {
+     "source": 2013,
+     "target": 2014,
+     "partial": false,
+     "games": 1230,
+     "poss": 180649.56,
+     "mse_zero": 3971.840445,
+     "MPR": {
+      "players": 468,
+      "mse": 3942.546767,
+      "gain": 29.293678,
+      "slot_share": 0.910296,
+      "slope_loso": 0.916976,
+      "gain_calibrated": 29.665948
+     },
+     "RAPTOR": {
+      "players": 468,
+      "mse": 3944.322818,
+      "gain": 27.517627,
+      "slot_share": 0.910296,
+      "slope_loso": 0.74477,
+      "gain_calibrated": 27.765782
+     },
+     "PREDATOR": {
+      "players": 468,
+      "mse": 3942.435021,
+      "gain": 29.405424,
+      "slot_share": 0.910296,
+      "slope_loso": 0.73676,
+      "gain_calibrated": 29.400457
+     }
+    },
+    {
+     "source": 2014,
+     "target": 2015,
+     "partial": false,
+     "games": 1227,
+     "poss": 179027.68,
+     "mse_zero": 4004.280661,
+     "MPR": {
+      "players": 482,
+      "mse": 3967.348024,
+      "gain": 36.932636,
+      "slot_share": 0.904357,
+      "slope_loso": 0.912586,
+      "gain_calibrated": 36.871204
+     },
+     "RAPTOR": {
+      "players": 482,
+      "mse": 3972.072479,
+      "gain": 32.208182,
+      "slot_share": 0.904357,
+      "slope_loso": 0.745553,
+      "gain_calibrated": 33.501438
+     },
+     "PREDATOR": {
+      "players": 482,
+      "mse": 3976.580006,
+      "gain": 27.700655,
+      "slot_share": 0.904357,
+      "slope_loso": 0.74278,
+      "gain_calibrated": 31.115325
+     }
+    },
+    {
+     "source": 2015,
+     "target": 2016,
+     "partial": false,
+     "games": 1224,
+     "poss": 183766.24,
+     "mse_zero": 4019.14002,
+     "MPR": {
+      "players": 491,
+      "mse": 3993.6287,
+      "gain": 25.51132,
+      "slot_share": 0.911349,
+      "slope_loso": 0.925427,
+      "gain_calibrated": 26.645298
+     },
+     "RAPTOR": {
+      "players": 491,
+      "mse": 3996.181575,
+      "gain": 22.958445,
+      "slot_share": 0.911349,
+      "slope_loso": 0.756475,
+      "gain_calibrated": 28.931537
+     },
+     "PREDATOR": {
+      "players": 491,
+      "mse": 3997.18576,
+      "gain": 21.95426,
+      "slot_share": 0.911349,
+      "slope_loso": 0.750575,
+      "gain_calibrated": 28.918639
+     }
+    },
+    {
+     "source": 2016,
+     "target": 2017,
+     "partial": false,
+     "games": 1227,
+     "poss": 187114.56,
+     "mse_zero": 4090.817018,
+     "MPR": {
+      "players": 475,
+      "mse": 4053.2912,
+      "gain": 37.525818,
+      "slot_share": 0.894516,
+      "slope_loso": 0.9107,
+      "gain_calibrated": 37.266403
+     },
+     "RAPTOR": {
+      "players": 475,
+      "mse": 4071.369878,
+      "gain": 19.44714,
+      "slot_share": 0.894516,
+      "slope_loso": 0.75451,
+      "gain_calibrated": 23.979229
+     },
+     "PREDATOR": {
+      "players": 475,
+      "mse": 4070.264671,
+      "gain": 20.552347,
+      "slot_share": 0.894516,
+      "slope_loso": 0.746535,
+      "gain_calibrated": 25.116468
+     }
+    },
+    {
+     "source": 2017,
+     "target": 2018,
+     "partial": false,
+     "games": 1227,
+     "poss": 190260.56,
+     "mse_zero": 4068.996994,
+     "MPR": {
+      "players": 483,
+      "mse": 4040.937221,
+      "gain": 28.059773,
+      "slot_share": 0.86731,
+      "slope_loso": 0.922599,
+      "gain_calibrated": 28.944439
+     },
+     "RAPTOR": {
+      "players": 483,
+      "mse": 4043.627165,
+      "gain": 25.369829,
+      "slot_share": 0.86731,
+      "slope_loso": 0.74951,
+      "gain_calibrated": 28.050625
+     },
+     "PREDATOR": {
+      "players": 483,
+      "mse": 4047.235231,
+      "gain": 21.761763,
+      "slot_share": 0.86731,
+      "slope_loso": 0.746349,
+      "gain_calibrated": 26.352276
+     }
+    },
+    {
+     "source": 2018,
+     "target": 2019,
+     "partial": false,
+     "games": 1225,
+     "poss": 193962.12,
+     "mse_zero": 4133.30536,
+     "MPR": {
+      "players": 538,
+      "mse": 4103.298629,
+      "gain": 30.006731,
+      "slot_share": 0.895478,
+      "slope_loso": 0.917199,
+      "gain_calibrated": 30.398085
+     },
+     "RAPTOR": {
+      "players": 538,
+      "mse": 4122.547679,
+      "gain": 10.757681,
+      "slot_share": 0.895478,
+      "slope_loso": 0.76188,
+      "gain_calibrated": 17.664721
+     },
+     "PREDATOR": {
+      "players": 538,
+      "mse": 4119.81198,
+      "gain": 13.493379,
+      "slot_share": 0.895478,
+      "slope_loso": 0.753054,
+      "gain_calibrated": 20.424032
+     }
+    },
+    {
+     "source": 2019,
+     "target": 2020,
+     "partial": false,
+     "games": 1059,
+     "poss": 168195.04,
+     "mse_zero": 4337.169215,
+     "MPR": {
+      "players": 527,
+      "mse": 4309.909469,
+      "gain": 27.259746,
+      "slot_share": 0.886893,
+      "slope_loso": 0.914596,
+      "gain_calibrated": 27.338731
+     },
+     "RAPTOR": {
+      "players": 527,
+      "mse": 4321.954955,
+      "gain": 15.21426,
+      "slot_share": 0.886893,
+      "slope_loso": 0.753789,
+      "gain_calibrated": 19.083162
+     },
+     "PREDATOR": {
+      "players": 527,
+      "mse": 4321.174324,
+      "gain": 15.994891,
+      "slot_share": 0.886893,
+      "slope_loso": 0.745803,
+      "gain_calibrated": 19.72194
+     }
+    },
+    {
+     "source": 2020,
+     "target": 2021,
+     "partial": false,
+     "games": 1079,
+     "poss": 171821.44,
+     "mse_zero": 4201.371808,
+     "MPR": {
+      "players": 528,
+      "mse": 4166.387664,
+      "gain": 34.984145,
+      "slot_share": 0.892418,
+      "slope_loso": 0.907961,
+      "gain_calibrated": 34.271037
+     },
+     "RAPTOR": {
+      "players": 528,
+      "mse": 4176.471472,
+      "gain": 24.900337,
+      "slot_share": 0.892418,
+      "slope_loso": 0.752469,
+      "gain_calibrated": 29.15261
+     },
+     "PREDATOR": {
+      "players": 528,
+      "mse": 4175.522043,
+      "gain": 25.849765,
+      "slot_share": 0.892418,
+      "slope_loso": 0.743648,
+      "gain_calibrated": 29.533787
+     }
+    },
+    {
+     "source": 2021,
+     "target": 2022,
+     "partial": false,
+     "games": 1228,
+     "poss": 191535.08,
+     "mse_zero": 4293.68208,
+     "MPR": {
+      "players": 540,
+      "mse": 4261.281837,
+      "gain": 32.400243,
+      "slot_share": 0.886871,
+      "slope_loso": 0.910333,
+      "gain_calibrated": 32.061892
+     },
+     "RAPTOR": {
+      "players": 540,
+      "mse": 4274.699895,
+      "gain": 18.982185,
+      "slot_share": 0.886871,
+      "slope_loso": 0.754383,
+      "gain_calibrated": 23.345135
+     },
+     "PREDATOR": {
+      "players": 540,
+      "mse": 4269.919425,
+      "gain": 23.762655,
+      "slot_share": 0.886871,
+      "slope_loso": 0.743734,
+      "gain_calibrated": 27.191906
+     }
+    },
+    {
+     "source": 2022,
+     "target": 2023,
+     "partial": false,
+     "games": 1227,
+     "poss": 195017.24,
+     "mse_zero": 4212.945759,
+     "MPR": {
+      "players": 602,
+      "mse": 4188.999703,
+      "gain": 23.946056,
+      "slot_share": 0.897598,
+      "slope_loso": 0.917834,
+      "gain_calibrated": 24.349494
+     },
+     "RAPTOR": {
+      "players": 602,
+      "mse": 4203.823349,
+      "gain": 9.12241,
+      "slot_share": 0.897598,
+      "slope_loso": 0.764153,
+      "gain_calibrated": 16.824067
+     },
+     "PREDATOR": {
+      "players": 602,
+      "mse": 4203.37912,
+      "gain": 9.566639,
+      "slot_share": 0.897598,
+      "slope_loso": 0.755141,
+      "gain_calibrated": 17.012884
+     }
+    }
+   ],
+   "pl": {
+    "MPR": {
+     "slope_full_sample": 0.915851
+    },
+    "RAPTOR": {
+     "slope_full_sample": 0.750427
+    },
+    "PREDATOR": {
+     "slope_full_sample": 0.743347
+    }
+   },
+   "pooled": {
+    "MPR": {
+     "gain": 31.344424,
+     "gain_calibrated": 31.583419
+    },
+    "RAPTOR": {
+     "gain": 23.158006,
+     "gain_calibrated": 25.959783
+    },
+    "PREDATOR": {
+     "gain": 23.122447,
+     "gain_calibrated": 26.186211
+    }
+   },
+   "full_seasons": [
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "paired": {
+    "MPR - RAPTOR": {
+     "delta": -8.186417,
+     "se_game": 0.689135,
+     "se_block": 1.566717,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 17,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -15.827795,
+       "games": 1228,
+       "se": 3.823986
+      },
+      {
+       "season": 2007,
+       "delta": -0.657909,
+       "games": 1230,
+       "se": 2.306394
+      },
+      {
+       "season": 2008,
+       "delta": -6.763416,
+       "games": 1229,
+       "se": 2.173496
+      },
+      {
+       "season": 2009,
+       "delta": -3.611573,
+       "games": 1230,
+       "se": 2.098049
+      },
+      {
+       "season": 2010,
+       "delta": -5.073865,
+       "games": 1229,
+       "se": 2.028221
+      },
+      {
+       "season": 2011,
+       "delta": -2.73584,
+       "games": 989,
+       "se": 2.471778
+      },
+      {
+       "season": 2012,
+       "delta": -2.335747,
+       "games": 1229,
+       "se": 2.176466
+      },
+      {
+       "season": 2013,
+       "delta": -1.776051,
+       "games": 1230,
+       "se": 2.146763
+      },
+      {
+       "season": 2014,
+       "delta": -4.724455,
+       "games": 1227,
+       "se": 2.578863
+      },
+      {
+       "season": 2015,
+       "delta": -2.552875,
+       "games": 1224,
+       "se": 3.437812
+      },
+      {
+       "season": 2016,
+       "delta": -18.078678,
+       "games": 1227,
+       "se": 3.153018
+      },
+      {
+       "season": 2017,
+       "delta": -2.689944,
+       "games": 1227,
+       "se": 2.377624
+      },
+      {
+       "season": 2018,
+       "delta": -19.24905,
+       "games": 1225,
+       "se": 3.337408
+      },
+      {
+       "season": 2019,
+       "delta": -12.045486,
+       "games": 1059,
+       "se": 3.061925
+      },
+      {
+       "season": 2020,
+       "delta": -10.083808,
+       "games": 1079,
+       "se": 3.335035
+      },
+      {
+       "season": 2021,
+       "delta": -13.418058,
+       "games": 1228,
+       "se": 2.984242
+      },
+      {
+       "season": 2022,
+       "delta": -14.823645,
+       "games": 1227,
+       "se": 3.350381
+      }
+     ]
+    },
+    "MPR - RAPTOR (calibrated)": {
+     "delta": -5.623636,
+     "se_game": 0.559274,
+     "se_block": 1.044677,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 16,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -9.991186,
+       "games": 1228,
+       "se": 2.907045
+      },
+      {
+       "season": 2007,
+       "delta": -3.624756,
+       "games": 1230,
+       "se": 2.087516
+      },
+      {
+       "season": 2008,
+       "delta": -6.743142,
+       "games": 1229,
+       "se": 1.937609
+      },
+      {
+       "season": 2009,
+       "delta": -3.021476,
+       "games": 1230,
+       "se": 1.932466
+      },
+      {
+       "season": 2010,
+       "delta": -5.150472,
+       "games": 1229,
+       "se": 1.786768
+      },
+      {
+       "season": 2011,
+       "delta": -3.944446,
+       "games": 989,
+       "se": 2.134602
+      },
+      {
+       "season": 2012,
+       "delta": -2.663663,
+       "games": 1229,
+       "se": 1.884834
+      },
+      {
+       "season": 2013,
+       "delta": -1.900166,
+       "games": 1230,
+       "se": 1.841695
+      },
+      {
+       "season": 2014,
+       "delta": -3.369766,
+       "games": 1227,
+       "se": 2.089056
+      },
+      {
+       "season": 2015,
+       "delta": 2.286239,
+       "games": 1224,
+       "se": 2.80938
+      },
+      {
+       "season": 2016,
+       "delta": -13.287174,
+       "games": 1227,
+       "se": 2.510321
+      },
+      {
+       "season": 2017,
+       "delta": -0.893814,
+       "games": 1227,
+       "se": 2.002997
+      },
+      {
+       "season": 2018,
+       "delta": -12.733364,
+       "games": 1225,
+       "se": 2.657084
+      },
+      {
+       "season": 2019,
+       "delta": -8.255569,
+       "games": 1059,
+       "se": 2.481038
+      },
+      {
+       "season": 2020,
+       "delta": -5.118428,
+       "games": 1079,
+       "se": 2.564977
+      },
+      {
+       "season": 2021,
+       "delta": -8.716757,
+       "games": 1228,
+       "se": 2.330103
+      },
+      {
+       "season": 2022,
+       "delta": -7.525426,
+       "games": 1227,
+       "se": 2.518748
+      }
+     ]
+    },
+    "MPR - PREDATOR": {
+     "delta": -8.221977,
+     "se_game": 0.663783,
+     "se_block": 1.318838,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 16,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -15.34188,
+       "games": 1228,
+       "se": 3.748922
+      },
+      {
+       "season": 2007,
+       "delta": -0.856417,
+       "games": 1230,
+       "se": 2.380965
+      },
+      {
+       "season": 2008,
+       "delta": -7.119777,
+       "games": 1229,
+       "se": 2.236664
+      },
+      {
+       "season": 2009,
+       "delta": -4.525916,
+       "games": 1230,
+       "se": 2.198507
+      },
+      {
+       "season": 2010,
+       "delta": -7.210255,
+       "games": 1229,
+       "se": 2.09505
+      },
+      {
+       "season": 2011,
+       "delta": -3.401233,
+       "games": 989,
+       "se": 2.581802
+      },
+      {
+       "season": 2012,
+       "delta": -3.23843,
+       "games": 1229,
+       "se": 2.191409
+      },
+      {
+       "season": 2013,
+       "delta": 0.111746,
+       "games": 1230,
+       "se": 2.182393
+      },
+      {
+       "season": 2014,
+       "delta": -9.231981,
+       "games": 1227,
+       "se": 2.69669
+      },
+      {
+       "season": 2015,
+       "delta": -3.55706,
+       "games": 1224,
+       "se": 3.2848
+      },
+      {
+       "season": 2016,
+       "delta": -16.973471,
+       "games": 1227,
+       "se": 2.913714
+      },
+      {
+       "season": 2017,
+       "delta": -6.29801,
+       "games": 1227,
+       "se": 2.343733
+      },
+      {
+       "season": 2018,
+       "delta": -16.513351,
+       "games": 1225,
+       "se": 3.036907
+      },
+      {
+       "season": 2019,
+       "delta": -11.264855,
+       "games": 1059,
+       "se": 2.996988
+      },
+      {
+       "season": 2020,
+       "delta": -9.134379,
+       "games": 1079,
+       "se": 3.125349
+      },
+      {
+       "season": 2021,
+       "delta": -8.637588,
+       "games": 1228,
+       "se": 2.867221
+      },
+      {
+       "season": 2022,
+       "delta": -14.379417,
+       "games": 1227,
+       "se": 2.776552
+      }
+     ]
+    },
+    "MPR - PREDATOR (calibrated)": {
+     "delta": -5.397208,
+     "se_game": 0.537501,
+     "se_block": 0.886015,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 16,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -9.610223,
+       "games": 1228,
+       "se": 2.854583
+      },
+      {
+       "season": 2007,
+       "delta": -3.874079,
+       "games": 1230,
+       "se": 2.132861
+      },
+      {
+       "season": 2008,
+       "delta": -6.887895,
+       "games": 1229,
+       "se": 1.973209
+      },
+      {
+       "season": 2009,
+       "delta": -3.441598,
+       "games": 1230,
+       "se": 1.98306
+      },
+      {
+       "season": 2010,
+       "delta": -6.667447,
+       "games": 1229,
+       "se": 1.829667
+      },
+      {
+       "season": 2011,
+       "delta": -4.524802,
+       "games": 989,
+       "se": 2.212949
+      },
+      {
+       "season": 2012,
+       "delta": -3.359254,
+       "games": 1229,
+       "se": 1.894987
+      },
+      {
+       "season": 2013,
+       "delta": -0.265491,
+       "games": 1230,
+       "se": 1.845872
+      },
+      {
+       "season": 2014,
+       "delta": -5.755879,
+       "games": 1227,
+       "se": 2.135872
+      },
+      {
+       "season": 2015,
+       "delta": 2.273341,
+       "games": 1224,
+       "se": 2.640276
+      },
+      {
+       "season": 2016,
+       "delta": -12.149935,
+       "games": 1227,
+       "se": 2.330248
+      },
+      {
+       "season": 2017,
+       "delta": -2.592163,
+       "games": 1227,
+       "se": 1.905091
+      },
+      {
+       "season": 2018,
+       "delta": -9.974053,
+       "games": 1225,
+       "se": 2.400223
+      },
+      {
+       "season": 2019,
+       "delta": -7.61679,
+       "games": 1059,
+       "se": 2.400759
+      },
+      {
+       "season": 2020,
+       "delta": -4.737251,
+       "games": 1079,
+       "se": 2.381926
+      },
+      {
+       "season": 2021,
+       "delta": -4.869986,
+       "games": 1228,
+       "se": 2.213535
+      },
+      {
+       "season": 2022,
+       "delta": -7.33661,
+       "games": 1227,
+       "se": 2.163219
+      }
+     ]
+    }
+   }
+  },
+  "lebron": {
+   "name": "lebron",
+   "labels": [
+    "MPR",
+    "LEBRON"
+   ],
+   "common": true,
+   "seasons": [
+    {
+     "source": 2016,
+     "target": 2017,
+     "partial": false,
+     "games": 1227,
+     "poss": 187114.56,
+     "mse_zero": 4090.817018,
+     "MPR": {
+      "players": 384,
+      "mse": 4055.606709,
+      "gain": 35.210309,
+      "slot_share": 0.86401,
+      "slope_loso": 0.950532,
+      "gain_calibrated": 35.220467
+     },
+     "LEBRON": {
+      "players": 384,
+      "mse": 4061.043512,
+      "gain": 29.773506,
+      "slot_share": 0.86401,
+      "slope_loso": 1.257089,
+      "gain_calibrated": 31.466271
+     }
+    },
+    {
+     "source": 2017,
+     "target": 2018,
+     "partial": false,
+     "games": 1227,
+     "poss": 190260.56,
+     "mse_zero": 4068.996994,
+     "MPR": {
+      "players": 381,
+      "mse": 4041.467994,
+      "gain": 27.529,
+      "slot_share": 0.824024,
+      "slope_loso": 0.970883,
+      "gain_calibrated": 27.908833
+     },
+     "LEBRON": {
+      "players": 381,
+      "mse": 4043.884975,
+      "gain": 25.112019,
+      "slot_share": 0.824024,
+      "slope_loso": 1.282066,
+      "gain_calibrated": 24.93471
+     }
+    },
+    {
+     "source": 2018,
+     "target": 2019,
+     "partial": false,
+     "games": 1225,
+     "poss": 193962.12,
+     "mse_zero": 4133.30536,
+     "MPR": {
+      "players": 403,
+      "mse": 4104.372793,
+      "gain": 28.932567,
+      "slot_share": 0.84719,
+      "slope_loso": 0.962018,
+      "gain_calibrated": 29.209464
+     },
+     "LEBRON": {
+      "players": 403,
+      "mse": 4108.247165,
+      "gain": 25.058195,
+      "slot_share": 0.84719,
+      "slope_loso": 1.273407,
+      "gain_calibrated": 25.500208
+     }
+    },
+    {
+     "source": 2019,
+     "target": 2020,
+     "partial": false,
+     "games": 1059,
+     "poss": 168195.04,
+     "mse_zero": 4337.169215,
+     "MPR": {
+      "players": 405,
+      "mse": 4310.478076,
+      "gain": 26.691139,
+      "slot_share": 0.842424,
+      "slope_loso": 0.953596,
+      "gain_calibrated": 26.777268
+     },
+     "LEBRON": {
+      "players": 405,
+      "mse": 4315.745398,
+      "gain": 21.423817,
+      "slot_share": 0.842424,
+      "slope_loso": 1.264664,
+      "gain_calibrated": 22.24509
+     }
+    },
+    {
+     "source": 2020,
+     "target": 2021,
+     "partial": false,
+     "games": 1079,
+     "poss": 171821.44,
+     "mse_zero": 4201.371808,
+     "MPR": {
+      "players": 399,
+      "mse": 4168.241169,
+      "gain": 33.13064,
+      "slot_share": 0.838253,
+      "slope_loso": 0.9417,
+      "gain_calibrated": 32.745911
+     },
+     "LEBRON": {
+      "players": 399,
+      "mse": 4174.716413,
+      "gain": 26.655396,
+      "slot_share": 0.838253,
+      "slope_loso": 1.250869,
+      "gain_calibrated": 28.65855
+     }
+    },
+    {
+     "source": 2021,
+     "target": 2022,
+     "partial": false,
+     "games": 1228,
+     "poss": 191535.08,
+     "mse_zero": 4293.68208,
+     "MPR": {
+      "players": 407,
+      "mse": 4263.030099,
+      "gain": 30.651981,
+      "slot_share": 0.848016,
+      "slope_loso": 0.946359,
+      "gain_calibrated": 30.504147
+     },
+     "LEBRON": {
+      "players": 407,
+      "mse": 4271.240418,
+      "gain": 22.441662,
+      "slot_share": 0.848016,
+      "slope_loso": 1.264592,
+      "gain_calibrated": 23.333704
+     }
+    },
+    {
+     "source": 2022,
+     "target": 2023,
+     "partial": false,
+     "games": 1227,
+     "poss": 195017.24,
+     "mse_zero": 4212.945759,
+     "MPR": {
+      "players": 423,
+      "mse": 4190.06411,
+      "gain": 22.88165,
+      "slot_share": 0.855689,
+      "slope_loso": 0.959468,
+      "gain_calibrated": 23.099688
+     },
+     "LEBRON": {
+      "players": 423,
+      "mse": 4193.757095,
+      "gain": 19.188664,
+      "slot_share": 0.855689,
+      "slope_loso": 1.267064,
+      "gain_calibrated": 19.774184
+     }
+    },
+    {
+     "source": 2023,
+     "target": 2024,
+     "partial": false,
+     "games": 1226,
+     "poss": 193068.0,
+     "mse_zero": 4291.542391,
+     "MPR": {
+      "players": 406,
+      "mse": 4256.485386,
+      "gain": 35.057006,
+      "slot_share": 0.861745,
+      "slope_loso": 0.947636,
+      "gain_calibrated": 34.971955
+     },
+     "LEBRON": {
+      "players": 406,
+      "mse": 4261.67481,
+      "gain": 29.867581,
+      "slot_share": 0.861745,
+      "slope_loso": 1.2472,
+      "gain_calibrated": 32.109462
+     }
+    },
+    {
+     "source": 2024,
+     "target": 2025,
+     "partial": false,
+     "games": 1230,
+     "poss": 192348.2,
+     "mse_zero": 4509.978195,
+     "MPR": {
+      "players": 410,
+      "mse": 4476.11039,
+      "gain": 33.867805,
+      "slot_share": 0.837569,
+      "slope_loso": 0.944412,
+      "gain_calibrated": 33.655348
+     },
+     "LEBRON": {
+      "players": 410,
+      "mse": 4481.114516,
+      "gain": 28.863679,
+      "slot_share": 0.837569,
+      "slope_loso": 1.242283,
+      "gain_calibrated": 31.331511
+     }
+    },
+    {
+     "source": 2025,
+     "target": 2026,
+     "partial": false,
+     "games": 1229,
+     "poss": 192266.92,
+     "mse_zero": 4522.049143,
+     "MPR": {
+      "players": 428,
+      "mse": 4492.535094,
+      "gain": 29.51405,
+      "slot_share": 0.821285,
+      "slope_loso": 0.954032,
+      "gain_calibrated": 29.616207
+     },
+     "LEBRON": {
+      "players": 428,
+      "mse": 4499.551687,
+      "gain": 22.497456,
+      "slot_share": 0.821285,
+      "slope_loso": 1.278451,
+      "gain_calibrated": 22.459577
+     }
+    },
+    {
+     "source": 2026,
+     "target": 2027,
+     "partial": true,
+     "games": 236,
+     "poss": 35931.16,
+     "mse_zero": 4595.253148,
+     "MPR": {
+      "players": 435,
+      "mse": 4566.064851,
+      "gain": 29.188297,
+      "slot_share": 0.872386,
+      "slope_loso": 0.952971,
+      "gain_calibrated": 29.393799
+     },
+     "LEBRON": {
+      "players": 435,
+      "mse": 4569.094557,
+      "gain": 26.158591,
+      "slot_share": 0.872386,
+      "slope_loso": 1.262672,
+      "gain_calibrated": 26.522239
+     }
+    }
+   ],
+   "pl": {
+    "MPR": {
+     "slope_full_sample": 0.952971
+    },
+    "LEBRON": {
+     "slope_full_sample": 1.262672
+    }
+   },
+   "pooled": {
+    "MPR": {
+     "gain": 30.342656,
+     "gain_calibrated": 30.370817
+    },
+    "LEBRON": {
+     "gain": 25.099807,
+     "gain_calibrated": 26.185513
+    }
+   },
+   "full_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "paired": {
+    "MPR - LEBRON": {
+     "delta": -5.242849,
+     "se_game": 0.619033,
+     "se_block": 0.544485,
+     "games": 11957,
+     "seasons_n": 10,
+     "season_wins": 10,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -5.436804,
+       "games": 1227,
+       "se": 2.007398
+      },
+      {
+       "season": 2017,
+       "delta": -2.416981,
+       "games": 1227,
+       "se": 1.927391
+      },
+      {
+       "season": 2018,
+       "delta": -3.874372,
+       "games": 1225,
+       "se": 2.011481
+      },
+      {
+       "season": 2019,
+       "delta": -5.267322,
+       "games": 1059,
+       "se": 2.088289
+      },
+      {
+       "season": 2020,
+       "delta": -6.475244,
+       "games": 1079,
+       "se": 1.865581
+      },
+      {
+       "season": 2021,
+       "delta": -8.210319,
+       "games": 1228,
+       "se": 1.816656
+      },
+      {
+       "season": 2022,
+       "delta": -3.692985,
+       "games": 1227,
+       "se": 1.997059
+      },
+      {
+       "season": 2023,
+       "delta": -5.189425,
+       "games": 1226,
+       "se": 2.117513
+      },
+      {
+       "season": 2024,
+       "delta": -5.004126,
+       "games": 1230,
+       "se": 1.811812
+      },
+      {
+       "season": 2025,
+       "delta": -7.016594,
+       "games": 1229,
+       "se": 1.896592
+      }
+     ]
+    },
+    "MPR - LEBRON (calibrated)": {
+     "delta": -4.185304,
+     "se_game": 0.580729,
+     "se_block": 0.546806,
+     "games": 11957,
+     "seasons_n": 10,
+     "season_wins": 10,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -3.754196,
+       "games": 1227,
+       "se": 1.830394
+      },
+      {
+       "season": 2017,
+       "delta": -2.974123,
+       "games": 1227,
+       "se": 1.750154
+      },
+      {
+       "season": 2018,
+       "delta": -3.709255,
+       "games": 1225,
+       "se": 1.882598
+      },
+      {
+       "season": 2019,
+       "delta": -4.532179,
+       "games": 1059,
+       "se": 1.99005
+      },
+      {
+       "season": 2020,
+       "delta": -4.087361,
+       "games": 1079,
+       "se": 1.816183
+      },
+      {
+       "season": 2021,
+       "delta": -7.170443,
+       "games": 1228,
+       "se": 1.751175
+      },
+      {
+       "season": 2022,
+       "delta": -3.325504,
+       "games": 1227,
+       "se": 1.88151
+      },
+      {
+       "season": 2023,
+       "delta": -2.862493,
+       "games": 1226,
+       "se": 1.9406
+      },
+      {
+       "season": 2024,
+       "delta": -2.323837,
+       "games": 1230,
+       "se": 1.628197
+      },
+      {
+       "season": 2025,
+       "delta": -7.15663,
+       "games": 1229,
+       "se": 1.874691
+      }
+     ]
+    },
+    "MPR - LEBRON (partial 2027)": {
+     "season": 2026,
+     "delta": -3.029706,
+     "games": 236,
+     "se_game": 4.446169
+    }
+   }
+  },
+  "all": {
+   "name": "all",
+   "labels": [
+    "MPR",
+    "RAPTOR",
+    "PREDATOR",
+    "LEBRON"
+   ],
+   "common": true,
+   "seasons": [
+    {
+     "source": 2016,
+     "target": 2017,
+     "partial": false,
+     "games": 1227,
+     "poss": 187114.56,
+     "mse_zero": 4090.817018,
+     "MPR": {
+      "players": 384,
+      "mse": 4055.606709,
+      "gain": 35.210309,
+      "slot_share": 0.86401,
+      "slope_loso": 0.92941,
+      "gain_calibrated": 35.169252
+     },
+     "RAPTOR": {
+      "players": 384,
+      "mse": 4064.271337,
+      "gain": 26.545681,
+      "slot_share": 0.86401,
+      "slope_loso": 0.788199,
+      "gain_calibrated": 27.229649
+     },
+     "PREDATOR": {
+      "players": 384,
+      "mse": 4066.498803,
+      "gain": 24.318215,
+      "slot_share": 0.86401,
+      "slope_loso": 0.733052,
+      "gain_calibrated": 26.425743
+     },
+     "LEBRON": {
+      "players": 384,
+      "mse": 4061.043512,
+      "gain": 29.773506,
+      "slot_share": 0.86401,
+      "slope_loso": 1.222563,
+      "gain_calibrated": 31.380688
+     }
+    },
+    {
+     "source": 2017,
+     "target": 2018,
+     "partial": false,
+     "games": 1227,
+     "poss": 190260.56,
+     "mse_zero": 4068.996994,
+     "MPR": {
+      "players": 381,
+      "mse": 4041.467994,
+      "gain": 27.529,
+      "slot_share": 0.824024,
+      "slope_loso": 0.960246,
+      "gain_calibrated": 28.029918
+     },
+     "RAPTOR": {
+      "players": 381,
+      "mse": 4042.441096,
+      "gain": 26.555898,
+      "slot_share": 0.824024,
+      "slope_loso": 0.793639,
+      "gain_calibrated": 27.971459
+     },
+     "PREDATOR": {
+      "players": 381,
+      "mse": 4046.240372,
+      "gain": 22.756622,
+      "slot_share": 0.824024,
+      "slope_loso": 0.740401,
+      "gain_calibrated": 26.187024
+     },
+     "LEBRON": {
+      "players": 381,
+      "mse": 4043.884975,
+      "gain": 25.112019,
+      "slot_share": 0.824024,
+      "slope_loso": 1.260374,
+      "gain_calibrated": 25.061741
+     }
+    },
+    {
+     "source": 2018,
+     "target": 2019,
+     "partial": false,
+     "games": 1225,
+     "poss": 193962.12,
+     "mse_zero": 4133.30536,
+     "MPR": {
+      "players": 403,
+      "mse": 4104.372793,
+      "gain": 28.932567,
+      "slot_share": 0.84719,
+      "slope_loso": 0.946837,
+      "gain_calibrated": 29.289746
+     },
+     "RAPTOR": {
+      "players": 403,
+      "mse": 4111.429852,
+      "gain": 21.875508,
+      "slot_share": 0.84719,
+      "slope_loso": 0.802216,
+      "gain_calibrated": 23.982988
+     },
+     "PREDATOR": {
+      "players": 403,
+      "mse": 4112.204657,
+      "gain": 21.100702,
+      "slot_share": 0.84719,
+      "slope_loso": 0.742502,
+      "gain_calibrated": 24.701989
+     },
+     "LEBRON": {
+      "players": 403,
+      "mse": 4108.247165,
+      "gain": 25.058195,
+      "slot_share": 0.84719,
+      "slope_loso": 1.247386,
+      "gain_calibrated": 25.576642
+     }
+    },
+    {
+     "source": 2019,
+     "target": 2020,
+     "partial": false,
+     "games": 1059,
+     "poss": 168195.04,
+     "mse_zero": 4337.169215,
+     "MPR": {
+      "players": 405,
+      "mse": 4310.478076,
+      "gain": 26.691139,
+      "slot_share": 0.842424,
+      "slope_loso": 0.935078,
+      "gain_calibrated": 26.775649
+     },
+     "RAPTOR": {
+      "players": 405,
+      "mse": 4314.511389,
+      "gain": 22.657826,
+      "slot_share": 0.842424,
+      "slope_loso": 0.793128,
+      "gain_calibrated": 23.647567
+     },
+     "PREDATOR": {
+      "players": 405,
+      "mse": 4316.402436,
+      "gain": 20.766779,
+      "slot_share": 0.842424,
+      "slope_loso": 0.733898,
+      "gain_calibrated": 22.36664
+     },
+     "LEBRON": {
+      "players": 405,
+      "mse": 4315.745398,
+      "gain": 21.423817,
+      "slot_share": 0.842424,
+      "slope_loso": 1.235803,
+      "gain_calibrated": 22.254121
+     }
+    },
+    {
+     "source": 2020,
+     "target": 2021,
+     "partial": false,
+     "games": 1079,
+     "poss": 171821.44,
+     "mse_zero": 4201.371808,
+     "MPR": {
+      "players": 399,
+      "mse": 4168.241169,
+      "gain": 33.13064,
+      "slot_share": 0.838253,
+      "slope_loso": 0.917326,
+      "gain_calibrated": 32.528298
+     },
+     "RAPTOR": {
+      "players": 399,
+      "mse": 4175.705544,
+      "gain": 25.666265,
+      "slot_share": 0.838253,
+      "slope_loso": 0.794483,
+      "gain_calibrated": 27.08181
+     },
+     "PREDATOR": {
+      "players": 399,
+      "mse": 4177.295402,
+      "gain": 24.076406,
+      "slot_share": 0.838253,
+      "slope_loso": 0.733561,
+      "gain_calibrated": 26.127853
+     },
+     "LEBRON": {
+      "players": 399,
+      "mse": 4174.716413,
+      "gain": 26.655396,
+      "slot_share": 0.838253,
+      "slope_loso": 1.214822,
+      "gain_calibrated": 28.486306
+     }
+    },
+    {
+     "source": 2021,
+     "target": 2022,
+     "partial": false,
+     "games": 1228,
+     "poss": 191535.08,
+     "mse_zero": 4293.68208,
+     "MPR": {
+      "players": 407,
+      "mse": 4263.030099,
+      "gain": 30.651981,
+      "slot_share": 0.848016,
+      "slope_loso": 0.923846,
+      "gain_calibrated": 30.391568
+     },
+     "RAPTOR": {
+      "players": 407,
+      "mse": 4275.840143,
+      "gain": 17.841937,
+      "slot_share": 0.848016,
+      "slope_loso": 0.809946,
+      "gain_calibrated": 20.547924
+     },
+     "PREDATOR": {
+      "players": 407,
+      "mse": 4273.664186,
+      "gain": 20.017894,
+      "slot_share": 0.848016,
+      "slope_loso": 0.740841,
+      "gain_calibrated": 23.151336
+     },
+     "LEBRON": {
+      "players": 407,
+      "mse": 4271.240418,
+      "gain": 22.441662,
+      "slot_share": 0.848016,
+      "slope_loso": 1.234988,
+      "gain_calibrated": 23.338804
+     }
+    },
+    {
+     "source": 2022,
+     "target": 2023,
+     "partial": false,
+     "games": 1227,
+     "poss": 195017.24,
+     "mse_zero": 4212.945759,
+     "MPR": {
+      "players": 423,
+      "mse": 4190.06411,
+      "gain": 22.88165,
+      "slot_share": 0.855689,
+      "slope_loso": 0.943608,
+      "gain_calibrated": 23.158658
+     },
+     "RAPTOR": {
+      "players": 423,
+      "mse": 4193.163951,
+      "gain": 19.781808,
+      "slot_share": 0.855689,
+      "slope_loso": 0.798461,
+      "gain_calibrated": 21.314529
+     },
+     "PREDATOR": {
+      "players": 423,
+      "mse": 4199.218285,
+      "gain": 13.727475,
+      "slot_share": 0.855689,
+      "slope_loso": 0.751857,
+      "gain_calibrated": 18.087414
+     },
+     "LEBRON": {
+      "players": 423,
+      "mse": 4193.757095,
+      "gain": 19.188664,
+      "slot_share": 0.855689,
+      "slope_loso": 1.239145,
+      "gain_calibrated": 19.802533
+     }
+    }
+   ],
+   "pl": {
+    "MPR": {
+     "slope_full_sample": 0.936319
+    },
+    "RAPTOR": {
+     "slope_full_sample": 0.797113
+    },
+    "PREDATOR": {
+     "slope_full_sample": 0.739389
+    },
+    "LEBRON": {
+     "slope_full_sample": 1.236218
+    }
+   },
+   "pooled": {
+    "MPR": {
+     "gain": 29.241704,
+     "gain_calibrated": 29.296996
+    },
+    "RAPTOR": {
+     "gain": 22.928272,
+     "gain_calibrated": 24.494615
+    },
+    "PREDATOR": {
+     "gain": 20.890304,
+     "gain_calibrated": 23.831604
+    },
+    "LEBRON": {
+     "gain": 24.218285,
+     "gain_calibrated": 25.094706
+    }
+   },
+   "full_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "paired": {
+    "MPR - RAPTOR": {
+     "delta": -6.313432,
+     "se_game": 0.872976,
+     "se_block": 1.528635,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -8.664628,
+       "games": 1227,
+       "se": 2.101783
+      },
+      {
+       "season": 2017,
+       "delta": -0.973102,
+       "games": 1227,
+       "se": 2.027157
+      },
+      {
+       "season": 2018,
+       "delta": -7.057059,
+       "games": 1225,
+       "se": 2.338382
+      },
+      {
+       "season": 2019,
+       "delta": -4.033313,
+       "games": 1059,
+       "se": 2.460101
+      },
+      {
+       "season": 2020,
+       "delta": -7.464375,
+       "games": 1079,
+       "se": 2.675565
+      },
+      {
+       "season": 2021,
+       "delta": -12.810044,
+       "games": 1228,
+       "se": 2.376387
+      },
+      {
+       "season": 2022,
+       "delta": -3.099841,
+       "games": 1227,
+       "se": 2.194342
+      }
+     ]
+    },
+    "MPR - RAPTOR (calibrated)": {
+     "delta": -4.802381,
+     "se_game": 0.757681,
+     "se_block": 1.322534,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -7.939603,
+       "games": 1227,
+       "se": 1.88562
+      },
+      {
+       "season": 2017,
+       "delta": -0.058459,
+       "games": 1227,
+       "se": 1.846118
+      },
+      {
+       "season": 2018,
+       "delta": -5.306758,
+       "games": 1225,
+       "se": 2.074973
+      },
+      {
+       "season": 2019,
+       "delta": -3.128082,
+       "games": 1059,
+       "se": 2.119312
+      },
+      {
+       "season": 2020,
+       "delta": -5.446488,
+       "games": 1079,
+       "se": 2.192964
+      },
+      {
+       "season": 2021,
+       "delta": -9.843644,
+       "games": 1228,
+       "se": 1.990395
+      },
+      {
+       "season": 2022,
+       "delta": -1.844129,
+       "games": 1227,
+       "se": 1.928917
+      }
+     ]
+    },
+    "MPR - PREDATOR": {
+     "delta": -8.351399,
+     "se_game": 0.890298,
+     "se_block": 0.871529,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -10.892094,
+       "games": 1227,
+       "se": 2.243893
+      },
+      {
+       "season": 2017,
+       "delta": -4.772378,
+       "games": 1227,
+       "se": 2.033647
+      },
+      {
+       "season": 2018,
+       "delta": -7.831865,
+       "games": 1225,
+       "se": 2.339891
+      },
+      {
+       "season": 2019,
+       "delta": -5.92436,
+       "games": 1059,
+       "se": 2.568774
+      },
+      {
+       "season": 2020,
+       "delta": -9.054234,
+       "games": 1079,
+       "se": 2.650851
+      },
+      {
+       "season": 2021,
+       "delta": -10.634086,
+       "games": 1228,
+       "se": 2.370449
+      },
+      {
+       "season": 2022,
+       "delta": -9.154175,
+       "games": 1227,
+       "se": 2.310918
+      }
+     ]
+    },
+    "MPR - PREDATOR (calibrated)": {
+     "delta": -5.465392,
+     "se_game": 0.729769,
+     "se_block": 0.85644,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -8.743509,
+       "games": 1227,
+       "se": 1.910506
+      },
+      {
+       "season": 2017,
+       "delta": -1.842894,
+       "games": 1227,
+       "se": 1.766663
+      },
+      {
+       "season": 2018,
+       "delta": -4.587757,
+       "games": 1225,
+       "se": 1.954327
+      },
+      {
+       "season": 2019,
+       "delta": -4.409009,
+       "games": 1059,
+       "se": 2.113676
+      },
+      {
+       "season": 2020,
+       "delta": -6.400445,
+       "games": 1079,
+       "se": 2.021641
+      },
+      {
+       "season": 2021,
+       "delta": -7.240232,
+       "games": 1228,
+       "se": 1.863108
+      },
+      {
+       "season": 2022,
+       "delta": -5.071245,
+       "games": 1227,
+       "se": 1.905385
+      }
+     ]
+    },
+    "MPR - LEBRON": {
+     "delta": -5.023419,
+     "se_game": 0.741684,
+     "se_block": 0.746852,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -5.436804,
+       "games": 1227,
+       "se": 2.007398
+      },
+      {
+       "season": 2017,
+       "delta": -2.416981,
+       "games": 1227,
+       "se": 1.927391
+      },
+      {
+       "season": 2018,
+       "delta": -3.874372,
+       "games": 1225,
+       "se": 2.011481
+      },
+      {
+       "season": 2019,
+       "delta": -5.267322,
+       "games": 1059,
+       "se": 2.088289
+      },
+      {
+       "season": 2020,
+       "delta": -6.475244,
+       "games": 1079,
+       "se": 1.865581
+      },
+      {
+       "season": 2021,
+       "delta": -8.210319,
+       "games": 1228,
+       "se": 1.816656
+      },
+      {
+       "season": 2022,
+       "delta": -3.692985,
+       "games": 1227,
+       "se": 1.997059
+      }
+     ]
+    },
+    "MPR - LEBRON (calibrated)": {
+     "delta": -4.20229,
+     "se_game": 0.682838,
+     "se_block": 0.525726,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -3.788564,
+       "games": 1227,
+       "se": 1.787806
+      },
+      {
+       "season": 2017,
+       "delta": -2.968177,
+       "games": 1227,
+       "se": 1.728938
+      },
+      {
+       "season": 2018,
+       "delta": -3.713104,
+       "games": 1225,
+       "se": 1.850392
+      },
+      {
+       "season": 2019,
+       "delta": -4.521528,
+       "games": 1059,
+       "se": 1.949301
+      },
+      {
+       "season": 2020,
+       "delta": -4.041992,
+       "games": 1079,
+       "se": 1.766821
+      },
+      {
+       "season": 2021,
+       "delta": -7.052764,
+       "games": 1228,
+       "se": 1.709801
+      },
+      {
+       "season": 2022,
+       "delta": -3.356126,
+       "games": 1227,
+       "se": 1.847913
+      }
+     ]
+    }
+   }
+  },
+  "all_500": {
+   "name": "all_500",
+   "labels": [
+    "MPR",
+    "RAPTOR",
+    "PREDATOR",
+    "LEBRON"
+   ],
+   "common": true,
+   "seasons": [
+    {
+     "source": 2016,
+     "target": 2017,
+     "partial": false,
+     "games": 1227,
+     "poss": 187114.56,
+     "mse_zero": 4090.817018,
+     "MPR": {
+      "players": 332,
+      "mse": 4057.536745,
+      "gain": 33.280273,
+      "slot_share": 0.817988,
+      "slope_loso": 0.931063,
+      "gain_calibrated": 33.285735
+     },
+     "RAPTOR": {
+      "players": 332,
+      "mse": 4064.72235,
+      "gain": 26.094668,
+      "slot_share": 0.817988,
+      "slope_loso": 0.81419,
+      "gain_calibrated": 26.859231
+     },
+     "PREDATOR": {
+      "players": 332,
+      "mse": 4066.594296,
+      "gain": 24.222722,
+      "slot_share": 0.817988,
+      "slope_loso": 0.748913,
+      "gain_calibrated": 26.200771
+     },
+     "LEBRON": {
+      "players": 332,
+      "mse": 4062.287423,
+      "gain": 28.529595,
+      "slot_share": 0.817988,
+      "slope_loso": 1.218708,
+      "gain_calibrated": 29.911389
+     }
+    },
+    {
+     "source": 2017,
+     "target": 2018,
+     "partial": false,
+     "games": 1227,
+     "poss": 190260.56,
+     "mse_zero": 4068.996994,
+     "MPR": {
+      "players": 325,
+      "mse": 4040.691262,
+      "gain": 28.305732,
+      "slot_share": 0.779194,
+      "slope_loso": 0.956201,
+      "gain_calibrated": 28.752331
+     },
+     "RAPTOR": {
+      "players": 325,
+      "mse": 4042.474857,
+      "gain": 26.522137,
+      "slot_share": 0.779194,
+      "slope_loso": 0.818685,
+      "gain_calibrated": 27.757449
+     },
+     "PREDATOR": {
+      "players": 325,
+      "mse": 4045.803718,
+      "gain": 23.193276,
+      "slot_share": 0.779194,
+      "slope_loso": 0.755608,
+      "gain_calibrated": 26.20596
+     },
+     "LEBRON": {
+      "players": 325,
+      "mse": 4044.007506,
+      "gain": 24.989488,
+      "slot_share": 0.779194,
+      "slope_loso": 1.250428,
+      "gain_calibrated": 25.085927
+     }
+    },
+    {
+     "source": 2018,
+     "target": 2019,
+     "partial": false,
+     "games": 1225,
+     "poss": 193962.12,
+     "mse_zero": 4133.30536,
+     "MPR": {
+      "players": 336,
+      "mse": 4106.614513,
+      "gain": 26.690847,
+      "slot_share": 0.779193,
+      "slope_loso": 0.945806,
+      "gain_calibrated": 27.00284
+     },
+     "RAPTOR": {
+      "players": 336,
+      "mse": 4112.648879,
+      "gain": 20.656481,
+      "slot_share": 0.779193,
+      "slope_loso": 0.824683,
+      "gain_calibrated": 22.140334
+     },
+     "PREDATOR": {
+      "players": 336,
+      "mse": 4114.059948,
+      "gain": 19.245411,
+      "slot_share": 0.779193,
+      "slope_loso": 0.758496,
+      "gain_calibrated": 22.259013
+     },
+     "LEBRON": {
+      "players": 336,
+      "mse": 4109.704269,
+      "gain": 23.601091,
+      "slot_share": 0.779193,
+      "slope_loso": 1.237048,
+      "gain_calibrated": 24.177005
+     }
+    },
+    {
+     "source": 2019,
+     "target": 2020,
+     "partial": false,
+     "games": 1059,
+     "poss": 168195.04,
+     "mse_zero": 4337.169215,
+     "MPR": {
+      "players": 331,
+      "mse": 4310.806488,
+      "gain": 26.362727,
+      "slot_share": 0.764678,
+      "slope_loso": 0.932418,
+      "gain_calibrated": 26.356051
+     },
+     "RAPTOR": {
+      "players": 331,
+      "mse": 4313.924247,
+      "gain": 23.244969,
+      "slot_share": 0.764678,
+      "slope_loso": 0.811271,
+      "gain_calibrated": 23.423548
+     },
+     "PREDATOR": {
+      "players": 331,
+      "mse": 4314.987891,
+      "gain": 22.181324,
+      "slot_share": 0.764678,
+      "slope_loso": 0.743277,
+      "gain_calibrated": 22.554901
+     },
+     "LEBRON": {
+      "players": 331,
+      "mse": 4316.021708,
+      "gain": 21.147507,
+      "slot_share": 0.764678,
+      "slope_loso": 1.224803,
+      "gain_calibrated": 22.09528
+     }
+    },
+    {
+     "source": 2020,
+     "target": 2021,
+     "partial": false,
+     "games": 1079,
+     "poss": 171821.44,
+     "mse_zero": 4201.371808,
+     "MPR": {
+      "players": 314,
+      "mse": 4170.479655,
+      "gain": 30.892154,
+      "slot_share": 0.752975,
+      "slope_loso": 0.916662,
+      "gain_calibrated": 30.283794
+     },
+     "RAPTOR": {
+      "players": 314,
+      "mse": 4175.579266,
+      "gain": 25.792543,
+      "slot_share": 0.752975,
+      "slope_loso": 0.815641,
+      "gain_calibrated": 26.644498
+     },
+     "PREDATOR": {
+      "players": 314,
+      "mse": 4177.870782,
+      "gain": 23.501027,
+      "slot_share": 0.752975,
+      "slope_loso": 0.748035,
+      "gain_calibrated": 25.112294
+     },
+     "LEBRON": {
+      "players": 314,
+      "mse": 4176.762525,
+      "gain": 24.609283,
+      "slot_share": 0.752975,
+      "slope_loso": 1.210831,
+      "gain_calibrated": 26.172244
+     }
+    },
+    {
+     "source": 2021,
+     "target": 2022,
+     "partial": false,
+     "games": 1228,
+     "poss": 191535.08,
+     "mse_zero": 4293.68208,
+     "MPR": {
+      "players": 325,
+      "mse": 4267.458831,
+      "gain": 26.223249,
+      "slot_share": 0.762749,
+      "slope_loso": 0.931736,
+      "gain_calibrated": 26.213846
+     },
+     "RAPTOR": {
+      "players": 325,
+      "mse": 4278.089497,
+      "gain": 15.592583,
+      "slot_share": 0.762749,
+      "slope_loso": 0.837726,
+      "gain_calibrated": 17.918987
+     },
+     "PREDATOR": {
+      "players": 325,
+      "mse": 4276.250685,
+      "gain": 17.431395,
+      "slot_share": 0.762749,
+      "slope_loso": 0.759581,
+      "gain_calibrated": 20.427154
+     },
+     "LEBRON": {
+      "players": 325,
+      "mse": 4273.138271,
+      "gain": 20.543809,
+      "slot_share": 0.762749,
+      "slope_loso": 1.230631,
+      "gain_calibrated": 21.238329
+     }
+    },
+    {
+     "source": 2022,
+     "target": 2023,
+     "partial": false,
+     "games": 1227,
+     "poss": 195017.24,
+     "mse_zero": 4212.945759,
+     "MPR": {
+      "players": 351,
+      "mse": 4192.038351,
+      "gain": 20.907409,
+      "slot_share": 0.795274,
+      "slope_loso": 0.943907,
+      "gain_calibrated": 21.165288
+     },
+     "RAPTOR": {
+      "players": 351,
+      "mse": 4192.270873,
+      "gain": 20.674886,
+      "slot_share": 0.795274,
+      "slope_loso": 0.817348,
+      "gain_calibrated": 21.48321
+     },
+     "PREDATOR": {
+      "players": 351,
+      "mse": 4198.83371,
+      "gain": 14.112049,
+      "slot_share": 0.795274,
+      "slope_loso": 0.765287,
+      "gain_calibrated": 17.609167
+     },
+     "LEBRON": {
+      "players": 351,
+      "mse": 4194.92625,
+      "gain": 18.019509,
+      "slot_share": 0.795274,
+      "slope_loso": 1.234398,
+      "gain_calibrated": 18.484452
+     }
+    }
+   ],
+   "pl": {
+    "MPR": {
+     "slope_full_sample": 0.936544
+    },
+    "RAPTOR": {
+     "slope_full_sample": 0.819869
+    },
+    "PREDATOR": {
+     "slope_full_sample": 0.754081
+    },
+    "LEBRON": {
+     "slope_full_sample": 1.229349
+    }
+   },
+   "pooled": {
+    "MPR": {
+     "gain": 27.453214,
+     "gain_calibrated": 27.522052
+    },
+    "RAPTOR": {
+     "gain": 22.571179,
+     "gain_calibrated": 23.684934
+    },
+    "PREDATOR": {
+     "gain": 20.446515,
+     "gain_calibrated": 22.852943
+    },
+    "LEBRON": {
+     "gain": 23.040819,
+     "gain_calibrated": 23.842314
+    }
+   },
+   "full_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "paired": {
+    "MPR - RAPTOR": {
+     "delta": -4.882035,
+     "se_game": 0.798227,
+     "se_block": 1.369282,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -7.185605,
+       "games": 1227,
+       "se": 1.937126
+      },
+      {
+       "season": 2017,
+       "delta": -1.783595,
+       "games": 1227,
+       "se": 2.035755
+      },
+      {
+       "season": 2018,
+       "delta": -6.034366,
+       "games": 1225,
+       "se": 2.208138
+      },
+      {
+       "season": 2019,
+       "delta": -3.117759,
+       "games": 1059,
+       "se": 2.137928
+      },
+      {
+       "season": 2020,
+       "delta": -5.099611,
+       "games": 1079,
+       "se": 2.352144
+      },
+      {
+       "season": 2021,
+       "delta": -10.630666,
+       "games": 1228,
+       "se": 2.153118
+      },
+      {
+       "season": 2022,
+       "delta": -0.232522,
+       "games": 1227,
+       "se": 1.948622
+      }
+     ]
+    },
+    "MPR - RAPTOR (calibrated)": {
+     "delta": -3.837118,
+     "se_game": 0.702472,
+     "se_block": 1.170019,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 6,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -6.426504,
+       "games": 1227,
+       "se": 1.736779
+      },
+      {
+       "season": 2017,
+       "delta": -0.994882,
+       "games": 1227,
+       "se": 1.853501
+      },
+      {
+       "season": 2018,
+       "delta": -4.862506,
+       "games": 1225,
+       "se": 1.981949
+      },
+      {
+       "season": 2019,
+       "delta": -2.932503,
+       "games": 1059,
+       "se": 1.881692
+      },
+      {
+       "season": 2020,
+       "delta": -3.639296,
+       "games": 1079,
+       "se": 1.954711
+      },
+      {
+       "season": 2021,
+       "delta": -8.294858,
+       "games": 1228,
+       "se": 1.858124
+      },
+      {
+       "season": 2022,
+       "delta": 0.317922,
+       "games": 1227,
+       "se": 1.723114
+      }
+     ]
+    },
+    "MPR - PREDATOR": {
+     "delta": -7.006699,
+     "se_game": 0.831475,
+     "se_block": 0.662205,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -9.057551,
+       "games": 1227,
+       "se": 2.129347
+      },
+      {
+       "season": 2017,
+       "delta": -5.112456,
+       "games": 1227,
+       "se": 2.044803
+      },
+      {
+       "season": 2018,
+       "delta": -7.445435,
+       "games": 1225,
+       "se": 2.214278
+      },
+      {
+       "season": 2019,
+       "delta": -4.181403,
+       "games": 1059,
+       "se": 2.275586
+      },
+      {
+       "season": 2020,
+       "delta": -7.391127,
+       "games": 1079,
+       "se": 2.419522
+      },
+      {
+       "season": 2021,
+       "delta": -8.791854,
+       "games": 1228,
+       "se": 2.158593
+      },
+      {
+       "season": 2022,
+       "delta": -6.79536,
+       "games": 1227,
+       "se": 2.17639
+      }
+     ]
+    },
+    "MPR - PREDATOR (calibrated)": {
+     "delta": -4.669109,
+     "se_game": 0.688922,
+     "se_block": 0.582163,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -7.084964,
+       "games": 1227,
+       "se": 1.80958
+      },
+      {
+       "season": 2017,
+       "delta": -2.54637,
+       "games": 1227,
+       "se": 1.774373
+      },
+      {
+       "season": 2018,
+       "delta": -4.743827,
+       "games": 1225,
+       "se": 1.868403
+      },
+      {
+       "season": 2019,
+       "delta": -3.801149,
+       "games": 1059,
+       "se": 1.921577
+      },
+      {
+       "season": 2020,
+       "delta": -5.171499,
+       "games": 1079,
+       "se": 1.857573
+      },
+      {
+       "season": 2021,
+       "delta": -5.786692,
+       "games": 1228,
+       "se": 1.744111
+      },
+      {
+       "season": 2022,
+       "delta": -3.556121,
+       "games": 1227,
+       "se": 1.789889
+      }
+     ]
+    },
+    "MPR - LEBRON": {
+     "delta": -4.412396,
+     "se_game": 0.706608,
+     "se_block": 0.514436,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -4.750678,
+       "games": 1227,
+       "se": 1.939273
+      },
+      {
+       "season": 2017,
+       "delta": -3.316244,
+       "games": 1227,
+       "se": 1.90076
+      },
+      {
+       "season": 2018,
+       "delta": -3.089756,
+       "games": 1225,
+       "se": 1.937733
+      },
+      {
+       "season": 2019,
+       "delta": -5.21522,
+       "games": 1059,
+       "se": 1.932049
+      },
+      {
+       "season": 2020,
+       "delta": -6.282871,
+       "games": 1079,
+       "se": 1.731985
+      },
+      {
+       "season": 2021,
+       "delta": -5.67944,
+       "games": 1228,
+       "se": 1.779165
+      },
+      {
+       "season": 2022,
+       "delta": -2.8879,
+       "games": 1227,
+       "se": 1.829653
+      }
+     ]
+    },
+    "MPR - LEBRON (calibrated)": {
+     "delta": -3.679738,
+     "se_game": 0.647833,
+     "se_block": 0.317226,
+     "games": 8272,
+     "seasons_n": 7,
+     "season_wins": 7,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -3.374346,
+       "games": 1227,
+       "se": 1.731541
+      },
+      {
+       "season": 2017,
+       "delta": -3.666404,
+       "games": 1227,
+       "se": 1.705585
+      },
+      {
+       "season": 2018,
+       "delta": -2.825835,
+       "games": 1225,
+       "se": 1.786921
+      },
+      {
+       "season": 2019,
+       "delta": -4.260771,
+       "games": 1059,
+       "se": 1.74879
+      },
+      {
+       "season": 2020,
+       "delta": -4.11155,
+       "games": 1079,
+       "se": 1.635264
+      },
+      {
+       "season": 2021,
+       "delta": -4.975517,
+       "games": 1228,
+       "se": 1.667585
+      },
+      {
+       "season": 2022,
+       "delta": -2.680836,
+       "games": 1227,
+       "se": 1.696552
+      }
+     ]
+    }
+   }
+  },
+  "raptor_500": {
+   "name": "raptor_500",
+   "labels": [
+    "MPR",
+    "RAPTOR",
+    "PREDATOR"
+   ],
+   "common": true,
+   "seasons": [
+    {
+     "source": 2006,
+     "target": 2007,
+     "partial": false,
+     "games": 1228,
+     "poss": 172919.48,
+     "mse_zero": 3910.020658,
+     "MPR": {
+      "players": 309,
+      "mse": 3881.428815,
+      "gain": 28.591843,
+      "slot_share": 0.834472,
+      "slope_loso": 0.913384,
+      "gain_calibrated": 29.054643
+     },
+     "RAPTOR": {
+      "players": 309,
+      "mse": 3882.704893,
+      "gain": 27.315764,
+      "slot_share": 0.834472,
+      "slope_loso": 0.856148,
+      "gain_calibrated": 27.772037
+     },
+     "PREDATOR": {
+      "players": 309,
+      "mse": 3882.71564,
+      "gain": 27.305018,
+      "slot_share": 0.834472,
+      "slope_loso": 0.805051,
+      "gain_calibrated": 27.546178
+     }
+    },
+    {
+     "source": 2007,
+     "target": 2008,
+     "partial": false,
+     "games": 1230,
+     "poss": 175535.88,
+     "mse_zero": 3851.032063,
+     "MPR": {
+      "players": 322,
+      "mse": 3814.612,
+      "gain": 36.420062,
+      "slot_share": 0.851485,
+      "slope_loso": 0.905711,
+      "gain_calibrated": 36.078522
+     },
+     "RAPTOR": {
+      "players": 322,
+      "mse": 3817.164422,
+      "gain": 33.867641,
+      "slot_share": 0.851485,
+      "slope_loso": 0.848389,
+      "gain_calibrated": 32.894796
+     },
+     "PREDATOR": {
+      "players": 322,
+      "mse": 3817.664386,
+      "gain": 33.367677,
+      "slot_share": 0.851485,
+      "slope_loso": 0.798665,
+      "gain_calibrated": 31.8629
+     }
+    },
+    {
+     "source": 2008,
+     "target": 2009,
+     "partial": false,
+     "games": 1229,
+     "poss": 175553.2,
+     "mse_zero": 3829.139076,
+     "MPR": {
+      "players": 296,
+      "mse": 3796.735688,
+      "gain": 32.403388,
+      "slot_share": 0.79092,
+      "slope_loso": 0.913307,
+      "gain_calibrated": 32.889781
+     },
+     "RAPTOR": {
+      "players": 296,
+      "mse": 3802.692978,
+      "gain": 26.446098,
+      "slot_share": 0.79092,
+      "slope_loso": 0.858471,
+      "gain_calibrated": 27.336148
+     },
+     "PREDATOR": {
+      "players": 296,
+      "mse": 3802.81457,
+      "gain": 26.324506,
+      "slot_share": 0.79092,
+      "slope_loso": 0.807294,
+      "gain_calibrated": 27.248094
+     }
+    },
+    {
+     "source": 2009,
+     "target": 2010,
+     "partial": false,
+     "games": 1230,
+     "poss": 177272.08,
+     "mse_zero": 3806.635444,
+     "MPR": {
+      "players": 310,
+      "mse": 3781.789655,
+      "gain": 24.845789,
+      "slot_share": 0.793231,
+      "slope_loso": 0.918938,
+      "gain_calibrated": 25.806786
+     },
+     "RAPTOR": {
+      "players": 310,
+      "mse": 3783.913292,
+      "gain": 22.722152,
+      "slot_share": 0.793231,
+      "slope_loso": 0.859275,
+      "gain_calibrated": 23.659423
+     },
+     "PREDATOR": {
+      "players": 310,
+      "mse": 3784.035769,
+      "gain": 22.599675,
+      "slot_share": 0.793231,
+      "slope_loso": 0.808481,
+      "gain_calibrated": 23.677019
+     }
+    },
+    {
+     "source": 2010,
+     "target": 2011,
+     "partial": false,
+     "games": 1229,
+     "poss": 176328.04,
+     "mse_zero": 3718.827718,
+     "MPR": {
+      "players": 305,
+      "mse": 3690.729366,
+      "gain": 28.098352,
+      "slot_share": 0.823598,
+      "slope_loso": 0.91005,
+      "gain_calibrated": 28.189389
+     },
+     "RAPTOR": {
+      "players": 305,
+      "mse": 3693.63373,
+      "gain": 25.193988,
+      "slot_share": 0.823598,
+      "slope_loso": 0.853614,
+      "gain_calibrated": 25.079252
+     },
+     "PREDATOR": {
+      "players": 305,
+      "mse": 3695.559094,
+      "gain": 23.268624,
+      "slot_share": 0.823598,
+      "slope_loso": 0.804893,
+      "gain_calibrated": 23.234596
+     }
+    },
+    {
+     "source": 2011,
+     "target": 2012,
+     "partial": false,
+     "games": 989,
+     "poss": 140687.12,
+     "mse_zero": 3753.917204,
+     "MPR": {
+      "players": 306,
+      "mse": 3724.43436,
+      "gain": 29.482845,
+      "slot_share": 0.771517,
+      "slope_loso": 0.912149,
+      "gain_calibrated": 29.834503
+     },
+     "RAPTOR": {
+      "players": 306,
+      "mse": 3730.309122,
+      "gain": 23.608082,
+      "slot_share": 0.771517,
+      "slope_loso": 0.858162,
+      "gain_calibrated": 24.380906
+     },
+     "PREDATOR": {
+      "players": 306,
+      "mse": 3730.714519,
+      "gain": 23.202686,
+      "slot_share": 0.771517,
+      "slope_loso": 0.807811,
+      "gain_calibrated": 23.979982
+     }
+    },
+    {
+     "source": 2012,
+     "target": 2013,
+     "partial": false,
+     "games": 1229,
+     "poss": 176517.8,
+     "mse_zero": 3917.547989,
+     "MPR": {
+      "players": 321,
+      "mse": 3891.618102,
+      "gain": 25.929887,
+      "slot_share": 0.802096,
+      "slope_loso": 0.912546,
+      "gain_calibrated": 26.275736
+     },
+     "RAPTOR": {
+      "players": 321,
+      "mse": 3891.371923,
+      "gain": 26.176065,
+      "slot_share": 0.802096,
+      "slope_loso": 0.85535,
+      "gain_calibrated": 26.446534
+     },
+     "PREDATOR": {
+      "players": 321,
+      "mse": 3891.974273,
+      "gain": 25.573715,
+      "slot_share": 0.802096,
+      "slope_loso": 0.8051,
+      "gain_calibrated": 25.752817
+     }
+    },
+    {
+     "source": 2013,
+     "target": 2014,
+     "partial": false,
+     "games": 1230,
+     "poss": 180649.56,
+     "mse_zero": 3971.840445,
+     "MPR": {
+      "players": 328,
+      "mse": 3943.482365,
+      "gain": 28.35808,
+      "slot_share": 0.810718,
+      "slope_loso": 0.911685,
+      "gain_calibrated": 28.633538
+     },
+     "RAPTOR": {
+      "players": 328,
+      "mse": 3944.261396,
+      "gain": 27.57905,
+      "slot_share": 0.810718,
+      "slope_loso": 0.854199,
+      "gain_calibrated": 27.674868
+     },
+     "PREDATOR": {
+      "players": 328,
+      "mse": 3942.688945,
+      "gain": 29.151501,
+      "slot_share": 0.810718,
+      "slope_loso": 0.802639,
+      "gain_calibrated": 28.798027
+     }
+    },
+    {
+     "source": 2014,
+     "target": 2015,
+     "partial": false,
+     "games": 1227,
+     "poss": 179027.68,
+     "mse_zero": 4004.280661,
+     "MPR": {
+      "players": 316,
+      "mse": 3971.785786,
+      "gain": 32.494875,
+      "slot_share": 0.79358,
+      "slope_loso": 0.908368,
+      "gain_calibrated": 32.441759
+     },
+     "RAPTOR": {
+      "players": 316,
+      "mse": 3974.683531,
+      "gain": 29.59713,
+      "slot_share": 0.79358,
+      "slope_loso": 0.857027,
+      "gain_calibrated": 30.300296
+     },
+     "PREDATOR": {
+      "players": 316,
+      "mse": 3979.384834,
+      "gain": 24.895827,
+      "slot_share": 0.79358,
+      "slope_loso": 0.812319,
+      "gain_calibrated": 27.253071
+     }
+    },
+    {
+     "source": 2015,
+     "target": 2016,
+     "partial": false,
+     "games": 1224,
+     "poss": 183766.24,
+     "mse_zero": 4019.14002,
+     "MPR": {
+      "players": 339,
+      "mse": 3996.316534,
+      "gain": 22.823486,
+      "slot_share": 0.816201,
+      "slope_loso": 0.921274,
+      "gain_calibrated": 23.935532
+     },
+     "RAPTOR": {
+      "players": 339,
+      "mse": 3993.250981,
+      "gain": 25.889039,
+      "slot_share": 0.816201,
+      "slope_loso": 0.859728,
+      "gain_calibrated": 26.983902
+     },
+     "PREDATOR": {
+      "players": 339,
+      "mse": 3996.461569,
+      "gain": 22.678451,
+      "slot_share": 0.816201,
+      "slope_loso": 0.814749,
+      "gain_calibrated": 25.560235
+     }
+    },
+    {
+     "source": 2016,
+     "target": 2017,
+     "partial": false,
+     "games": 1227,
+     "poss": 187114.56,
+     "mse_zero": 4090.817018,
+     "MPR": {
+      "players": 335,
+      "mse": 4057.174393,
+      "gain": 33.642625,
+      "slot_share": 0.822524,
+      "slope_loso": 0.90769,
+      "gain_calibrated": 33.542896
+     },
+     "RAPTOR": {
+      "players": 335,
+      "mse": 4064.035487,
+      "gain": 26.781531,
+      "slot_share": 0.822524,
+      "slope_loso": 0.85722,
+      "gain_calibrated": 27.445523
+     },
+     "PREDATOR": {
+      "players": 335,
+      "mse": 4065.885407,
+      "gain": 24.931611,
+      "slot_share": 0.822524,
+      "slope_loso": 0.810371,
+      "gain_calibrated": 26.705215
+     }
+    },
+    {
+     "source": 2017,
+     "target": 2018,
+     "partial": false,
+     "games": 1227,
+     "poss": 190260.56,
+     "mse_zero": 4068.996994,
+     "MPR": {
+      "players": 330,
+      "mse": 4040.644494,
+      "gain": 28.3525,
+      "slot_share": 0.784989,
+      "slope_loso": 0.916382,
+      "gain_calibrated": 29.071108
+     },
+     "RAPTOR": {
+      "players": 330,
+      "mse": 4042.598777,
+      "gain": 26.398217,
+      "slot_share": 0.784989,
+      "slope_loso": 0.86055,
+      "gain_calibrated": 27.634001
+     },
+     "PREDATOR": {
+      "players": 330,
+      "mse": 4046.146789,
+      "gain": 22.850205,
+      "slot_share": 0.784989,
+      "slope_loso": 0.815057,
+      "gain_calibrated": 25.765948
+     }
+    },
+    {
+     "source": 2018,
+     "target": 2019,
+     "partial": false,
+     "games": 1225,
+     "poss": 193962.12,
+     "mse_zero": 4133.30536,
+     "MPR": {
+      "players": 340,
+      "mse": 4106.565617,
+      "gain": 26.739743,
+      "slot_share": 0.78528,
+      "slope_loso": 0.912913,
+      "gain_calibrated": 27.118914
+     },
+     "RAPTOR": {
+      "players": 340,
+      "mse": 4112.998486,
+      "gain": 20.306874,
+      "slot_share": 0.78528,
+      "slope_loso": 0.862485,
+      "gain_calibrated": 21.688764
+     },
+     "PREDATOR": {
+      "players": 340,
+      "mse": 4114.391522,
+      "gain": 18.913838,
+      "slot_share": 0.78528,
+      "slope_loso": 0.815508,
+      "gain_calibrated": 21.700114
+     }
+    },
+    {
+     "source": 2019,
+     "target": 2020,
+     "partial": false,
+     "games": 1059,
+     "poss": 168195.04,
+     "mse_zero": 4337.169215,
+     "MPR": {
+      "players": 333,
+      "mse": 4310.819797,
+      "gain": 26.349418,
+      "slot_share": 0.766961,
+      "slope_loso": 0.908966,
+      "gain_calibrated": 26.282303
+     },
+     "RAPTOR": {
+      "players": 333,
+      "mse": 4313.878567,
+      "gain": 23.290648,
+      "slot_share": 0.766961,
+      "slope_loso": 0.856135,
+      "gain_calibrated": 23.617788
+     },
+     "PREDATOR": {
+      "players": 333,
+      "mse": 4315.001534,
+      "gain": 22.167681,
+      "slot_share": 0.766961,
+      "slope_loso": 0.807398,
+      "gain_calibrated": 22.84571
+     }
+    },
+    {
+     "source": 2020,
+     "target": 2021,
+     "partial": false,
+     "games": 1079,
+     "poss": 171821.44,
+     "mse_zero": 4201.371808,
+     "MPR": {
+      "players": 314,
+      "mse": 4170.479655,
+      "gain": 30.892154,
+      "slot_share": 0.752975,
+      "slope_loso": 0.903289,
+      "gain_calibrated": 30.15289
+     },
+     "RAPTOR": {
+      "players": 314,
+      "mse": 4175.579266,
+      "gain": 25.792543,
+      "slot_share": 0.752975,
+      "slope_loso": 0.858496,
+      "gain_calibrated": 26.672578
+     },
+     "PREDATOR": {
+      "players": 314,
+      "mse": 4177.870782,
+      "gain": 23.501027,
+      "slot_share": 0.752975,
+      "slope_loso": 0.81026,
+      "gain_calibrated": 25.186238
+     }
+    },
+    {
+     "source": 2021,
+     "target": 2022,
+     "partial": false,
+     "games": 1228,
+     "poss": 191535.08,
+     "mse_zero": 4293.68208,
+     "MPR": {
+      "players": 327,
+      "mse": 4267.365049,
+      "gain": 26.317031,
+      "slot_share": 0.763568,
+      "slope_loso": 0.908489,
+      "gain_calibrated": 26.238785
+     },
+     "RAPTOR": {
+      "players": 327,
+      "mse": 4278.131585,
+      "gain": 15.550495,
+      "slot_share": 0.763568,
+      "slope_loso": 0.867457,
+      "gain_calibrated": 17.611303
+     },
+     "PREDATOR": {
+      "players": 327,
+      "mse": 4276.214986,
+      "gain": 17.467094,
+      "slot_share": 0.763568,
+      "slope_loso": 0.815424,
+      "gain_calibrated": 20.175807
+     }
+    },
+    {
+     "source": 2022,
+     "target": 2023,
+     "partial": false,
+     "games": 1227,
+     "poss": 195017.24,
+     "mse_zero": 4212.945759,
+     "MPR": {
+      "players": 352,
+      "mse": 4192.026683,
+      "gain": 20.919077,
+      "slot_share": 0.795333,
+      "slope_loso": 0.912928,
+      "gain_calibrated": 21.245459
+     },
+     "RAPTOR": {
+      "players": 352,
+      "mse": 4192.322047,
+      "gain": 20.623712,
+      "slot_share": 0.795333,
+      "slope_loso": 0.859053,
+      "gain_calibrated": 21.436744
+     },
+     "PREDATOR": {
+      "players": 352,
+      "mse": 4198.875869,
+      "gain": 14.06989,
+      "slot_share": 0.795333,
+      "slope_loso": 0.817752,
+      "gain_calibrated": 17.156863
+     }
+    }
+   ],
+   "pl": {
+    "MPR": {
+     "slope_full_sample": 0.911625
+    },
+    "RAPTOR": {
+     "slope_full_sample": 0.857734
+    },
+    "PREDATOR": {
+     "slope_full_sample": 0.809295
+    }
+   },
+   "pooled": {
+    "MPR": {
+     "gain": 28.318632,
+     "gain_calibrated": 28.565313
+    },
+    "RAPTOR": {
+     "gain": 25.059207,
+     "gain_calibrated": 25.750233
+    },
+    "PREDATOR": {
+     "gain": 23.55463,
+     "gain_calibrated": 24.906618
+    }
+   },
+   "full_seasons": [
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "paired": {
+    "MPR - RAPTOR": {
+     "delta": -3.259425,
+     "se_game": 0.501693,
+     "se_block": 0.822787,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 15,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -1.276079,
+       "games": 1228,
+       "se": 1.92628
+      },
+      {
+       "season": 2007,
+       "delta": -2.552422,
+       "games": 1230,
+       "se": 2.03679
+      },
+      {
+       "season": 2008,
+       "delta": -5.95729,
+       "games": 1229,
+       "se": 1.921621
+      },
+      {
+       "season": 2009,
+       "delta": -2.123637,
+       "games": 1230,
+       "se": 1.869297
+      },
+      {
+       "season": 2010,
+       "delta": -2.904364,
+       "games": 1229,
+       "se": 1.819012
+      },
+      {
+       "season": 2011,
+       "delta": -5.874763,
+       "games": 989,
+       "se": 2.179055
+      },
+      {
+       "season": 2012,
+       "delta": 0.246178,
+       "games": 1229,
+       "se": 2.044033
+      },
+      {
+       "season": 2013,
+       "delta": -0.779031,
+       "games": 1230,
+       "se": 1.961912
+      },
+      {
+       "season": 2014,
+       "delta": -2.897746,
+       "games": 1227,
+       "se": 2.139777
+      },
+      {
+       "season": 2015,
+       "delta": 3.065553,
+       "games": 1224,
+       "se": 2.263471
+      },
+      {
+       "season": 2016,
+       "delta": -6.861094,
+       "games": 1227,
+       "se": 1.969192
+      },
+      {
+       "season": 2017,
+       "delta": -1.954283,
+       "games": 1227,
+       "se": 2.043985
+      },
+      {
+       "season": 2018,
+       "delta": -6.432869,
+       "games": 1225,
+       "se": 2.227957
+      },
+      {
+       "season": 2019,
+       "delta": -3.058769,
+       "games": 1059,
+       "se": 2.150218
+      },
+      {
+       "season": 2020,
+       "delta": -5.099611,
+       "games": 1079,
+       "se": 2.352144
+      },
+      {
+       "season": 2021,
+       "delta": -10.766536,
+       "games": 1228,
+       "se": 2.156753
+      },
+      {
+       "season": 2022,
+       "delta": -0.295364,
+       "games": 1227,
+       "se": 1.946172
+      }
+     ]
+    },
+    "MPR - RAPTOR (calibrated)": {
+     "delta": -2.81508,
+     "se_game": 0.445017,
+     "se_block": 0.70612,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 14,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -1.282605,
+       "games": 1228,
+       "se": 1.724015
+      },
+      {
+       "season": 2007,
+       "delta": -3.183726,
+       "games": 1230,
+       "se": 1.825114
+      },
+      {
+       "season": 2008,
+       "delta": -5.553633,
+       "games": 1229,
+       "se": 1.726944
+      },
+      {
+       "season": 2009,
+       "delta": -2.147362,
+       "games": 1230,
+       "se": 1.704399
+      },
+      {
+       "season": 2010,
+       "delta": -3.110137,
+       "games": 1229,
+       "se": 1.625116
+      },
+      {
+       "season": 2011,
+       "delta": -5.453596,
+       "games": 989,
+       "se": 1.943995
+      },
+      {
+       "season": 2012,
+       "delta": 0.170798,
+       "games": 1229,
+       "se": 1.817974
+      },
+      {
+       "season": 2013,
+       "delta": -0.95867,
+       "games": 1230,
+       "se": 1.744837
+      },
+      {
+       "season": 2014,
+       "delta": -2.141463,
+       "games": 1227,
+       "se": 1.868327
+      },
+      {
+       "season": 2015,
+       "delta": 3.04837,
+       "games": 1224,
+       "se": 2.032408
+      },
+      {
+       "season": 2016,
+       "delta": -6.097373,
+       "games": 1227,
+       "se": 1.744849
+      },
+      {
+       "season": 2017,
+       "delta": -1.437107,
+       "games": 1227,
+       "se": 1.815252
+      },
+      {
+       "season": 2018,
+       "delta": -5.43015,
+       "games": 1225,
+       "se": 1.974902
+      },
+      {
+       "season": 2019,
+       "delta": -2.664515,
+       "games": 1059,
+       "se": 1.891429
+      },
+      {
+       "season": 2020,
+       "delta": -3.480313,
+       "games": 1079,
+       "se": 2.030669
+      },
+      {
+       "season": 2021,
+       "delta": -8.627482,
+       "games": 1228,
+       "se": 1.88788
+      },
+      {
+       "season": 2022,
+       "delta": 0.191285,
+       "games": 1227,
+       "se": 1.715752
+      }
+     ]
+    },
+    "MPR - PREDATOR": {
+     "delta": -4.764002,
+     "se_game": 0.519357,
+     "se_block": 0.777919,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 16,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -1.286825,
+       "games": 1228,
+       "se": 2.015987
+      },
+      {
+       "season": 2007,
+       "delta": -3.052385,
+       "games": 1230,
+       "se": 2.080033
+      },
+      {
+       "season": 2008,
+       "delta": -6.078882,
+       "games": 1229,
+       "se": 1.956432
+      },
+      {
+       "season": 2009,
+       "delta": -2.246114,
+       "games": 1230,
+       "se": 1.911138
+      },
+      {
+       "season": 2010,
+       "delta": -4.829727,
+       "games": 1229,
+       "se": 1.879001
+      },
+      {
+       "season": 2011,
+       "delta": -6.280159,
+       "games": 989,
+       "se": 2.191995
+      },
+      {
+       "season": 2012,
+       "delta": -0.356171,
+       "games": 1229,
+       "se": 2.06862
+      },
+      {
+       "season": 2013,
+       "delta": 0.79342,
+       "games": 1230,
+       "se": 1.959316
+      },
+      {
+       "season": 2014,
+       "delta": -7.599049,
+       "games": 1227,
+       "se": 2.306078
+      },
+      {
+       "season": 2015,
+       "delta": -0.145035,
+       "games": 1224,
+       "se": 2.367917
+      },
+      {
+       "season": 2016,
+       "delta": -8.711014,
+       "games": 1227,
+       "se": 2.149683
+      },
+      {
+       "season": 2017,
+       "delta": -5.502295,
+       "games": 1227,
+       "se": 2.062934
+      },
+      {
+       "season": 2018,
+       "delta": -7.825905,
+       "games": 1225,
+       "se": 2.22716
+      },
+      {
+       "season": 2019,
+       "delta": -4.181737,
+       "games": 1059,
+       "se": 2.280032
+      },
+      {
+       "season": 2020,
+       "delta": -7.391127,
+       "games": 1079,
+       "se": 2.419522
+      },
+      {
+       "season": 2021,
+       "delta": -8.849937,
+       "games": 1228,
+       "se": 2.159157
+      },
+      {
+       "season": 2022,
+       "delta": -6.849186,
+       "games": 1227,
+       "se": 2.176133
+      }
+     ]
+    },
+    "MPR - PREDATOR (calibrated)": {
+     "delta": -3.658695,
+     "se_game": 0.445858,
+     "se_block": 0.591655,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 15,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -1.508465,
+       "games": 1228,
+       "se": 1.784764
+      },
+      {
+       "season": 2007,
+       "delta": -4.215622,
+       "games": 1230,
+       "se": 1.852595
+      },
+      {
+       "season": 2008,
+       "delta": -5.641687,
+       "games": 1229,
+       "se": 1.74832
+      },
+      {
+       "season": 2009,
+       "delta": -2.129767,
+       "games": 1230,
+       "se": 1.737925
+      },
+      {
+       "season": 2010,
+       "delta": -4.954793,
+       "games": 1229,
+       "se": 1.664084
+      },
+      {
+       "season": 2011,
+       "delta": -5.85452,
+       "games": 989,
+       "se": 1.942282
+      },
+      {
+       "season": 2012,
+       "delta": -0.52292,
+       "games": 1229,
+       "se": 1.811773
+      },
+      {
+       "season": 2013,
+       "delta": 0.164489,
+       "games": 1230,
+       "se": 1.712002
+      },
+      {
+       "season": 2014,
+       "delta": -5.188688,
+       "games": 1227,
+       "se": 1.920819
+      },
+      {
+       "season": 2015,
+       "delta": 1.624703,
+       "games": 1224,
+       "se": 2.041569
+      },
+      {
+       "season": 2016,
+       "delta": -6.837681,
+       "games": 1227,
+       "se": 1.827487
+      },
+      {
+       "season": 2017,
+       "delta": -3.305161,
+       "games": 1227,
+       "se": 1.748508
+      },
+      {
+       "season": 2018,
+       "delta": -5.4188,
+       "games": 1225,
+       "se": 1.876344
+      },
+      {
+       "season": 2019,
+       "delta": -3.436593,
+       "games": 1059,
+       "se": 1.933372
+      },
+      {
+       "season": 2020,
+       "delta": -4.966652,
+       "games": 1079,
+       "se": 1.965445
+      },
+      {
+       "season": 2021,
+       "delta": -6.062978,
+       "games": 1228,
+       "se": 1.793872
+      },
+      {
+       "season": 2022,
+       "delta": -4.088596,
+       "games": 1227,
+       "se": 1.819419
+      }
+     ]
+    }
+   }
+  },
+  "own_raptor": {
+   "name": "own_raptor",
+   "labels": [
+    "MPR",
+    "RAPTOR"
+   ],
+   "common": false,
+   "seasons": [
+    {
+     "source": 2006,
+     "target": 2007,
+     "partial": false,
+     "games": 1228,
+     "poss": 172919.48,
+     "mse_zero": 3910.020658,
+     "MPR": {
+      "players": 457,
+      "mse": 3880.072423,
+      "gain": 29.948235,
+      "slot_share": 0.911648,
+      "slope_loso": 0.917503,
+      "gain_calibrated": 30.472202
+     },
+     "RAPTOR": {
+      "players": 455,
+      "mse": 3896.091053,
+      "gain": 13.929604,
+      "slot_share": 0.909124,
+      "slope_loso": 0.753382,
+      "gain_calibrated": 20.374184
+     }
+    },
+    {
+     "source": 2007,
+     "target": 2008,
+     "partial": false,
+     "games": 1230,
+     "poss": 175535.88,
+     "mse_zero": 3851.032063,
+     "MPR": {
+      "players": 458,
+      "mse": 3812.112323,
+      "gain": 38.91974,
+      "slot_share": 0.913731,
+      "slope_loso": 0.91075,
+      "gain_calibrated": 38.726279
+     },
+     "RAPTOR": {
+      "players": 456,
+      "mse": 3812.591208,
+      "gain": 38.440855,
+      "slot_share": 0.91154,
+      "slope_loso": 0.731821,
+      "gain_calibrated": 35.141069
+     }
+    },
+    {
+     "source": 2008,
+     "target": 2009,
+     "partial": false,
+     "games": 1229,
+     "poss": 175553.2,
+     "mse_zero": 3829.139076,
+     "MPR": {
+      "players": 451,
+      "mse": 3792.839868,
+      "gain": 36.299208,
+      "slot_share": 0.886586,
+      "slope_loso": 0.91563,
+      "gain_calibrated": 36.66563
+     },
+     "RAPTOR": {
+      "players": 449,
+      "mse": 3799.14212,
+      "gain": 29.996956,
+      "slot_share": 0.883265,
+      "slope_loso": 0.739278,
+      "gain_calibrated": 30.279772
+     }
+    },
+    {
+     "source": 2009,
+     "target": 2010,
+     "partial": false,
+     "games": 1230,
+     "poss": 177272.08,
+     "mse_zero": 3806.635444,
+     "MPR": {
+      "players": 445,
+      "mse": 3780.018068,
+      "gain": 26.617376,
+      "slot_share": 0.884955,
+      "slope_loso": 0.923402,
+      "gain_calibrated": 27.689786
+     },
+     "RAPTOR": {
+      "players": 441,
+      "mse": 3783.598177,
+      "gain": 23.037267,
+      "slot_share": 0.880435,
+      "slope_loso": 0.743023,
+      "gain_calibrated": 24.669323
+     }
+    },
+    {
+     "source": 2010,
+     "target": 2011,
+     "partial": false,
+     "games": 1229,
+     "poss": 176328.04,
+     "mse_zero": 3718.827718,
+     "MPR": {
+      "players": 441,
+      "mse": 3688.141859,
+      "gain": 30.685859,
+      "slot_share": 0.908239,
+      "slope_loso": 0.914594,
+      "gain_calibrated": 30.885034
+     },
+     "RAPTOR": {
+      "players": 439,
+      "mse": 3693.178175,
+      "gain": 25.649543,
+      "slot_share": 0.906302,
+      "slope_loso": 0.739901,
+      "gain_calibrated": 25.722206
+     }
+    },
+    {
+     "source": 2011,
+     "target": 2012,
+     "partial": false,
+     "games": 989,
+     "poss": 140687.12,
+     "mse_zero": 3753.917204,
+     "MPR": {
+      "players": 451,
+      "mse": 3717.102215,
+      "gain": 36.814989,
+      "slot_share": 0.888037,
+      "slope_loso": 0.912032,
+      "gain_calibrated": 36.663118
+     },
+     "RAPTOR": {
+      "players": 449,
+      "mse": 3719.990008,
+      "gain": 33.927196,
+      "slot_share": 0.8869,
+      "slope_loso": 0.737714,
+      "gain_calibrated": 32.541695
+     }
+    },
+    {
+     "source": 2012,
+     "target": 2013,
+     "partial": false,
+     "games": 1229,
+     "poss": 176517.8,
+     "mse_zero": 3917.547989,
+     "MPR": {
+      "players": 478,
+      "mse": 3888.422332,
+      "gain": 29.125657,
+      "slot_share": 0.885142,
+      "slope_loso": 0.915449,
+      "gain_calibrated": 29.409724
+     },
+     "RAPTOR": {
+      "players": 477,
+      "mse": 3890.758079,
+      "gain": 26.78991,
+      "slot_share": 0.885142,
+      "slope_loso": 0.73937,
+      "gain_calibrated": 26.696368
+     }
+    },
+    {
+     "source": 2013,
+     "target": 2014,
+     "partial": false,
+     "games": 1230,
+     "poss": 180649.56,
+     "mse_zero": 3971.840445,
+     "MPR": {
+      "players": 468,
+      "mse": 3942.546767,
+      "gain": 29.293678,
+      "slot_share": 0.910296,
+      "slope_loso": 0.916255,
+      "gain_calibrated": 29.666958
+     },
+     "RAPTOR": {
+      "players": 471,
+      "mse": 3944.371232,
+      "gain": 27.469213,
+      "slot_share": 0.910395,
+      "slope_loso": 0.739579,
+      "gain_calibrated": 27.68772
+     }
+    },
+    {
+     "source": 2014,
+     "target": 2015,
+     "partial": false,
+     "games": 1227,
+     "poss": 179027.68,
+     "mse_zero": 4004.280661,
+     "MPR": {
+      "players": 482,
+      "mse": 3967.348024,
+      "gain": 36.932636,
+      "slot_share": 0.904357,
+      "slope_loso": 0.911865,
+      "gain_calibrated": 36.868172
+     },
+     "RAPTOR": {
+      "players": 482,
+      "mse": 3972.072479,
+      "gain": 32.208182,
+      "slot_share": 0.904357,
+      "slope_loso": 0.740235,
+      "gain_calibrated": 33.459372
+     }
+    },
+    {
+     "source": 2015,
+     "target": 2016,
+     "partial": false,
+     "games": 1224,
+     "poss": 183766.24,
+     "mse_zero": 4019.14002,
+     "MPR": {
+      "players": 492,
+      "mse": 3993.6287,
+      "gain": 25.51132,
+      "slot_share": 0.911349,
+      "slope_loso": 0.92469,
+      "gain_calibrated": 26.654066
+     },
+     "RAPTOR": {
+      "players": 491,
+      "mse": 3996.181575,
+      "gain": 22.958445,
+      "slot_share": 0.911349,
+      "slope_loso": 0.750976,
+      "gain_calibrated": 28.980452
+     }
+    },
+    {
+     "source": 2016,
+     "target": 2017,
+     "partial": false,
+     "games": 1227,
+     "poss": 187114.56,
+     "mse_zero": 4090.817018,
+     "MPR": {
+      "players": 476,
+      "mse": 4053.309972,
+      "gain": 37.507046,
+      "slot_share": 0.894557,
+      "slope_loso": 0.909999,
+      "gain_calibrated": 37.245262
+     },
+     "RAPTOR": {
+      "players": 477,
+      "mse": 4071.369878,
+      "gain": 19.44714,
+      "slot_share": 0.894516,
+      "slope_loso": 0.749114,
+      "gain_calibrated": 24.010832
+     }
+    },
+    {
+     "source": 2017,
+     "target": 2018,
+     "partial": false,
+     "games": 1227,
+     "poss": 190260.56,
+     "mse_zero": 4068.996994,
+     "MPR": {
+      "players": 485,
+      "mse": 4040.937221,
+      "gain": 28.059773,
+      "slot_share": 0.86731,
+      "slope_loso": 0.921863,
+      "gain_calibrated": 28.950388
+     },
+     "RAPTOR": {
+      "players": 484,
+      "mse": 4046.328659,
+      "gain": 22.668335,
+      "slot_share": 0.868004,
+      "slope_loso": 0.747047,
+      "gain_calibrated": 26.530886
+     }
+    },
+    {
+     "source": 2018,
+     "target": 2019,
+     "partial": false,
+     "games": 1225,
+     "poss": 193962.12,
+     "mse_zero": 4133.30536,
+     "MPR": {
+      "players": 539,
+      "mse": 4103.298629,
+      "gain": 30.006731,
+      "slot_share": 0.895478,
+      "slope_loso": 0.916473,
+      "gain_calibrated": 30.39922
+     },
+     "RAPTOR": {
+      "players": 540,
+      "mse": 4124.718711,
+      "gain": 8.586649,
+      "slot_share": 0.89561,
+      "slope_loso": 0.758745,
+      "gain_calibrated": 16.420838
+     }
+    },
+    {
+     "source": 2019,
+     "target": 2020,
+     "partial": false,
+     "games": 1059,
+     "poss": 168195.04,
+     "mse_zero": 4337.169215,
+     "MPR": {
+      "players": 527,
+      "mse": 4309.909469,
+      "gain": 27.259746,
+      "slot_share": 0.886893,
+      "slope_loso": 0.913886,
+      "gain_calibrated": 27.337502
+     },
+     "RAPTOR": {
+      "players": 530,
+      "mse": 4321.954955,
+      "gain": 15.21426,
+      "slot_share": 0.886893,
+      "slope_loso": 0.748497,
+      "gain_calibrated": 19.111706
+     }
+    },
+    {
+     "source": 2020,
+     "target": 2021,
+     "partial": false,
+     "games": 1079,
+     "poss": 171821.44,
+     "mse_zero": 4201.371808,
+     "MPR": {
+      "players": 528,
+      "mse": 4166.387664,
+      "gain": 34.984145,
+      "slot_share": 0.892418,
+      "slope_loso": 0.907255,
+      "gain_calibrated": 34.263607
+     },
+     "RAPTOR": {
+      "players": 530,
+      "mse": 4176.509855,
+      "gain": 24.861953,
+      "slot_share": 0.892449,
+      "slope_loso": 0.747102,
+      "gain_calibrated": 29.139815
+     }
+    },
+    {
+     "source": 2021,
+     "target": 2022,
+     "partial": false,
+     "games": 1228,
+     "poss": 191535.08,
+     "mse_zero": 4293.68208,
+     "MPR": {
+      "players": 540,
+      "mse": 4261.281837,
+      "gain": 32.400243,
+      "slot_share": 0.886871,
+      "slope_loso": 0.90962,
+      "gain_calibrated": 32.057176
+     },
+     "RAPTOR": {
+      "players": 540,
+      "mse": 4274.699895,
+      "gain": 18.982185,
+      "slot_share": 0.886871,
+      "slope_loso": 0.74899,
+      "gain_calibrated": 23.374993
+     }
+    },
+    {
+     "source": 2022,
+     "target": 2023,
+     "partial": false,
+     "games": 1227,
+     "poss": 195017.24,
+     "mse_zero": 4212.945759,
+     "MPR": {
+      "players": 602,
+      "mse": 4188.999703,
+      "gain": 23.946056,
+      "slot_share": 0.897598,
+      "slope_loso": 0.917115,
+      "gain_calibrated": 24.35115
+     },
+     "RAPTOR": {
+      "players": 605,
+      "mse": 4203.823349,
+      "gain": 9.12241,
+      "slot_share": 0.897598,
+      "slope_loso": 0.758638,
+      "gain_calibrated": 16.931372
+     }
+    }
+   ],
+   "pl": {
+    "MPR": {
+     "slope_full_sample": 0.915172
+    },
+    "RAPTOR": {
+     "slope_full_sample": 0.745415
+    }
+   },
+   "pooled": {
+    "MPR": {
+     "gain": 31.313652,
+     "gain_calibrated": 31.557389
+    },
+    "RAPTOR": {
+     "gain": 22.838479,
+     "gain_calibrated": 25.772708
+    }
+   },
+   "full_seasons": [
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "paired": {
+    "MPR - RAPTOR": {
+     "delta": -8.475173,
+     "se_game": 0.695659,
+     "se_block": 1.611953,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 17,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -16.018631,
+       "games": 1228,
+       "se": 3.827028
+      },
+      {
+       "season": 2007,
+       "delta": -0.478884,
+       "games": 1230,
+       "se": 2.317391
+      },
+      {
+       "season": 2008,
+       "delta": -6.302252,
+       "games": 1229,
+       "se": 2.181322
+      },
+      {
+       "season": 2009,
+       "delta": -3.580109,
+       "games": 1230,
+       "se": 2.097956
+      },
+      {
+       "season": 2010,
+       "delta": -5.036317,
+       "games": 1229,
+       "se": 2.02851
+      },
+      {
+       "season": 2011,
+       "delta": -2.887793,
+       "games": 989,
+       "se": 2.470299
+      },
+      {
+       "season": 2012,
+       "delta": -2.335747,
+       "games": 1229,
+       "se": 2.176466
+      },
+      {
+       "season": 2013,
+       "delta": -1.824465,
+       "games": 1230,
+       "se": 2.146655
+      },
+      {
+       "season": 2014,
+       "delta": -4.724455,
+       "games": 1227,
+       "se": 2.578863
+      },
+      {
+       "season": 2015,
+       "delta": -2.552875,
+       "games": 1224,
+       "se": 3.437812
+      },
+      {
+       "season": 2016,
+       "delta": -18.059906,
+       "games": 1227,
+       "se": 3.15267
+      },
+      {
+       "season": 2017,
+       "delta": -5.391439,
+       "games": 1227,
+       "se": 2.569396
+      },
+      {
+       "season": 2018,
+       "delta": -21.420082,
+       "games": 1225,
+       "se": 3.512449
+      },
+      {
+       "season": 2019,
+       "delta": -12.045486,
+       "games": 1059,
+       "se": 3.061925
+      },
+      {
+       "season": 2020,
+       "delta": -10.122191,
+       "games": 1079,
+       "se": 3.333805
+      },
+      {
+       "season": 2021,
+       "delta": -13.418058,
+       "games": 1228,
+       "se": 2.984242
+      },
+      {
+       "season": 2022,
+       "delta": -14.823645,
+       "games": 1227,
+       "se": 3.350381
+      }
+     ]
+    },
+    "MPR - RAPTOR (calibrated)": {
+     "delta": -5.78468,
+     "se_game": 0.561506,
+     "se_block": 1.055321,
+     "games": 20317,
+     "seasons_n": 17,
+     "season_wins": 16,
+     "seasons": [
+      {
+       "season": 2006,
+       "delta": -10.098018,
+       "games": 1228,
+       "se": 2.894596
+      },
+      {
+       "season": 2007,
+       "delta": -3.585211,
+       "games": 1230,
+       "se": 2.099658
+      },
+      {
+       "season": 2008,
+       "delta": -6.385859,
+       "games": 1229,
+       "se": 1.9473
+      },
+      {
+       "season": 2009,
+       "delta": -3.020463,
+       "games": 1230,
+       "se": 1.933593
+      },
+      {
+       "season": 2010,
+       "delta": -5.162828,
+       "games": 1229,
+       "se": 1.787379
+      },
+      {
+       "season": 2011,
+       "delta": -4.121423,
+       "games": 989,
+       "se": 2.132381
+      },
+      {
+       "season": 2012,
+       "delta": -2.713356,
+       "games": 1229,
+       "se": 1.883035
+      },
+      {
+       "season": 2013,
+       "delta": -1.979237,
+       "games": 1230,
+       "se": 1.839773
+      },
+      {
+       "season": 2014,
+       "delta": -3.4088,
+       "games": 1227,
+       "se": 2.083253
+      },
+      {
+       "season": 2015,
+       "delta": 2.326386,
+       "games": 1224,
+       "se": 2.799166
+      },
+      {
+       "season": 2016,
+       "delta": -13.234431,
+       "games": 1227,
+       "se": 2.500594
+      },
+      {
+       "season": 2017,
+       "delta": -2.419502,
+       "games": 1227,
+       "se": 2.081728
+      },
+      {
+       "season": 2018,
+       "delta": -13.978383,
+       "games": 1225,
+       "se": 2.773112
+      },
+      {
+       "season": 2019,
+       "delta": -8.225796,
+       "games": 1059,
+       "se": 2.472293
+      },
+      {
+       "season": 2020,
+       "delta": -5.123792,
+       "games": 1079,
+       "se": 2.550546
+      },
+      {
+       "season": 2021,
+       "delta": -8.682183,
+       "games": 1228,
+       "se": 2.318919
+      },
+      {
+       "season": 2022,
+       "delta": -7.419778,
+       "games": 1227,
+       "se": 2.503965
+      }
+     ]
+    }
+   }
+  },
+  "own_lebron": {
+   "name": "own_lebron",
+   "labels": [
+    "MPR",
+    "LEBRON"
+   ],
+   "common": false,
+   "seasons": [
+    {
+     "source": 2016,
+     "target": 2017,
+     "partial": false,
+     "games": 1227,
+     "poss": 187114.56,
+     "mse_zero": 4090.817018,
+     "MPR": {
+      "players": 476,
+      "mse": 4053.309972,
+      "gain": 37.507046,
+      "slot_share": 0.894557,
+      "slope_loso": 0.952949,
+      "gain_calibrated": 37.447021
+     },
+     "LEBRON": {
+      "players": 384,
+      "mse": 4061.043512,
+      "gain": 29.773506,
+      "slot_share": 0.86401,
+      "slope_loso": 1.257089,
+      "gain_calibrated": 31.466271
+     }
+    },
+    {
+     "source": 2017,
+     "target": 2018,
+     "partial": false,
+     "games": 1227,
+     "poss": 190260.56,
+     "mse_zero": 4068.996994,
+     "MPR": {
+      "players": 485,
+      "mse": 4040.937221,
+      "gain": 28.059773,
+      "slot_share": 0.86731,
+      "slope_loso": 0.975727,
+      "gain_calibrated": 28.3924
+     },
+     "LEBRON": {
+      "players": 381,
+      "mse": 4043.884975,
+      "gain": 25.112019,
+      "slot_share": 0.824024,
+      "slope_loso": 1.282066,
+      "gain_calibrated": 24.93471
+     }
+    },
+    {
+     "source": 2018,
+     "target": 2019,
+     "partial": false,
+     "games": 1225,
+     "poss": 193962.12,
+     "mse_zero": 4133.30536,
+     "MPR": {
+      "players": 539,
+      "mse": 4103.298629,
+      "gain": 30.006731,
+      "slot_share": 0.895478,
+      "slope_loso": 0.965052,
+      "gain_calibrated": 30.235244
+     },
+     "LEBRON": {
+      "players": 403,
+      "mse": 4108.247165,
+      "gain": 25.058195,
+      "slot_share": 0.84719,
+      "slope_loso": 1.273407,
+      "gain_calibrated": 25.500208
+     }
+    },
+    {
+     "source": 2019,
+     "target": 2020,
+     "partial": false,
+     "games": 1059,
+     "poss": 168195.04,
+     "mse_zero": 4337.169215,
+     "MPR": {
+      "players": 527,
+      "mse": 4309.909469,
+      "gain": 27.259746,
+      "slot_share": 0.886893,
+      "slope_loso": 0.95862,
+      "gain_calibrated": 27.354154
+     },
+     "LEBRON": {
+      "players": 405,
+      "mse": 4315.745398,
+      "gain": 21.423817,
+      "slot_share": 0.842424,
+      "slope_loso": 1.264664,
+      "gain_calibrated": 22.24509
+     }
+    },
+    {
+     "source": 2020,
+     "target": 2021,
+     "partial": false,
+     "games": 1079,
+     "poss": 171821.44,
+     "mse_zero": 4201.371808,
+     "MPR": {
+      "players": 528,
+      "mse": 4166.387664,
+      "gain": 34.984145,
+      "slot_share": 0.892418,
+      "slope_loso": 0.946579,
+      "gain_calibrated": 34.632134
+     },
+     "LEBRON": {
+      "players": 399,
+      "mse": 4174.716413,
+      "gain": 26.655396,
+      "slot_share": 0.838253,
+      "slope_loso": 1.250869,
+      "gain_calibrated": 28.65855
+     }
+    },
+    {
+     "source": 2021,
+     "target": 2022,
+     "partial": false,
+     "games": 1228,
+     "poss": 191535.08,
+     "mse_zero": 4293.68208,
+     "MPR": {
+      "players": 540,
+      "mse": 4261.281837,
+      "gain": 32.400243,
+      "slot_share": 0.886871,
+      "slope_loso": 0.951468,
+      "gain_calibrated": 32.279893
+     },
+     "LEBRON": {
+      "players": 407,
+      "mse": 4271.240418,
+      "gain": 22.441662,
+      "slot_share": 0.848016,
+      "slope_loso": 1.264592,
+      "gain_calibrated": 23.333704
+     }
+    },
+    {
+     "source": 2022,
+     "target": 2023,
+     "partial": false,
+     "games": 1227,
+     "poss": 195017.24,
+     "mse_zero": 4212.945759,
+     "MPR": {
+      "players": 602,
+      "mse": 4188.999703,
+      "gain": 23.946056,
+      "slot_share": 0.897598,
+      "slope_loso": 0.96523,
+      "gain_calibrated": 24.168586
+     },
+     "LEBRON": {
+      "players": 423,
+      "mse": 4193.757095,
+      "gain": 19.188664,
+      "slot_share": 0.855689,
+      "slope_loso": 1.267064,
+      "gain_calibrated": 19.774184
+     }
+    },
+    {
+     "source": 2023,
+     "target": 2024,
+     "partial": false,
+     "games": 1226,
+     "poss": 193068.0,
+     "mse_zero": 4291.542391,
+     "MPR": {
+      "players": 538,
+      "mse": 4254.722943,
+      "gain": 36.819448,
+      "slot_share": 0.902117,
+      "slope_loso": 0.952537,
+      "gain_calibrated": 36.748785
+     },
+     "LEBRON": {
+      "players": 406,
+      "mse": 4261.67481,
+      "gain": 29.867581,
+      "slot_share": 0.861745,
+      "slope_loso": 1.2472,
+      "gain_calibrated": 32.109462
+     }
+    },
+    {
+     "source": 2024,
+     "target": 2025,
+     "partial": false,
+     "games": 1230,
+     "poss": 192348.2,
+     "mse_zero": 4509.978195,
+     "MPR": {
+      "players": 569,
+      "mse": 4473.773444,
+      "gain": 36.204751,
+      "slot_share": 0.891399,
+      "slope_loso": 0.949338,
+      "gain_calibrated": 36.017037
+     },
+     "LEBRON": {
+      "players": 410,
+      "mse": 4481.114516,
+      "gain": 28.863679,
+      "slot_share": 0.837569,
+      "slope_loso": 1.242283,
+      "gain_calibrated": 31.331511
+     }
+    },
+    {
+     "source": 2025,
+     "target": 2026,
+     "partial": false,
+     "games": 1229,
+     "poss": 192266.92,
+     "mse_zero": 4522.049143,
+     "MPR": {
+      "players": 569,
+      "mse": 4489.959852,
+      "gain": 32.089291,
+      "slot_share": 0.883248,
+      "slope_loso": 0.956499,
+      "gain_calibrated": 32.130084
+     },
+     "LEBRON": {
+      "players": 428,
+      "mse": 4499.551687,
+      "gain": 22.497456,
+      "slot_share": 0.821285,
+      "slope_loso": 1.278451,
+      "gain_calibrated": 22.459577
+     }
+    },
+    {
+     "source": 2026,
+     "target": 2027,
+     "partial": true,
+     "games": 236,
+     "poss": 35931.16,
+     "mse_zero": 4595.253148,
+     "MPR": {
+      "players": 582,
+      "mse": 4564.314767,
+      "gain": 30.938381,
+      "slot_share": 0.905575,
+      "slope_loso": 0.957327,
+      "gain_calibrated": 31.083996
+     },
+     "LEBRON": {
+      "players": 435,
+      "mse": 4569.094557,
+      "gain": 26.158591,
+      "slot_share": 0.872386,
+      "slope_loso": 1.262672,
+      "gain_calibrated": 26.522239
+     }
+    }
+   ],
+   "pl": {
+    "MPR": {
+     "slope_full_sample": 0.957327
+    },
+    "LEBRON": {
+     "slope_full_sample": 1.262672
+    }
+   },
+   "pooled": {
+    "MPR": {
+     "gain": 31.931776,
+     "gain_calibrated": 31.947885
+    },
+    "LEBRON": {
+     "gain": 25.099807,
+     "gain_calibrated": 26.185513
+    }
+   },
+   "full_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "paired": {
+    "MPR - LEBRON": {
+     "delta": -6.83197,
+     "se_game": 0.662597,
+     "se_block": 0.714492,
+     "games": 11957,
+     "seasons_n": 10,
+     "season_wins": 10,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -7.733541,
+       "games": 1227,
+       "se": 2.106631
+      },
+      {
+       "season": 2017,
+       "delta": -2.947754,
+       "games": 1227,
+       "se": 1.993173
+      },
+      {
+       "season": 2018,
+       "delta": -4.948536,
+       "games": 1225,
+       "se": 2.058692
+      },
+      {
+       "season": 2019,
+       "delta": -5.835929,
+       "games": 1059,
+       "se": 2.199872
+      },
+      {
+       "season": 2020,
+       "delta": -8.328749,
+       "games": 1079,
+       "se": 2.160082
+      },
+      {
+       "season": 2021,
+       "delta": -9.958581,
+       "games": 1228,
+       "se": 2.011224
+      },
+      {
+       "season": 2022,
+       "delta": -4.757392,
+       "games": 1227,
+       "se": 2.130466
+      },
+      {
+       "season": 2023,
+       "delta": -6.951867,
+       "games": 1226,
+       "se": 2.268608
+      },
+      {
+       "season": 2024,
+       "delta": -7.341072,
+       "games": 1230,
+       "se": 1.993459
+      },
+      {
+       "season": 2025,
+       "delta": -9.591835,
+       "games": 1229,
+       "se": 2.021115
+      }
+     ]
+    },
+    "MPR - LEBRON (calibrated)": {
+     "delta": -5.762372,
+     "se_game": 0.624802,
+     "se_block": 0.651687,
+     "games": 11957,
+     "seasons_n": 10,
+     "season_wins": 10,
+     "seasons": [
+      {
+       "season": 2016,
+       "delta": -5.98075,
+       "games": 1227,
+       "se": 1.937321
+      },
+      {
+       "season": 2017,
+       "delta": -3.457691,
+       "games": 1227,
+       "se": 1.817622
+      },
+      {
+       "season": 2018,
+       "delta": -4.735035,
+       "games": 1225,
+       "se": 1.949753
+      },
+      {
+       "season": 2019,
+       "delta": -5.109064,
+       "games": 1059,
+       "se": 2.108766
+      },
+      {
+       "season": 2020,
+       "delta": -5.973584,
+       "games": 1079,
+       "se": 2.116396
+      },
+      {
+       "season": 2021,
+       "delta": -8.946188,
+       "games": 1228,
+       "se": 1.930534
+      },
+      {
+       "season": 2022,
+       "delta": -4.394402,
+       "games": 1227,
+       "se": 2.009315
+      },
+      {
+       "season": 2023,
+       "delta": -4.639323,
+       "games": 1226,
+       "se": 2.09175
+      },
+      {
+       "season": 2024,
+       "delta": -4.685526,
+       "games": 1230,
+       "se": 1.799066
+      },
+      {
+       "season": 2025,
+       "delta": -9.670507,
+       "games": 1229,
+       "se": 2.000701
+      }
+     ]
+    },
+    "MPR - LEBRON (partial 2027)": {
+     "season": 2026,
+     "delta": -4.77979,
+     "games": 236,
+     "se_game": 4.614223
+    }
+   }
+  }
+ }
+}

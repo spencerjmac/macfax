@@ -11,3 +11,10 @@ Copied 2026-12-12 (MS-2b). `Date` is the source file's modification time. Files 
 | t44_scorecard.md | `~/Workspace/macfax-runs/t44/scorecard.md` | 2026-11-11 14:26 | 2707 | 4.4 scorecard (final N 33.04 vs A 28.19) |
 | gate_final.log | `~/Workspace/macfax-runs/t510/gate_final.log` | 2026-11-19 16:30 | 15545 | gate 5.10 final: PASS (2026-11-19) |
 | gate_final.py | `~/Workspace/macfax-runs/t510/gate_final.py` | 2026-11-19 16:29 | 6490 | gate script |
+
+S5 (2026-12-15). External data: 538 RAPTOR (GitHub fivethirtyeight/data `nba-raptor/`, CC BY 4.0, raw files in `~/Workspace/macfax-runs/scorecard-s5/538`, not in git) and local LEBRON CSVs (`data/nba/lebron-data-*.csv`). Only derived scores are here, no third-party ratings. DARKO not used (no stated terms).
+
+| File here | Original path | Date | Bytes | What it is |
+|---|---|---|---|---|
+| S5_mpr_stints_2026-12-15.md | `~/Workspace/macfax-runs/scorecard-s5/run1/mpr_stints.md` | 2026-12-15 02:39 UTC | 12171 | S5(1) MPR vs RAPTOR / PREDATOR / LEBRON, next-season stint MSE (eval_stints), same players and stints, game and season-block SEs; written by `manage.py scorecard_s5` at cf73427, local DB, read-only session |
+| S5_mpr_stints_summary_2026-12-15.json | `~/Workspace/macfax-runs/scorecard-s5/run1/summary_stints.json` | 2026-12-15 02:39 UTC | 103885 | numbers behind the file above |

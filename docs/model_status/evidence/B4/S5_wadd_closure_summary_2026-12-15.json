@@ -1,0 +1,1703 @@
+{
+ "meta": {
+  "started_utc": "2026-12-15T02:39:30+00:00",
+  "commit": "cf73427",
+  "dirty": false,
+  "finished_utc": "2026-12-15T02:39:35+00:00"
+ },
+ "wadd": {
+  "seasons": [
+   {
+    "season": 2006,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 3.368293,
+    "players": 511,
+    "no_box_fallback": 0,
+    "league_sum": 850.816396,
+    "wins": {
+     "n": 30,
+     "slope": 0.721914,
+     "intercept": 20.526138,
+     "r": 0.877871,
+     "rmse": 5.26061,
+     "mean_x": 28.360547,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.605187,
+     "intercept": 41.0,
+     "r": 0.942979,
+     "rmse": 3.656315,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.694516,
+     "intercept": -19.675994,
+     "r": 0.86921,
+     "rmse": 5.277314,
+     "mean_x": 28.360547,
+     "mean_y": 0.020853
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.517038,
+     "intercept": 0.020853,
+     "r": 0.93767,
+     "rmse": 3.709236,
+     "mean_x": -0.0,
+     "mean_y": 0.020853
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.03555,
+     "intercept": 12.231513,
+     "r": 0.948831,
+     "rmse": 3.468826,
+     "mean_x": 27.780881,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.721914,
+     "intercept": 20.526138,
+     "r": 0.877871,
+     "rmse": 5.26061,
+     "mean_x": 28.360547,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 1.001558,
+     "intercept": -27.8033,
+     "r": 0.944476,
+     "rmse": 3.507009,
+     "mean_x": 27.780881,
+     "mean_y": 0.020853
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.694516,
+     "intercept": -19.675994,
+     "r": 0.86921,
+     "rmse": 5.277314,
+     "mean_x": 28.360547,
+     "mean_y": 0.020853
+    }
+   },
+   {
+    "season": 2007,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 2.986179,
+    "players": 487,
+    "no_box_fallback": 0,
+    "league_sum": 851.113048,
+    "wins": {
+     "n": 30,
+     "slope": 0.733242,
+     "intercept": 20.197615,
+     "r": 0.92475,
+     "rmse": 4.057481,
+     "mean_x": 28.370435,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.584778,
+     "intercept": 41.0,
+     "r": 0.950906,
+     "rmse": 3.299506,
+     "mean_x": 0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.709107,
+     "intercept": -20.205785,
+     "r": 0.915596,
+     "rmse": 4.187314,
+     "mean_x": 28.370435,
+     "mean_y": -0.088118
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.520259,
+     "intercept": -0.088118,
+     "r": 0.949236,
+     "rmse": 3.275744,
+     "mean_x": 0.0,
+     "mean_y": -0.088118
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.012648,
+     "intercept": 12.857158,
+     "r": 0.950802,
+     "rmse": 3.302921,
+     "mean_x": 27.791348,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.733242,
+     "intercept": 20.197615,
+     "r": 0.92475,
+     "rmse": 4.057481,
+     "mean_x": 28.370435,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 0.989853,
+     "intercept": -27.597465,
+     "r": 0.951518,
+     "rmse": 3.203145,
+     "mean_x": 27.791348,
+     "mean_y": -0.088118
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.709107,
+     "intercept": -20.205785,
+     "r": 0.915596,
+     "rmse": 4.187314,
+     "mean_x": 28.370435,
+     "mean_y": -0.088118
+    }
+   },
+   {
+    "season": 2008,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 3.405691,
+    "players": 527,
+    "no_box_fallback": 0,
+    "league_sum": 848.750144,
+    "wins": {
+     "n": 30,
+     "slope": 0.761388,
+     "intercept": 19.459067,
+     "r": 0.965157,
+     "rmse": 3.557217,
+     "mean_x": 28.291671,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.469713,
+     "intercept": 41.0,
+     "r": 0.977996,
+     "rmse": 2.836038,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.734389,
+     "intercept": -20.769271,
+     "r": 0.961378,
+     "rmse": 3.623033,
+     "mean_x": 28.291671,
+     "mean_y": 0.007817
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.385024,
+     "intercept": 0.007817,
+     "r": 0.975349,
+     "rmse": 2.904804,
+     "mean_x": -0.0,
+     "mean_y": 0.007817
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 0.946025,
+     "intercept": 14.7858,
+     "r": 0.97936,
+     "rmse": 2.7477,
+     "mean_x": 27.709852,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.761388,
+     "intercept": 19.459067,
+     "r": 0.965157,
+     "rmse": 3.557217,
+     "mean_x": 28.291671,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 0.913822,
+     "intercept": -25.31405,
+     "r": 0.976962,
+     "rmse": 2.809277,
+     "mean_x": 27.709852,
+     "mean_y": 0.007817
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.734389,
+     "intercept": -20.769271,
+     "r": 0.961378,
+     "rmse": 3.623033,
+     "mean_x": 28.291671,
+     "mean_y": 0.007817
+    }
+   },
+   {
+    "season": 2009,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 3.25122,
+    "players": 515,
+    "no_box_fallback": 0,
+    "league_sum": 849.535334,
+    "wins": {
+     "n": 30,
+     "slope": 0.768395,
+     "intercept": 19.240718,
+     "r": 0.946862,
+     "rmse": 4.462173,
+     "mean_x": 28.317844,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.882756,
+     "intercept": 41.0,
+     "r": 0.988893,
+     "rmse": 2.06196,
+     "mean_x": 0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.739036,
+     "intercept": -20.922897,
+     "r": 0.945582,
+     "rmse": 4.347521,
+     "mean_x": 28.317844,
+     "mean_y": 0.004996
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.779207,
+     "intercept": 0.004996,
+     "r": 0.989906,
+     "rmse": 1.893649,
+     "mean_x": 0.0,
+     "mean_y": 0.004996
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.120566,
+     "intercept": 9.907845,
+     "r": 0.988257,
+     "rmse": 2.119845,
+     "mean_x": 27.746842,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.768395,
+     "intercept": 19.240718,
+     "r": 0.946862,
+     "rmse": 4.462173,
+     "mean_x": 28.317844,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 1.080346,
+     "intercept": -29.971193,
+     "r": 0.989298,
+     "rmse": 1.949565,
+     "mean_x": 27.746842,
+     "mean_y": 0.004996
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.739036,
+     "intercept": -20.922897,
+     "r": 0.945582,
+     "rmse": 4.347521,
+     "mean_x": 28.317844,
+     "mean_y": 0.004996
+    }
+   },
+   {
+    "season": 2010,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 2.731707,
+    "players": 511,
+    "no_box_fallback": 0,
+    "league_sum": 849.322304,
+    "wins": {
+     "n": 30,
+     "slope": 0.799587,
+     "intercept": 18.363086,
+     "r": 0.949834,
+     "rmse": 4.107294,
+     "mean_x": 28.310743,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.768824,
+     "intercept": 41.0,
+     "r": 0.974512,
+     "rmse": 2.946116,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.773378,
+     "intercept": -21.839528,
+     "r": 0.946062,
+     "rmse": 4.131725,
+     "mean_x": 28.310743,
+     "mean_y": 0.055377
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.681001,
+     "intercept": 0.055377,
+     "r": 0.971706,
+     "rmse": 3.012126,
+     "mean_x": -0.0,
+     "mean_y": 0.055377
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.067438,
+     "intercept": 11.368477,
+     "r": 0.973781,
+     "rmse": 2.987493,
+     "mean_x": 27.759491,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.799587,
+     "intercept": 18.363086,
+     "r": 0.949834,
+     "rmse": 4.107294,
+     "mean_x": 28.310743,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 1.034958,
+     "intercept": -28.674527,
+     "r": 0.972272,
+     "rmse": 2.982287,
+     "mean_x": 27.759491,
+     "mean_y": 0.055377
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.773378,
+     "intercept": -21.839528,
+     "r": 0.946062,
+     "rmse": 4.131725,
+     "mean_x": 28.310743,
+     "mean_y": 0.055377
+    }
+   },
+   {
+    "season": 2011,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 3.16748,
+    "players": 541,
+    "no_box_fallback": 0,
+    "league_sum": 850.10566,
+    "wins": {
+     "n": 30,
+     "slope": 0.774425,
+     "intercept": 19.055244,
+     "r": 0.941152,
+     "rmse": 4.378147,
+     "mean_x": 28.336855,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.738424,
+     "intercept": 41.0,
+     "r": 0.975505,
+     "rmse": 2.849555,
+     "mean_x": 0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.747919,
+     "intercept": -21.168095,
+     "r": 0.93904,
+     "rmse": 4.310864,
+     "mean_x": 28.336855,
+     "mean_y": 0.025577
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.64156,
+     "intercept": 0.025577,
+     "r": 0.97216,
+     "rmse": 2.938002,
+     "mean_x": 0.0,
+     "mean_y": 0.025577
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.045071,
+     "intercept": 11.983412,
+     "r": 0.971825,
+     "rmse": 3.053239,
+     "mean_x": 27.765174,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.774425,
+     "intercept": 19.055244,
+     "r": 0.941152,
+     "rmse": 4.378147,
+     "mean_x": 28.336855,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 1.009377,
+     "intercept": -27.999957,
+     "r": 0.969715,
+     "rmse": 3.062388,
+     "mean_x": 27.765174,
+     "mean_y": 0.025577
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.747919,
+     "intercept": -21.168095,
+     "r": 0.93904,
+     "rmse": 4.310864,
+     "mean_x": 28.336855,
+     "mean_y": 0.025577
+    }
+   },
+   {
+    "season": 2012,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 66.0,
+    "hca": 2.820202,
+    "players": 515,
+    "no_box_fallback": 0,
+    "league_sum": 684.386938,
+    "wins": {
+     "n": 30,
+     "slope": 0.767956,
+     "intercept": 19.233592,
+     "r": 0.939671,
+     "rmse": 4.303576,
+     "mean_x": 28.343297,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.466565,
+     "intercept": 41.0,
+     "r": 0.954335,
+     "rmse": 3.758316,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.755235,
+     "intercept": -21.229426,
+     "r": 0.93051,
+     "rmse": 4.576151,
+     "mean_x": 28.343297,
+     "mean_y": 0.176417
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.45247,
+     "intercept": 0.176417,
+     "r": 0.955458,
+     "rmse": 3.687328,
+     "mean_x": -0.0,
+     "mean_y": 0.176417
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 0.957738,
+     "intercept": 14.363651,
+     "r": 0.964676,
+     "rmse": 3.314247,
+     "mean_x": 27.811727,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.767956,
+     "intercept": 19.233592,
+     "r": 0.939671,
+     "rmse": 4.303576,
+     "mean_x": 28.343297,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 0.949101,
+     "intercept": -26.219709,
+     "r": 0.962601,
+     "rmse": 3.384914,
+     "mean_x": 27.811727,
+     "mean_y": 0.176417
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.755235,
+     "intercept": -21.229426,
+     "r": 0.93051,
+     "rmse": 4.576151,
+     "mean_x": 28.343297,
+     "mean_y": 0.176417
+    }
+   },
+   {
+    "season": 2013,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 3.223577,
+    "players": 522,
+    "no_box_fallback": 0,
+    "league_sum": 849.27785,
+    "wins": {
+     "n": 30,
+     "slope": 0.768143,
+     "intercept": 19.221113,
+     "r": 0.952566,
+     "rmse": 3.803116,
+     "mean_x": 28.309262,
+     "mean_y": 40.966667
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.533927,
+     "intercept": 40.966667,
+     "r": 0.96942,
+     "rmse": 3.066752,
+     "mean_x": -0.0,
+     "mean_y": 40.966667
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.74814,
+     "intercept": -21.23381,
+     "r": 0.952171,
+     "rmse": 3.720644,
+     "mean_x": 28.309262,
+     "mean_y": -0.054514
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.467549,
+     "intercept": -0.054514,
+     "r": 0.968864,
+     "rmse": 3.014777,
+     "mean_x": -0.0,
+     "mean_y": -0.054514
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.016913,
+     "intercept": 12.731259,
+     "r": 0.967739,
+     "rmse": 3.148592,
+     "mean_x": 27.765803,
+     "mean_y": 40.966667
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.768143,
+     "intercept": 19.221113,
+     "r": 0.952566,
+     "rmse": 3.803116,
+     "mean_x": 28.309262,
+     "mean_y": 40.966667
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 0.992981,
+     "intercept": -27.625439,
+     "r": 0.969827,
+     "rmse": 2.968503,
+     "mean_x": 27.765803,
+     "mean_y": -0.054514
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.74814,
+     "intercept": -21.23381,
+     "r": 0.952171,
+     "rmse": 3.720644,
+     "mean_x": 28.309262,
+     "mean_y": -0.054514
+    }
+   },
+   {
+    "season": 2014,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 2.596748,
+    "players": 548,
+    "no_box_fallback": 0,
+    "league_sum": 850.321334,
+    "wins": {
+     "n": 30,
+     "slope": 0.691429,
+     "intercept": 21.40212,
+     "r": 0.889912,
+     "rmse": 5.791267,
+     "mean_x": 28.344044,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.609486,
+     "intercept": 41.0,
+     "r": 0.967569,
+     "rmse": 3.20719,
+     "mean_x": 0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.688944,
+     "intercept": -19.465464,
+     "r": 0.882015,
+     "rmse": 6.014711,
+     "mean_x": 28.344044,
+     "mean_y": 0.062004
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.638188,
+     "intercept": 0.062004,
+     "r": 0.973028,
+     "rmse": 2.944524,
+     "mean_x": 0.0,
+     "mean_y": 0.062004
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.003649,
+     "intercept": 12.935513,
+     "r": 0.960078,
+     "rmse": 3.551596,
+     "mean_x": 27.962448,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.691429,
+     "intercept": 21.40212,
+     "r": 0.889912,
+     "rmse": 5.791267,
+     "mean_x": 28.344044,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 1.014767,
+     "intercept": -28.313352,
+     "r": 0.965569,
+     "rmse": 3.320562,
+     "mean_x": 27.962448,
+     "mean_y": 0.062004
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.688944,
+     "intercept": -19.465464,
+     "r": 0.882015,
+     "rmse": 6.014711,
+     "mean_x": 28.344044,
+     "mean_y": 0.062004
+    }
+   },
+   {
+    "season": 2015,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 2.407317,
+    "players": 575,
+    "no_box_fallback": 0,
+    "league_sum": 850.32131,
+    "wins": {
+     "n": 30,
+     "slope": 0.727882,
+     "intercept": 20.368889,
+     "r": 0.876302,
+     "rmse": 6.373123,
+     "mean_x": 28.344044,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.737012,
+     "intercept": 41.0,
+     "r": 0.974871,
+     "rmse": 2.946987,
+     "mean_x": 0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.717234,
+     "intercept": -20.284403,
+     "r": 0.877137,
+     "rmse": 6.254099,
+     "mean_x": 28.344044,
+     "mean_y": 0.044915
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.704177,
+     "intercept": 0.044915,
+     "r": 0.978406,
+     "rmse": 2.691749,
+     "mean_x": 0.0,
+     "mean_y": 0.044915
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.034025,
+     "intercept": 12.125656,
+     "r": 0.975803,
+     "rmse": 2.892479,
+     "mean_x": 27.924225,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.727882,
+     "intercept": 20.368889,
+     "r": 0.876302,
+     "rmse": 6.373123,
+     "mean_x": 28.344044,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 1.022102,
+     "intercept": -28.496502,
+     "r": 0.979804,
+     "rmse": 2.604075,
+     "mean_x": 27.924225,
+     "mean_y": 0.044915
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.717234,
+     "intercept": -20.284403,
+     "r": 0.877137,
+     "rmse": 6.254099,
+     "mean_x": 28.344044,
+     "mean_y": 0.044915
+    }
+   },
+   {
+    "season": 2016,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 2.674797,
+    "players": 528,
+    "no_box_fallback": 0,
+    "league_sum": 849.820676,
+    "wins": {
+     "n": 30,
+     "slope": 0.746988,
+     "intercept": 19.839802,
+     "r": 0.927158,
+     "rmse": 5.114409,
+     "mean_x": 28.327356,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.724734,
+     "intercept": 41.0,
+     "r": 0.97401,
+     "rmse": 3.091858,
+     "mean_x": 0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.714839,
+     "intercept": -20.291755,
+     "r": 0.92488,
+     "rmse": 4.979526,
+     "mean_x": 28.327356,
+     "mean_y": -0.042261
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.608907,
+     "intercept": -0.042261,
+     "r": 0.972155,
+     "rmse": 3.068706,
+     "mean_x": 0.0,
+     "mean_y": -0.042261
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.067123,
+     "intercept": 11.167706,
+     "r": 0.976376,
+     "rmse": 2.949577,
+     "mean_x": 27.955818,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.746988,
+     "intercept": 19.839802,
+     "r": 0.927158,
+     "rmse": 5.114409,
+     "mean_x": 28.327356,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 1.021732,
+     "intercept": -28.605629,
+     "r": 0.974489,
+     "rmse": 2.938997,
+     "mean_x": 27.955818,
+     "mean_y": -0.042261
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.714839,
+     "intercept": -20.291755,
+     "r": 0.92488,
+     "rmse": 4.979526,
+     "mean_x": 28.327356,
+     "mean_y": -0.042261
+    }
+   },
+   {
+    "season": 2017,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 3.14878,
+    "players": 541,
+    "no_box_fallback": 0,
+    "league_sum": 849.175895,
+    "wins": {
+     "n": 30,
+     "slope": 0.727788,
+     "intercept": 20.399329,
+     "r": 0.894243,
+     "rmse": 4.923389,
+     "mean_x": 28.305863,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.607393,
+     "intercept": 41.0,
+     "r": 0.950773,
+     "rmse": 3.408773,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.705684,
+     "intercept": -20.061494,
+     "r": 0.894253,
+     "rmse": 4.7736,
+     "mean_x": 28.305863,
+     "mean_y": -0.086505
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.53281,
+     "intercept": -0.086505,
+     "r": 0.952516,
+     "rmse": 3.247596,
+     "mean_x": -0.0,
+     "mean_y": -0.086505
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.002134,
+     "intercept": 13.038964,
+     "r": 0.954809,
+     "rmse": 3.269419,
+     "mean_x": 27.901502,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.727788,
+     "intercept": 20.399329,
+     "r": 0.894243,
+     "rmse": 4.923389,
+     "mean_x": 28.305863,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 0.975598,
+     "intercept": -27.307147,
+     "r": 0.958652,
+     "rmse": 3.03527,
+     "mean_x": 27.901502,
+     "mean_y": -0.086505
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.705684,
+     "intercept": -20.061494,
+     "r": 0.894253,
+     "rmse": 4.7736,
+     "mean_x": 28.305863,
+     "mean_y": -0.086505
+    }
+   },
+   {
+    "season": 2018,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 2.105691,
+    "players": 604,
+    "no_box_fallback": 0,
+    "league_sum": 848.390347,
+    "wins": {
+     "n": 30,
+     "slope": 0.70186,
+     "intercept": 21.151633,
+     "r": 0.911407,
+     "rmse": 4.944938,
+     "mean_x": 28.279678,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.687603,
+     "intercept": 41.0,
+     "r": 0.952424,
+     "rmse": 3.662384,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.677299,
+     "intercept": -19.111894,
+     "r": 0.913047,
+     "rmse": 4.721037,
+     "mean_x": 28.279678,
+     "mean_y": 0.041908
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.586942,
+     "intercept": 0.041908,
+     "r": 0.951706,
+     "rmse": 3.553746,
+     "mean_x": -0.0,
+     "mean_y": 0.041908
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 1.046052,
+     "intercept": 11.826678,
+     "r": 0.951953,
+     "rmse": 3.680016,
+     "mean_x": 27.888966,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.70186,
+     "intercept": 21.151633,
+     "r": 0.911407,
+     "rmse": 4.944938,
+     "mean_x": 28.279678,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 1.007281,
+     "intercept": -28.05013,
+     "r": 0.951621,
+     "rmse": 3.556806,
+     "mean_x": 27.888966,
+     "mean_y": 0.041908
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.677299,
+     "intercept": -19.111894,
+     "r": 0.913047,
+     "rmse": 4.721037,
+     "mean_x": 28.279678,
+     "mean_y": 0.041908
+    }
+   },
+   {
+    "season": 2019,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 2.72439,
+    "players": 619,
+    "no_box_fallback": 0,
+    "league_sum": 849.243563,
+    "wins": {
+     "n": 30,
+     "slope": 0.682497,
+     "intercept": 21.679802,
+     "r": 0.90745,
+     "rmse": 4.969024,
+     "mean_x": 28.308119,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.651968,
+     "intercept": 41.0,
+     "r": 0.974796,
+     "rmse": 2.638456,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.658453,
+     "intercept": -18.539707,
+     "r": 0.909205,
+     "rmse": 4.741335,
+     "mean_x": 28.308119,
+     "mean_y": 0.09986
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.550146,
+     "intercept": 0.09986,
+     "r": 0.973476,
+     "rmse": 2.605427,
+     "mean_x": -0.0,
+     "mean_y": 0.09986
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 0.984602,
+     "intercept": 13.477371,
+     "r": 0.979009,
+     "rmse": 2.410449,
+     "mean_x": 27.953051,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.682497,
+     "intercept": 21.679802,
+     "r": 0.90745,
+     "rmse": 4.969024,
+     "mean_x": 28.308119,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 0.948506,
+     "intercept": -26.413784,
+     "r": 0.979446,
+     "rmse": 2.296982,
+     "mean_x": 27.953051,
+     "mean_y": 0.09986
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.658453,
+     "intercept": -18.539707,
+     "r": 0.909205,
+     "rmse": 4.741335,
+     "mean_x": 28.308119,
+     "mean_y": 0.09986
+    }
+   },
+   {
+    "season": 2020,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 70.6,
+    "hca": 2.130312,
+    "players": 590,
+    "no_box_fallback": 0,
+    "league_sum": 731.55701,
+    "wins": {
+     "n": 30,
+     "slope": 0.96818,
+     "intercept": 13.543411,
+     "r": 0.8771,
+     "rmse": 5.981744,
+     "mean_x": 27.928843,
+     "mean_y": 40.58357
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.652706,
+     "intercept": 40.58357,
+     "r": 0.96237,
+     "rmse": 3.384259,
+     "mean_x": 0.0,
+     "mean_y": 40.58357
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.97327,
+     "intercept": -27.148578,
+     "r": 0.876953,
+     "rmse": 6.017549,
+     "mean_x": 27.928843,
+     "mean_y": 0.033728
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.668821,
+     "intercept": 0.033728,
+     "r": 0.962992,
+     "rmse": 3.374919,
+     "mean_x": 0.0,
+     "mean_y": 0.033728
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 0.985852,
+     "intercept": 13.129745,
+     "r": 0.959397,
+     "rmse": 3.51275,
+     "mean_x": 27.847818,
+     "mean_y": 40.58357
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.96818,
+     "intercept": 13.543411,
+     "r": 0.8771,
+     "rmse": 5.981744,
+     "mean_x": 27.928843,
+     "mean_y": 40.58357
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 0.989163,
+     "intercept": -27.512291,
+     "r": 0.957425,
+     "rmse": 3.614748,
+     "mean_x": 27.847818,
+     "mean_y": 0.033728
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.97327,
+     "intercept": -27.148578,
+     "r": 0.876953,
+     "rmse": 6.017549,
+     "mean_x": 27.928843,
+     "mean_y": 0.033728
+    }
+   },
+   {
+    "season": 2021,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 72.0,
+    "hca": 0.943519,
+    "players": 626,
+    "no_box_fallback": 0,
+    "league_sum": 745.02953,
+    "wins": {
+     "n": 30,
+     "slope": 0.675372,
+     "intercept": 21.898111,
+     "r": 0.873252,
+     "rmse": 5.463697,
+     "mean_x": 28.283528,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.42648,
+     "intercept": 41.0,
+     "r": 0.950544,
+     "rmse": 3.482622,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.647458,
+     "intercept": -18.210836,
+     "r": 0.870434,
+     "rmse": 5.308945,
+     "mean_x": 28.283528,
+     "mean_y": 0.101563
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.321889,
+     "intercept": 0.101563,
+     "r": 0.945723,
+     "rmse": 3.504612,
+     "mean_x": -0.0,
+     "mean_y": 0.101563
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 0.886602,
+     "intercept": 16.240888,
+     "r": 0.950367,
+     "rmse": 3.488666,
+     "mean_x": 27.925841,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.675372,
+     "intercept": 21.898111,
+     "r": 0.873252,
+     "rmse": 5.463697,
+     "mean_x": 28.283528,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 0.848606,
+     "intercept": -23.596473,
+     "r": 0.945793,
+     "rmse": 3.502416,
+     "mean_x": 27.925841,
+     "mean_y": 0.101563
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.647458,
+     "intercept": -18.210836,
+     "r": 0.870434,
+     "rmse": 5.308945,
+     "mean_x": 28.283528,
+     "mean_y": 0.101563
+    }
+   },
+   {
+    "season": 2022,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 1.722764,
+    "players": 712,
+    "no_box_fallback": 0,
+    "league_sum": 848.244081,
+    "wins": {
+     "n": 30,
+     "slope": 0.631953,
+     "intercept": 23.131662,
+     "r": 0.872302,
+     "rmse": 5.560767,
+     "mean_x": 28.274803,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.397846,
+     "intercept": 41.0,
+     "r": 0.950111,
+     "rmse": 3.547228,
+     "mean_x": 0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.604655,
+     "intercept": -16.986847,
+     "r": 0.870376,
+     "rmse": 5.369654,
+     "mean_x": 28.274803,
+     "mean_y": 0.109649
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.294585,
+     "intercept": 0.109649,
+     "r": 0.948143,
+     "rmse": 3.466194,
+     "mean_x": 0.0,
+     "mean_y": 0.109649
+    },
+    "raptor_teams": 30,
+    "wins_raptor_war": {
+     "n": 30,
+     "slope": 0.902527,
+     "intercept": 15.820934,
+     "r": 0.945222,
+     "rmse": 3.712305,
+     "mean_x": 27.898402,
+     "mean_y": 41.0
+    },
+    "wins_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.631953,
+     "intercept": 23.131662,
+     "r": 0.872302,
+     "rmse": 5.560767,
+     "mean_x": 28.274803,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted_raptor_war": {
+     "n": 30,
+     "slope": 0.862922,
+     "intercept": -23.964484,
+     "r": 0.942457,
+     "rmse": 3.645952,
+     "mean_x": 27.898402,
+     "mean_y": 0.109649
+    },
+    "schedule_adjusted_wadd_same_teams": {
+     "n": 30,
+     "slope": 0.604655,
+     "intercept": -16.986847,
+     "r": 0.870376,
+     "rmse": 5.369654,
+     "mean_x": 28.274803,
+     "mean_y": 0.109649
+    }
+   },
+   {
+    "season": 2023,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 2.5,
+    "players": 608,
+    "no_box_fallback": 0,
+    "league_sum": 849.81808,
+    "wins": {
+     "n": 30,
+     "slope": 0.697378,
+     "intercept": 21.245182,
+     "r": 0.943195,
+     "rmse": 3.274427,
+     "mean_x": 28.327269,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.417617,
+     "intercept": 41.0,
+     "r": 0.94328,
+     "rmse": 3.272063,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.674426,
+     "intercept": -18.962899,
+     "r": 0.945251,
+     "rmse": 3.103714,
+     "mean_x": 28.327269,
+     "mean_y": 0.141734
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.328528,
+     "intercept": 0.141734,
+     "r": 0.941487,
+     "rmse": 3.205528,
+     "mean_x": -0.0,
+     "mean_y": 0.141734
+    }
+   },
+   {
+    "season": 2024,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 2.146341,
+    "players": 654,
+    "no_box_fallback": 0,
+    "league_sum": 848.243653,
+    "wins": {
+     "n": 30,
+     "slope": 0.770761,
+     "intercept": 19.206901,
+     "r": 0.936321,
+     "rmse": 4.630148,
+     "mean_x": 28.274788,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.600845,
+     "intercept": 41.0,
+     "r": 0.977114,
+     "rmse": 2.804859,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.746699,
+     "intercept": -20.992977,
+     "r": 0.936624,
+     "rmse": 4.473827,
+     "mean_x": 28.274788,
+     "mean_y": 0.119791
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.508616,
+     "intercept": 0.119791,
+     "r": 0.973149,
+     "rmse": 2.939393,
+     "mean_x": -0.0,
+     "mean_y": 0.119791
+    }
+   },
+   {
+    "season": 2025,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 1.63252,
+    "players": 654,
+    "no_box_fallback": 0,
+    "league_sum": 848.033646,
+    "wins": {
+     "n": 30,
+     "slope": 0.724577,
+     "intercept": 20.517823,
+     "r": 0.931484,
+     "rmse": 4.776514,
+     "mean_x": 28.267788,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.405127,
+     "intercept": 41.0,
+     "r": 0.98415,
+     "rmse": 2.328497,
+     "mean_x": -0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.696557,
+     "intercept": -19.621021,
+     "r": 0.933484,
+     "rmse": 4.516941,
+     "mean_x": 28.267788,
+     "mean_y": 0.069103
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.306939,
+     "intercept": 0.069103,
+     "r": 0.984053,
+     "rmse": 2.240422,
+     "mean_x": -0.0,
+     "mean_y": 0.069103
+    }
+   },
+   {
+    "season": 2026,
+    "partial": false,
+    "teams": 30,
+    "games_mean": 82.0,
+    "hca": 1.721138,
+    "players": 661,
+    "no_box_fallback": 0,
+    "league_sum": 847.891475,
+    "wins": {
+     "n": 30,
+     "slope": 0.712005,
+     "intercept": 20.876567,
+     "r": 0.944615,
+     "rmse": 4.466963,
+     "mean_x": 28.263049,
+     "mean_y": 41.0
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 2.461814,
+     "intercept": 41.0,
+     "r": 0.974742,
+     "rmse": 3.039857,
+     "mean_x": 0.0,
+     "mean_y": 41.0
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.68477,
+     "intercept": -19.24171,
+     "r": 0.941844,
+     "rmse": 4.41207,
+     "mean_x": 28.263049,
+     "mean_y": 0.111978
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 2.372616,
+     "intercept": 0.111978,
+     "r": 0.973922,
+     "rmse": 2.978758,
+     "mean_x": 0.0,
+     "mean_y": 0.111978
+    }
+   },
+   {
+    "season": 2027,
+    "partial": true,
+    "teams": 30,
+    "games_mean": 17.2,
+    "hca": 1.465116,
+    "players": 475,
+    "no_box_fallback": 0,
+    "league_sum": 162.76354,
+    "wins": {
+     "n": 30,
+     "slope": 0.918292,
+     "intercept": 16.994009,
+     "r": 0.745997,
+     "rmse": 11.499905,
+     "mean_x": 25.953219,
+     "mean_y": 40.82664
+    },
+    "wins_adj_net_reference": {
+     "n": 30,
+     "slope": 3.298862,
+     "intercept": 40.82664,
+     "r": 0.890086,
+     "rmse": 7.870829,
+     "mean_x": -0.0,
+     "mean_y": 40.82664
+    },
+    "schedule_adjusted": {
+     "n": 30,
+     "slope": 0.810007,
+     "intercept": -21.046985,
+     "r": 0.720007,
+     "rmse": 10.952168,
+     "mean_x": 25.953219,
+     "mean_y": -0.024691
+    },
+    "schedule_adjusted_adj_net_reference": {
+     "n": 30,
+     "slope": 3.044088,
+     "intercept": -0.024691,
+     "r": 0.898704,
+     "rmse": 6.921286,
+     "mean_x": -0.0,
+     "mean_y": -0.024691
+    }
+   }
+  ],
+  "pooled_within": {
+   "wadd|wins": {
+    "n": 630,
+    "slope": 0.736514,
+    "r": 0.91842,
+    "rmse": 4.908528
+   },
+   "net|wins": {
+    "n": 630,
+    "slope": 2.587968,
+    "r": 0.966148,
+    "rmse": 3.201009
+   },
+   "wadd|schedule_adjusted": {
+    "n": 630,
+    "slope": 0.71379,
+    "r": 0.915435,
+    "rmse": 4.855376
+   },
+   "net|schedule_adjusted": {
+    "n": 630,
+    "slope": 2.513469,
+    "r": 0.965061,
+    "rmse": 3.161104
+   },
+   "raptor|wins": {
+    "n": 510,
+    "slope": 1.00487,
+    "r": 0.96469,
+    "rmse": 3.259974
+   },
+   "wadd_raptor_seasons|wins": {
+    "n": 510,
+    "slope": 0.738915,
+    "r": 0.913678,
+    "rmse": 5.030525
+   },
+   "raptor|schedule_adjusted": {
+    "n": 510,
+    "slope": 0.978538,
+    "r": 0.964251,
+    "rmse": 3.195336
+   },
+   "wadd_raptor_seasons|schedule_adjusted": {
+    "n": 510,
+    "slope": 0.717036,
+    "r": 0.910069,
+    "rmse": 4.997626
+   }
+  }
+ }
+}
