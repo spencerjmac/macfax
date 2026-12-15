@@ -7,6 +7,7 @@ One place that says how accurate each MacFax rating and model is: what it is tes
 - Findings that differ from the plan, and the models the registry misses: [MS-1_findings.md](MS-1_findings.md)
 - What MS-2b changed and where v1 disagreed with the evidence: [MS-2b_changes.md](MS-2b_changes.md); the rulings that followed: [MS-2c_changes.md](MS-2c_changes.md)
 - Prod read-only checks, prepared and not run: [PROD_CHECKS.md](PROD_CHECKS.md)
+- Grades, one row per metric (how accuracy is measured, our result, the comparison, the grade): [SCORECARD.md](SCORECARD.md)
 - Evidence copies, one folder per card with a `sources.md` (original path, date): [evidence/](evidence/)
 
 ## Status scale
@@ -78,4 +79,4 @@ From the plan's validation standard (`~/macfax-notes/model-validation-plan.md`),
 
 ## How a card is kept current
 
-After any test or recompute: update the card's version, date, results and evidence in the same commit as the code or constants change (recompute protocol, step 6). Copy outputs under 1 MB into `evidence/<ID>/` and add a row to its `sources.md`. Commit dates are the audit trail.
+After any test or recompute: update the card's `Grade:` line and [SCORECARD.md](SCORECARD.md) when the result changes a grade, and the card's version, date, results and evidence in the same commit as the code or constants change (recompute protocol, step 6). Copy outputs under 1 MB into `evidence/<ID>/` and add a row to its `sources.md`. Commit dates are the audit trail.
