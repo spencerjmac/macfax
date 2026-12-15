@@ -42,6 +42,9 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--out-dir", required=True)
         parser.add_argument("--workers", type=int, default=0)
+        parser.add_argument("--drop-projection", type=int, nargs="*", default=[],
+                            help="Seasons whose frozen projection is left out (flat prior, no projection "
+                                 "baseline). Not the pre-registered run.")
         parser.add_argument("--time-one", type=int, default=0,
                             help="Only time the committed configuration on this season, then stop")
 
@@ -52,6 +55,8 @@ class Command(BaseCommand):
 
         with connection.cursor() as cur:
             cur.execute("SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY")
+        from backtesting.walkforward import data as wd
+        wd.DROP_PROJECTION = set(opts["drop_projection"])
         out = Path(opts["out_dir"]).expanduser()
         out.mkdir(parents=True, exist_ok=True)
         log = lambda m: self.stdout.write(m)   # noqa: E731
@@ -59,7 +64,7 @@ class Command(BaseCommand):
         meta = {"started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                                          cwd=Path(__file__).resolve().parent).stdout.strip(),
-                "code_hash": wr.code_hash(), "prereg": "docs/model_status/prereg/N1_walkforward.md @ 6d8eeb0"}
+                "code_hash": wr.code_hash(), "drop_projection": sorted(wd.DROP_PROJECTION), "prereg": "docs/model_status/prereg/N1_walkforward.md @ 6d8eeb0"}
 
         log("Start check: numpy solve vs compute_adjusted_ratings --as-of")
         chk = wr.start_check(out / "start_check")
