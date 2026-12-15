@@ -108,10 +108,7 @@ export default function SportHubPage({
           style={{ background: 'radial-gradient(800px 340px at 90% -10%, rgba(64,144,128,0.18), transparent 60%)' }}
         />
         <div className="max-w-[1240px] mx-auto px-8 relative">
-          <div
-            className="grid items-center gap-12 py-[54px] pb-[58px]"
-            style={{ gridTemplateColumns: '1fr 360px' }}
-          >
+          <div className="grid grid-cols-1 items-center gap-10 py-[54px] pb-[58px] md:grid-cols-[1fr_360px] md:gap-12">
             {/* Copy */}
             <div className="flex flex-col items-start gap-[18px]">
               <h1 className="font-display font-bold text-[clamp(42px,5vw,66px)] leading-[0.98] uppercase tracking-[0.005em] text-white m-0">
