@@ -1,0 +1,50 @@
+{
+ "61": {
+  "bg": "#ba0c2f",
+  "outline": false
+ },
+ "68": {
+  "bg": "#0033a0",
+  "outline": true
+ },
+ "84": {
+  "bg": "#990000",
+  "outline": false
+ },
+ "87": {
+  "bg": "#0c2340",
+  "outline": false
+ },
+ "154": {
+  "bg": "#ceb888",
+  "outline": false
+ },
+ "251": {
+  "bg": "#bf5700",
+  "outline": false
+ },
+ "252": {
+  "bg": "#003da5",
+  "outline": false
+ },
+ "254": {
+  "bg": "#be0000",
+  "outline": false
+ },
+ "2294": {
+  "bg": "#1c1c1c",
+  "outline": false
+ },
+ "2390": {
+  "bg": "#f47321",
+  "outline": false
+ },
+ "2633": {
+  "bg": "#ff8200",
+  "outline": false
+ },
+ "2641": {
+  "bg": "#c30020",
+  "outline": true
+ }
+}

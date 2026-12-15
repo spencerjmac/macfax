@@ -16,6 +16,7 @@ from datetime import date
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from cfb.bracket import build_bracket
 from cfb.ratings_table import MODEL, available_runs, build_table, latest_run
 
 
@@ -42,3 +43,15 @@ class CFBRatingsView(APIView):
             "model": MODEL, "season": season, "season_display": str(season), "as_of": as_of.isoformat(),
             **build_table(season, as_of), "available": available_runs(),
         })
+
+
+class CFBPlayoffView(APIView):
+    """GET /api/cfb/cfp/<season>/: the CFP bracket, completed results, our picks and the projected score of
+    every pairing at every slot (cfb/bracket.py). Scores and picks only, never a probability. 404 without a
+    bracket config or stored ratings for the season."""
+
+    def get(self, request, season):
+        data = build_bracket(season)
+        if data is None:
+            return Response({"detail": "No CFB playoff bracket for this season"}, status=404)
+        return Response(data)

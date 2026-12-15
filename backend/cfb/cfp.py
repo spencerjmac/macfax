@@ -19,6 +19,11 @@ import numpy as np
 CONFIG_DIR = Path(__file__).resolve().parent / "data" / "cfp"
 LABEL = "MacFax CFB v0: margin-based; full model launches 2027."
 TINY = 1e-6
+LEAN_BELOW = 3.0   # a pick by under this many points is marked "Lean"
+
+
+def is_lean(margin: float) -> bool:
+    return abs(margin) < LEAN_BELOW
 
 
 def load_bracket(season: int) -> dict:
