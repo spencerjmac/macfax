@@ -49,10 +49,7 @@ export default async function HomePage() {
           }}
         />
         <div className="max-w-[1240px] mx-auto px-8 relative">
-          <div
-            className="grid items-center gap-14 py-[72px] pb-[84px]"
-            style={{ gridTemplateColumns: '1.15fr 0.85fr' }}
-          >
+          <div className="grid grid-cols-1 items-center gap-10 py-[72px] pb-[84px] md:grid-cols-[1.15fr_0.85fr] md:gap-14">
             {/* Copy */}
             <div className="flex flex-col items-start gap-0">
               <h1 className="display-sport text-white mb-6 max-w-[16ch]">
@@ -148,7 +145,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-[22px]">
+          <div className="grid grid-cols-1 gap-[22px] md:grid-cols-2">
             {/* NCAA */}
             <LeagueCard
               title="College Basketball"

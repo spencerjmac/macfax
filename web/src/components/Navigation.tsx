@@ -1,9 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import clsx from 'clsx';
 import { withoutHidden } from '@macfax/core/lib/hiddenRoutes';
 
@@ -55,6 +56,13 @@ const VISIBLE_NAV_ITEMS: NavSection[] = NAV_ITEMS
   .map((section) => ({ ...section, items: withoutHidden(section.items) }))
   .filter((section) => section.items.length > 0);
 
+const GLOBAL_LINKS: NavLink[] = [
+  { label: 'Methodology', href: '/methodology' },
+  { label: 'About', href: '/about' },
+];
+
+const MOBILE_MENU_ID = 'mobile-menu';
+
 function isSectionActive(pathname: string | null, section: NavSection): boolean {
   return !!pathname?.startsWith(section.href);
 }
@@ -65,15 +73,87 @@ function isSubItemActive(pathname: string | null, item: NavLink): boolean {
   return segments.length > 1 && !!pathname?.startsWith(item.href);
 }
 
-export default function Navigation() {
-  const pathname = usePathname();
+/** The menu below the lg breakpoint: every section's pages, then the global links. It overlays the page. */
+function MobileMenu({ pathname, onNavigate }: { pathname: string | null; onNavigate: () => void }) {
+  const linkClass = (active: boolean) =>
+    clsx(
+      'block rounded px-3 py-2.5 text-base transition-colors',
+      active ? 'bg-brand text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+    );
 
   return (
-    <nav className="bg-bg text-textOnDark sticky top-0 z-50 border-b-4 border-brand">
+    <>
+      {/* Tap outside to close */}
+      <div aria-hidden className="lg:hidden absolute inset-x-0 top-full h-screen bg-black/50" onClick={onNavigate} />
+      <div
+        id={MOBILE_MENU_ID}
+        className="lg:hidden absolute inset-x-0 top-full max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain bg-bg border-t border-gray-700 shadow-lg"
+      >
+        <div className="container mx-auto px-4 py-3">
+          <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3 sm:grid-cols-3">
+            {VISIBLE_NAV_ITEMS.map((section) => (
+              <div key={section.href} role="group" aria-label={section.label}>
+                <p className="m-0 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand2">
+                  {section.label}
+                </p>
+                {section.items.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={onNavigate}
+                    className={linkClass(isSubItemActive(pathname, item))}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-x-4 border-t border-gray-700 pt-2 sm:grid-cols-3">
+            {GLOBAL_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onNavigate}
+                className={linkClass(isSubItemActive(pathname, item) || pathname?.startsWith(`${item.href}/`) === true)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function Navigation() {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
+  // Close on any route change, including back / forward (state adjusted during render, not in an effect)
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  return (
+    <nav className="bg-bg text-text-onDark sticky top-0 z-50 border-b-4 border-brand">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
+          <Link href="/" className="flex items-center space-x-2" onClick={closeMenu}>
             {/* Desktop logo - using mark until wide wordmark is added */}
             <div className="hidden md:flex items-center space-x-4">
               <Image
@@ -101,7 +181,7 @@ export default function Navigation() {
           </Link>
 
           {/* Nav Links */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1">
             {VISIBLE_NAV_ITEMS.map((section) => (
               <div key={section.href} className="relative group">
                 <Link
@@ -165,14 +245,20 @@ export default function Navigation() {
             </Link>
           </div>
 
-          {/* Mobile menu button (placeholder) */}
-          <button className="md:hidden p-2">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+          {/* Mobile menu button */}
+          <button
+            type="button"
+            className="lg:hidden flex h-11 w-11 items-center justify-center rounded text-white active:bg-gray-800"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls={menuOpen ? MOBILE_MENU_ID : undefined}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>
+      {menuOpen && <MobileMenu pathname={pathname} onNavigate={closeMenu} />}
     </nav>
   );
 }
