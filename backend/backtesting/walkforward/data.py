@@ -25,6 +25,9 @@ from ncaa.utils.played_games import played_games_q
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 PROJECTION_SEASONS = (2020, 2022, 2023, 2024, 2025, 2026)
+# Seasons whose frozen projection is left out of the run (flat prior, no projection baseline). Empty = the
+# pre-registered run. Set by walkforward_ratings --drop-projection (ADJ-0 provisional rerun of ruling 1b-3 (b)).
+DROP_PROJECTION: set[int] = set()
 
 
 def production_team_set(year: int) -> list[int]:
@@ -205,6 +208,8 @@ def write_frozen_projection(year: int) -> tuple[Path, int, str]:
 def load_frozen_projection(year: int, team_ids: list[int]) -> tuple[dict[int, tuple[float, float]], dict]:
     """team index -> (projected adj_o, adj_d) from the frozen file, mapped through ESPN ids; plus metadata."""
     path = projection_path(year)
+    if year in DROP_PROJECTION:
+        return {}, {"file": None, "dropped": True}
     if not path.exists():
         return {}, {"file": None}
     by_espn = {v: k for k, v in espn_ids().items()}
