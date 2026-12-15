@@ -10,7 +10,7 @@ import type {
   BracketData,
   VizStats,
   VizScatterData,
-  NCAAPlayerSeasonStats,
+  NCAAPlayerSeasonStats, TeamOnOffResponse,
 } from '@macfax/core/types';
 import type { NBALandscapeData, NBACrystalBallData, NBALuckChartData } from '@macfax/core/types/nba';
 import type { GameDetailResponse } from '@macfax/core/types/games';
@@ -171,6 +171,12 @@ export const api = {
   async getTeamRoster(slug: string, season?: number): Promise<NCAAPlayerSeasonStats[]> {
     return fetchJson<NCAAPlayerSeasonStats[]>(
       buildUrl(`/team/${slug}/players/`, { season })
+    );
+  },
+
+  async getTeamOnOff(slug: string, season?: number): Promise<TeamOnOffResponse> {
+    return fetchJson<TeamOnOffResponse>(
+      buildUrl(`/team/${slug}/on-off/`, { season })
     );
   },
 

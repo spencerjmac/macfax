@@ -26,3 +26,9 @@ test('a season change off Four Factors lands on Impact (Traditional with no MPR)
   assert.equal(tabAfterSeasonChange('traditional', box), 'traditional');
   assert.equal(tabAfterSeasonChange('fourfactors', { ...box, boxMpr: false }), 'fourfactors');
 });
+
+test('On/Off sits after Impact, only when offered', () => {
+  assert.deepEqual(ids({ hasAdvanced: true, boxMpr: false, onOff: true }), ['impact', 'onoff', 'traditional', 'advanced', 'fourfactors']);
+  assert.equal(ids({ hasAdvanced: true, boxMpr: false }).includes('onoff'), false);
+  assert.equal(tabAfterSeasonChange('onoff', { hasAdvanced: false, boxMpr: true, hasBpr: true, onOff: false }), 'impact');
+});

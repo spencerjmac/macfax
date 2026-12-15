@@ -6,8 +6,9 @@ from datetime import date
 
 from ncaa.analytics.conference_record import season_records as conference_season_records
 from ncaa.analytics.team_schedule import team_schedule
-from ncaa.constants import is_box_mpr_season
+from ncaa.constants import has_lineup_data, is_box_mpr_season
 from ncaa.seasons import get_current_season
+from api.on_off import MIN_ON_OFF_POSSESSIONS, team_on_off
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.played_games import played_games_q
 from django.core.cache import cache
@@ -17,6 +18,7 @@ from rest_framework import viewsets, status, generics
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
 from django.db.models import F, Q, Subquery, OuterRef
 
@@ -1237,6 +1239,33 @@ class LeaguePlayersView(generics.ListAPIView):
             stored = F(served_mpr_field(field, season.year))
             return qs.order_by(stored.desc(nulls_last=True) if ordering.startswith("-") else stored.asc(nulls_last=True))
         return qs.order_by(ordering)
+
+
+class TeamOnOffView(APIView):
+    """
+    GET /api/team/<slug>/on-off/?season=YYYY
+
+    Per player: offensive, defensive and net rating per 100 possessions with him on and off the floor,
+    possessions counted from the plays, the on-off net difference (null unless both sides have 100 or more
+    possessions) and the possessions themselves. Seasons before 2024-25 have no lineup data:
+    available false and no rows. See api/on_off.py for which games count.
+    """
+
+    def get(self, request, slug):
+        team = get_object_or_404(Team, slug=slug)
+        raw = request.query_params.get("season")
+        if raw is None:
+            year = get_current_season().year
+        else:
+            try:
+                year = int(raw)
+            except ValueError:
+                return Response({"detail": "season must be a year"}, status=status.HTTP_400_BAD_REQUEST)
+        body = {"season": year, "team_slug": team.slug, "available": has_lineup_data(year),
+                "min_possessions": MIN_ON_OFF_POSSESSIONS, "games": 0, "team": None, "rows": []}
+        if body["available"]:
+            body.update(team_on_off(team.id, year))
+        return Response(body)
 
 
 class TeamRosterView(generics.ListAPIView):

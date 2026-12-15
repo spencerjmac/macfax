@@ -35,13 +35,14 @@ import {
 import type { NCAAPlayerSeasonStats, SeasonInfo } from '@macfax/core/types';
 import { FEATURES } from '@macfax/core/config/features';
 import {
-  BOX_MPR_NOTE, LINEUP_INCOMPLETE_NOTE, NCAA_FIRST_PLAYER_SEASON, NCAA_LINEUP_INCOMPLETE_SEASONS, isBoxMprSeason,
+  BOX_MPR_NOTE, LINEUP_INCOMPLETE_NOTE, NCAA_FIRST_PLAYER_SEASON, NCAA_FIRST_SUBSTITUTION_SEASON, NCAA_LINEUP_INCOMPLETE_SEASONS, isBoxMprSeason,
 } from '@macfax/core/config/ncaa';
 import { withNullsLast } from '@/lib/nullsLast';
 import { playerTableTabs, tabAfterSeasonChange, type PlayerTabId } from '@/lib/playerTableTabs';
 import { ncaaTeamHref } from '@/lib/teamLinks';
 import { pickCurrentSeason } from '@macfax/core/lib/season';
 import HeatLegend from './HeatLegend';
+import OnOffTable from './team/OnOffTable';
 
 type TabId = PlayerTabId;
 
@@ -55,6 +56,7 @@ const WINS_ADDED_META: PlayerMetricMeta = {
 };
 
 const PLAYER_METRIC_DEFINITIONS: Record<TabId, MetricDefinition[]> = {
+  onoff: [],
   impact: [
     { k: 'MPR', v: 'Macfax Player Rating (O-MPR + D-MPR): estimated total player impact in points per 100 possessions above an average D-I player.' },
     { k: 'O-MPR', v: 'Offensive MPR: estimated offensive points per 100 possessions added relative to an average D-I player.' },
@@ -113,6 +115,8 @@ interface NCAAPlayerRankingsTableProps {
    * column already says it) are off.
    */
   teamMode?: boolean;
+  /** Team mode: the team's slug, for the On/Off view */
+  teamSlug?: string;
 }
 
 // ── Column sets ───────────────────────────────────────────────────────────────
@@ -132,6 +136,8 @@ const TAB_DEFAULT_SORT: Record<TabId, SortingState> = {
   traditional: [{ id: 'pts', desc: true }],
   advanced:    [{ id: 'ts_pct', desc: true }],
   fourfactors: [{ id: 'four_factor_impact_index', desc: true }],
+  // On/Off is its own table (team/OnOffTable) with its own sort
+  onoff: [],
 };
 
 // Position filter: PG/SG count as guards, SF/PF as forwards (the last letter)
@@ -155,7 +161,7 @@ const ALL_PLAYERS = -1;
 // Values a season with incomplete lineup data never shows (NCAA_LINEUP_INCOMPLETE_SEASONS)
 const LINEUP_MASKED_KEYS = ['bpr', 'obpr', 'dbpr', 'wins_added'] as const;
 
-export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason, seasons = [], teamMode = false }: NCAAPlayerRankingsTableProps) {
+export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason, seasons = [], teamMode = false, teamSlug }: NCAAPlayerRankingsTableProps) {
   // Seasons whose lineup data can't support MPR or W.Add: the values are dropped here, so cells show "—"
   // and no sort or heat can rank by them
   const lineupIncomplete = selectedSeason != null && NCAA_LINEUP_INCOMPLETE_SEASONS.includes(selectedSeason);
@@ -201,7 +207,10 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
   const [includeBoxEstimates, setIncludeBoxEstimates] = useState(false);
 
   // Four Factors (Four Factor Impact, all lineup-based) is not offered for 2020-2024
-  const tabs = playerTableTabs({ hasAdvanced, boxMpr });
+  // On/Off: a team's table, in seasons with lineup data
+  const onOffSeason = teamSlug && selectedSeason != null && selectedSeason >= NCAA_FIRST_SUBSTITUTION_SEASON
+    ? selectedSeason : null;
+  const tabs = playerTableTabs({ hasAdvanced, boxMpr, onOff: onOffSeason != null });
 
   const switchTab = (tab: TabId) => {
     setActiveTab(tab);
@@ -223,10 +232,10 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
 
   // Same for a box-MPR season (2020-2024), which has no Four Factor Impact: leave that tab
   useEffect(() => {
-    const next = tabAfterSeasonChange(activeTab, { hasAdvanced, boxMpr, hasBpr });
+    const next = tabAfterSeasonChange(activeTab, { hasAdvanced, boxMpr, hasBpr, onOff: onOffSeason != null });
     if (next !== activeTab) switchTab(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [boxMpr]);
+  }, [boxMpr, onOffSeason]);
 
   // ── Conference list ───────────────────────────────────────────────────────
   const conferences = useMemo(() => {
@@ -532,6 +541,18 @@ export default function NCAAPlayerRankingsTable({ data: rawData, selectedSeason,
   });
 
   const isGroupedTab = activeTab === 'fourfactors';
+
+  if (activeTab === 'onoff' && onOffSeason != null && teamSlug) {
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <TableTabs tabs={tabs} active={activeTab} onChange={switchTab} />
+          <HeatLegend basis="this roster" />
+        </div>
+        <OnOffTable teamSlug={teamSlug} season={onOffSeason} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

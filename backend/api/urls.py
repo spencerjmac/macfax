@@ -12,7 +12,7 @@ from .views import (
     MatchupViewSet,
     GameViewSet,
     PipelineConfigView,
-    TeamRosterView,
+    TeamRosterView, TeamOnOffView,
     LeaguePlayersView,
 )
 from .job_views import DataProcessingJobViewSet
@@ -59,6 +59,7 @@ urlpatterns = [
     path("viz/scatter/", VizScatterView.as_view(), name="viz-scatter"),
     path("pipeline-config/", PipelineConfigView.as_view(), name="pipeline-config"),
     path("team/<slug:slug>/players/", TeamRosterView.as_view(), name="team-roster"),
+    path("team/<slug:slug>/on-off/", TeamOnOffView.as_view(), name="team-on-off"),
     path("players/", LeaguePlayersView.as_view(), name="league-players"),
     # Phase 7: Roster Outlook (specific paths must precede the slug catch-all)
     path("outlook/top/", ProjectedTopTeamsView.as_view(), name="roster-outlook-top"),

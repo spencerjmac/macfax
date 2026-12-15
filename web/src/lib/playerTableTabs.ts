@@ -4,10 +4,11 @@
 // built on lineups. 2020-2024 have no substitutions, so the API serves those fields as null
 // (backend/api/pre_lineup_mpr.py) and the tab is not offered there.
 
-export type PlayerTabId = 'traditional' | 'impact' | 'advanced' | 'fourfactors';
+export type PlayerTabId = 'traditional' | 'impact' | 'onoff' | 'advanced' | 'fourfactors';
 
 const TAB_LABELS: Record<PlayerTabId, string> = {
   impact: 'Impact',
+  onoff: 'On/Off',
   traditional: 'Traditional',
   advanced: 'Advanced',
   fourfactors: 'Four Factors',
@@ -18,11 +19,13 @@ export interface PlayerTabState {
   hasAdvanced: boolean;
   /** 2020-2024: lineup-based numbers (Four Factor Impact) are not available */
   boxMpr: boolean;
+  /** A team's table in a season with lineup data (2024-25 on): offer On/Off after Impact */
+  onOff?: boolean;
 }
 
 /** The tabs offered, in order. */
-export function playerTableTabs({ hasAdvanced, boxMpr }: PlayerTabState): Array<{ id: PlayerTabId; label: string }> {
-  const ids: PlayerTabId[] = ['impact', 'traditional'];
+export function playerTableTabs({ hasAdvanced, boxMpr, onOff = false }: PlayerTabState): Array<{ id: PlayerTabId; label: string }> {
+  const ids: PlayerTabId[] = onOff ? ['impact', 'onoff', 'traditional'] : ['impact', 'traditional'];
   if (hasAdvanced) ids.push('advanced');
   if (!boxMpr) ids.push('fourfactors');
   return ids.map((id) => ({ id, label: TAB_LABELS[id] }));
