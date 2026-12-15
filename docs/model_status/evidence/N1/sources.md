@@ -23,3 +23,10 @@ S2 (2026-12-14). Torvik record counts come from the bundles cached in S1 (no new
 |---|---|---|---|---|
 | S2_non_d1_games_2026-12-14.md | `~/Workspace/macfax-runs/scorecard-s2/run1/non_d1.md` | 2026-12-14 20:54 UTC | 2927 | S2(3) non-D-I games per season 2015-2026, ours vs Torvik record counts; pages showing overall records; written by `manage.py scorecard_s2` at f99dcd4, local DB read-only |
 | S2_non_d1_summary_2026-12-14.json | `~/Workspace/macfax-runs/scorecard-s2/run1/summary.json` (section) | 2026-12-14 20:54 UTC | 3914 | non_d1 section of summary.json (counts only); written by `manage.py scorecard_s2` at f99dcd4, local DB read-only |
+
+S3 (2026-12-15). Torvik 2027 daily team bundle: one request 2026-12-15 (Last-Modified 2026-12-14), cached at `~/Workspace/macfax-runs/scorecard-s3/torvik_raw` (not in git); terms as in the S1 rows. Only counts are committed; no Torvik value.
+
+| File here | Original path | Date | Bytes | What it is |
+|---|---|---|---|---|
+| S3_non_d1_2027_2026-12-15.md | `~/Workspace/macfax-runs/scorecard-s3/run1/non_d1_2027.md` | 2026-12-15 01:52 UTC | 1177 | S3(4) 2027 non-D-I games through 2026-12-06, ours vs Torvik record counts; written by `manage.py scorecard_s3` at c104d22 (season caches computed with the same code before that commit), local DB, read-only session |
+| S3_non_d1_2027_summary_2026-12-15.json | `~/Workspace/macfax-runs/scorecard-s3/run1/summary.json` (section) | 2026-12-15 01:52 UTC | 2713 | numbers behind the file above |

@@ -1,0 +1,164 @@
+{
+ "meta": {
+  "started_utc": "2026-12-15T01:51:48+00:00",
+  "commit": "c104d22",
+  "caches": {
+   "2021": {
+    "commit": "894830b",
+    "computed_utc": "2026-12-15T01:41:15+00:00",
+    "seconds": {
+     "mpr": 74,
+     "ffi": 8,
+     "em": 1
+    },
+    "truthful": {
+     "rapm_years": [
+      2021
+     ],
+     "dropped_years": [
+      2018,
+      2019,
+      2020,
+      2021
+     ]
+    }
+   },
+   "2022": {
+    "commit": "894830b",
+    "computed_utc": "2026-12-15T01:42:45+00:00",
+    "seconds": {
+     "mpr": 76,
+     "ffi": 12,
+     "em": 1
+    },
+    "truthful": {
+     "rapm_years": [
+      2022
+     ],
+     "dropped_years": [
+      2019,
+      2020,
+      2021,
+      2022
+     ]
+    }
+   },
+   "2023": {
+    "commit": "894830b",
+    "computed_utc": "2026-12-15T01:45:39+00:00",
+    "seconds": {
+     "mpr": 149,
+     "ffi": 23,
+     "em": 2
+    },
+    "truthful": {
+     "rapm_years": [
+      2023
+     ],
+     "dropped_years": [
+      2020,
+      2021,
+      2022,
+      2023
+     ]
+    }
+   },
+   "2024": {
+    "commit": "894830b",
+    "computed_utc": "2026-12-15T01:49:21+00:00",
+    "seconds": {
+     "mpr": 108,
+     "ffi": 14,
+     "em": 1
+    },
+    "truthful": {
+     "rapm_years": [
+      2024
+     ],
+     "dropped_years": [
+      2021,
+      2022,
+      2023,
+      2024
+     ]
+    }
+   },
+   "2025": {
+    "commit": "894830b",
+    "computed_utc": "2026-12-15T01:39:37+00:00",
+    "seconds": {
+     "mpr": 149,
+     "ffi": 38,
+     "em": 1
+    },
+    "truthful": {
+     "rapm_years": [
+      2025
+     ],
+     "dropped_years": [
+      2022,
+      2023,
+      2024
+     ]
+    }
+   },
+   "2026": {
+    "commit": "894830b",
+    "computed_utc": "2026-12-15T01:47:18+00:00",
+    "seconds": {
+     "mpr": 317,
+     "ffi": 129,
+     "em": 0
+    },
+    "truthful": {
+     "rapm_years": [
+      2025,
+      2026
+     ],
+     "dropped_years": [
+      2023,
+      2024
+     ]
+    }
+   }
+  },
+  "finished_utc": "2026-12-15T01:52:21+00:00"
+ },
+ "non_d1_2027": {
+  "cutoff": "2026-12-06",
+  "torvik_file": "2026-12-06",
+  "our_last_game_day": "2026-12-13",
+  "games_not_final_through_cutoff": 0,
+  "teams": 365,
+  "unmatched_torvik": [],
+  "unmatched_ours": 0,
+  "our_games": 1992,
+  "our_non_d1_games": 385,
+  "torvik_minus_our_d1": 386,
+  "torvik_minus_our_all": 1,
+  "teams_torvik_more": 2,
+  "teams_torvik_fewer": 1,
+  "teams_equal": 362,
+  "diff_distribution": {
+   "-1": 1,
+   "0": 362,
+   "1": 2
+  },
+  "mismatched": [
+   {
+    "team": "Detroit Mercy",
+    "torvik_minus_ours": 1
+   },
+   {
+    "team": "North Carolina A&T",
+    "torvik_minus_ours": 1
+   },
+   {
+    "team": "North Florida",
+    "torvik_minus_ours": -1
+   }
+  ],
+  "stored_games_played_minus_ours": -531,
+  "stored_rows": 365
+ }
+}

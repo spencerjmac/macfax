@@ -22,3 +22,10 @@ Copied 2026-12-12 (MS-2b). `Date` is the source file's modification time. Files 
 | boxposs_diag_repro2015.out | `~/Workspace/macfax-runs/boxposs/diag/repro2015.out` | 2026-12-02 14:45 | 6771 | output of the above |
 
 Added 2026-12-12 (MS-2c). Not copied: `~/Workspace/macfax-runs/boxposs/deploy_accept.log` (1.1 MB, over the limit). No file records the 2026-12-03 acceptance itself; it is Spencer's ruling, recorded in the N5 card on his instruction.
+
+S3 (2026-12-15). EvanMiya: the leaderboard dump already committed in `bpr/evan_miya_reference.py` (terms not read, S0); only statistics over players and segments are committed here, no EvanMiya rating. Torvik player data: one request returned a captcha challenge and was not used (see the file). Per-season caches (`run1/cache/*.pkl`) stay outside git.
+
+| File here | Original path | Date | Bytes | What it is |
+|---|---|---|---|---|
+| S3_wadd_closure_2026-12-15.md | `~/Workspace/macfax-runs/scorecard-s3/run1/wadd.md` | 2026-12-15 01:52 UTC | 6788 | S3(2) W.Add team sums vs raw and schedule-adjusted wins, replacement level held out; written by `manage.py scorecard_s3` at c104d22 (season caches computed with the same code before that commit), local DB, read-only session |
+| S3_wadd_closure_summary_2026-12-15.json | `~/Workspace/macfax-runs/scorecard-s3/run1/summary.json` (section) | 2026-12-15 01:52 UTC | 21412 | numbers behind the file above |
