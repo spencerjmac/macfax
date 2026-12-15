@@ -148,7 +148,7 @@ export default function Navigation() {
   }, [menuOpen]);
 
   return (
-    <nav className="bg-bg text-textOnDark sticky top-0 z-50 border-b-4 border-brand">
+    <nav className="bg-bg text-text-onDark sticky top-0 z-50 border-b-4 border-brand">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
