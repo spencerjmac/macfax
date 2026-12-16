@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "check:overflow": "../backend/.venv/bin/python scripts/check_overflow.py",
     "lint:core": "cd .. && eslint -c web/eslint.config.mjs packages/core/src",
     "test": "node --test --experimental-strip-types src/lib/*.test.mjs"
   },

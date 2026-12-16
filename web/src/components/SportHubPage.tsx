@@ -259,7 +259,7 @@ export default function SportHubPage({
           <div className="mb-[30px]">
             <h2 className="head-sport text-text-primary m-0">{config.label} tools</h2>
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {withoutHidden(config.tools).map(t => {
               const Icon = t.icon;
               const inner = (
@@ -295,7 +295,7 @@ export default function SportHubPage({
       {/* ── Viz cards ──────────────────────────────────────────────────── */}
       <section className="py-[56px]">
         <div className="max-w-[1240px] mx-auto px-8">
-          <div className="flex items-end justify-between gap-6 mb-[30px]">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-[30px]">
             <div>
               <h2 className="head-sport text-text-primary m-0">{config.label} visualizations</h2>
             </div>
@@ -306,7 +306,7 @@ export default function SportHubPage({
               All visualizations <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </Link>
           </div>
-          <div className="grid grid-cols-3 gap-[18px]">
+          <div className="grid grid-cols-1 gap-[18px] md:grid-cols-3">
             {withoutHidden(config.viz).map(v => (
               <Link
                 key={v.title}
