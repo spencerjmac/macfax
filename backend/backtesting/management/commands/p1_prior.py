@@ -220,7 +220,7 @@ class Command(BaseCommand):
             g = res["grid"][n]
             ext = [x for r in res["edge"][n]["rounds"] for x in r["extend"]]
             L += [f"## {n}: per-fold picks", "",
-                  "Grid after widening: " + "; ".join(f"{k} [{', '.join(v)}]" for k, v in g.items()
+                  "Grid after widening: " + "; ".join(f"{k} [{', '.join(str(x) for x in v)}]" for k, v in g.items()
                                                      if not (n == "O" and k == "W")) + ".",
                   "Widened: " + ("none" if not ext else "; ".join(f"{k} {e} → {v} (folds {h})" for k, e, v, h in ext)) +
                   ". Still at a non-natural edge: " + (str(res["edge"][n]["grid_edge"]) if res["edge"][n]["grid_edge"] else "none") + ".", "",
