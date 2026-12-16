@@ -1,0 +1,691 @@
+{
+ "requests": 0,
+ "n_eval": 3717,
+ "n_counted": 3413,
+ "fixed_L1_V0": {
+  "mae_counted": 12.81896085025487,
+  "mae_with_2020": 12.79649578156449,
+  "mae_2020": 12.544281046563578
+ },
+ "backtest": {
+  "grid": {
+   "cap": [
+    17.0,
+    21.0,
+    24.0,
+    28.0,
+    35.0,
+    100.0
+   ],
+   "lam": [
+    1.0,
+    2.0,
+    4.0,
+    8.0,
+    16.0
+   ],
+   "kappa": [
+    0.4,
+    0.55,
+    0.7,
+    0.85
+   ],
+   "lam_fcs": [
+    0.5,
+    2.0,
+    8.0
+   ]
+  },
+  "stored_overall_mae": 12.849716403131008,
+  "stored_elo_mae": 13.011743224732536,
+  "stored_line_mae": 12.502050981541165,
+  "stored_paired_model_minus_elo": {
+   "n": 3413,
+   "d_mae": -0.16202682160152504,
+   "se_mae": 0.057660386698364055,
+   "d_brier": -0.001616237927563318,
+   "se_brier": 0.0010653474016099572
+  },
+  "stored_proposed": {
+   "cap": 100.0,
+   "lam": 2.0,
+   "kappa": 0.7,
+   "lam_fcs": 2.0
+  },
+  "stored_proposed_pooled_mae": 12.821836257755459,
+  "stored_next_best": [
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.85,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.822399412438338
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.7,
+     "lam_fcs": 0.5
+    },
+    "pooled_mae": 12.828042975648572
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.85,
+     "lam_fcs": 0.5
+    },
+    "pooled_mae": 12.829841292387739
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.85,
+     "lam_fcs": 8.0
+    },
+    "pooled_mae": 12.830058399446072
+   },
+   {
+    "params": {
+     "cap": 35.0,
+     "lam": 2.0,
+     "kappa": 0.85,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.830267177033454
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.7,
+     "lam_fcs": 8.0
+    },
+    "pooled_mae": 12.83121060616019
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.55,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.832271840272726
+   }
+  ],
+  "bar": {
+   "overall_mae": true,
+   "overall_brier": true,
+   "seasons_mae": "9/11",
+   "seasons_mae_ok": true,
+   "seasons_brier": "9/11",
+   "seasons_brier_ok": true,
+   "calibration_ok": true,
+   "pass": true
+  },
+  "reproduced_fold_mae": 12.849716403131008,
+  "max_abs_diff_vs_stored_model_pred": 0.0,
+  "fold_params": {
+   "2014": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.7,
+    "lam_fcs": 0.5
+   },
+   "2015": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "2016": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "2017": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "2018": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2019": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "2020": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2021": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2022": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2023": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "2024": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "2025": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   }
+  },
+  "proposed_chain_mae_counted": 12.821836257755459,
+  "mae_line_subset_model": 12.849716403131008
+ },
+ "backtest_kappa_ext": {
+  "grid": {
+   "cap": [
+    17.0,
+    21.0,
+    24.0,
+    28.0,
+    35.0,
+    100.0
+   ],
+   "lam": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ],
+   "kappa": [
+    0.7,
+    0.85,
+    0.95,
+    1.0
+   ],
+   "lam_fcs": [
+    0.5,
+    2.0,
+    8.0
+   ]
+  },
+  "stored_overall_mae": 12.86924641435059,
+  "stored_elo_mae": 13.011743224732536,
+  "stored_line_mae": 12.502050981541165,
+  "stored_paired_model_minus_elo": {
+   "n": 3413,
+   "d_mae": -0.14249681038194398,
+   "se_mae": 0.05350398330456763,
+   "d_brier": -0.0009508732810726029,
+   "se_brier": 0.0010053494094252123
+  },
+  "stored_proposed": {
+   "cap": 100.0,
+   "lam": 3.0,
+   "kappa": 0.7,
+   "lam_fcs": 2.0
+  },
+  "stored_proposed_pooled_mae": 12.81896085025487,
+  "stored_next_best": [
+   {
+    "params": {
+     "cap": 35.0,
+     "lam": 2.0,
+     "kappa": 1.0,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.819236190796184
+   },
+   {
+    "params": {
+     "cap": 35.0,
+     "lam": 2.0,
+     "kappa": 1.0,
+     "lam_fcs": 8.0
+    },
+    "pooled_mae": 12.820925467355915
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.7,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.821836257755459
+   },
+   {
+    "params": {
+     "cap": 35.0,
+     "lam": 2.0,
+     "kappa": 0.95,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.821930480978065
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.85,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.822399412438338
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 3.0,
+     "kappa": 0.85,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.822636588268809
+   },
+   {
+    "params": {
+     "cap": 35.0,
+     "lam": 2.0,
+     "kappa": 0.95,
+     "lam_fcs": 8.0
+    },
+    "pooled_mae": 12.824026909403143
+   }
+  ],
+  "bar": {
+   "overall_mae": true,
+   "overall_brier": true,
+   "seasons_mae": "9/11",
+   "seasons_mae_ok": true,
+   "seasons_brier": "7/11",
+   "seasons_brier_ok": false,
+   "calibration_ok": true,
+   "pass": false
+  },
+  "reproduced_fold_mae": 12.86924641435059,
+  "max_abs_diff_vs_stored_model_pred": 0.0,
+  "fold_params": {
+   "2014": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 2.0
+   },
+   "2015": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2016": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "2017": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 8.0
+   },
+   "2018": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 2.0
+   },
+   "2019": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2020": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2021": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2022": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2023": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2024": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 2.0
+   },
+   "2025": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   }
+  },
+  "proposed_chain_mae_counted": 12.81896085025487,
+  "mae_line_subset_model": 12.86924641435059
+ },
+ "backtest_widened": {
+  "grid": {
+   "cap": [
+    17.0,
+    21.0,
+    24.0,
+    28.0,
+    35.0,
+    100.0
+   ],
+   "lam": [
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    8.0,
+    16.0
+   ],
+   "kappa": [
+    0.4,
+    0.55,
+    0.7,
+    0.85,
+    0.95,
+    1.0
+   ],
+   "lam_fcs": [
+    0.5,
+    2.0,
+    8.0
+   ]
+  },
+  "stored_overall_mae": 12.86924641435059,
+  "stored_elo_mae": 13.011743224732536,
+  "stored_line_mae": 12.502050981541165,
+  "stored_paired_model_minus_elo": {
+   "n": 3413,
+   "d_mae": -0.14249681038194398,
+   "se_mae": 0.05350398330456763,
+   "d_brier": -0.0009508732810726029,
+   "se_brier": 0.0010053494094252123
+  },
+  "stored_proposed": {
+   "cap": 100.0,
+   "lam": 3.0,
+   "kappa": 0.7,
+   "lam_fcs": 2.0
+  },
+  "stored_proposed_pooled_mae": 12.81896085025487,
+  "stored_next_best": [
+   {
+    "params": {
+     "cap": 35.0,
+     "lam": 2.0,
+     "kappa": 1.0,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.819236190796184
+   },
+   {
+    "params": {
+     "cap": 35.0,
+     "lam": 2.0,
+     "kappa": 1.0,
+     "lam_fcs": 8.0
+    },
+    "pooled_mae": 12.820925467355915
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.7,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.821836257755459
+   },
+   {
+    "params": {
+     "cap": 35.0,
+     "lam": 2.0,
+     "kappa": 0.95,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.821930480978065
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 2.0,
+     "kappa": 0.85,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.822399412438338
+   },
+   {
+    "params": {
+     "cap": 100.0,
+     "lam": 3.0,
+     "kappa": 0.85,
+     "lam_fcs": 2.0
+    },
+    "pooled_mae": 12.822636588268809
+   },
+   {
+    "params": {
+     "cap": 35.0,
+     "lam": 2.0,
+     "kappa": 0.95,
+     "lam_fcs": 8.0
+    },
+    "pooled_mae": 12.824026909403143
+   }
+  ],
+  "bar": {
+   "overall_mae": true,
+   "overall_brier": true,
+   "seasons_mae": "9/11",
+   "seasons_mae_ok": true,
+   "seasons_brier": "7/11",
+   "seasons_brier_ok": false,
+   "calibration_ok": true,
+   "pass": false
+  },
+  "reproduced_fold_mae": 12.86924641435059,
+  "max_abs_diff_vs_stored_model_pred": 0.0,
+  "fold_params": {
+   "2014": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 2.0
+   },
+   "2015": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2016": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "2017": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 8.0
+   },
+   "2018": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 2.0
+   },
+   "2019": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2020": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2021": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2022": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2023": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "2024": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 2.0
+   },
+   "2025": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   }
+  },
+  "proposed_chain_mae_counted": 12.81896085025487,
+  "mae_line_subset_model": 12.86924641435059
+ },
+ "widened_top": [
+  {
+   "params": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "pooled_mae": 12.81896085025487
+  },
+  {
+   "params": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 2.0
+   },
+   "pooled_mae": 12.819236190796184
+  },
+  {
+   "params": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 1.0,
+    "lam_fcs": 8.0
+   },
+   "pooled_mae": 12.820925467355915
+  },
+  {
+   "params": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.7,
+    "lam_fcs": 2.0
+   },
+   "pooled_mae": 12.821836257755459
+  },
+  {
+   "params": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 0.95,
+    "lam_fcs": 2.0
+   },
+   "pooled_mae": 12.821930480978065
+  },
+  {
+   "params": {
+    "cap": 100.0,
+    "lam": 2.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "pooled_mae": 12.822399412438338
+  },
+  {
+   "params": {
+    "cap": 100.0,
+    "lam": 3.0,
+    "kappa": 0.85,
+    "lam_fcs": 2.0
+   },
+   "pooled_mae": 12.822636588268809
+  },
+  {
+   "params": {
+    "cap": 35.0,
+    "lam": 2.0,
+    "kappa": 0.95,
+    "lam_fcs": 8.0
+   },
+   "pooled_mae": 12.824026909403143
+  }
+ ],
+ "fixed_vs_elo": {
+  "elo_mae_counted": 13.011743224732536,
+  "fixed_minus_elo_per_game_mean": -0.19278237447766208,
+  "se": 0.05108801279741698
+ }
+}
