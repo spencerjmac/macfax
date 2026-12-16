@@ -43,8 +43,10 @@ def _sub(r: dict, m: np.ndarray) -> dict:
     return {k: (v[m] if isinstance(v, np.ndarray) and len(v) == len(m) else v) for k, v in r.items()}
 
 
-def _with_base(rx: dict, rb: dict) -> dict:
+def _with_base(rx: dict, rb: dict, rw: dict | None = None) -> dict:
     r = dict(rx)
+    if rw is not None:
+        r["w"], r["w_p"] = rw["model"], rw["model_p"]
     r["base"], r["base_p"] = rb["model"], rb["model_p"]
     # evaluate.forecasters makes 'flat' the model itself when the season has no active projection; B's records
     # carry the true flat solve in every season
@@ -56,20 +58,22 @@ def _se(c: dict) -> float:
     return max(c["se_game"], c["se_block"] if not math.isnan(c["se_block"]) else 0.0)
 
 
-def compare_block(run_x: dict, run_b: dict, years, select=None) -> dict:
-    """X (model of run_x) against B (model of run_b) and against last season, on games selected per season."""
+def compare_block(run_x: dict, run_b: dict, years, select=None, run_w: dict | None = None) -> dict:
+    """X (model of run_x) against B (model of run_b), W (model of run_w) and last season, on games selected per
+    season."""
     rs = []
+    others = ("base", "last") + (("w",) if run_w is not None else ())
     for y in years:
-        r = _with_base(run_x["recs"][y], run_b["recs"][y])
+        r = _with_base(run_x["recs"][y], run_b["recs"][y], run_w["recs"][y] if run_w is not None else None)
         if select is not None:
             r = _sub(r, select(y, r))
         rs.append(r)
     out = {"n": int(sum(len(r["actual"]) for r in rs))}
     if not out["n"]:
         return out
-    for f in ("model", "base", "last", "flat"):
+    for f in ("model",) + others + ("flat",):
         out[f] = we.summary(rs, f)
-    for other in ("base", "last"):
+    for other in others:
         for metric in ("mae", "brier"):
             c = we.compare(rs, other, metric)
             if c.get("n"):
@@ -77,15 +81,15 @@ def compare_block(run_x: dict, run_b: dict, years, select=None) -> dict:
     return out
 
 
-def tables(run_x: dict, run_b: dict) -> dict:
+def tables(run_x: dict, run_b: dict, run_w: dict | None = None) -> dict:
     C = wr.COUNTED
-    out = {"pooled": compare_block(run_x, run_b, C),
-           "gp": [{"bin": name, **compare_block(run_x, run_b, C, lambda y, r, lo=lo, hi=hi: (gp(y) >= lo) & (gp(y) <= hi))}
+    cb = lambda years, sel=None: compare_block(run_x, run_b, years, sel, run_w)   # noqa: E731
+    out = {"pooled": cb(C),
+           "gp": [{"bin": name, **cb(C, lambda y, r, lo=lo, hi=hi: (gp(y) >= lo) & (gp(y) <= hi))}
                   for lo, hi, name in GP_BINS],
-           "gp_0_3": compare_block(run_x, run_b, C, lambda y, r: gp(y) <= 3),
-           "month": [{"month": name, **compare_block(run_x, run_b, C, lambda y, r, mo=mo: r["month"] == mo)}
-                     for mo, name in MONTHS],
-           "season": [{"season": y, **compare_block(run_x, run_b, [y])} for y in wr.ALL_SEASONS]}
+           "gp_0_3": cb(C, lambda y, r: gp(y) <= 3),
+           "month": [{"month": name, **cb(C, lambda y, r, mo=mo: r["month"] == mo)} for mo, name in MONTHS],
+           "season": [{"season": y, **cb([y])} for y in wr.ALL_SEASONS]}
     tx = we.totals([run_x["recs"][y] for y in C])
     tb = we.totals([run_b["recs"][y] for y in C])
     out["totals"] = {"x": tx, "base": tb}
@@ -113,6 +117,12 @@ def bar(t: dict, edge: list) -> dict:
     r["4"] = {"bias": bx, "base_bias": bb, "pass": abs(bx) <= abs(bb)}
     r["5"] = {"grid_edge": edge, "pass": not edge}
     r["all"] = all(r[k]["pass"] for k in "12345")
+    w = p.get("vs_w_mae")
+    if w:
+        # Addendum 1: replaces W only if it beats W pooled by > 2 SE and passes lines 1-5 against B
+        r["R"] = {"d_mae_vs_w": w["delta"], "se": w["se"], "season_wins": w["season_wins"],
+                  "pass": w["delta"] < -2 * w["se"]}
+        r["replaces_w"] = r["all"] and r["R"]["pass"]
     return r
 
 
@@ -131,7 +141,8 @@ def adj0_tables(run_dir: Path, torvik_dir: Path) -> dict:
     return {"gp": bk.by_bins(S, R, years, "gp_all", bk.GP_BINS),
             "month": bk.by_bins(S, R, years, "month", [(m, m, n) for m, n in MONTHS]),
             "margin": bk.by_margin(S, R, years),
-            "pooled": bk.by_bins(S, R, years, "gp_all", ((0, 10 ** 6, "all"),))[0]}
+            "pooled": bk.by_bins(S, R, years, "gp_all", ((0, 10 ** 6, "all"),))[0],
+            "season": [{"bin": y, **bk._row(*bk._pool(S, R, (y,), None))} for y in bk.SEASONS]}
 
 
 # ── markdown ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -149,13 +160,17 @@ def _d(c, nd=3):
 
 
 def compare_md(rows, label_key, xname, bname="B") -> list[str]:
-    L = [f"| {label_key} | Games | MAE {xname} | MAE {bname} | MAE last | Δ MAE {xname} − {bname} ± SE | Δ MAE {xname} − last ± SE | "
-         f"Brier {xname} | Brier {bname} | Δ Brier {xname} − {bname} |", "|" + "---|" * 10]
+    has_w = any("vs_w_mae" in r for r in rows)
+    wcols = (f"MAE W | Δ MAE {xname} − W ± SE | " if has_w else "")
+    L = [f"| {label_key} | Games | MAE {xname} | MAE {bname} | {wcols}MAE last | Δ MAE {xname} − {bname} ± SE | "
+         f"Δ MAE {xname} − last ± SE | Brier {xname} | Brier {bname} | Δ Brier {xname} − {bname} |",
+         "|" + "---|" * (10 + 2 * has_w)]
     for r in rows:
         if not r.get("n"):
             continue
+        wv = (f"{f(r['w']['mae'])} | {_d(r.get('vs_w_mae'))} | " if has_w else "")
         L.append(f"| {r.get(label_key.lower(), r.get('bin', r.get('month', r.get('season'))))} | {r['n']} | {f(r['model']['mae'])} | "
-                 f"{f(r['base']['mae'])} | {f(r['last'].get('mae'))} | {_d(r.get('vs_base_mae'))} | {_d(r.get('vs_last_mae'))} | "
+                 f"{f(r['base']['mae'])} | {wv}{f(r['last'].get('mae'))} | {_d(r.get('vs_base_mae'))} | {_d(r.get('vs_last_mae'))} | "
                  f"{f(r['model']['brier'], 4)} | {f(r['base']['brier'], 4)} | {_d(r.get('vs_base_brier'), 4)} |")
     return L
 
@@ -163,7 +178,7 @@ def compare_md(rows, label_key, xname, bname="B") -> list[str]:
 def adj0_md(t: dict) -> list[str]:
     L = ["| Bucket | Games | MAE model | MAE Torvik | MAE last | Δ model − Torvik ± SE | Brier model | Brier Torvik | Brier last |",
          "|---|---|---|---|---|---|---|---|---|"]
-    for r in t["gp"] + t["month"]:
+    for r in [t["pooled"]] + t["gp"] + t["month"] + t.get("season", []):
         if not r["n"]:
             continue
         d = r["d_abs_model_torvik"]

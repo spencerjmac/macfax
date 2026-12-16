@@ -95,6 +95,10 @@ class Command(BaseCommand):
             self.finish(out, "checkpoint", res, meta, t0, workers, log, lambda: self.checkpoint_md(res, pb, wr))
             return
 
+        log("W (reference)")
+        run_w = pb.records(runner, {y: ("W",) for y in wr.ALL_SEASONS})
+        pb.save_games(run_w, out / "W")
+        adj["W"] = pb.adj0_tables(out / "W", TORVIK)
         log("V: tuning")
         ch_v, grid_v, edge_v = pr.tune_all(runner, "V", log=log)
         log("V1: tuning")
@@ -110,9 +114,13 @@ class Command(BaseCommand):
         res["choices"] = {"V": ch_v, "V1": ch_v1, "O": ch_o}
         res["grid"] = {"V": grid_v, "V1": grid_v1, "O": grid_o}
         res["edge"] = {"V": edge_v, "V1": edge_v1, "O": edge_o}
-        res["tables"] = {n: pb.tables(r, run_b) for n, r in runs.items()}
+        res["tables"] = {n: pb.tables(r, run_b, run_w) for n, r in runs.items()}
+        res["tables"]["W"] = pb.tables(run_w, run_b)
         res["bar"] = {"V": pb.bar(res["tables"]["V"], edge_v["grid_edge"]),
-                      "V1": pb.bar(res["tables"]["V1"], edge_v1["grid_edge"])}
+                      "V1": pb.bar(res["tables"]["V1"], edge_v1["grid_edge"]),
+                      "W": pb.bar(res["tables"]["W"], [])}
+        cands = [n for n in ("V", "V1") if res["bar"][n]["replaces_w"]]
+        res["result"] = (min(cands, key=lambda n: res["tables"][n]["pooled"]["model"]["mae"]) if cands else "W")
         res["adj0"] = adj
         self.finish(out, "full", res, meta, t0, workers, log, lambda: self.full_md(res, pb, wr))
 
@@ -167,27 +175,71 @@ class Command(BaseCommand):
         return "\n".join(L) + "\n"
 
     def full_md(self, res, pb, wr) -> str:
-        L = self.head(res, "N1 P1: last-season prior")
+        L = self.head(res, "N1 P1: last-season prior (held-out results)")
+        L += ["Held-out only: each counted season under the constants its leave-one-season-out fold picked on the other "
+              "11; 2012, 2013 and 2021 under the all-12 pick, reported apart. B = live config; W = untuned last-season "
+              "swap (the reference, addendum 1); V = tuned prior strength and 1–3 season weights; V1 = V with one "
+              "season; O = oracle (season S's own final ratings: leaky, never a candidate).", "",
+              f"**P1 result (addendum 1): {res['result']}.**", "",
+              "## Pooled, 12 counted seasons", "",
+              "| Run | Games | MAE | Brier | Δ MAE vs B ± SE | Δ MAE vs W ± SE | Δ MAE vs last ± SE | Seasons better than B | "
+              "Totals bias | MAE − Torvik ± SE (ADJ-0 games) |", "|---|---|---|---|---|---|---|---|---|---|"]
+        for n in ("W", "V", "V1", "O"):
+            t = res["tables"][n]
+            p = t["pooled"]
+            a = res["adj0"][n]["pooled"]["d_abs_model_torvik"]
+            ase = max(a["se_game"], a["se_block"] if a["se_block"] == a["se_block"] else 0)
+            L.append(f"| {n} | {p['n']} | {pb.f(p['model']['mae'])} | {pb.f(p['model']['brier'], 4)} | {pb._d(p['vs_base_mae'])} | "
+                     f"{pb._d(p.get('vs_w_mae'))} | {pb._d(p['vs_last_mae'])} | {p['vs_base_mae']['season_wins']}/12 | "
+                     f"{pb.f(t['totals']['x']['bias'], 3, True)} | {a['delta']:+.3f} ± {ase:.3f} |")
+        pB = res["tables"]["W"]["pooled"]
+        aB = res["adj0"]["B"]["pooled"]["d_abs_model_torvik"]
+        L.append(f"| B | {pB['n']} | {pb.f(pB['base']['mae'])} | {pb.f(pB['base']['brier'], 4)} | — | — | — | — | "
+                 f"{pb.f(res['tables']['W']['totals']['base']['bias'], 3, True)} | {aB['delta']:+.3f} |")
+        L.append("")
         for n in ("V", "V1"):
             b = res["bar"][n]
-            L += [f"## Bar: {n} vs B", "",
-                  f"1. ΔMAE {b['1']['d_mae']:+.3f} vs −2 SE = {-2 * b['1']['se']:.3f}; ΔBrier {b['1']['d_brier']:+.5f}: "
+            L += [f"## Bar and replacement rule: {n}", "",
+                  f"- R (addendum 1). Δ MAE {n} − W {b['R']['d_mae_vs_w']:+.4f} vs −2 SE = {-2 * b['R']['se']:.4f} "
+                  f"({b['R']['season_wins']}/12 seasons better): **{'PASS' if b['R']['pass'] else 'FAIL'}**",
+                  f"1. Δ MAE vs B {b['1']['d_mae']:+.3f} vs −2 SE = {-2 * b['1']['se']:.3f}; Δ Brier {b['1']['d_brier']:+.5f}: "
                   f"**{'PASS' if b['1']['pass'] else 'FAIL'}**",
-                  f"2. vs last season, 0–3 games {b['2']['d_mae_vs_last_0_3']:+.3f} ± {b['2']['se_0_3']:.3f}; November "
+                  f"2. vs last season: 0–3 games {b['2']['d_mae_vs_last_0_3']:+.3f} ± {b['2']['se_0_3']:.3f}; November "
                   f"{b['2']['d_mae_vs_last_nov']:+.3f} ± {b['2']['se_nov']:.3f}: **{'PASS' if b['2']['pass'] else 'FAIL'}**",
-                  f"3. buckets worse than B by >1 SE: {b['3']['worse_by_more_than_1se'] or 'none'}: "
+                  f"3. buckets worse than B by more than 1 SE: {b['3']['worse_by_more_than_1se'] or 'none'}: "
                   f"**{'PASS' if b['3']['pass'] else 'FAIL'}**",
                   f"4. totals bias {b['4']['bias']:+.3f} vs B {b['4']['base_bias']:+.3f}: **{'PASS' if b['4']['pass'] else 'FAIL'}**",
-                  f"5. grid edge: {b['5']['grid_edge'] or 'none'}: **{'PASS' if b['5']['pass'] else 'FAIL'}**",
-                  f"Overall: **{'PASS' if b['all'] else 'FAIL'}**", ""]
+                  f"5. grid edge after one widening: {b['5']['grid_edge'] or 'none'}: **{'PASS' if b['5']['pass'] else 'FAIL'}**",
+                  f"- Lines 1–5: **{'PASS' if b['all'] else 'FAIL'}**. Replaces W: **{'yes' if b['replaces_w'] else 'no'}**.", ""]
+        b = res["bar"]["W"]
+        L += ["## W against the same bar lines (for reference; W is not tuned, line 5 does not apply)", "",
+              f"1. {b['1']['d_mae']:+.3f} vs −2 SE = {-2 * b['1']['se']:.3f}, Δ Brier {b['1']['d_brier']:+.5f}: {'PASS' if b['1']['pass'] else 'FAIL'}. "
+              f"2. 0–3 games {b['2']['d_mae_vs_last_0_3']:+.3f}, Nov {b['2']['d_mae_vs_last_nov']:+.3f}: {'PASS' if b['2']['pass'] else 'FAIL'}. "
+              f"3. {'PASS' if b['3']['pass'] else 'FAIL'}. 4. {b['4']['bias']:+.3f} vs {b['4']['base_bias']:+.3f}: {'PASS' if b['4']['pass'] else 'FAIL'}.", ""]
         for n in ("V", "V1", "O"):
-            t = res["tables"][n]
-            label = n + (" (oracle, leaky: season S's own final ratings)" if n == "O" else "")
-            L += [f"## {label}: chosen constants per fold", "", "| Fold | Spec | Training MAE |", "|---|---|---|"]
+            g = res["grid"][n]
+            ext = [x for r in res["edge"][n]["rounds"] for x in r["extend"]]
+            L += [f"## {n}: per-fold picks", "",
+                  "Grid after widening: " + "; ".join(f"{k} [{', '.join(v)}]" for k, v in g.items()
+                                                     if not (n == "O" and k == "W")) + ".",
+                  "Widened: " + ("none" if not ext else "; ".join(f"{k} {e} → {v} (folds {h})" for k, e, v, h in ext)) +
+                  ". Still at a non-natural edge: " + (str(res["edge"][n]["grid_edge"]) if res["edge"][n]["grid_edge"] else "none") + ".", "",
+                  "| Fold | K0 | G | F | Seasons (m, ρ) | Solved as | Training MAE |", "|---|---|---|---|---|---|---|"]
             for y, c in res["choices"][n].items():
-                L.append(f"| {y} | {c['spec']} | {c['train_mae']:.4f} |")
-            L += ["", f"## {label} vs B: by games played", ""] + pb.compare_md(t["gp"], "Bin", n)
-            L += ["", f"## {label} vs B: by month", ""] + pb.compare_md(t["month"], "Month", n)
-            L += ["", f"## {label} vs B: per season", ""] + pb.compare_md(t["season"], "Season", n)
-        L += ["", "## ADJ-0 tables"] + self.adj0_block(res["adj0"], ["B", "V", "V1", "O"], pb)
+                pt = c["point"]
+                wts = pt[3] if len(pt) > 3 else "—"
+                L.append(f"| {y} | {pt[0]:g} | {pt[1]:g} | {pt[2]:g} | {wts} | {c['spec']} | {c['train_mae']:.4f} |")
+            L.append("")
+        for n in ("V", "V1", "O", "W"):
+            t = res["tables"][n]
+            label = n + (" (oracle, leaky)" if n == "O" else "")
+            L += [f"## {label}: by games played (held-out)", ""] + pb.compare_md(t["gp"], "Bin", n)
+            L += ["", f"## {label}: by month (held-out)", ""] + pb.compare_md(t["month"], "Month", n)
+            L += ["", f"## {label}: per season (held-out; 2012, 2013, 2021 apart)", ""] + pb.compare_md(t["season"], "Season", n)
+            L += ["", f"Totals: bias {pb.f(t['totals']['x']['bias'], 3, True)} (B {pb.f(t['totals']['base']['bias'], 3, True)}), "
+                  f"MAE {pb.f(t['totals']['x']['mae'])} (B {pb.f(t['totals']['base']['mae'])}).", ""]
+        L += ["## ADJ-0 tables: model vs Torvik vs last season", "",
+              "ADJ-0 method: games all three forecasters cover, HCA and σ fitted per forecaster per fold. Rows: all, "
+              "games-played buckets, months, then seasons 2014–2026 (2021 included, not counted)."]
+        L += self.adj0_block(res["adj0"], ["B", "W", "V", "V1", "O"], pb)
         return "\n".join(L) + "\n"
