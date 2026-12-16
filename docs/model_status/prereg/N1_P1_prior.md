@@ -53,3 +53,16 @@ Reported, not bars: Torvik (the S1 daily bundles, a private benchmark) and last 
 1. This file, committed.
 2. Checkpoint: W against B, reported before any tuning.
 3. Grid, V, V1, O; tables; pass/fail per bar line.
+
+## Addendum 1 (after the checkpoint, before any tuning)
+
+Written after the W-against-B checkpoint (`docs/model_status/evidence/N1/P1_checkpoint.md`, commit 6e7588d) and before any grid solve. No V, V1 or O result has been produced.
+
+1. **Reference.** W (the untuned last-season swap: S−1 centred ratings, live fade 30, live k) is the reference result of P1.
+2. **Replacement rule.** V or V1 replaces W only if **both** hold for its nested leave-one-season-out held-out result over the 12 counted seasons:
+   - (R) pooled margin MAE beats W by more than 2 paired SE: Δ(candidate − W) < −2 SE, SE = the larger of the paired game SE and the season-block SE, as in the bar; and
+   - it passes bar lines 1–5 against B, as written above.
+   If both V and V1 qualify, the one with the lower held-out pooled MAE replaces W. If neither qualifies, W is the P1 result.
+3. **Oracle.** O is a labelled leaky ceiling (season S's own final ratings). It is never a candidate.
+4. **Grid edge: widen once.** The grid-edge rule above is limited to a single extension per end: a fold at a non-natural end extends that end by its first listed step (K0 low 0.25, K0 high 16, G low 3, F high 4) and the grid is re-tuned once. A fold still at a non-natural end after that fails line 5; no further steps (0.125, 24, 32, 2, 6, 8) are used.
+5. **Reporting.** Held-out results only (each counted season under its fold's constants; 2012, 2013 and 2021 under the all-season pick, reported apart): pooled and per season against B, W, last season and Torvik; the games-played, month and predicted-margin buckets; per-fold picks; any grid-edge pick; totals bias.
