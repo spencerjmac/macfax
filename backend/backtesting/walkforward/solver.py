@@ -74,6 +74,11 @@ class SolveInputs:
     prior_decay_games: float = 30.0
     prior_min_coverage: float = 0.95
     init: str = "raw"                 # "raw" (as-of path) or an (n_teams, 3) array (stored-metrics path)
+    # P1 options (N1_P1_prior.md); all None = the production solve above, unchanged.
+    target_dev: np.ndarray | None = None   # (n_teams, 3) prior deviations (o, d, pace) from the league average;
+                                           # NaN row = league average. Replaces `prior` (projection).
+    target_fade: float | None = None       # fade the deviations by max(0, 1 - n/fade); None = no fade
+    k_games: tuple | None = None           # (K0, G, F): per-team k = avg_pace * max(F, K0 * max(0, 1 - n/G))
 
 
 @dataclass
@@ -182,7 +187,18 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
     prior_used = False
     p_o = np.full(k_teams, x.avg_ortg)
     p_d = np.full(k_teams, x.avg_ortg)
-    if x.prior:
+    p_p = np.full(k_teams, x.avg_pace)
+    if x.target_dev is not None:
+        # P1: centred deviations, for tempo too; the projection prior is not used
+        if x.prior:
+            raise ValueError("target_dev and prior are exclusive")
+        dev = np.nan_to_num(np.asarray(x.target_dev, float), nan=0.0)
+        a = np.ones(k_teams) if x.target_fade is None else np.maximum(0.0, 1.0 - n_valid / x.target_fade)
+        p_o = x.avg_ortg + a * dev[:, 0]
+        p_d = x.avg_ortg + a * dev[:, 1]
+        p_p = x.avg_pace + a * dev[:, 2]
+        prior_used = True
+    elif x.prior:
         coverage = len(x.prior) / k_teams if k_teams else 0
         if coverage >= x.prior_min_coverage:
             prior_used = True
@@ -191,6 +207,13 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
             alpha = np.maximum(0.0, 1.0 - n_valid[idx] / x.prior_decay_games)
             p_o[idx] = alpha * vals[:, 0] + (1 - alpha) * x.avg_ortg
             p_d[idx] = alpha * vals[:, 1] + (1 - alpha) * x.avg_ortg
+
+    if x.k_games is not None:
+        K0, G, F = x.k_games
+        decay = np.ones(k_teams) if math.isinf(G) else np.maximum(0.0, 1.0 - n_valid / G)
+        kv = x.avg_pace * np.maximum(F, K0 * decay)
+    else:
+        kv = k
 
     # initial ratings (:468-485)
     if isinstance(x.init, str):
@@ -226,9 +249,9 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
         sd = np.bincount(t, w * adr_g, k_teams)
         spc = np.bincount(t, w * pace_g, k_teams)
         has = sw > 0
-        new_o = np.where(has, (so + k * p_o) / np.where(has, sw + k, 1), p_o)
-        new_d = np.where(has, (sd + k * p_d) / np.where(has, sw + k, 1), p_d)
-        new_p = np.where(has, (spc + k * x.avg_pace) / np.where(has, sw + k, 1), x.avg_pace)
+        new_o = np.where(has, (so + kv * p_o) / np.where(has, sw + kv, 1), p_o)
+        new_d = np.where(has, (sd + kv * p_d) / np.where(has, sw + kv, 1), p_d)
+        new_p = np.where(has, (spc + kv * p_p) / np.where(has, sw + kv, 1), p_p)
 
         if x.importance and it == freeze:
             w_imp_frozen = w_imp.copy()

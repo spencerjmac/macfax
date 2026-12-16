@@ -99,3 +99,53 @@ class SolverRecencyPathTests(SimpleTestCase):
             np.testing.assert_allclose(a.aor, b.aor, atol=1e-12)
             np.testing.assert_allclose(a.adr, b.adr, atol=1e-12)
             self.assertEqual(a.iterations, b.iterations)
+
+
+class SolverP1OptionsTests(SolverRecencyPathTests):
+    """The P1 prior options (N1_P1_prior.md) reduce to the production arithmetic where they should."""
+
+    def _x(self, **kw):
+        base = dict(avg_ortg=105.3, avg_pace=68.2, shrink_floor=150.0, shrink_ceiling=300.0, shrink_decay=6.25,
+                    recency_lambda=0.004)          # floats: the production prior fills np.full(..., avg_ortg)
+        base.update(kw)
+        return SolveInputs(**base)
+
+    def _same(self, a, b):
+        np.testing.assert_allclose(a.aor, b.aor, atol=1e-10)
+        np.testing.assert_allclose(a.adr, b.adr, atol=1e-10)
+        np.testing.assert_allclose(a.pace, b.pace, atol=1e-10)
+
+    def test_zero_deviations_equal_flat(self):
+        d = self._season(True)
+        for cutoff in (date.fromordinal(738005), date.fromordinal(738040)):
+            self._same(solve(d, cutoff, self._x()), solve(d, cutoff, self._x(target_dev=np.zeros((6, 3)))))
+            self._same(solve(d, cutoff, self._x()),
+                       solve(d, cutoff, self._x(target_dev=np.full((6, 3), np.nan), target_fade=30.0)))
+
+    def test_faded_deviations_equal_projection_prior(self):
+        d = self._season(True)
+        rng = np.random.default_rng(5)
+        dev = np.column_stack([rng.normal(0, 6, 6), rng.normal(0, 6, 6), np.zeros(6)])
+        prior = {i: (105.3 + dev[i, 0], 105.3 + dev[i, 1]) for i in range(6)}
+        for cutoff in (date.fromordinal(738003), date.fromordinal(738020), date.fromordinal(738040)):
+            a = solve(d, cutoff, self._x(prior=prior, prior_decay_games=30.0))
+            b = solve(d, cutoff, self._x(target_dev=dev, target_fade=30.0))
+            self._same(a, b)
+
+    def test_constant_games_k_equals_fixed_possession_k(self):
+        d = self._season(True)
+        dev = np.random.default_rng(6).normal(0, 4, (6, 3))
+        for cutoff in (date.fromordinal(738004), date.fromordinal(738040)):
+            a = solve(d, cutoff, self._x(shrink_floor=3 * 68.2, shrink_ceiling=3 * 68.2, target_dev=dev))
+            b = solve(d, cutoff, self._x(target_dev=dev, k_games=(3.0, math.inf, 0.0)))
+            c = solve(d, cutoff, self._x(target_dev=dev, k_games=(1.0, 10.0, 3.0)))   # floor 3 >= K0: constant 3
+            self._same(a, b)
+            self._same(a, c)
+
+    def test_k_decays_to_floor(self):
+        d = self._season(True)
+        cutoff = date.fromordinal(738040)                      # every team has well over 5 games
+        dev = np.random.default_rng(7).normal(0, 4, (6, 3))
+        a = solve(d, cutoff, self._x(target_dev=dev, k_games=(8.0, 5.0, 1.0)))
+        b = solve(d, cutoff, self._x(shrink_floor=68.2, shrink_ceiling=68.2, target_dev=dev))
+        self._same(a, b)
