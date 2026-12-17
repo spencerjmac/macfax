@@ -22,7 +22,10 @@ _CHAMPIONSHIP = re.compile(r"\bchampionship\b", re.I)
 # Conference title games we expect per season (start year), for the ingest report. 2014: no AAC / Big 12 /
 # Sun Belt game; 2015 AAC starts; 2017 Big 12 returns; 2018 Sun Belt starts; 2020 Sun Belt canceled
 # (COVID; C-USA played); 2024 no Pac-12 (two members); 2026 Pac-12 returns.
-EXPECTED_TITLE_GAMES = {2014: 7, 2015: 8, 2016: 8, 2017: 9, 2018: 10, 2019: 10, 2020: 9, 2021: 10, 2022: 10,
+# 2005-2013 (DATA-1): ACC, SEC, C-USA, MAC every year; Big 12 through 2010; Big Ten + Pac-12 from 2011; Mountain West
+# from 2013 (counts are what the ESPN notes flag, which match each season's real conference title games).
+EXPECTED_TITLE_GAMES = {2005: 5, 2006: 5, 2007: 5, 2008: 5, 2009: 5, 2010: 5, 2011: 6, 2012: 6, 2013: 7,
+                        2014: 7, 2015: 8, 2016: 8, 2017: 9, 2018: 10, 2019: 10, 2020: 9, 2021: 10, 2022: 10,
                         2023: 10, 2024: 9, 2025: 9, 2026: 10}
 
 
