@@ -76,3 +76,52 @@ class L1Tests(SimpleTestCase):
         self.assertLess(max(abs(kept[2025]["ratings"][t] - prev[t]) for t in prev), 0.5)
         self.assertLess(max(abs(v) for v in dropped[2025]["ratings"].values()), 0.5)
         self.assertGreater(prev[1] - prev[6], 1.0)
+
+    # ── CR-3a: HFA prior (research options; the defaults leave v0 untouched) ──
+
+    def _season(self, hfa=3.0, pred=lambda x: x["week"] >= 2):  # noqa: E731
+        return build_season(2025, games(self.true, hfa=hfa), pred)
+
+    def test_hfa_default_and_k_zero_are_the_free_fit(self):
+        s = self._season()
+        free = solve_season(s, P, {})["beta"]
+        np.testing.assert_allclose(solve_season(s, P, {}, 7.0, None)["beta"], free)
+        np.testing.assert_allclose(solve_season(s, P, {}, 7.0, 0.0)["beta"], free)
+        np.testing.assert_allclose(solve_season(s, P, {}, None, 100.0)["beta"], free)
+
+    def test_hfa_held_and_shrunk(self):
+        s = self._season(hfa=3.0)
+        free = solve_season(s, P, {})
+        held = solve_season(s, P, {}, 6.0, np.inf)["beta"]
+        np.testing.assert_allclose(held[:, 0], 6.0)
+        n = s.G[:, 0, 0]
+        shr = solve_season(s, P, {}, 6.0, 50.0)
+        np.testing.assert_allclose(shr["beta"][:, 0], (n * free["beta"][:, 0] + 50.0 * 6.0) / (n + 50.0))
+        # the free HFA is still reported, unshrunk
+        np.testing.assert_allclose(shr["hfa_free"], free["beta"][:, 0])
+        # a very large k is the held limit
+        np.testing.assert_allclose(solve_season(s, P, {}, 6.0, 1e12)["beta"][:, 0], 6.0, atol=1e-6)
+
+    def test_hfa_fixed_at_truth_recovers_ratings(self):
+        s = self._season(hfa=3.0)
+        beta = solve_season(s, P, {}, 3.0, np.inf)["beta"][-1]
+        ratings, _, _ = final_ratings(s, {"beta": beta[None, :]})
+        self.assertAlmostEqual(ratings[1] - ratings[6], 16.0, places=2)
+
+    def test_hfa_prior_comes_from_earlier_seasons_only(self):
+        a = build_season(2024, games(self.true, hfa=5.0))
+        b = build_season(2025, games(self.true, hfa=1.0), lambda x: True)
+        out = run_chain([a, b], P, hfa_mode="last", hfa_k=np.inf)
+        self.assertAlmostEqual(out[2024]["hfa_free_final"], 5.0, places=2)
+        self.assertIsNone(out[2024]["hfa_prior"])
+        self.assertAlmostEqual(out[2025]["hfa_prior"], 5.0, places=2)
+        np.testing.assert_allclose(out[2025]["hfa_eval"], out[2025]["hfa_prior"])
+        # changing the later season does not change the prior it was given
+        c = build_season(2025, games(self.true, hfa=9.0), lambda x: True)
+        self.assertAlmostEqual(run_chain([a, c], P, hfa_mode="last", hfa_k=np.inf)[2025]["hfa_prior"],
+                               out[2025]["hfa_prior"])
+        # mean of the last three
+        z = [build_season(y, games(self.true, hfa=h)) for y, h in ((2021, 2.0), (2022, 4.0), (2023, 6.0), (2024, 8.0))]
+        m = run_chain(z + [b], P, hfa_mode="mean3", hfa_k=10.0)
+        self.assertAlmostEqual(m[2025]["hfa_prior"], (4.0 + 6.0 + 8.0) / 3, places=2)
+        self.assertAlmostEqual(m[2022]["hfa_prior"], 2.0, places=2)
