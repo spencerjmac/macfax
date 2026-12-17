@@ -30,12 +30,13 @@ EXCLUDED = 2020
 PHASES = ("wk10", "title", "bowl", "cfp")
 
 
-def load_games(cfbd: CFBDClient, with_benchmarks: bool = True) -> dict[int, list[dict]]:
+def load_games(cfbd: CFBDClient, with_benchmarks: bool = True, seasons=None) -> dict[int, list[dict]]:
     """Completed games by season (+ the 2013 seed). with_benchmarks=True (backtests) also reads CFBD's pregame Elo
-    from the benchmark table; model code (ratings, projections) must pass False so no benchmark table is read."""
+    from the benchmark table; model code (ratings, projections) must pass False so no benchmark table is read.
+    seasons: the seasons read from the database (default SEASONS, 2014-2025; CR-3c-2 adds 2026)."""
     by_season = defaultdict(list)
     related = ("home_team", "away_team", "cfbd_elo") if with_benchmarks else ("home_team", "away_team")
-    qs = (CFBGame.objects.filter(season__in=SEASONS, completed=True, home_points__isnull=False,
+    qs = (CFBGame.objects.filter(season__in=seasons or SEASONS, completed=True, home_points__isnull=False,
                                  away_points__isnull=False)
           .select_related(*related))
     for g in qs:
