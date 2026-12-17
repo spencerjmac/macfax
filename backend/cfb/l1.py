@@ -121,8 +121,15 @@ def build_season(year: int, games: list[dict], eval_pred=None) -> Season:
     return s
 
 
-def solve_season(s: Season, params: dict, prior: dict[int, float]) -> dict:
-    """Fit every cutoff of a season at once. Returns coefficients per cutoff (len(cuts), p)."""
+def solve_season(s: Season, params: dict, prior: dict[int, float], hfa_prior: float | None = None,
+                 hfa_k: float | None = None) -> dict:
+    """Fit every cutoff of a season at once. Returns coefficients per cutoff (len(cuts), p).
+
+    hfa_prior / hfa_k (CR-3a, research only; v0 leaves both None): when hfa_prior is given, the HFA at each
+    cutoff is (n * h_season + k * hfa_prior) / (n + k), n = non-neutral games before the cutoff and h_season
+    the free fit's HFA; hfa_k = inf holds it at hfa_prior. Ratings are then refit with the HFA fixed.
+    "hfa_free" in the result is the free HFA per cutoff (what the next season's prior is built from).
+    """
     p = 2 + s.n_teams
     L = np.full(p, TINY)
     mu = np.zeros(p)
@@ -136,7 +143,16 @@ def solve_season(s: Season, params: dict, prior: dict[int, float]) -> dict:
     A = s.G + np.diag(L)[None, :, :]
     rhs = b + (L * mu)[None, :]
     beta = np.linalg.solve(A, rhs[..., None])[..., 0]
-    return {"beta": beta}
+    out = {"beta": beta, "hfa_free": beta[:, 0].copy()}
+    if hfa_prior is not None and hfa_k:
+        n = s.G[:, 0, 0]
+        if np.isinf(hfa_k):
+            h = np.full(len(n), float(hfa_prior))
+        else:
+            h = (n * beta[:, 0] + hfa_k * hfa_prior) / (n + hfa_k)
+        rest = np.linalg.solve(A[:, 1:, 1:], (rhs[:, 1:] - h[:, None] * s.G[:, 1:, 0])[..., None])[..., 0]
+        out["beta"] = np.concatenate([h[:, None], rest], axis=1)
+    return out
 
 
 def effective(s: Season, beta: np.ndarray) -> np.ndarray:
@@ -164,16 +180,26 @@ def final_ratings(s: Season, sol: dict) -> tuple[dict[int, float], float, float]
     return dict(zip(s.team_ids, r.tolist())), float(beta[0]), float(beta[1] - raw_fbs_mean)
 
 
-def run_chain(seasons: list[Season], params: dict) -> dict:
+def run_chain(seasons: list[Season], params: dict, hfa_mode: str | None = None, hfa_k: float | None = None) -> dict:
     """Sequential seasons with the previous final rating as prior. Returns per-season eval predictions,
-    eval-day HFA, and final ratings / HFA."""
+    eval-day HFA, and final ratings / HFA.
+
+    hfa_mode (CR-3a, research only): None = free HFA (v0); "last" = prior is last season's final free HFA;
+    "mean3" = mean of the last three seasons' final free HFA (fewer where fewer exist). hfa_k as in solve_season.
+    """
     prior: dict[int, float] = {}
+    hist: list[float] = []
     out = {}
     for s in seasons:
-        sol = solve_season(s, params, prior)
+        hp = None
+        if hfa_mode and hist:
+            hp = hist[-1] if hfa_mode == "last" else float(np.mean(hist[-3:]))
+        sol = solve_season(s, params, prior, hp, hfa_k)
         pred, hfa = predict_eval(s, sol) if len(s.eval_rows) else (np.zeros(0), np.zeros(0))
         ratings, hfa_final, fcs_level = final_ratings(s, sol)
-        out[s.year] = {"pred": pred, "hfa_eval": hfa, "ratings": ratings, "hfa": hfa_final, "fcs": fcs_level}
+        out[s.year] = {"pred": pred, "hfa_eval": hfa, "ratings": ratings, "hfa": hfa_final, "fcs": fcs_level,
+                       "hfa_free_final": float(sol["hfa_free"][-1]), "hfa_prior": hp}
+        hist.append(float(sol["hfa_free"][-1]))
         prior = ratings
     return out
 
