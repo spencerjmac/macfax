@@ -122,14 +122,26 @@ def build_season(year: int, games: list[dict], eval_pred=None) -> Season:
 
 
 def solve_season(s: Season, params: dict, prior: dict[int, float], hfa_prior: float | None = None,
-                 hfa_k: float | None = None) -> dict:
+                 hfa_k: float | None = None, fcs: dict | None = None) -> dict:
     """Fit every cutoff of a season at once. Returns coefficients per cutoff (len(cuts), p).
 
     hfa_prior / hfa_k (CR-3a, research only; v0 leaves both None): when hfa_prior is given, the HFA at each
     cutoff is (n * h_season + k * hfa_prior) / (n + k), n = non-neutral games before the cutoff and h_season
     the free fit's HFA; hfa_k = inf holds it at hfa_prior. Ratings are then refit with the HFA fixed.
     "hfa_free" in the result is the free HFA per cutoff (what the next season's prior is built from).
+
+    fcs (CR-3c, research only; v0 leaves it None), keys all optional:
+      level_prior, level_k: the shared FCS level (relative to the FBS mean) at each cutoff is
+          (m * l_season + k * level_prior) / (m + k), m = FBS-v-FCS games before the cutoff, l_season the free
+          fit's level at the cutoff; k = inf holds it. The rest is refit with the level fixed.
+      pooled: every FCS team deviation is fixed at 0 (one pooled FCS team at the level above).
+      team_prior: {espn id: last season's deviation}; the FCS penalty becomes lam_fcs * (d - kappa * prior)^2.
+      weight: rows with an FCS team get this weight in the least squares.
+    "lvl_free" / "lvl_target" / "lvl_used" in the result: the free level, the fixed target (both relative to the
+    free fit's FBS mean) and the level in the refit solution (relative to its own FBS mean, which moves a little
+    when the fixed level disagrees with the data), per cutoff.
     """
+    fcs = fcs or {}
     p = 2 + s.n_teams
     L = np.full(p, TINY)
     mu = np.zeros(p)
@@ -137,21 +149,53 @@ def solve_season(s: Season, params: dict, prior: dict[int, float], hfa_prior: fl
     L[2:][fbs] = params["lam"]
     L[2:][s.is_fcs] = params["lam_fcs"]
     mu[2:][fbs] = [params["kappa"] * prior.get(t, 0.0) for t, f in zip(s.team_ids, fbs) if f]
+    if fcs.get("team_prior"):
+        mu[2:][s.is_fcs] = [params["kappa"] * fcs["team_prior"].get(t, 0.0) for t, f in zip(s.team_ids, s.is_fcs) if f]
     y = np.clip(s.margin, -params["cap"], params["cap"])
     X = s._X
-    b = np.stack([X[:k].T @ y[:k] for k in s.cuts])
-    A = s.G + np.diag(L)[None, :, :]
+    w = fcs.get("weight", 1.0)
+    if w != 1.0:
+        cache = s.__dict__.setdefault("_gw", {})
+        if w not in cache:
+            rw = np.where(s.is_fcs[s.home] | s.is_fcs[s.away], w, 1.0)
+            cache[w] = (rw, np.stack([X[:k].T @ (X[:k] * rw[:k, None]) for k in s.cuts]))
+        rw, G = cache[w]
+        yw = y * rw
+    else:
+        G, yw = s.G, y
+    b = np.stack([X[:k].T @ yw[:k] for k in s.cuts])
+    A = G + np.diag(L)[None, :, :]
     rhs = b + (L * mu)[None, :]
     beta = np.linalg.solve(A, rhs[..., None])[..., 0]
-    out = {"beta": beta, "hfa_free": beta[:, 0].copy()}
+    nc = len(s.cuts)
+    fbs_mean = beta[:, 2:][:, fbs].mean(axis=1)
+    out = {"beta": beta, "hfa_free": beta[:, 0].copy(), "lvl_free": beta[:, 1] - fbs_mean}
+    V = np.zeros((nc, p))
+    fixed = np.zeros(p, bool)
     if hfa_prior is not None and hfa_k:
-        n = s.G[:, 0, 0]
-        if np.isinf(hfa_k):
-            h = np.full(len(n), float(hfa_prior))
-        else:
-            h = (n * beta[:, 0] + hfa_k * hfa_prior) / (n + hfa_k)
-        rest = np.linalg.solve(A[:, 1:, 1:], (rhs[:, 1:] - h[:, None] * s.G[:, 1:, 0])[..., None])[..., 0]
-        out["beta"] = np.concatenate([h[:, None], rest], axis=1)
+        n = G[:, 0, 0] if w == 1.0 else s.G[:, 0, 0]
+        V[:, 0] = float(hfa_prior) if np.isinf(hfa_k) else (n * beta[:, 0] + hfa_k * hfa_prior) / (n + hfa_k)
+        fixed[0] = True
+    if fcs.get("level_prior") is not None and fcs.get("level_k"):
+        m = np.concatenate([[0.0], np.cumsum(np.abs(X[:, 1]))])[s.cuts]
+        lp, k = float(fcs["level_prior"]), fcs["level_k"]
+        lvl = np.full(nc, lp) if np.isinf(k) else (m * out["lvl_free"] + k * lp) / (m + k)
+        V[:, 1] = lvl + fbs_mean
+        out["lvl_target"] = lvl
+        fixed[1] = True
+    if fcs.get("pooled"):
+        fixed[2:][s.is_fcs] = True
+    if fixed.any():
+        J, F = np.flatnonzero(~fixed), np.flatnonzero(fixed)
+        adj = np.einsum("cjf,cf->cj", G[:, J][:, :, F], V[:, F])
+        rest = np.linalg.solve(A[:, J][:, :, J], (rhs[:, J] - adj)[..., None])[..., 0]
+        full = np.zeros((nc, p))
+        full[:, J] = rest
+        full[:, F] = V[:, F]
+        out["beta"] = full
+    bb = out["beta"]
+    out["lvl_used"] = bb[:, 1] - bb[:, 2:][:, fbs].mean(axis=1)
+    out.setdefault("lvl_target", out["lvl_free"])
     return out
 
 
@@ -180,26 +224,51 @@ def final_ratings(s: Season, sol: dict) -> tuple[dict[int, float], float, float]
     return dict(zip(s.team_ids, r.tolist())), float(beta[0]), float(beta[1] - raw_fbs_mean)
 
 
-def run_chain(seasons: list[Season], params: dict, hfa_mode: str | None = None, hfa_k: float | None = None) -> dict:
+def run_chain(seasons: list[Season], params: dict, hfa_mode: str | None = None, hfa_k: float | None = None,
+              fcs_mode: str | None = None, fcs_k: float | None = None, fcs_team: bool = False,
+              fcs_weight: float = 1.0) -> dict:
     """Sequential seasons with the previous final rating as prior. Returns per-season eval predictions,
     eval-day HFA, and final ratings / HFA.
 
     hfa_mode (CR-3a, research only): None = free HFA (v0); "last" = prior is last season's final free HFA;
     "mean3" = mean of the last three seasons' final free HFA (fewer where fewer exist). hfa_k as in solve_season.
+    fcs_mode (CR-3c, research only): None = free shared FCS level (v0); "last" = level prior is last season's final
+    free level (shrunk with fcs_k games); "pooled" = held at it, every FCS deviation 0. fcs_team: each FCS team's
+    last-season deviation is its prior. fcs_weight: weight of rows with an FCS team.
     """
     prior: dict[int, float] = {}
     hist: list[float] = []
+    lvl_hist: list[float] = []
+    dprev: dict[int, float] = {}
     out = {}
     for s in seasons:
         hp = None
         if hfa_mode and hist:
             hp = hist[-1] if hfa_mode == "last" else float(np.mean(hist[-3:]))
-        sol = solve_season(s, params, prior, hp, hfa_k)
+        fc = None
+        if (fcs_mode or fcs_weight != 1.0) or fcs_team:
+            fc = {"weight": fcs_weight}
+            if fcs_mode and lvl_hist:
+                fc["level_prior"] = lvl_hist[-1]
+                fc["level_k"] = float("inf") if fcs_mode == "pooled" else fcs_k
+                fc["pooled"] = fcs_mode == "pooled"
+            if fcs_team and dprev:
+                fc["team_prior"] = dprev
+        sol = solve_season(s, params, prior, hp, hfa_k, fc)
         pred, hfa = predict_eval(s, sol) if len(s.eval_rows) else (np.zeros(0), np.zeros(0))
         ratings, hfa_final, fcs_level = final_ratings(s, sol)
+        pos = {k: i for i, k in enumerate(s.cuts)}
+        ix = [pos[k] for k in s.eval_cut]
+        lvl_eval = sol["lvl_used"][ix] if len(s.eval_rows) else np.zeros(0)
+        lvl_target = sol["lvl_target"][ix] if len(s.eval_rows) else np.zeros(0)
         out[s.year] = {"pred": pred, "hfa_eval": hfa, "ratings": ratings, "hfa": hfa_final, "fcs": fcs_level,
-                       "hfa_free_final": float(sol["hfa_free"][-1]), "hfa_prior": hp}
+                       "hfa_free_final": float(sol["hfa_free"][-1]), "hfa_prior": hp,
+                       "lvl_free_final": float(sol["lvl_free"][-1]), "lvl_eval": lvl_eval, "lvl_target": lvl_target,
+                       "lvl_prior": None if fc is None else fc.get("level_prior"), "beta": sol["beta"], "cuts": s.cuts}
         hist.append(float(sol["hfa_free"][-1]))
+        lvl_hist.append(float(sol["lvl_free"][-1]))
+        bf = sol["beta"][-1]
+        dprev = {t: float(bf[2 + i]) for i, t in enumerate(s.team_ids) if s.is_fcs[i]}
         prior = ratings
     return out
 
