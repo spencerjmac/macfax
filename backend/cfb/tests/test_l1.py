@@ -125,3 +125,65 @@ class L1Tests(SimpleTestCase):
         m = run_chain(z + [b], P, hfa_mode="mean3", hfa_k=10.0)
         self.assertAlmostEqual(m[2025]["hfa_prior"], (4.0 + 6.0 + 8.0) / 3, places=2)
         self.assertAlmostEqual(m[2022]["hfa_prior"], 2.0, places=2)
+
+    # ── CR-3c: FCS options (research only; the defaults leave v0 untouched) ──
+
+    def _fcs_true(self):
+        return {**self.true, 7: -30.0, 8: -26.0}
+
+    def _fcs_season(self, pred=lambda x: x["week"] >= 2):  # noqa: E731
+        return build_season(2025, games(self._fcs_true(), n_rounds=12, fcs=(7, 8)), pred)
+
+    def test_fcs_options_off_are_the_free_fit(self):
+        s = self._fcs_season()
+        free = solve_season(s, P, {})["beta"]
+        np.testing.assert_allclose(solve_season(s, P, {}, None, None, None)["beta"], free)
+        np.testing.assert_allclose(solve_season(s, P, {}, None, None, {})["beta"], free)
+        np.testing.assert_allclose(solve_season(s, P, {}, None, None, {"weight": 1.0})["beta"], free)
+
+    def test_fcs_level_held_and_shrunk(self):
+        s = self._fcs_season()
+        sol = solve_season(s, P, {}, None, None, {"level_prior": -20.0, "level_k": 50.0})
+        # the shrink formula, with the free level still reported
+        m = np.concatenate([[0.0], np.cumsum(np.abs(s._X[:, 1]))])[s.cuts]
+        np.testing.assert_allclose(sol["lvl_target"], (m * sol["lvl_free"] + 50 * -20.0) / (m + 50))
+        held = solve_season(s, P, {}, None, None, {"level_prior": -20.0, "level_k": np.inf})
+        np.testing.assert_allclose(held["lvl_target"], -20.0)
+        fm = solve_season(s, P, {})["beta"][:, 2:][:, ~s.is_fcs].mean(axis=1)     # the free fit's FBS mean
+        np.testing.assert_allclose(held["beta"][:, 1] - fm, -20.0, atol=1e-6)
+        self.assertGreater(abs(held["lvl_free"][-1] + 20.0), 1.0)      # the data say otherwise
+        # shrinking is between the free level and the prior at the final cutoff
+        shr = solve_season(s, P, {}, None, None, {"level_prior": -20.0, "level_k": 10.0})["lvl_target"][-1]
+        lo, hi = sorted([held["lvl_free"][-1], -20.0])
+        self.assertTrue(lo - 0.5 < shr < hi + 0.5)
+
+    def test_fcs_pooled_zero_deviations(self):
+        s = self._fcs_season()
+        sol = solve_season(s, P, {}, None, None, {"level_prior": -25.0, "level_k": np.inf, "pooled": True})
+        np.testing.assert_allclose(sol["beta"][:, 2:][:, s.is_fcs], 0.0)
+
+    def test_fcs_team_prior_and_weight(self):
+        s = self._fcs_season()
+        heavy = dict(P, lam_fcs=1e6)
+        t7 = s.team_ids.index(7)
+        sol = solve_season(s, dict(heavy, kappa=1.0), {}, None, None, {"team_prior": {7: 4.0}})
+        self.assertAlmostEqual(sol["beta"][-1][2 + t7], 4.0, places=2)
+        # weight ~0: FBS ratings equal those from a fit without the FCS games
+        g = games(self._fcs_true(), n_rounds=12, fcs=(7, 8))
+        only_fbs = [x for x in g if x["home_level"] == "fbs" and x["away_level"] == "fbs"]
+        a = build_season(2025, only_fbs)
+        ra, _, _ = final_ratings(a, solve_season(a, P, {}))
+        b = build_season(2025, g)
+        rb, _, _ = final_ratings(b, solve_season(b, P, {}, None, None, {"weight": 1e-9}))
+        for t in self.true:
+            self.assertAlmostEqual(ra[t], rb[t], places=3)
+
+    def test_fcs_prior_comes_from_earlier_seasons_only(self):
+        a = build_season(2024, games(self._fcs_true(), n_rounds=12, fcs=(7, 8)))
+        b = build_season(2025, games({**self._fcs_true(), 7: -10.0, 8: -10.0}, n_rounds=12, fcs=(7, 8)), lambda x: True)
+        out = run_chain([a, b], P, fcs_mode="last", fcs_k=np.inf)
+        self.assertIsNone(out[2024]["lvl_prior"])
+        self.assertAlmostEqual(out[2025]["lvl_prior"], out[2024]["lvl_free_final"])
+        c = build_season(2025, games({**self._fcs_true(), 7: -50.0, 8: -50.0}, n_rounds=12, fcs=(7, 8)), lambda x: True)
+        self.assertAlmostEqual(run_chain([a, c], P, fcs_mode="last", fcs_k=np.inf)[2025]["lvl_prior"], out[2025]["lvl_prior"])
+        np.testing.assert_allclose(out[2025]["lvl_target"], out[2025]["lvl_prior"], atol=1e-6)
