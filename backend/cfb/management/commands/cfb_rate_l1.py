@@ -35,7 +35,7 @@ class Command(BaseCommand):
         if o["params"]:
             params.update({k: float(v) for k, v in (kv.split("=") for kv in o["params"].split(","))})
         season, as_of = o["season"], o["as_of"]
-        history = load_games(CFBDClient(max_calls=2))
+        history = load_games(CFBDClient(max_calls=2), with_benchmarks=False)
         chain = run_chain([build_season(y, history[y]) for y in sorted(history) if y < season], params)
         prior = chain[max(chain)]["ratings"] if chain else {}
 

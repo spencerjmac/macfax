@@ -30,20 +30,24 @@ EXCLUDED = 2020
 PHASES = ("wk10", "title", "bowl", "cfp")
 
 
-def load_games(cfbd: CFBDClient) -> dict[int, list[dict]]:
+def load_games(cfbd: CFBDClient, with_benchmarks: bool = True) -> dict[int, list[dict]]:
+    """Completed games by season (+ the 2013 seed). with_benchmarks=True (backtests) also reads CFBD's pregame Elo
+    from the benchmark table; model code (ratings, projections) must pass False so no benchmark table is read."""
     by_season = defaultdict(list)
+    related = ("home_team", "away_team", "cfbd_elo") if with_benchmarks else ("home_team", "away_team")
     qs = (CFBGame.objects.filter(season__in=SEASONS, completed=True, home_points__isnull=False,
                                  away_points__isnull=False)
-          .select_related("home_team", "away_team", "cfbd_elo"))
+          .select_related(*related))
     for g in qs:
-        elo = getattr(g, "cfbd_elo", None)
+        elo = getattr(g, "cfbd_elo", None) if with_benchmarks else None
         by_season[g.season].append({
             "espn_id": g.espn_id, "season": g.season, "week": g.week, "season_type": g.season_type,
             "home_id": g.home_team.espn_id, "away_id": g.away_team.espn_id,
             "home_level": g.home_level, "away_level": g.away_level, "is_neutral": g.is_neutral,
             "home_points": g.home_points, "away_points": g.away_points, "start_date": g.start_date,
             "is_conference_title": g.is_conference_title,
-            "elo_h": elo.home_pregame_elo if elo else None, "elo_a": elo.away_pregame_elo if elo else None,
+            **({"elo_h": elo.home_pregame_elo if elo else None, "elo_a": elo.away_pregame_elo if elo else None}
+               if with_benchmarks else {}),
         })
     # 2013: prior seed only (not stored; raw CFBD response, cached)
     for row in cfbd.games(2013):
@@ -51,6 +55,8 @@ def load_games(cfbd: CFBDClient) -> dict[int, list[dict]]:
         if p["completed"] and p["home_points"] is not None and p["away_points"] is not None \
                 and "fbs" in (p["home_level"], p["away_level"]):
             p["is_conference_title"] = False
+            if not with_benchmarks:
+                p.pop("elo", None)
             by_season[2013].append(p)
     return by_season
 

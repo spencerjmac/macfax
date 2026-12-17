@@ -1,6 +1,6 @@
 # Metric scorecard
 
-2026-12-15. One row per metric (16): how its accuracy is measured, our result, what it was compared with, and the grade. The numbers come from the S1–S5 audit runs (notes in `notes/`, summaries in `evidence/<card>/S*_*`). The card for each metric carries its grade and the full evidence trail; this page is the summary.
+2026-12-15. One row per metric (17): how its accuracy is measured, our result, what it was compared with, and the grade. The numbers come from the S1–S5 audit runs (notes in `notes/`, summaries in `evidence/<card>/S*_*`). The card for each metric carries its grade and the full evidence trail; this page is the summary.
 
 - **Grades are Spencer's rulings** (S6, 2026-12-15), applied to the evidence. The page does not compute them. Card statuses (Validated, Partial, In-sample, …) are unchanged and measure something different: how the evidence was gathered, not how well the metric does.
 - **Local DB, not prod.** Every number below was produced on the local DB in a read-only session. It differs from prod in ways that matter (see Caveats).
@@ -22,7 +22,7 @@ How the rule was applied:
 - *Naive baselines* are last season's rating, home court only, raw net rating, a null forecaster, and top-N AdjEM at the same count for the checklists.
 - F is a live defect, and it overrides the other letter. Where a row shows "B; F on site until A3", B is the model's accuracy and F is what prod shows today.
 
-**Count: A 2 · B 7 · C 6 · D 1** (16 metrics; the two F conditions are shown inside their rows).
+**Count: A 2 · B 8 · C 6 · D 1** (17 metrics; the two F conditions are shown inside their rows).
 
 ## Scorecard
 
@@ -44,6 +44,7 @@ How the rule was applied:
 | **NBA Four Factor Index** (B1) | Held-out game margin, same method as the NCAA row, on the 23,142 walk-forward games (S4). | Site weights 0.48/0.34/0.12/0.06: MAE 10.055. | Oliver 10.047 (site minus Oliver +0.008, block SE 0.014; better in 9/22). Fitted weights 10.008 (shares .50/.24/.18/.08): site trails by 0.046 (0.013). Adjusted Net 9.974. | **B** |
 | **NBA Wins Added** (B4) | Closure: team sum of stored W.Add vs actual and schedule-adjusted wins per 82 games, pooled within season, 2006–2026 (S5). | r 0.918, slope 0.74, RMSE 4.91 (schedule-adjusted: 0.915, 0.71). One W.Add is about 0.74 wins. Team Adjusted Net reaches r 0.966. | RAPTOR WAR, 2006–2022: r 0.965, slope 1.00, RMSE 3.26; it closes better in 17/17 seasons. No forward test of W.Add. | **C** |
 | **NBA Crystal Ball** (B6) | Leave-one-champion-out on the 10 criteria, 2016–2026, 11 champions, flagged at ≥k of 10 (S4). | At ≥9: 9/11 champions at 3.73 flagged per season. At ≥10: 5/11; at ≥8: 10/11. | Same-size rules: best record 8/11, top net rating 7/11 at ≥9. An edge of 1–2 champions in 11 seasons. | **C (F if prod criteria blank)** |
+| **CFB power rating L1 v0** (C1) | As-of walk-forward, every week: each game predicted from games dated strictly before it; FBS-v-FBS, 2014–2019 and 2021–2025 (11 seasons, 8,551 games), 2020 and FBS-v-FCS apart (CR-1). | Margin MAE 13.06 (all weeks). Re-tuned on every week in nested LOSO: 12.98 (−0.077 ± 0.021 vs committed constants; the committed constants stay). Brier 0.1814. | Beats last season's rating (14.32), home field only (16.36) and in-house SRS (15.50) in 11/11 seasons; CFBD Elo 13.19 (10/11); own Elo 13.32 (8/11). Trails the closing line (median of providers, 12.29) by +0.761 ± 0.049, in 0 of 11 seasons; target ≤ 0.25 not met. Weeks 0–2: 14.32, worse than last season's rating (+0.292 ± 0.165) and CFBD Elo (+0.182 ± 0.175); gap to line +2.24. FBS-v-FCS: 15.56 vs line 12.47. | **B** |
 
 ## What the conditions mean
 
@@ -65,6 +66,7 @@ How the rule was applied:
 - **The checklists are graded on few champions.** NCAA 19, NBA 11. A 1–2 champion edge is inside noise. The NCAA leave-one-out runs use today's stored Selection Sunday rows, not as-of rows.
 - **NBA W.Add's comparison is in-sample for every metric** (end-of-season values against the same season's wins), so RAPTOR WAR's lead is a closure lead, not a forecasting one.
 - **The star-player criterion in the NBA checklist no longer fits the local MPR** (best roster MPR ≥ 5; 2024 Boston is 4.49 now, so it fails). Whether prod shows this depends on prod's MPR, which was not read.
+- **CFB L1 v0's B is Spencer's ruling, set before the numbers were read; the numbers carry caveats.** The closing line is a benchmark, not a competitor, and v0 trails it by 0.76 MAE (target ≤ 0.25). In weeks 0–2 v0 is worse than last season's rating and CFBD Elo (within about 1–1.7 paired SE); on FBS-v-FCS games it trails the line by 3.1. Re-tuning on every week gains 0.08 pooled but is worse than the committed constants in 2014, 2017, 2020 and 2024. The win-probability σ is a per-fold value, not the 16.28 constant. Local DB, not prod; the line rule is the median of providers (the older consensus-else-median rule scored 12.35).
 
 ## Data and terms
 
@@ -83,11 +85,13 @@ How the rule was applied:
 | S3 NCAA MPR, W.Add, player FFI | `c104d22` | `fccb10c`: `evidence/N4`, `N5`, `N14` (`S3_*`) | `notes/S3_player_metrics.md` |
 | S4 NBA Adjusted Net, matchup, FFI, Crystal Ball | `7232d05` | `36eec14`: `evidence/B1`, `B2`, `B6` (`S4_*`) | `notes/S4_nba_team_metrics.md` |
 | S5 NBA MPR, W.Add | `cf73427` | `55b5cb9`: `evidence/B3`, `B4` (`S5_*`) | `notes/S5_nba_player_metrics.md` |
+| CR-1 CFB L1 v0 every week, baselines | branch `audit/cfb-rating-cr1` | `evidence/C1/cr1_results.md`, `evidence/C1/cr1/` | `prereg/C1_overall_bar.md` |
 
 ## What would move a grade
 
 - **NBA Adjusted Net and matchup:** shipping A3 clears the F. They stay B while 538 Elo is ahead.
 - **NCAA AdjEM:** the November gap is the early-season prior (1b-3 found it loses to last season's rating before December). Closing it is what separates B from A.
+- **CFB L1 v0:** weeks 0–2 (an early-season prior that beats last season's rating and Elo) and the FBS-v-FCS level; the gap to the closing line must fall from 0.76 toward 0.25 for an A.
 - **NCAA matchup:** a comparison with an outside matchup forecast (closing line, Elo). The prod forecast log is the free out-of-sample record.
 - **NCAA MPR:** the head-to-head on a model that does not train on EvanMiya, or Torvik PRPG/BPM if a lawful route exists.
 - **Both W.Add rows:** a forward test (does W.Add predict next season's wins), and an NCAA competitor (Torvik WAR).
