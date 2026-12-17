@@ -219,10 +219,9 @@ export default function SportHubPage({
               <Link
                 key={tm.id}
                 href={tm.href}
-                className="grid items-center gap-4 w-full px-[22px] py-4 border-t border-ui-border first:border-t-0 hover:bg-ui-surface transition-colors text-left"
-                style={{ gridTemplateColumns: '56px 40px 1fr 110px 110px 110px' }}
+                className="grid items-center gap-3 md:gap-4 w-full px-4 md:px-[22px] py-4 border-t border-ui-border first:border-t-0 hover:bg-ui-surface transition-colors text-left grid-cols-[28px_40px_minmax(0,1fr)_auto] md:grid-cols-[56px_40px_1fr_110px_110px_110px]"
               >
-                <span className="font-display font-bold text-[26px] text-text-primary">{i + 1}</span>
+                <span className="font-display font-bold text-[22px] md:text-[26px] text-text-primary">{i + 1}</span>
                 {tm.logoUrl ? (
                   <img src={tm.logoUrl} alt="" className="w-10 h-10 object-contain" />
                 ) : (
@@ -230,15 +229,15 @@ export default function SportHubPage({
                     {tm.name.charAt(0)}
                   </div>
                 )}
-                <span>
+                <span className="min-w-0">
                   <span className="block font-bold text-[16px]">{tm.name}</span>
                   <span className="block text-[13px] text-muted mt-1">{tm.conf} · {tm.meta}</span>
                 </span>
-                <span>
+                <span className="hidden md:block">
                   <span className="block font-sans font-semibold text-[10px] tracking-[0.08em] uppercase text-muted-2 mb-[5px]">AdjO</span>
                   <span className="font-mono font-bold text-[18px]">{tm.off.toFixed(1)}</span>
                 </span>
-                <span>
+                <span className="hidden md:block">
                   <span className="block font-sans font-semibold text-[10px] tracking-[0.08em] uppercase text-muted-2 mb-[5px]">AdjD</span>
                   <span className="font-mono font-bold text-[18px]">{tm.def.toFixed(1)}</span>
                 </span>
@@ -260,7 +259,7 @@ export default function SportHubPage({
           <div className="mb-[30px]">
             <h2 className="head-sport text-text-primary m-0">{config.label} tools</h2>
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {withoutHidden(config.tools).map(t => {
               const Icon = t.icon;
               const inner = (
@@ -296,7 +295,7 @@ export default function SportHubPage({
       {/* ── Viz cards ──────────────────────────────────────────────────── */}
       <section className="py-[56px]">
         <div className="max-w-[1240px] mx-auto px-8">
-          <div className="flex items-end justify-between gap-6 mb-[30px]">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-[30px]">
             <div>
               <h2 className="head-sport text-text-primary m-0">{config.label} visualizations</h2>
             </div>
@@ -307,7 +306,7 @@ export default function SportHubPage({
               All visualizations <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </Link>
           </div>
-          <div className="grid grid-cols-3 gap-[18px]">
+          <div className="grid grid-cols-1 gap-[18px] md:grid-cols-3">
             {withoutHidden(config.viz).map(v => (
               <Link
                 key={v.title}
