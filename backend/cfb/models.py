@@ -549,3 +549,39 @@ class CFBGameLine(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["game", "provider"], name="uniq_cfb_game_line")]
+
+
+class CFBCoachSeason(models.Model):
+    """A head coach's record with one team in one season (CFBD /coaches), DATA-1.
+
+    One row per (coach, season, team). A team-season can have more than one row (a mid-season change, an
+    interim). team_espn_id is CFBD's teamId (= the ESPN id); team is null when that id is not in CFBTeam (a
+    school with no game in our games layer). A season with games = 0 is a hire the source has not played yet.
+    """
+
+    coach_id = models.IntegerField(db_index=True, help_text="CFBD coach id")
+    first_name = models.CharField(max_length=60, blank=True, default="")
+    last_name = models.CharField(max_length=60, blank=True, default="")
+    hire_date = models.DateField(null=True, blank=True, help_text="Hire date of the coach's current job, as CFBD gives it")
+    season = models.IntegerField(db_index=True, help_text="Start year")
+    team_espn_id = models.IntegerField()
+    team = models.ForeignKey(CFBTeam, null=True, blank=True, on_delete=models.SET_NULL, related_name="coach_seasons")
+    school = models.CharField(max_length=100, blank=True, default="")
+    conference = models.CharField(max_length=60, blank=True, default="")
+    games = models.IntegerField(null=True, blank=True)
+    wins = models.IntegerField(null=True, blank=True)
+    losses = models.IntegerField(null=True, blank=True)
+    ties = models.IntegerField(null=True, blank=True)
+    preseason_rank = models.IntegerField(null=True, blank=True)
+    postseason_rank = models.IntegerField(null=True, blank=True)
+    srs = models.FloatField(null=True, blank=True)
+    sp_overall = models.FloatField(null=True, blank=True)
+    sp_offense = models.FloatField(null=True, blank=True)
+    sp_defense = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["coach_id", "season", "team_espn_id"], name="uniq_cfb_coach_season")]
+        indexes = [models.Index(fields=["season", "team_espn_id"])]
+
+    def __str__(self):
+        return f"{self.season} {self.school}: {self.first_name} {self.last_name}"

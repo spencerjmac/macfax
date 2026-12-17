@@ -162,5 +162,10 @@ class CFBDClient(CachedJSONClient):
     def returning(self, year: int, refresh: bool = False) -> list:
         return self.get("/player/returning", {"year": year}, refresh=refresh)
 
+    # ── DATA-1 ───────────────────────────────────────────────────────────────
+    def coaches(self, min_year: int, max_year: int, refresh: bool = False) -> list:
+        """Head coaches with a season in [min_year, max_year]: one row per coach, each with its seasons."""
+        return self.get("/coaches", {"minYear": min_year, "maxYear": max_year}, refresh=refresh)
+
     def lines(self, year: int, refresh: bool = False) -> list:
         return self.get("/lines", {"year": year, "seasonType": "both"}, refresh=refresh)
