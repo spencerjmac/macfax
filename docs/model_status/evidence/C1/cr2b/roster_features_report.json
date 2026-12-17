@@ -1,0 +1,2342 @@
+{
+ "seasons": {
+  "2015": {
+   "fbs_teams": 128,
+   "roster": 128,
+   "prev_box": 127,
+   "prev_not_fbs": [
+    "Charlotte"
+   ],
+   "ret_qb": 127,
+   "talent": 128,
+   "rec_avg4": 128,
+   "rec_4_classes": 128,
+   "transfers": 0,
+   "ret_pass_yds": 127,
+   "ret_rush_yds": 127,
+   "ret_rec_yds": 127,
+   "ret_tackles": 0,
+   "ret_tfl_sacks": 0,
+   "ret_pbu_int": 0,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2016": {
+   "fbs_teams": 128,
+   "roster": 128,
+   "prev_box": 128,
+   "prev_not_fbs": [],
+   "ret_qb": 128,
+   "talent": 128,
+   "rec_avg4": 128,
+   "rec_4_classes": 128,
+   "transfers": 0,
+   "ret_pass_yds": 128,
+   "ret_rush_yds": 128,
+   "ret_rec_yds": 128,
+   "ret_tackles": 0,
+   "ret_tfl_sacks": 0,
+   "ret_pbu_int": 0,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2017": {
+   "fbs_teams": 130,
+   "roster": 130,
+   "prev_box": 128,
+   "prev_not_fbs": [
+    "UAB",
+    "Coastal Carolina"
+   ],
+   "ret_qb": 128,
+   "talent": 130,
+   "rec_avg4": 130,
+   "rec_4_classes": 129,
+   "transfers": 0,
+   "ret_pass_yds": 128,
+   "ret_rush_yds": 128,
+   "ret_rec_yds": 128,
+   "ret_tackles": 128,
+   "ret_tfl_sacks": 128,
+   "ret_pbu_int": 128,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2018": {
+   "fbs_teams": 130,
+   "roster": 130,
+   "prev_box": 130,
+   "prev_not_fbs": [
+    "Liberty"
+   ],
+   "ret_qb": 130,
+   "talent": 130,
+   "rec_avg4": 130,
+   "rec_4_classes": 129,
+   "transfers": 0,
+   "ret_pass_yds": 130,
+   "ret_rush_yds": 130,
+   "ret_rec_yds": 130,
+   "ret_tackles": 130,
+   "ret_tfl_sacks": 130,
+   "ret_pbu_int": 130,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2019": {
+   "fbs_teams": 130,
+   "roster": 130,
+   "prev_box": 130,
+   "prev_not_fbs": [],
+   "ret_qb": 130,
+   "talent": 130,
+   "rec_avg4": 130,
+   "rec_4_classes": 130,
+   "transfers": 0,
+   "ret_pass_yds": 130,
+   "ret_rush_yds": 130,
+   "ret_rec_yds": 130,
+   "ret_tackles": 130,
+   "ret_tfl_sacks": 130,
+   "ret_pbu_int": 130,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2020": {
+   "fbs_teams": 128,
+   "roster": 128,
+   "prev_box": 128,
+   "prev_not_fbs": [],
+   "ret_qb": 128,
+   "talent": 128,
+   "rec_avg4": 128,
+   "rec_4_classes": 128,
+   "transfers": 0,
+   "ret_pass_yds": 128,
+   "ret_rush_yds": 128,
+   "ret_rec_yds": 128,
+   "ret_tackles": 128,
+   "ret_tfl_sacks": 128,
+   "ret_pbu_int": 128,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2021": {
+   "fbs_teams": 130,
+   "roster": 130,
+   "prev_box": 127,
+   "prev_not_fbs": [
+    "UConn",
+    "Old Dominion"
+   ],
+   "ret_qb": 127,
+   "talent": 130,
+   "rec_avg4": 130,
+   "rec_4_classes": 130,
+   "transfers": 127,
+   "ret_pass_yds": 127,
+   "ret_rush_yds": 127,
+   "ret_rec_yds": 127,
+   "ret_tackles": 127,
+   "ret_tfl_sacks": 127,
+   "ret_pbu_int": 127,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2022": {
+   "fbs_teams": 131,
+   "roster": 131,
+   "prev_box": 130,
+   "prev_not_fbs": [
+    "James Madison"
+   ],
+   "ret_qb": 130,
+   "talent": 131,
+   "rec_avg4": 131,
+   "rec_4_classes": 131,
+   "transfers": 130,
+   "ret_pass_yds": 130,
+   "ret_rush_yds": 130,
+   "ret_rec_yds": 130,
+   "ret_tackles": 130,
+   "ret_tfl_sacks": 130,
+   "ret_pbu_int": 130,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2023": {
+   "fbs_teams": 133,
+   "roster": 133,
+   "prev_box": 133,
+   "prev_not_fbs": [
+    "Jacksonville State",
+    "Sam Houston"
+   ],
+   "ret_qb": 133,
+   "talent": 133,
+   "rec_avg4": 133,
+   "rec_4_classes": 133,
+   "transfers": 133,
+   "ret_pass_yds": 133,
+   "ret_rush_yds": 133,
+   "ret_rec_yds": 133,
+   "ret_tackles": 133,
+   "ret_tfl_sacks": 133,
+   "ret_pbu_int": 133,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2024": {
+   "fbs_teams": 134,
+   "roster": 134,
+   "prev_box": 134,
+   "prev_not_fbs": [
+    "Kennesaw State"
+   ],
+   "ret_qb": 134,
+   "talent": 134,
+   "rec_avg4": 134,
+   "rec_4_classes": 133,
+   "transfers": 134,
+   "ret_pass_yds": 134,
+   "ret_rush_yds": 134,
+   "ret_rec_yds": 134,
+   "ret_tackles": 134,
+   "ret_tfl_sacks": 134,
+   "ret_pbu_int": 134,
+   "no_roster": [],
+   "no_talent": []
+  },
+  "2025": {
+   "fbs_teams": 136,
+   "roster": 136,
+   "prev_box": 135,
+   "prev_not_fbs": [
+    "Delaware",
+    "Missouri State"
+   ],
+   "ret_qb": 135,
+   "talent": 134,
+   "rec_avg4": 136,
+   "rec_4_classes": 134,
+   "transfers": 135,
+   "ret_pass_yds": 135,
+   "ret_rush_yds": 135,
+   "ret_rec_yds": 135,
+   "ret_tackles": 135,
+   "ret_tfl_sacks": 135,
+   "ret_pbu_int": 135,
+   "no_roster": [],
+   "no_talent": [
+    "Air Force",
+    "Navy"
+   ]
+  },
+  "2026": {
+   "fbs_teams": 138,
+   "roster": 138,
+   "prev_box": 137,
+   "prev_not_fbs": [
+    "Sacramento State",
+    "North Dakota State"
+   ],
+   "ret_qb": 137,
+   "talent": 138,
+   "rec_avg4": 138,
+   "rec_4_classes": 138,
+   "transfers": 137,
+   "ret_pass_yds": 137,
+   "ret_rush_yds": 137,
+   "ret_rec_yds": 137,
+   "ret_tackles": 137,
+   "ret_tfl_sacks": 137,
+   "ret_pbu_int": 137,
+   "no_roster": [],
+   "no_talent": []
+  }
+ },
+ "portal": {
+  "2021": {
+   "rows": 1770,
+   "origin_routes": {
+    "id": 1735,
+    "cfbd_not_ours": 12,
+    "name": 23
+   },
+   "dest_routes": {
+    "id": 983,
+    "none": 717,
+    "unknown": 16,
+    "cfbd_not_ours": 35,
+    "name": 19
+   },
+   "origin_matched": 1758,
+   "dest_named": 1053,
+   "dest_matched": 1002,
+   "origin_fbs": 1652,
+   "dest_fbs": 816,
+   "db_agree_origin": 1758,
+   "db_differ_origin": 0,
+   "db_agree_dest": 1002,
+   "unmatched_origin_names": [
+    [
+     "Pennsylvania",
+     2
+    ],
+    [
+     "Harvard",
+     2
+    ],
+    [
+     "Missouri Western State",
+     1
+    ],
+    [
+     "American International",
+     1
+    ],
+    [
+     "Fairmont State",
+     1
+    ],
+    [
+     "Chadron State",
+     1
+    ],
+    [
+     "Grand Valley State",
+     1
+    ],
+    [
+     "Brown",
+     1
+    ],
+    [
+     "Dartmouth",
+     1
+    ],
+    [
+     "Azusa Pacific",
+     1
+    ]
+   ],
+   "unmatched_dest_names": [
+    [
+     "Blinn College",
+     4
+    ],
+    [
+     "Butler C.C.",
+     3
+    ],
+    [
+     "Independence C.C.",
+     3
+    ],
+    [
+     "Colorado Mesa",
+     3
+    ],
+    [
+     "Hutchinson C.C.",
+     2
+    ],
+    [
+     "Central Oklahoma",
+     2
+    ],
+    [
+     "Professional",
+     2
+    ],
+    [
+     "West Alabama",
+     2
+    ],
+    [
+     "West Florida",
+     2
+    ],
+    [
+     "Winston-Salem State",
+     1
+    ],
+    [
+     "City College of San Francisco",
+     1
+    ],
+    [
+     "Mississippi Gulf Coast C.C.",
+     1
+    ],
+    [
+     "Texas-Permian Basin",
+     1
+    ],
+    [
+     "Snow College",
+     1
+    ],
+    [
+     "Iowa Central C.C.",
+     1
+    ]
+   ],
+   "player_match_origin_fbs": {
+    "full": 1442,
+    "unmatched": 134,
+    "initial": 72,
+    "ambiguous": 4
+   },
+   "player_match": {
+    "full": 1473,
+    "unmatched": 207,
+    "no_team": 12,
+    "initial": 74,
+    "ambiguous": 4
+   },
+   "months": {
+    "2020-08": 81,
+    "2020-09": 77,
+    "2020-10": 80,
+    "2020-11": 135,
+    "2020-12": 402,
+    "2021-01": 391,
+    "2021-02": 112,
+    "2021-03": 93,
+    "2021-04": 111,
+    "2021-05": 170,
+    "2021-06": 92,
+    "2021-07": 26
+   },
+   "id_movers_on_fbs_rosters": 500,
+   "id_movers_found_in_portal": 350,
+   "portal_matched_to_fbs_dest": 692,
+   "portal_matched_on_dest_roster": 565
+  },
+  "2022": {
+   "rows": 2273,
+   "origin_routes": {
+    "id": 2220,
+    "cfbd_not_ours": 30,
+    "name": 22,
+    "unknown": 1
+   },
+   "dest_routes": {
+    "id": 1306,
+    "none": 906,
+    "cfbd_not_ours": 47,
+    "unknown": 6,
+    "name": 8
+   },
+   "origin_matched": 2242,
+   "dest_named": 1367,
+   "dest_matched": 1314,
+   "origin_fbs": 2123,
+   "dest_fbs": 1092,
+   "db_agree_origin": 2242,
+   "db_differ_origin": 0,
+   "db_agree_dest": 1314,
+   "unmatched_origin_names": [
+    [
+     "Dartmouth",
+     6
+    ],
+    [
+     "Harvard",
+     5
+    ],
+    [
+     "Columbia",
+     2
+    ],
+    [
+     "Cornell",
+     2
+    ],
+    [
+     "Simon Fraser",
+     1
+    ],
+    [
+     "Central Missouri",
+     1
+    ],
+    [
+     "West Florida",
+     1
+    ],
+    [
+     "Livingstone College",
+     1
+    ],
+    [
+     "Missouri Western State",
+     1
+    ],
+    [
+     "Northern State",
+     1
+    ],
+    [
+     "Minnesota State",
+     1
+    ],
+    [
+     "East Central",
+     1
+    ],
+    [
+     "Eastern New Mexico",
+     1
+    ],
+    [
+     "Notre Dame College",
+     1
+    ],
+    [
+     "Shepherd",
+     1
+    ]
+   ],
+   "unmatched_dest_names": [
+    [
+     "Iowa Western C.C.",
+     3
+    ],
+    [
+     "Trinity Valley C.C.",
+     3
+    ],
+    [
+     "Navarro College",
+     3
+    ],
+    [
+     "Limestone College",
+     3
+    ],
+    [
+     "Iowa Central C.C.",
+     2
+    ],
+    [
+     "Elizabeth City State",
+     2
+    ],
+    [
+     "Professional",
+     2
+    ],
+    [
+     "Misericordia",
+     1
+    ],
+    [
+     "Hutchinson C.C.",
+     1
+    ],
+    [
+     "Lindenwood University",
+     1
+    ],
+    [
+     "College of the Canyons",
+     1
+    ],
+    [
+     "Colorado School of Mines",
+     1
+    ],
+    [
+     "Holmes C.C.",
+     1
+    ],
+    [
+     "Southwestern Oklahoma State",
+     1
+    ],
+    [
+     "Southwest Minnesota State",
+     1
+    ]
+   ],
+   "player_match_origin_fbs": {
+    "full": 1774,
+    "initial": 98,
+    "unmatched": 239,
+    "ambiguous": 12
+   },
+   "player_match": {
+    "full": 1833,
+    "no_team": 31,
+    "unmatched": 297,
+    "initial": 100,
+    "ambiguous": 12
+   },
+   "months": {
+    "2021-08": 64,
+    "2021-09": 66,
+    "2021-10": 102,
+    "2021-11": 327,
+    "2021-12": 561,
+    "2022-01": 455,
+    "2022-02": 121,
+    "2022-03": 87,
+    "2022-04": 335,
+    "2022-05": 86,
+    "2022-06": 39,
+    "2022-07": 21,
+    "2022-08": 8,
+    "2022-09": 1
+   },
+   "id_movers_on_fbs_rosters": 826,
+   "id_movers_found_in_portal": 603,
+   "portal_matched_to_fbs_dest": 930,
+   "portal_matched_on_dest_roster": 882
+  },
+  "2023": {
+   "rows": 2502,
+   "origin_routes": {
+    "id": 2415,
+    "name": 30,
+    "cfbd_not_ours": 56,
+    "unknown": 1
+   },
+   "dest_routes": {
+    "id": 1554,
+    "none": 895,
+    "name": 25,
+    "cfbd_not_ours": 23,
+    "unknown": 5
+   },
+   "origin_matched": 2445,
+   "dest_named": 1607,
+   "dest_matched": 1579,
+   "origin_fbs": 2251,
+   "dest_fbs": 1418,
+   "db_agree_origin": 2445,
+   "db_differ_origin": 0,
+   "db_agree_dest": 1579,
+   "unmatched_origin_names": [
+    [
+     "Pennsylvania",
+     7
+    ],
+    [
+     "Saint Francis (PA)",
+     5
+    ],
+    [
+     "Harvard",
+     5
+    ],
+    [
+     "Angelo State",
+     3
+    ],
+    [
+     "Dartmouth",
+     2
+    ],
+    [
+     "Saginaw Valley State",
+     2
+    ],
+    [
+     "Notre Dame College",
+     2
+    ],
+    [
+     "LIU Post",
+     2
+    ],
+    [
+     "Grand Valley State",
+     2
+    ],
+    [
+     "California, Pa.",
+     2
+    ],
+    [
+     "Northern State",
+     1
+    ],
+    [
+     "Princeton",
+     1
+    ],
+    [
+     "Pittsburg State",
+     1
+    ],
+    [
+     "West Liberty",
+     1
+    ],
+    [
+     "Newberry",
+     1
+    ]
+   ],
+   "unmatched_dest_names": [
+    [
+     "Valdosta State",
+     2
+    ],
+    [
+     "Hutchinson C.C.",
+     2
+    ],
+    [
+     "Professional",
+     2
+    ],
+    [
+     "Lindenwood University",
+     1
+    ],
+    [
+     "Blinn College",
+     1
+    ],
+    [
+     "Coffeyville C.C.",
+     1
+    ],
+    [
+     "Tusculum",
+     1
+    ],
+    [
+     "Laney College",
+     1
+    ],
+    [
+     "Central Oklahoma",
+     1
+    ],
+    [
+     "Emporia State",
+     1
+    ],
+    [
+     "Snow College",
+     1
+    ],
+    [
+     "New Haven",
+     1
+    ],
+    [
+     "Notre Dame College",
+     1
+    ],
+    [
+     "St. Thomas",
+     1
+    ],
+    [
+     "Fayetteville State",
+     1
+    ]
+   ],
+   "player_match_origin_fbs": {
+    "full": 2005,
+    "initial": 78,
+    "unmatched": 164,
+    "ambiguous": 4
+   },
+   "player_match": {
+    "full": 2183,
+    "initial": 88,
+    "unmatched": 169,
+    "no_team": 57,
+    "ambiguous": 5
+   },
+   "months": {
+    "2020-11": 1,
+    "2021-11": 1,
+    "2021-12": 2,
+    "2022-04": 1,
+    "2022-07": 1,
+    "2022-08": 50,
+    "2022-09": 15,
+    "2022-10": 40,
+    "2022-11": 177,
+    "2022-12": 1099,
+    "2023-01": 314,
+    "2023-02": 53,
+    "2023-03": 47,
+    "2023-04": 621,
+    "2023-05": 59,
+    "2023-06": 18,
+    "2023-07": 3
+   },
+   "id_movers_on_fbs_rosters": 1164,
+   "id_movers_found_in_portal": 848,
+   "portal_matched_to_fbs_dest": 1322,
+   "portal_matched_on_dest_roster": 1268
+  },
+  "2024": {
+   "rows": 3378,
+   "origin_routes": {
+    "id": 3224,
+    "cfbd_not_ours": 97,
+    "name": 53,
+    "unknown": 4
+   },
+   "dest_routes": {
+    "none": 724,
+    "id": 2517,
+    "name": 39,
+    "cfbd_not_ours": 85,
+    "unknown": 13
+   },
+   "origin_matched": 3277,
+   "dest_named": 2654,
+   "dest_matched": 2556,
+   "origin_fbs": 2951,
+   "dest_fbs": 2066,
+   "db_agree_origin": 3277,
+   "db_differ_origin": 0,
+   "db_agree_dest": 2556,
+   "unmatched_origin_names": [
+    [
+     "Harvard",
+     9
+    ],
+    [
+     "Dartmouth",
+     5
+    ],
+    [
+     "Pennsylvania",
+     5
+    ],
+    [
+     "Cornell",
+     5
+    ],
+    [
+     "Notre Dame College",
+     4
+    ],
+    [
+     "Hillsdale College",
+     3
+    ],
+    [
+     "Grand Valley State",
+     3
+    ],
+    [
+     "Brown",
+     3
+    ],
+    [
+     "Georgetown",
+     3
+    ],
+    [
+     "Tiffin University",
+     3
+    ],
+    [
+     "Saint Francis (PA)",
+     3
+    ],
+    [
+     "Princeton",
+     3
+    ],
+    [
+     "Shippensburg University",
+     2
+    ],
+    [
+     "Fairmont State",
+     2
+    ],
+    [
+     "Saint Anselm",
+     2
+    ]
+   ],
+   "unmatched_dest_names": [
+    [
+     "Garden City C.C. ",
+     6
+    ],
+    [
+     "Valdosta State",
+     3
+    ],
+    [
+     "Albany State",
+     3
+    ],
+    [
+     "Coffeyville C.C.",
+     3
+    ],
+    [
+     "Trinity Valley C.C.",
+     3
+    ],
+    [
+     "East Mississippi C.C.",
+     3
+    ],
+    [
+     "Grand Valley State",
+     2
+    ],
+    [
+     "Butler C.C.",
+     2
+    ],
+    [
+     "Tiffin University",
+     2
+    ],
+    [
+     "Findlay",
+     2
+    ],
+    [
+     "Lenoir Rhyne",
+     2
+    ],
+    [
+     "Kilgore J.C.",
+     2
+    ],
+    [
+     "Central Oklahoma",
+     2
+    ],
+    [
+     "Butler",
+     2
+    ],
+    [
+     "Stetson",
+     2
+    ]
+   ],
+   "player_match_origin_fbs": {
+    "initial": 84,
+    "unmatched": 218,
+    "full": 2640,
+    "ambiguous": 9
+   },
+   "player_match": {
+    "initial": 93,
+    "unmatched": 315,
+    "full": 2860,
+    "no_team": 101,
+    "ambiguous": 9
+   },
+   "months": {
+    "2022-12": 2,
+    "2023-08": 1,
+    "2023-09": 17,
+    "2023-10": 20,
+    "2023-11": 399,
+    "2023-12": 1505,
+    "2024-01": 262,
+    "2024-02": 31,
+    "2024-03": 62,
+    "2024-04": 1019,
+    "2024-05": 60
+   },
+   "id_movers_on_fbs_rosters": 1434,
+   "id_movers_found_in_portal": 1254,
+   "portal_matched_to_fbs_dest": 1824,
+   "portal_matched_on_dest_roster": 1753
+  },
+  "2025": {
+   "rows": 4499,
+   "origin_routes": {
+    "cfbd_not_ours": 203,
+    "id": 4213,
+    "name": 69,
+    "unknown": 14
+   },
+   "dest_routes": {
+    "id": 3524,
+    "unknown": 16,
+    "none": 729,
+    "cfbd_not_ours": 180,
+    "name": 50
+   },
+   "origin_matched": 4282,
+   "dest_named": 3770,
+   "dest_matched": 3574,
+   "origin_fbs": 3686,
+   "dest_fbs": 2905,
+   "db_agree_origin": 4282,
+   "db_differ_origin": 0,
+   "db_agree_dest": 3574,
+   "unmatched_origin_names": [
+    [
+     "Harvard",
+     10
+    ],
+    [
+     "Ferris State",
+     9
+    ],
+    [
+     "Princeton",
+     7
+    ],
+    [
+     "Dartmouth",
+     7
+    ],
+    [
+     "Albany",
+     6
+    ],
+    [
+     "LIU Post",
+     5
+    ],
+    [
+     "West Florida",
+     5
+    ],
+    [
+     "Cornell",
+     5
+    ],
+    [
+     "Columbia",
+     5
+    ],
+    [
+     "Saint Francis (PA)",
+     5
+    ],
+    [
+     "Pennsylvania",
+     5
+    ],
+    [
+     "Northwest Missouri State",
+     5
+    ],
+    [
+     "Butler",
+     4
+    ],
+    [
+     "St. Thomas",
+     4
+    ],
+    [
+     "California (PA)",
+     4
+    ]
+   ],
+   "unmatched_dest_names": [
+    [
+     "Texas-Rio Grande Valley",
+     11
+    ],
+    [
+     "West Texas",
+     5
+    ],
+    [
+     "Valdosta State",
+     5
+    ],
+    [
+     "Albany",
+     4
+    ],
+    [
+     "Fort Hays",
+     4
+    ],
+    [
+     "Butler",
+     4
+    ],
+    [
+     "Coffeyville C.C.",
+     4
+    ],
+    [
+     "Navarro College",
+     3
+    ],
+    [
+     "UNC-Pembroke",
+     3
+    ],
+    [
+     "Hinds C.C.",
+     3
+    ],
+    [
+     "College of San Mateo",
+     3
+    ],
+    [
+     "St. Thomas",
+     3
+    ],
+    [
+     "Harding",
+     3
+    ],
+    [
+     "Dayton",
+     3
+    ],
+    [
+     "Central Oklahoma",
+     3
+    ]
+   ],
+   "player_match_origin_fbs": {
+    "full": 3293,
+    "unmatched": 297,
+    "initial": 80,
+    "ambiguous": 16
+   },
+   "player_match": {
+    "no_team": 217,
+    "full": 3692,
+    "unmatched": 482,
+    "initial": 91,
+    "ambiguous": 17
+   },
+   "months": {
+    "2024-10": 8,
+    "2024-11": 25,
+    "2024-12": 1308,
+    "2025-01": 1246,
+    "2025-02": 81,
+    "2025-03": 33,
+    "2025-04": 1169,
+    "2025-05": 447,
+    "2025-06": 76,
+    "2025-07": 94,
+    "2025-08": 12
+   },
+   "id_movers_on_fbs_rosters": 1841,
+   "id_movers_found_in_portal": 1686,
+   "portal_matched_to_fbs_dest": 2438,
+   "portal_matched_on_dest_roster": 2385
+  },
+  "2026": {
+   "rows": 4665,
+   "origin_routes": {
+    "id": 4223,
+    "cfbd_not_ours": 362,
+    "unknown": 26,
+    "name": 54
+   },
+   "dest_routes": {
+    "id": 3628,
+    "none": 936,
+    "name": 36,
+    "unknown": 4,
+    "cfbd_not_ours": 61
+   },
+   "origin_matched": 4277,
+   "dest_named": 3729,
+   "dest_matched": 3664,
+   "origin_fbs": 3478,
+   "dest_fbs": 3262,
+   "db_agree_origin": 4277,
+   "db_differ_origin": 0,
+   "db_agree_dest": 3664,
+   "unmatched_origin_names": [
+    [
+     "Saint Francis (PA)",
+     13
+    ],
+    [
+     "Dartmouth",
+     11
+    ],
+    [
+     "West Florida",
+     10
+    ],
+    [
+     "Wingate",
+     10
+    ],
+    [
+     "Georgetown",
+     10
+    ],
+    [
+     "Pennsylvania",
+     10
+    ],
+    [
+     "Tiffin",
+     8
+    ],
+    [
+     "Grand Valley State",
+     8
+    ],
+    [
+     "Saginaw Valley State",
+     7
+    ],
+    [
+     "Virginia Union",
+     7
+    ],
+    [
+     "Cornell",
+     6
+    ],
+    [
+     "Texas-Permian Basin",
+     5
+    ],
+    [
+     "Southeastern Louisiana",
+     5
+    ],
+    [
+     "Texas A&M-Kingsville",
+     5
+    ],
+    [
+     "Concord",
+     5
+    ]
+   ],
+   "unmatched_dest_names": [
+    [
+     "West Florida",
+     3
+    ],
+    [
+     "Northwest Missouri State",
+     3
+    ],
+    [
+     "City College of San Francisco",
+     2
+    ],
+    [
+     "Southeastern Louisiana",
+     2
+    ],
+    [
+     "Georgetown",
+     2
+    ],
+    [
+     "New Haven",
+     2
+    ],
+    [
+     "Kilgore College",
+     2
+    ],
+    [
+     "Chicago State",
+     2
+    ],
+    [
+     "Coffeyville C.C.",
+     2
+    ],
+    [
+     "Southwest Mississippi C.C.",
+     2
+    ],
+    [
+     "Midwestern State",
+     2
+    ],
+    [
+     "Blinn College",
+     1
+    ],
+    [
+     "Long Beach City College",
+     1
+    ],
+    [
+     "California (PA)",
+     1
+    ],
+    [
+     "Cornell",
+     1
+    ]
+   ],
+   "player_match_origin_fbs": {
+    "full": 3350,
+    "unmatched": 68,
+    "initial": 53,
+    "ambiguous": 7
+   },
+   "player_match": {
+    "full": 4103,
+    "no_team": 388,
+    "unmatched": 93,
+    "initial": 68,
+    "ambiguous": 13
+   },
+   "months": {
+    "2025-10": 3,
+    "2025-11": 46,
+    "2025-12": 398,
+    "2026-01": 3908,
+    "2026-02": 161,
+    "2026-03": 22,
+    "2026-04": 32,
+    "2026-05": 32,
+    "2026-06": 11,
+    "2026-07": 7,
+    "2026-08": 25,
+    "2026-09": 17,
+    "2026-10": 2,
+    "2026-11": 1
+   },
+   "id_movers_on_fbs_rosters": 2118,
+   "id_movers_found_in_portal": 1996,
+   "portal_matched_to_fbs_dest": 2933,
+   "portal_matched_on_dest_roster": 2864
+  }
+ },
+ "roster_timing": {
+  "2014": {
+   "fbs_rosters": 128,
+   "median_size": 63,
+   "min": 29,
+   "max": 83,
+   "box_rows_season_S_for_other_team_only": 2,
+   "on_two_S_rosters": 4,
+   "recruit_class_after_S": 6,
+   "recruit_class_after_S_by_athlete_id": 6,
+   "portal_S_plus_1_into_roster_team_no_box_there": 0,
+   "examples_other_team": [
+    [
+     "Southern Miss",
+     3124042,
+     [
+      "UTSA"
+     ]
+    ],
+    [
+     "Southern Miss",
+     3123963,
+     [
+      "UTSA"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Texas State",
+     548247,
+     [
+      2016
+     ]
+    ],
+    [
+     "Duke",
+     548077,
+     [
+      2020
+     ]
+    ],
+    [
+     "Kansas",
+     513256,
+     [
+      2015
+     ]
+    ],
+    [
+     "Oklahoma",
+     3707332,
+     [
+      2018
+     ]
+    ],
+    [
+     "Colorado State",
+     3124518,
+     [
+      2016
+     ]
+    ]
+   ],
+   "examples_portal_next": []
+  },
+  "2015": {
+   "fbs_rosters": 128,
+   "median_size": 71,
+   "min": 31,
+   "max": 95,
+   "box_rows_season_S_for_other_team_only": 2,
+   "on_two_S_rosters": 5,
+   "recruit_class_after_S": 22,
+   "recruit_class_after_S_by_athlete_id": 22,
+   "portal_S_plus_1_into_roster_team_no_box_there": 0,
+   "examples_other_team": [
+    [
+     "BYU",
+     536118,
+     [
+      "Hawai'i"
+     ]
+    ],
+    [
+     "Maryland",
+     550814,
+     [
+      "Towson"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Florida Atlantic",
+     4032749,
+     [
+      2016
+     ]
+    ],
+    [
+     "Arkansas State",
+     4569594,
+     [
+      2019
+     ]
+    ],
+    [
+     "USC",
+     3932936,
+     [
+      2016
+     ]
+    ],
+    [
+     "USC",
+     4362646,
+     [
+      2018
+     ]
+    ],
+    [
+     "Louisville",
+     4244605,
+     [
+      2017
+     ]
+    ]
+   ],
+   "examples_portal_next": []
+  },
+  "2016": {
+   "fbs_rosters": 128,
+   "median_size": 84,
+   "min": 57,
+   "max": 111,
+   "box_rows_season_S_for_other_team_only": 3,
+   "on_two_S_rosters": 14,
+   "recruit_class_after_S": 27,
+   "recruit_class_after_S_by_athlete_id": 27,
+   "portal_S_plus_1_into_roster_team_no_box_there": 0,
+   "examples_other_team": [
+    [
+     "BYU",
+     536118,
+     [
+      "Hawai'i"
+     ]
+    ],
+    [
+     "New Mexico State",
+     4038533,
+     [
+      "TCU"
+     ]
+    ],
+    [
+     "Miami (OH)",
+     552752,
+     [
+      "Toledo"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Arkansas State",
+     4569594,
+     [
+      2019
+     ]
+    ],
+    [
+     "Arizona State",
+     4361394,
+     [
+      2018
+     ]
+    ],
+    [
+     "Pittsburgh",
+     3932245,
+     [
+      2018
+     ]
+    ],
+    [
+     "Duke",
+     548077,
+     [
+      2020
+     ]
+    ],
+    [
+     "Oklahoma",
+     3707332,
+     [
+      2018
+     ]
+    ]
+   ],
+   "examples_portal_next": []
+  },
+  "2017": {
+   "fbs_rosters": 130,
+   "median_size": 89,
+   "min": 46,
+   "max": 129,
+   "box_rows_season_S_for_other_team_only": 4,
+   "on_two_S_rosters": 14,
+   "recruit_class_after_S": 35,
+   "recruit_class_after_S_by_athlete_id": 35,
+   "portal_S_plus_1_into_roster_team_no_box_there": 0,
+   "examples_other_team": [
+    [
+     "BYU",
+     536118,
+     [
+      "Hawai'i"
+     ]
+    ],
+    [
+     "East Carolina",
+     3894887,
+     [
+      "BYU"
+     ]
+    ],
+    [
+     "TCU",
+     4049763,
+     [
+      "North Texas"
+     ]
+    ],
+    [
+     "Virginia Tech",
+     4245478,
+     [
+      "App State"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Arizona State",
+     4361394,
+     [
+      2018
+     ]
+    ],
+    [
+     "Coastal Carolina",
+     4030388,
+     [
+      2026
+     ]
+    ],
+    [
+     "Wake Forest",
+     4037220,
+     [
+      2020
+     ]
+    ],
+    [
+     "Akron",
+     4370376,
+     [
+      2018
+     ]
+    ],
+    [
+     "LSU",
+     4035427,
+     [
+      2019
+     ]
+    ]
+   ],
+   "examples_portal_next": []
+  },
+  "2018": {
+   "fbs_rosters": 130,
+   "median_size": 93,
+   "min": 76,
+   "max": 138,
+   "box_rows_season_S_for_other_team_only": 2,
+   "on_two_S_rosters": 14,
+   "recruit_class_after_S": 37,
+   "recruit_class_after_S_by_athlete_id": 37,
+   "portal_S_plus_1_into_roster_team_no_box_there": 0,
+   "examples_other_team": [
+    [
+     "Middle Tennessee",
+     4243960,
+     [
+      "Southern Miss"
+     ]
+    ],
+    [
+     "Utah State",
+     3917791,
+     [
+      "Duke"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Georgia",
+     4361779,
+     [
+      2019
+     ]
+    ],
+    [
+     "LSU",
+     4035427,
+     [
+      2019
+     ]
+    ],
+    [
+     "Hawai'i",
+     4363647,
+     [
+      2020
+     ]
+    ],
+    [
+     "Houston",
+     3914628,
+     [
+      2020
+     ]
+    ],
+    [
+     "Central Michigan",
+     4244773,
+     [
+      2020
+     ]
+    ]
+   ],
+   "examples_portal_next": []
+  },
+  "2019": {
+   "fbs_rosters": 130,
+   "median_size": 114,
+   "min": 98,
+   "max": 174,
+   "box_rows_season_S_for_other_team_only": 1,
+   "on_two_S_rosters": 2,
+   "recruit_class_after_S": 49,
+   "recruit_class_after_S_by_athlete_id": 49,
+   "portal_S_plus_1_into_roster_team_no_box_there": 0,
+   "examples_other_team": [
+    [
+     "Middle Tennessee",
+     4243960,
+     [
+      "Southern Miss"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Alabama",
+     4567103,
+     [
+      2021
+     ]
+    ],
+    [
+     "Duke",
+     4360404,
+     [
+      2020
+     ]
+    ],
+    [
+     "Duke",
+     4036035,
+     [
+      2020
+     ]
+    ],
+    [
+     "North Carolina",
+     4427573,
+     [
+      2020
+     ]
+    ],
+    [
+     "NC State",
+     4568317,
+     [
+      2022
+     ]
+    ]
+   ],
+   "examples_portal_next": []
+  },
+  "2020": {
+   "fbs_rosters": 128,
+   "median_size": 121,
+   "min": 85,
+   "max": 170,
+   "box_rows_season_S_for_other_team_only": 25,
+   "on_two_S_rosters": 78,
+   "recruit_class_after_S": 37,
+   "recruit_class_after_S_by_athlete_id": 37,
+   "portal_S_plus_1_into_roster_team_no_box_there": 11,
+   "examples_other_team": [
+    [
+     "LSU",
+     4426373,
+     [
+      "TCU"
+     ]
+    ],
+    [
+     "LSU",
+     4035438,
+     [
+      "Texas Tech"
+     ]
+    ],
+    [
+     "Buffalo",
+     4239722,
+     [
+      "Boston College"
+     ]
+    ],
+    [
+     "Wisconsin",
+     4035766,
+     [
+      "Miami (OH)"
+     ]
+    ],
+    [
+     "Wisconsin",
+     4361556,
+     [
+      "Rutgers"
+     ]
+    ],
+    [
+     "Wisconsin",
+     3917680,
+     [
+      "California"
+     ]
+    ],
+    [
+     "Washington State",
+     4055167,
+     [
+      "Wake Forest"
+     ]
+    ],
+    [
+     "Washington State",
+     4245144,
+     [
+      "Oklahoma State"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Alabama",
+     4567103,
+     [
+      2021
+     ]
+    ],
+    [
+     "Alabama",
+     4685721,
+     [
+      2021
+     ]
+    ],
+    [
+     "Northern Illinois",
+     4686804,
+     [
+      2025
+     ]
+    ],
+    [
+     "Coastal Carolina",
+     4685950,
+     [
+      2022
+     ]
+    ],
+    [
+     "Fresno State",
+     4428863,
+     [
+      2022
+     ]
+    ]
+   ],
+   "examples_portal_next": [
+    [
+     "Alabama",
+     4567141,
+     "jack martin"
+    ],
+    [
+     "Duke",
+     4240462,
+     "jack driggers"
+    ],
+    [
+     "Rutgers",
+     4040603,
+     "malik barrow"
+    ],
+    [
+     "Memphis",
+     4427244,
+     "peter parrish"
+    ],
+    [
+     "Utah",
+     4243247,
+     "jaylen dixon"
+    ],
+    [
+     "SMU",
+     4567230,
+     "justin osborne"
+    ],
+    [
+     "Wyoming",
+     4590533,
+     "keshaun taylor"
+    ],
+    [
+     "Tulsa",
+     4361858,
+     "bryce bray"
+    ]
+   ]
+  },
+  "2021": {
+   "fbs_rosters": 130,
+   "median_size": 116,
+   "min": 90,
+   "max": 171,
+   "box_rows_season_S_for_other_team_only": 165,
+   "on_two_S_rosters": 350,
+   "recruit_class_after_S": 33,
+   "recruit_class_after_S_by_athlete_id": 33,
+   "portal_S_plus_1_into_roster_team_no_box_there": 27,
+   "examples_other_team": [
+    [
+     "Alabama",
+     4241449,
+     [
+      "Jacksonville State"
+     ]
+    ],
+    [
+     "Alabama",
+     4241452,
+     [
+      "Vanderbilt"
+     ]
+    ],
+    [
+     "Alabama",
+     4241469,
+     [
+      "Missouri State"
+     ]
+    ],
+    [
+     "Alabama",
+     4361090,
+     [
+      "UCLA"
+     ]
+    ],
+    [
+     "UL Monroe",
+     4565718,
+     [
+      "Stephen F. Austin"
+     ]
+    ],
+    [
+     "Rice",
+     4362546,
+     [
+      "Missouri"
+     ]
+    ],
+    [
+     "Rice",
+     4039159,
+     [
+      "Hawai'i"
+     ]
+    ],
+    [
+     "Rice",
+     4039162,
+     [
+      "Ball State"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Akron",
+     4686851,
+     [
+      2022
+     ]
+    ],
+    [
+     "Washington State",
+     4426796,
+     [
+      2022
+     ]
+    ],
+    [
+     "Washington State",
+     4700136,
+     [
+      2023
+     ]
+    ],
+    [
+     "Coastal Carolina",
+     4685950,
+     [
+      2022
+     ]
+    ],
+    [
+     "California",
+     4875273,
+     [
+      2023
+     ]
+    ]
+   ],
+   "examples_portal_next": [
+    [
+     "Colorado State",
+     4432253,
+     "kyjuan herndon"
+    ],
+    [
+     "Virginia",
+     4370776,
+     "jaylon baker"
+    ],
+    [
+     "Nebraska",
+     4426407,
+     "trey palmer"
+    ],
+    [
+     "Nebraska",
+     4687555,
+     "isaiah garcia castaneda"
+    ],
+    [
+     "Nebraska",
+     4570906,
+     "brian buschini"
+    ],
+    [
+     "Nebraska",
+     4572454,
+     "marcus washington"
+    ],
+    [
+     "Nebraska",
+     4362073,
+     "casey thompson"
+    ],
+    [
+     "Nebraska",
+     4382696,
+     "timmy bleekrode"
+    ]
+   ]
+  },
+  "2022": {
+   "fbs_rosters": 131,
+   "median_size": 117,
+   "min": 100,
+   "max": 178,
+   "box_rows_season_S_for_other_team_only": 0,
+   "on_two_S_rosters": 1,
+   "recruit_class_after_S": 16,
+   "recruit_class_after_S_by_athlete_id": 16,
+   "portal_S_plus_1_into_roster_team_no_box_there": 10,
+   "examples_other_team": [],
+   "examples_class": [
+    [
+     "Western Kentucky",
+     4430903,
+     [
+      2025
+     ]
+    ],
+    [
+     "Washington State",
+     4700136,
+     [
+      2023
+     ]
+    ],
+    [
+     "San Jos\u00e9 State",
+     4870243,
+     [
+      2023
+     ]
+    ],
+    [
+     "Central Michigan",
+     5086232,
+     [
+      2023
+     ]
+    ],
+    [
+     "Northern Illinois",
+     4686804,
+     [
+      2025
+     ]
+    ]
+   ],
+   "examples_portal_next": [
+    [
+     "USC",
+     4432736,
+     "colin mobley"
+    ],
+    [
+     "Coastal Carolina",
+     4429122,
+     "willie moise"
+    ],
+    [
+     "South Florida",
+     4571559,
+     "christian helms"
+    ],
+    [
+     "Auburn",
+     4429114,
+     "zykeivous walker"
+    ],
+    [
+     "Oregon State",
+     4431331,
+     "trevor pope"
+    ],
+    [
+     "UL Monroe",
+     4612828,
+     "keydrell lewis"
+    ],
+    [
+     "Florida State",
+     4430894,
+     "caziah holmes"
+    ],
+    [
+     "Louisville",
+     4601078,
+     "derrick edwards"
+    ]
+   ]
+  },
+  "2023": {
+   "fbs_rosters": 133,
+   "median_size": 118,
+   "min": 101,
+   "max": 180,
+   "box_rows_season_S_for_other_team_only": 1,
+   "on_two_S_rosters": 1,
+   "recruit_class_after_S": 3,
+   "recruit_class_after_S_by_athlete_id": 3,
+   "portal_S_plus_1_into_roster_team_no_box_there": 1,
+   "examples_other_team": [
+    [
+     "New Mexico State",
+     4360237,
+     [
+      "Jackson State"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Tulsa",
+     4568654,
+     [
+      2024
+     ]
+    ],
+    [
+     "Northern Illinois",
+     4686804,
+     [
+      2025
+     ]
+    ],
+    [
+     "UTEP",
+     4880664,
+     [
+      2024
+     ]
+    ]
+   ],
+   "examples_portal_next": [
+    [
+     "Alabama",
+     4870976,
+     "kadyn proctor"
+    ]
+   ]
+  },
+  "2024": {
+   "fbs_rosters": 134,
+   "median_size": 120,
+   "min": 106,
+   "max": 185,
+   "box_rows_season_S_for_other_team_only": 3,
+   "on_two_S_rosters": 7,
+   "recruit_class_after_S": 1,
+   "recruit_class_after_S_by_athlete_id": 1,
+   "portal_S_plus_1_into_roster_team_no_box_there": 0,
+   "examples_other_team": [
+    [
+     "Utah State",
+     4693817,
+     [
+      "Ole Miss"
+     ]
+    ],
+    [
+     "South Carolina",
+     4431338,
+     [
+      "Louisville"
+     ]
+    ],
+    [
+     "Tulsa",
+     5125534,
+     [
+      "New Mexico State"
+     ]
+    ]
+   ],
+   "examples_class": [
+    [
+     "Bowling Green",
+     4686804,
+     [
+      2025
+     ]
+    ]
+   ],
+   "examples_portal_next": []
+  },
+  "2025": {
+   "fbs_rosters": 136,
+   "median_size": 112,
+   "min": 98,
+   "max": 194,
+   "box_rows_season_S_for_other_team_only": 2,
+   "on_two_S_rosters": 5,
+   "recruit_class_after_S": 0,
+   "recruit_class_after_S_by_athlete_id": 0,
+   "portal_S_plus_1_into_roster_team_no_box_there": 0,
+   "examples_other_team": [
+    [
+     "Middle Tennessee",
+     5081162,
+     [
+      "Missouri"
+     ]
+    ],
+    [
+     "Florida State",
+     4870752,
+     [
+      "Oregon State"
+     ]
+    ]
+   ],
+   "examples_class": [],
+   "examples_portal_next": []
+  },
+  "2026": {
+   "fbs_rosters": 138,
+   "median_size": 112,
+   "min": 102,
+   "max": 194,
+   "box_rows_season_S_for_other_team_only": 0,
+   "on_two_S_rosters": 0,
+   "recruit_class_after_S": 0,
+   "recruit_class_after_S_by_athlete_id": 0,
+   "portal_S_plus_1_into_roster_team_no_box_there": 0,
+   "examples_other_team": [],
+   "examples_class": [],
+   "examples_portal_next": []
+  }
+ },
+ "multi_team_players": {
+  "2014": 0,
+  "2015": 0,
+  "2016": 0,
+  "2017": 0,
+  "2018": 0,
+  "2019": 0,
+  "2020": 0,
+  "2021": 22,
+  "2022": 0,
+  "2023": 0,
+  "2024": 1,
+  "2025": 0,
+  "2026": 0
+ },
+ "has_defensive": {
+  "2014": false,
+  "2015": false,
+  "2016": true,
+  "2017": true,
+  "2018": true,
+  "2019": true,
+  "2020": true,
+  "2021": true,
+  "2022": true,
+  "2023": true,
+  "2024": true,
+  "2025": true,
+  "2026": true
+ },
+ "multi_effect": {
+  "2015": {
+   "teams_with_any": 5,
+   "mean_ret_multi_yds_share": 0.0003603053238069323,
+   "max_ret_multi_yds_share": 0.0457587761234804
+  },
+  "2016": {
+   "teams_with_any": 13,
+   "mean_ret_multi_yds_share": 0.0004008814703675919,
+   "max_ret_multi_yds_share": 0.05131282820705176
+  },
+  "2017": {
+   "teams_with_any": 13,
+   "mean_ret_multi_yds_share": 0.00029655246559633026,
+   "max_ret_multi_yds_share": 0.037958715596330274
+  },
+  "2018": {
+   "teams_with_any": 13,
+   "mean_ret_multi_yds_share": 0.0,
+   "max_ret_multi_yds_share": 0.0
+  },
+  "2019": {
+   "teams_with_any": 2,
+   "mean_ret_multi_yds_share": 0.0,
+   "max_ret_multi_yds_share": 0.0
+  },
+  "2020": {
+   "teams_with_any": 51,
+   "mean_ret_multi_yds_share": 0.0022891004342282134,
+   "max_ret_multi_yds_share": 0.08560367077717236
+  },
+  "2021": {
+   "teams_with_any": 112,
+   "mean_ret_multi_yds_share": 0.009822081978798958,
+   "max_ret_multi_yds_share": 0.30839646464646464
+  },
+  "2022": {
+   "teams_with_any": 1,
+   "mean_ret_multi_yds_share": 0.0,
+   "max_ret_multi_yds_share": 0.0
+  },
+  "2023": {
+   "teams_with_any": 1,
+   "mean_ret_multi_yds_share": 0.0,
+   "max_ret_multi_yds_share": 0.0
+  },
+  "2024": {
+   "teams_with_any": 6,
+   "mean_ret_multi_yds_share": 0.0005219241271440312,
+   "max_ret_multi_yds_share": 0.06993783303730018
+  },
+  "2025": {
+   "teams_with_any": 5,
+   "mean_ret_multi_yds_share": 0.0,
+   "max_ret_multi_yds_share": 0.0
+  },
+  "2026": {
+   "teams_with_any": 0,
+   "mean_ret_multi_yds_share": 0.0,
+   "max_ret_multi_yds_share": 0.0
+  }
+ }
+}
