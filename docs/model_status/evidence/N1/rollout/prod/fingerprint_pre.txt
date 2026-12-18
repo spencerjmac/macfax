@@ -1,0 +1,5 @@
+nationalaverages|23|e4f5299e17e3f26304415afc677a2571
+pipelineconfig.adj_prior_mode|1|projection
+teamgamestats.game_*|251058|695af80b011b5cce5c1bbf2b600c026f
+teamseasonratings|15757|66e5d2adfdcd3e7ca7b3fbab281973f7
+teamseasonstats.wab|0|

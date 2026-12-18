@@ -1,0 +1,922 @@
+{
+ "files": {
+  "stage1/post/rankings_2026.json": "9e1d9f07dbfc37648dd407308518cbc3c14f715e5fef5443177afec62e33d5f1",
+  "stage1/post/rankings_2027.json": "dbb4a8cec088b6c2b4bc9bbe1aa97a2606ae1e4eb6857478ecf12a64cc421c98",
+  "stage1/post/seasons.json": "7c8d3c3acf100bc7693c2d0d10b5fde4942b5d65357311fc2b3ae7a0bb2acfe1",
+  "stage1/post/validation_summary_2027.json": "8d86b752e777f1d06c2a40e26470d67f420715f047dfbfef991637ef941045f6",
+  "stage1/pre/rankings_2026.json": "9e1d9f07dbfc37648dd407308518cbc3c14f715e5fef5443177afec62e33d5f1",
+  "stage1/pre/rankings_2027.json": "dbb4a8cec088b6c2b4bc9bbe1aa97a2606ae1e4eb6857478ecf12a64cc421c98",
+  "stage1/pre/seasons.json": "7c8d3c3acf100bc7693c2d0d10b5fde4942b5d65357311fc2b3ae7a0bb2acfe1",
+  "stage1/pre/validation_summary_2027.json": "8d86b752e777f1d06c2a40e26470d67f420715f047dfbfef991637ef941045f6",
+  "stage1/switched/rankings_2026.json": "9e1d9f07dbfc37648dd407308518cbc3c14f715e5fef5443177afec62e33d5f1",
+  "stage1/switched/rankings_2027.json": "1daecf09aaedf80645001847c29a36c9af0588d87932cb247976a51925ba23db",
+  "stage1/switched/seasons.json": "7c8d3c3acf100bc7693c2d0d10b5fde4942b5d65357311fc2b3ae7a0bb2acfe1",
+  "stage1/switched/validation_summary_2027.json": "eeb86594d6d9665126f48e7485450940859a4fea35ec2fcbf79d19eb7da7b8bc"
+ },
+ "seasons": {
+  "2026": {
+   "pre": {
+    "teams": 365,
+    "mean_adj_em": 0.0551,
+    "mean_adj_o": 109.6815,
+    "mean_adj_d": 109.6264,
+    "max_abs_em_minus_o_minus_d": 0.0001,
+    "computed_at_max": "2026-11-25T19:50:07.474120Z",
+    "top25": [
+     [
+      1,
+      "michigan",
+      37.5682
+     ],
+     [
+      2,
+      "duke",
+      35.849
+     ],
+     [
+      3,
+      "arizona",
+      35.1091
+     ],
+     [
+      4,
+      "florida",
+      31.4989
+     ],
+     [
+      5,
+      "illinois",
+      31.4823
+     ],
+     [
+      6,
+      "houston",
+      31.1318
+     ],
+     [
+      7,
+      "iowa-st",
+      29.6639
+     ],
+     [
+      8,
+      "purdue",
+      28.8566
+     ],
+     [
+      9,
+      "connecticut",
+      26.4376
+     ],
+     [
+      10,
+      "gonzaga",
+      25.8284
+     ],
+     [
+      11,
+      "michigan-st",
+      25.5999
+     ],
+     [
+      12,
+      "alabama",
+      24.9988
+     ],
+     [
+      13,
+      "vanderbilt",
+      24.8572
+     ],
+     [
+      14,
+      "st-johns",
+      24.6943
+     ],
+     [
+      15,
+      "nebraska",
+      23.747
+     ],
+     [
+      16,
+      "tennessee",
+      23.7042
+     ],
+     [
+      17,
+      "arkansas",
+      23.6807
+     ],
+     [
+      18,
+      "virginia",
+      23.4297
+     ],
+     [
+      19,
+      "louisville",
+      23.1884
+     ],
+     [
+      20,
+      "texas-tech",
+      22.6419
+     ],
+     [
+      21,
+      "iowa",
+      21.0394
+     ],
+     [
+      22,
+      "wisconsin",
+      20.7884
+     ],
+     [
+      23,
+      "byu",
+      20.6677
+     ],
+     [
+      24,
+      "saint-louis",
+      20.6623
+     ],
+     [
+      25,
+      "utah-st",
+      20.4564
+     ]
+    ]
+   },
+   "post": {
+    "teams": 365,
+    "mean_adj_em": 0.0551,
+    "mean_adj_o": 109.6815,
+    "mean_adj_d": 109.6264,
+    "max_abs_em_minus_o_minus_d": 0.0001,
+    "computed_at_max": "2026-11-25T19:50:07.474120Z",
+    "top25": [
+     [
+      1,
+      "michigan",
+      37.5682
+     ],
+     [
+      2,
+      "duke",
+      35.849
+     ],
+     [
+      3,
+      "arizona",
+      35.1091
+     ],
+     [
+      4,
+      "florida",
+      31.4989
+     ],
+     [
+      5,
+      "illinois",
+      31.4823
+     ],
+     [
+      6,
+      "houston",
+      31.1318
+     ],
+     [
+      7,
+      "iowa-st",
+      29.6639
+     ],
+     [
+      8,
+      "purdue",
+      28.8566
+     ],
+     [
+      9,
+      "connecticut",
+      26.4376
+     ],
+     [
+      10,
+      "gonzaga",
+      25.8284
+     ],
+     [
+      11,
+      "michigan-st",
+      25.5999
+     ],
+     [
+      12,
+      "alabama",
+      24.9988
+     ],
+     [
+      13,
+      "vanderbilt",
+      24.8572
+     ],
+     [
+      14,
+      "st-johns",
+      24.6943
+     ],
+     [
+      15,
+      "nebraska",
+      23.747
+     ],
+     [
+      16,
+      "tennessee",
+      23.7042
+     ],
+     [
+      17,
+      "arkansas",
+      23.6807
+     ],
+     [
+      18,
+      "virginia",
+      23.4297
+     ],
+     [
+      19,
+      "louisville",
+      23.1884
+     ],
+     [
+      20,
+      "texas-tech",
+      22.6419
+     ],
+     [
+      21,
+      "iowa",
+      21.0394
+     ],
+     [
+      22,
+      "wisconsin",
+      20.7884
+     ],
+     [
+      23,
+      "byu",
+      20.6677
+     ],
+     [
+      24,
+      "saint-louis",
+      20.6623
+     ],
+     [
+      25,
+      "utah-st",
+      20.4564
+     ]
+    ]
+   },
+   "switched": {
+    "teams": 365,
+    "mean_adj_em": 0.0551,
+    "mean_adj_o": 109.6815,
+    "mean_adj_d": 109.6264,
+    "max_abs_em_minus_o_minus_d": 0.0001,
+    "computed_at_max": "2026-11-25T19:50:07.474120Z",
+    "top25": [
+     [
+      1,
+      "michigan",
+      37.5682
+     ],
+     [
+      2,
+      "duke",
+      35.849
+     ],
+     [
+      3,
+      "arizona",
+      35.1091
+     ],
+     [
+      4,
+      "florida",
+      31.4989
+     ],
+     [
+      5,
+      "illinois",
+      31.4823
+     ],
+     [
+      6,
+      "houston",
+      31.1318
+     ],
+     [
+      7,
+      "iowa-st",
+      29.6639
+     ],
+     [
+      8,
+      "purdue",
+      28.8566
+     ],
+     [
+      9,
+      "connecticut",
+      26.4376
+     ],
+     [
+      10,
+      "gonzaga",
+      25.8284
+     ],
+     [
+      11,
+      "michigan-st",
+      25.5999
+     ],
+     [
+      12,
+      "alabama",
+      24.9988
+     ],
+     [
+      13,
+      "vanderbilt",
+      24.8572
+     ],
+     [
+      14,
+      "st-johns",
+      24.6943
+     ],
+     [
+      15,
+      "nebraska",
+      23.747
+     ],
+     [
+      16,
+      "tennessee",
+      23.7042
+     ],
+     [
+      17,
+      "arkansas",
+      23.6807
+     ],
+     [
+      18,
+      "virginia",
+      23.4297
+     ],
+     [
+      19,
+      "louisville",
+      23.1884
+     ],
+     [
+      20,
+      "texas-tech",
+      22.6419
+     ],
+     [
+      21,
+      "iowa",
+      21.0394
+     ],
+     [
+      22,
+      "wisconsin",
+      20.7884
+     ],
+     [
+      23,
+      "byu",
+      20.6677
+     ],
+     [
+      24,
+      "saint-louis",
+      20.6623
+     ],
+     [
+      25,
+      "utah-st",
+      20.4564
+     ]
+    ]
+   }
+  },
+  "2027": {
+   "pre": {
+    "teams": 365,
+    "mean_adj_em": 0.2127,
+    "mean_adj_o": 108.3465,
+    "mean_adj_d": 108.1338,
+    "max_abs_em_minus_o_minus_d": 0.0001,
+    "computed_at_max": "2026-12-18T10:02:36.860875Z",
+    "top25": [
+     [
+      1,
+      "illinois",
+      40.1574
+     ],
+     [
+      2,
+      "houston",
+      30.4245
+     ],
+     [
+      3,
+      "vanderbilt",
+      30.1374
+     ],
+     [
+      4,
+      "utah-st",
+      29.8177
+     ],
+     [
+      5,
+      "kansas",
+      27.48
+     ],
+     [
+      6,
+      "arizona",
+      26.3747
+     ],
+     [
+      7,
+      "miami-fl",
+      26.2589
+     ],
+     [
+      8,
+      "duke",
+      25.5578
+     ],
+     [
+      9,
+      "nebraska",
+      25.4835
+     ],
+     [
+      10,
+      "west-virginia",
+      24.8545
+     ],
+     [
+      11,
+      "virginia",
+      24.692
+     ],
+     [
+      12,
+      "texas",
+      24.672
+     ],
+     [
+      13,
+      "texas-tech",
+      24.3886
+     ],
+     [
+      14,
+      "connecticut",
+      24.277
+     ],
+     [
+      15,
+      "ucla",
+      23.9836
+     ],
+     [
+      16,
+      "florida",
+      23.8138
+     ],
+     [
+      17,
+      "st-johns",
+      23.8068
+     ],
+     [
+      18,
+      "byu",
+      23.4506
+     ],
+     [
+      19,
+      "indiana",
+      23.3258
+     ],
+     [
+      20,
+      "mississippi",
+      23.3017
+     ],
+     [
+      21,
+      "iowa-st",
+      23.2972
+     ],
+     [
+      22,
+      "lsu",
+      22.8128
+     ],
+     [
+      23,
+      "marquette",
+      22.4449
+     ],
+     [
+      24,
+      "auburn",
+      22.3926
+     ],
+     [
+      25,
+      "usc",
+      20.928
+     ]
+    ]
+   },
+   "post": {
+    "teams": 365,
+    "mean_adj_em": 0.2127,
+    "mean_adj_o": 108.3465,
+    "mean_adj_d": 108.1338,
+    "max_abs_em_minus_o_minus_d": 0.0001,
+    "computed_at_max": "2026-12-18T10:02:36.860875Z",
+    "top25": [
+     [
+      1,
+      "illinois",
+      40.1574
+     ],
+     [
+      2,
+      "houston",
+      30.4245
+     ],
+     [
+      3,
+      "vanderbilt",
+      30.1374
+     ],
+     [
+      4,
+      "utah-st",
+      29.8177
+     ],
+     [
+      5,
+      "kansas",
+      27.48
+     ],
+     [
+      6,
+      "arizona",
+      26.3747
+     ],
+     [
+      7,
+      "miami-fl",
+      26.2589
+     ],
+     [
+      8,
+      "duke",
+      25.5578
+     ],
+     [
+      9,
+      "nebraska",
+      25.4835
+     ],
+     [
+      10,
+      "west-virginia",
+      24.8545
+     ],
+     [
+      11,
+      "virginia",
+      24.692
+     ],
+     [
+      12,
+      "texas",
+      24.672
+     ],
+     [
+      13,
+      "texas-tech",
+      24.3886
+     ],
+     [
+      14,
+      "connecticut",
+      24.277
+     ],
+     [
+      15,
+      "ucla",
+      23.9836
+     ],
+     [
+      16,
+      "florida",
+      23.8138
+     ],
+     [
+      17,
+      "st-johns",
+      23.8068
+     ],
+     [
+      18,
+      "byu",
+      23.4506
+     ],
+     [
+      19,
+      "indiana",
+      23.3258
+     ],
+     [
+      20,
+      "mississippi",
+      23.3017
+     ],
+     [
+      21,
+      "iowa-st",
+      23.2972
+     ],
+     [
+      22,
+      "lsu",
+      22.8128
+     ],
+     [
+      23,
+      "marquette",
+      22.4449
+     ],
+     [
+      24,
+      "auburn",
+      22.3926
+     ],
+     [
+      25,
+      "usc",
+      20.928
+     ]
+    ]
+   },
+   "switched": {
+    "teams": 365,
+    "mean_adj_em": 0.1126,
+    "mean_adj_o": 108.1755,
+    "mean_adj_d": 108.0629,
+    "max_abs_em_minus_o_minus_d": 0.0001,
+    "computed_at_max": "2026-12-18T18:51:49.049680Z",
+    "top25": [
+     [
+      1,
+      "illinois",
+      43.7433
+     ],
+     [
+      2,
+      "houston",
+      36.2153
+     ],
+     [
+      3,
+      "duke",
+      32.2981
+     ],
+     [
+      4,
+      "arizona",
+      31.7656
+     ],
+     [
+      5,
+      "vanderbilt",
+      31.6721
+     ],
+     [
+      6,
+      "utah-st",
+      31.5739
+     ],
+     [
+      7,
+      "kansas",
+      31.1498
+     ],
+     [
+      8,
+      "florida",
+      30.4907
+     ],
+     [
+      9,
+      "connecticut",
+      29.501
+     ],
+     [
+      10,
+      "iowa-st",
+      28.944
+     ],
+     [
+      11,
+      "st-johns",
+      28.6139
+     ],
+     [
+      12,
+      "texas-tech",
+      27.9962
+     ],
+     [
+      13,
+      "miami-fl",
+      27.9085
+     ],
+     [
+      14,
+      "nebraska",
+      27.8838
+     ],
+     [
+      15,
+      "auburn",
+      27.1935
+     ],
+     [
+      16,
+      "texas",
+      27.0152
+     ],
+     [
+      17,
+      "ucla",
+      26.9065
+     ],
+     [
+      18,
+      "west-virginia",
+      26.7767
+     ],
+     [
+      19,
+      "virginia",
+      26.6551
+     ],
+     [
+      20,
+      "byu",
+      26.4507
+     ],
+     [
+      21,
+      "michigan-st",
+      26.2238
+     ],
+     [
+      22,
+      "gonzaga",
+      26.2168
+     ],
+     [
+      23,
+      "indiana",
+      25.2202
+     ],
+     [
+      24,
+      "mississippi",
+      24.7207
+     ],
+     [
+      25,
+      "lsu",
+      24.2953
+     ]
+    ]
+   },
+   "switched_top25_overlap_with_rehearsal": 22,
+   "switched_top25_not_in_rehearsal": [
+    "indiana",
+    "lsu",
+    "west-virginia"
+   ],
+   "rehearsal_not_in_switched_top25": [
+    "iowa",
+    "tennessee",
+    "texas-am"
+   ],
+   "switched_top25_rank_before": {
+    "illinois": 1,
+    "houston": 2,
+    "duke": 8,
+    "arizona": 6,
+    "vanderbilt": 3,
+    "utah-st": 4,
+    "kansas": 5,
+    "florida": 16,
+    "connecticut": 14,
+    "iowa-st": 21,
+    "st-johns": 17,
+    "texas-tech": 13,
+    "miami-fl": 7,
+    "nebraska": 9,
+    "auburn": 24,
+    "texas": 12,
+    "ucla": 15,
+    "west-virginia": 10,
+    "virginia": 11,
+    "byu": 18,
+    "michigan-st": 26,
+    "gonzaga": 29,
+    "indiana": 19,
+    "mississippi": 20,
+    "lsu": 22
+   },
+   "largest_rank_moves_pre_to_switched": [
+    [
+     "uc-san-diego",
+     286,
+     212
+    ],
+    [
+     "vmi",
+     234,
+     303
+    ],
+    [
+     "northern-illinois",
+     153,
+     208
+    ],
+    [
+     "bradley",
+     299,
+     248
+    ],
+    [
+     "umkc",
+     224,
+     269
+    ],
+    [
+     "fairleigh-dickinson",
+     245,
+     290
+    ],
+    [
+     "yale",
+     195,
+     152
+    ],
+    [
+     "lipscomb",
+     275,
+     232
+    ],
+    [
+     "houston-christian",
+     182,
+     225
+    ],
+    [
+     "oakland",
+     315,
+     273
+    ]
+   ]
+  }
+ }
+}

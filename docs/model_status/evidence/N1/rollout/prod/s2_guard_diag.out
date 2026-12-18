@@ -1,0 +1,463 @@
+session read-only: on (a write would raise)
+
+====================================================================================================
+ENVIRONMENT
+====================================================================================================
+python 3.11.18 Linux-6.8.0-149-generic-x86_64-with-glibc2.41; django 5.0.1; cpus 4
+postgres: PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+  max_parallel_workers_per_gather = 2
+  max_parallel_workers = 8
+  synchronize_seqscans = on
+  jit = on
+  shared_buffers = 128MB
+  work_mem = 4MB
+  default_statistics_target = 100
+  random_page_cost = 4
+ADJ_PRIOR_V_FIRST_SEASON = 2027
+PipelineConfig (every field the solve can read):
+  adj_ratings_iterations = 150
+  recency_lambda = 0.004
+  importance_enabled = True
+  use_bpr_prior = True
+  bpr_prior_decay_games = 30
+  bpr_prior_min_coverage = 0.95
+  adj_prior_mode = 'last_seasons'
+  adj_prior_seasons = 3
+  adj_prior_season_rho = 0.5
+  adj_prior_k0_games = 6.0
+  adj_prior_decay_games = 90.0
+  adj_prior_floor_games = 0.0
+  adj_ratings_convergence = 0.001
+  adj_ratings_shrinkage_floor = 150
+  adj_ratings_shrinkage_ceiling = 300
+  adj_ratings_shrinkage_decay = 6.25
+  adj_ff_iterations = 75
+  adj_ff_convergence = 0.01
+  adj_ff_shrinkage_floor = 150
+  adj_ff_shrinkage_ceiling = 300
+  adj_ff_shrinkage_decay = 6.25
+  ffi_weight_efg = 0.47
+  ffi_weight_tov = 0.24
+  ffi_weight_reb = 0.21
+  ffi_weight_ftr = 0.08
+  ffi_scale_midpoint = 50
+  ffi_scale_multiplier = 20
+  sor_trials = 10000
+  sor_baseline_rank_min = 20
+  sor_baseline_rank_max = 30
+  sor_fallback_rank_min = 15
+  sor_fallback_rank_max = 35
+  wab_bubble_rank = 45
+  sos_baseline_adjem = 0.0
+  sos_logistic_sigma = 10.0
+  sos_home_advantage = 1.5
+  sos_away_penalty = 1.5
+  fallback_hca = 1.85
+  fallback_sigma = 11.08
+  fallback_avg_ortg = 108.0
+model_version tag: 2.0
+table stats before:
+  relname | live | dead | mod_since_analyze | upd | hot_upd | autovac | autoanalyze | vac | analyze
+  core_game | 129254 | 7915 | 11740 | 516914 | 75821 | 12-09 04:24:39 | 12-09 04:24:39 | None | None
+  core_team | 933 | 60 | 49 | 37 | 32 | None | 11-27 19:15:01 | None | None
+  core_teamgamestats | 252320 | 29449 | 7812 | 744591 | 149328 | 12-16 10:04:12 | 12-18 10:04:02 | 12-08 02:33:12 | 12-08 02:33:12
+  core_teamseasonmembership | 10876 | 42 | 147 | 768 | 17 | 11-25 19:46:49 | 11-25 19:46:49 | None | None
+  core_teamseasonmetrics | 15757 | 417 | 365 | 82555 | 32310 | 12-13 10:03:41 | 12-18 10:02:01 | None | None
+  core_teamseasonprojection | 4039 | 633 | 0 | 28401 | 0 | 12-17 10:30:55 | 12-18 10:30:03 | None | None
+other active backends now: 0
+
+====================================================================================================
+SEASON 2026
+====================================================================================================
+Season row: {'year': 2026, 'display_name': '2025-26', 'is_current': False, 'selection_sunday_date': datetime.date(2026, 3, 15)}
+NationalAverages (both paths read avg_ortg and avg_pace):
+  avg_ortg = 109.6102
+  avg_pace = 67.534
+  avg_efg = 51.3977
+  avg_tov = 16.8888
+  avg_orb = 30.5608
+  avg_ftr = 35.0031
+  total_possessions = 784035.4399999958
+  total_games = 5751
+  hca_points = 3.4787834545967917
+  prediction_sigma = 10.765419920002861
+  coef_efg = 1.4152561150709075
+  coef_tov = 1.2600063616625201
+  coef_orb = 0.6356828295838426
+  coef_ftr = 0.13038045916093677
+  coef_intercept = 0.30055832205898625
+  coef_r_squared = 0.9479807024993189
+  last_updated = datetime.datetime(2026, 11, 25, 19, 50, 28, 641304, tzinfo=datetime.timezone.utc)
+projection prior source: TeamSeasonProjection rows projected_season_year=2026: 526
+HCA: not an input to this solve. Site factors are the constants 0.9862/1.0140 (home/away), 1.0 neutral, plus 0.001 per 1,000 ft elevation (compute_adjusted_ratings.py); stored HCA is only used after the solve.
+input fingerprint (final team-game rows: count, sum pts/fga/oreb/tov/fta, md5): (12592, 944985, 740669, 134975, 147990, 254421, '6781cbbab88295bfd612dcf4417e42f3')
+
+--- 2026 pass 1 (autocommit, as s2_guard ran) ---
+  solve times: A1 3.7s, B1 3.7s, A2 3.8s, B2 3.9s
+  prior_mode: A1=projection, B1=projection, A2=projection, B2=projection
+  last Max AdjEM change: A1=0.0009 (iter 64), B1=0.0009 (iter 64), A2=0.0009 (iter 64), B2=0.0009 (iter 64)
+  A1 vs B1 (the failed comparison): 365 common teams, 0 only in one run; iterations 64 vs 64; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 1.137e-13   differ(!=)  270/365   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 8.527e-14   differ(!=)  286/365   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 4.263e-14   differ(!=)  239/365   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 8.527e-14   differ(!=)  284/365   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.819e-12   differ(!=)  248/365   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    top 5 by |dAdjEM|:
+      Kansas                 AdjEM 20.430797827 vs 20.430797827  d=8.527e-14  aor d=1.14e-13 adr d=2.84e-14 pace d=2.84e-14  terms (2174.396951591425, 150, 109.6102, 109.6102) vs (2174.396951591427, 150, 109.6102, 109.6102)
+      Saint Peter's          AdjEM -4.588106192 vs -4.588106192  d=8.527e-14  aor d=4.26e-14 adr d=4.26e-14 pace d=0.00e+00  terms (1630.1598130034495, 150, 109.12255734068157, 109.3960918826873) vs (1630.1598130034495, 150, 109.12255734068157, 109.3960918826873)
+      Louisiana Monroe       AdjEM -20.163058799 vs -20.163058799  d=7.105e-14  aor d=5.68e-14 adr d=1.42e-14 pace d=0.00e+00  terms (1867.1649124529692, 150, 109.6102, 109.6102) vs (1867.1649124529688, 150, 109.6102, 109.6102)
+      Missouri               AdjEM 12.321405217 vs 12.321405217  d=7.105e-14  aor d=7.11e-14 adr d=0.00e+00 pace d=4.26e-14  terms (2015.946860157413, 150, 109.6102, 109.6102) vs (2015.946860157412, 150, 109.6102, 109.6102)
+      Oklahoma St.           AdjEM 8.940656911 vs 8.940656911  d=7.105e-14  aor d=4.26e-14 adr d=2.84e-14 pace d=0.00e+00  terms (2364.492083738816, 150, 109.6102, 109.6102) vs (2364.4920837388163, 150, 109.6102, 109.6102)
+  A1 vs A2 (same path, noise floor): 365 common teams, 0 only in one run; iterations 64 vs 64; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 8.527e-14   differ(!=)  274/365   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 8.527e-14   differ(!=)  285/365   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  239/365   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 8.527e-14   differ(!=)  294/365   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 2.274e-12   differ(!=)  244/365   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+  B1 vs B2 (same path, noise floor): 365 common teams, 0 only in one run; iterations 64 vs 64; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 9.948e-14   differ(!=)  265/365   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 8.527e-14   differ(!=)  285/365   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  234/365   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 7.105e-14   differ(!=)  288/365   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 2.274e-12   differ(!=)  252/365   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+  A2 vs B2: 365 common teams, 0 only in one run; iterations 64 vs 64; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 8.527e-14   differ(!=)  264/365   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 9.948e-14   differ(!=)  290/365   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  241/365   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 9.948e-14   differ(!=)  282/365   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.364e-12   differ(!=)  258/365   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+  VERDICT 2026 pass 1 (autocommit, as s2_guard ran): A != B by 8.53e-14, the same size as run-to-run noise of one path (8.53e-14): the solve is not reproducible here; the guard is not the cause
+
+  Parameters and inputs each path used (key lines of the solver's own log):
+   [A1] prior_mode=projection use_bpr_prior=True
+      Season guard: last_seasons prior applies from 2027; 2026 uses the projection prior
+      National Average ORtg: 109.61
+      National Average Pace: 67.53
+      Max Iterations: 150
+      Convergence Threshold: 0.001
+      Recency Lambda: 0.004 (half-life ≈ 173 days)
+      Importance Weighting: enabled (IMP_C=40.0, IMP_FLOOR=0.35, freeze@iter 0)
+      BPR prior: 526 teams with projections (decay over 30 games)
+      BPR prior coverage: 362/365 D1 teams (99.2%) ✓
+      Dynamic Shrinkage: k=150.0 (avg 31.5 games/team)
+      Adaptive Freeze Iteration: 15 (based on 31.5 avg games)
+      Processing 365 teams...
+      Pre-computed recency weights for 6296 games
+      Computed recency rescale factors for 365 teams
+      Loaded 11502 team-game rows across 365 teams
+      ✓ Importance weights frozen (11502 team-game entries)
+      ✓ Importance rescale computed for 365 teams
+      Importance stats: mean=0.9475, median=0.9855, floor_hit_rate=0.0000
+      ✓ Converged! (change < 0.001)
+      ✓ Converged after 64 iterations
+      Teams with box rows that fell back to the prior: 0
+   [B1] prior_mode=projection use_bpr_prior=True
+      National Average ORtg: 109.61
+      National Average Pace: 67.53
+      Max Iterations: 150
+      Convergence Threshold: 0.001
+      Recency Lambda: 0.004 (half-life ≈ 173 days)
+      Importance Weighting: enabled (IMP_C=40.0, IMP_FLOOR=0.35, freeze@iter 0)
+      BPR prior: 526 teams with projections (decay over 30 games)
+      BPR prior coverage: 362/365 D1 teams (99.2%) ✓
+      Dynamic Shrinkage: k=150.0 (avg 31.5 games/team)
+      Adaptive Freeze Iteration: 15 (based on 31.5 avg games)
+      Processing 365 teams...
+      Pre-computed recency weights for 6296 games
+      Computed recency rescale factors for 365 teams
+      Loaded 11502 team-game rows across 365 teams
+      ✓ Importance weights frozen (11502 team-game entries)
+      ✓ Importance rescale computed for 365 teams
+      Importance stats: mean=0.9475, median=0.9855, floor_hit_rate=0.0000
+      ✓ Converged! (change < 0.001)
+      ✓ Converged after 64 iterations
+      Teams with box rows that fell back to the prior: 0
+   Per path, from the code: k = Dynamic Shrinkage line above (same schedule: adj_ratings_shrinkage_*); tempo prior = league average pace in both (V's tempo prior and season weights rho are not used: guarded); fade = bpr_prior_decay_games over TeamSeasonProjection when coverage >= bpr_prior_min_coverage.
+
+  Transcript diff A1 vs B1 (1 differing lines; the Season guard line is expected):
+   -Season guard: last_seasons prior applies from 2027; 2026 uses the projection prior
+
+  Row order of the solver's team-game query (no ORDER BY in the code):
+   rows 11502; same rows every run: True; positions that differ from run 1 in runs 2-4: [9994, 9162, 8932]
+   plan lines 36; parallel/Gather lines: 2
+     Gather  (cost=1841.80..38723.87 rows=2113 width=64)
+       Workers Planned: 2
+       ->  Hash Join  (cost=841.80..37512.57 rows=880 width=64)
+             Hash Cond: (core_teamgamestats.opponent_id = t3.id)
+             ->  Hash Semi Join  (cost=454.87..37109.64 rows=2054 width=60)
+                   Hash Cond: (core_teamgamestats.team_id = u0.team_id)
+                   ->  Nested Loop  (cost=113.27..36732.44 rows=4856 width=60)
+                         ->  Parallel Bitmap Heap Scan on core_game  (cost=112.85..7872.77 rows=2487 width=18)
+                               Recheck Cond: (season_year = 2026)
+                               Filter: ((status)::text = 'final'::text)
+                               ->  Bitmap Index Scan on core_game_season_year_f97c77d5  (cost=0.00..111.36 rows=6259 width=0)
+                                     Index Cond: (season_year = 2026)
+                         ->  Index Scan using core_teamgamestats_game_id_39b7e94c on core_teamgamestats  (cost=0.42..11.57 rows=3 width=50)
+                               Index Cond: (game_id = core_game.id)
+
+--- 2026 pass 2 (one repeatable-read snapshot) ---
+  solve times: A1 3.8s, B1 3.7s, A2 3.9s, B2 3.8s
+  prior_mode: A1=projection, B1=projection, A2=projection, B2=projection
+  last Max AdjEM change: A1=0.0009 (iter 64), B1=0.0009 (iter 64), A2=0.0009 (iter 64), B2=0.0009 (iter 64)
+  A1 vs B1 (the failed comparison): 365 common teams, 0 only in one run; iterations 64 vs 64; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 8.527e-14   differ(!=)  275/365   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 8.527e-14   differ(!=)  275/365   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  225/365   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 1.137e-13   differ(!=)  290/365   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 2.046e-12   differ(!=)  261/365   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    top 5 by |dAdjEM|:
+      Florida                AdjEM 31.498928006 vs 31.498928006  d=1.137e-13  aor d=8.53e-14 adr d=2.84e-14 pace d=1.42e-14  terms (2263.217926695692, 150, 109.6102, 109.6102) vs (2263.2179266956914, 150, 109.6102, 109.6102)
+      Chattanooga            AdjEM -10.090953372 vs -10.090953372  d=8.527e-14  aor d=4.26e-14 adr d=4.26e-14 pace d=2.84e-14  terms (1725.990790048766, 150, 109.53376547182594, 109.52433444015826) vs (1725.9907900487653, 150, 109.53376547182594, 109.52433444015826)
+      BYU                    AdjEM 20.667659056 vs 20.667659056  d=7.105e-14  aor d=7.11e-14 adr d=0.00e+00 pace d=2.84e-14  terms (2235.3026534487553, 150, 109.6102, 109.6102) vs (2235.302653448755, 150, 109.6102, 109.6102)
+      Bellarmine             AdjEM -9.154415393 vs -9.154415393  d=7.105e-14  aor d=5.68e-14 adr d=1.42e-14 pace d=0.00e+00  terms (1781.6704204808877, 150, 109.6102, 109.6102) vs (1781.6704204808882, 150, 109.6102, 109.6102)
+      Northern Arizona       AdjEM -15.067597940 vs -15.067597940  d=7.105e-14  aor d=1.42e-14 adr d=5.68e-14 pace d=0.00e+00  terms (1681.3193953550212, 150, 109.48573846590907, 109.48486994381429) vs (1681.3193953550215, 150, 109.48573846590907, 109.48486994381429)
+  A1 vs A2 (same path, noise floor): 365 common teams, 0 only in one run; iterations 64 vs 64; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 8.527e-14   differ(!=)  269/365   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 8.527e-14   differ(!=)  271/365   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  230/365   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 8.527e-14   differ(!=)  283/365   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 2.274e-12   differ(!=)  247/365   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+  B1 vs B2 (same path, noise floor): 365 common teams, 0 only in one run; iterations 64 vs 64; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 9.948e-14   differ(!=)  272/365   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 7.105e-14   differ(!=)  281/365   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  227/365   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 7.105e-14   differ(!=)  289/365   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.364e-12   differ(!=)  246/365   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+  A2 vs B2: 365 common teams, 0 only in one run; iterations 64 vs 64; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 8.527e-14   differ(!=)  274/365   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 8.527e-14   differ(!=)  276/365   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 4.263e-14   differ(!=)  232/365   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 8.527e-14   differ(!=)  283/365   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.592e-12   differ(!=)  255/365   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/365   >1e-9    0   >1e-6    0   >1e-3    0
+  VERDICT 2026 pass 2 (one repeatable-read snapshot): A != B by 1.14e-13, the same size as run-to-run noise of one path (8.53e-14): the solve is not reproducible here; the guard is not the cause
+
+  input fingerprint after both passes equal to before: True
+
+====================================================================================================
+SEASON 2025
+====================================================================================================
+Season row: {'year': 2025, 'display_name': '2024-25', 'is_current': False, 'selection_sunday_date': datetime.date(2025, 3, 16)}
+NationalAverages (both paths read avg_ortg and avg_pace):
+  avg_ortg = 107.271
+  avg_pace = 67.308
+  avg_efg = 50.8595
+  avg_tov = 17.3928
+  avg_orb = 29.8385
+  avg_ftr = 32.9742
+  total_possessions = 781614.56
+  total_games = 5767
+  hca_points = 3.668415788149016
+  prediction_sigma = 10.624010009629282
+  coef_efg = 1.436585759677732
+  coef_tov = 1.2620859073730837
+  coef_orb = 0.6381882373193244
+  coef_ftr = 0.13296335172360874
+  coef_intercept = -0.0211057230941063
+  coef_r_squared = 0.9508336886028846
+  last_updated = datetime.datetime(2026, 11, 25, 20, 9, 54, 416298, tzinfo=datetime.timezone.utc)
+projection prior source: TeamSeasonProjection rows projected_season_year=2025: 498
+HCA: not an input to this solve. Site factors are the constants 0.9862/1.0140 (home/away), 1.0 neutral, plus 0.001 per 1,000 ft elevation (compute_adjusted_ratings.py); stored HCA is only used after the solve.
+input fingerprint (final team-game rows: count, sum pts/fga/oreb/tov/fta, md5): (12060, 880458, 702027, 125322, 143648, 229567, '8f3fb4b3ddd7b24707fb9bb2cae27966')
+
+--- 2025 pass 1 (autocommit, as s2_guard ran) ---
+  solve times: A1 3.9s, B1 3.8s, A2 3.9s, B2 4.0s
+  prior_mode: A1=projection, B1=projection, A2=projection, B2=projection
+  last Max AdjEM change: A1=0.0010 (iter 65), B1=0.0010 (iter 65), A2=0.0010 (iter 65), B2=0.0010 (iter 65)
+  A1 vs B1 (the failed comparison): 364 common teams, 0 only in one run; iterations 65 vs 65; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 8.527e-14   differ(!=)  269/364   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 9.948e-14   differ(!=)  271/364   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  244/364   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 7.105e-14   differ(!=)  279/364   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.819e-12   differ(!=)  233/364   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    top 5 by |dAdjEM|:
+      Louisiana Monroe       AdjEM -17.614442517 vs -17.614442517  d=7.105e-14  aor d=4.26e-14 adr d=2.84e-14 pace d=0.00e+00  terms (1786.9131703424252, 150, 107.271, 107.271) vs (1786.9131703424246, 150, 107.271, 107.271)
+      Manhattan              AdjEM -4.955816153 vs -4.955816153  d=7.105e-14  aor d=1.42e-14 adr d=5.68e-14 pace d=1.42e-14  terms (1878.13186666785, 150, 107.271, 107.271) vs (1878.13186666785, 150, 107.271, 107.271)
+      Mercyhurst             AdjEM -15.673176332 vs -15.673176332  d=7.105e-14  aor d=1.42e-14 adr d=5.68e-14 pace d=0.00e+00  terms (1569.7570835656963, 150, 107.271, 107.271) vs (1569.757083565696, 150, 107.271, 107.271)
+      North Alabama          AdjEM 4.298827797 vs 4.298827797  d=7.105e-14  aor d=5.68e-14 adr d=1.42e-14 pace d=0.00e+00  terms (2002.7632157621315, 150, 107.271, 107.271) vs (2002.7632157621315, 150, 107.271, 107.271)
+      Arkansas               AdjEM 17.529035871 vs 17.529035871  d=5.684e-14  aor d=4.26e-14 adr d=1.42e-14 pace d=4.26e-14  terms (2322.701600967741, 150, 107.271, 107.271) vs (2322.7016009677423, 150, 107.271, 107.271)
+  A1 vs A2 (same path, noise floor): 364 common teams, 0 only in one run; iterations 65 vs 65; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 1.137e-13   differ(!=)  276/364   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 8.527e-14   differ(!=)  286/364   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 4.263e-14   differ(!=)  238/364   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 8.527e-14   differ(!=)  285/364   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.592e-12   differ(!=)  278/364   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+  B1 vs B2 (same path, noise floor): 364 common teams, 0 only in one run; iterations 65 vs 65; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 9.948e-14   differ(!=)  269/364   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 9.948e-14   differ(!=)  277/364   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  237/364   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 7.105e-14   differ(!=)  275/364   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.819e-12   differ(!=)  264/364   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+  A2 vs B2: 364 common teams, 0 only in one run; iterations 65 vs 65; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 9.948e-14   differ(!=)  284/364   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 7.105e-14   differ(!=)  283/364   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  249/364   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 8.527e-14   differ(!=)  297/364   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.592e-12   differ(!=)  279/364   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+  VERDICT 2025 pass 1 (autocommit, as s2_guard ran): A != B by 7.11e-14, the same size as run-to-run noise of one path (8.53e-14): the solve is not reproducible here; the guard is not the cause
+
+  Parameters and inputs each path used (key lines of the solver's own log):
+   [A1] prior_mode=projection use_bpr_prior=True
+      Season guard: last_seasons prior applies from 2027; 2025 uses the projection prior
+      National Average ORtg: 107.27
+      National Average Pace: 67.31
+      Max Iterations: 150
+      Convergence Threshold: 0.001
+      Recency Lambda: 0.004 (half-life ≈ 173 days)
+      Importance Weighting: enabled (IMP_C=40.0, IMP_FLOOR=0.35, freeze@iter 0)
+      BPR prior: 498 teams with projections (decay over 30 games)
+      BPR prior coverage: 360/364 D1 teams (98.9%) ✓
+      Dynamic Shrinkage: k=150.0 (avg 31.7 games/team)
+      Adaptive Freeze Iteration: 15 (based on 31.7 avg games)
+      Processing 364 teams...
+      Pre-computed recency weights for 6032 games
+      Computed recency rescale factors for 364 teams
+      Loaded 11524 team-game rows across 364 teams
+      ✓ Importance weights frozen (11514 team-game entries)
+      ✓ Importance rescale computed for 364 teams
+      Importance stats: mean=0.9502, median=0.9866, floor_hit_rate=0.0002
+      ✓ Converged! (change < 0.001)
+      ✓ Converged after 65 iterations
+      Teams with box rows that fell back to the prior: 0
+   [B1] prior_mode=projection use_bpr_prior=True
+      National Average ORtg: 107.27
+      National Average Pace: 67.31
+      Max Iterations: 150
+      Convergence Threshold: 0.001
+      Recency Lambda: 0.004 (half-life ≈ 173 days)
+      Importance Weighting: enabled (IMP_C=40.0, IMP_FLOOR=0.35, freeze@iter 0)
+      BPR prior: 498 teams with projections (decay over 30 games)
+      BPR prior coverage: 360/364 D1 teams (98.9%) ✓
+      Dynamic Shrinkage: k=150.0 (avg 31.7 games/team)
+      Adaptive Freeze Iteration: 15 (based on 31.7 avg games)
+      Processing 364 teams...
+      Pre-computed recency weights for 6032 games
+      Computed recency rescale factors for 364 teams
+      Loaded 11524 team-game rows across 364 teams
+      ✓ Importance weights frozen (11514 team-game entries)
+      ✓ Importance rescale computed for 364 teams
+      Importance stats: mean=0.9502, median=0.9866, floor_hit_rate=0.0002
+      ✓ Converged! (change < 0.001)
+      ✓ Converged after 65 iterations
+      Teams with box rows that fell back to the prior: 0
+   Per path, from the code: k = Dynamic Shrinkage line above (same schedule: adj_ratings_shrinkage_*); tempo prior = league average pace in both (V's tempo prior and season weights rho are not used: guarded); fade = bpr_prior_decay_games over TeamSeasonProjection when coverage >= bpr_prior_min_coverage.
+
+  Transcript diff A1 vs B1 (1 differing lines; the Season guard line is expected):
+   -Season guard: last_seasons prior applies from 2027; 2025 uses the projection prior
+
+  Row order of the solver's team-game query (no ORDER BY in the code):
+   rows 11524; same rows every run: True; positions that differ from run 1 in runs 2-4: [9658, 8986, 10539]
+   plan lines 36; parallel/Gather lines: 2
+     Gather  (cost=1836.17..37855.37 rows=2042 width=64)
+       Workers Planned: 2
+       ->  Hash Join  (cost=836.17..36651.17 rows=851 width=64)
+             Hash Cond: (core_teamgamestats.opponent_id = t3.id)
+             ->  Hash Semi Join  (cost=449.24..36248.78 rows=1985 width=60)
+                   Hash Cond: (core_teamgamestats.team_id = u0.team_id)
+                   ->  Nested Loop  (cost=107.64..35872.78 rows=4692 width=60)
+                         ->  Parallel Bitmap Heap Scan on core_game  (cost=107.22..7799.52 rows=2403 width=18)
+                               Recheck Cond: (season_year = 2025)
+                               Filter: ((status)::text = 'final'::text)
+                               ->  Bitmap Index Scan on core_game_season_year_f97c77d5  (cost=0.00..105.78 rows=6048 width=0)
+                                     Index Cond: (season_year = 2025)
+                         ->  Index Scan using core_teamgamestats_game_id_39b7e94c on core_teamgamestats  (cost=0.42..11.65 rows=3 width=50)
+                               Index Cond: (game_id = core_game.id)
+
+--- 2025 pass 2 (one repeatable-read snapshot) ---
+  solve times: A1 3.9s, B1 3.8s, A2 3.9s, B2 3.9s
+  prior_mode: A1=projection, B1=projection, A2=projection, B2=projection
+  last Max AdjEM change: A1=0.0010 (iter 65), B1=0.0010 (iter 65), A2=0.0010 (iter 65), B2=0.0010 (iter 65)
+  A1 vs B1 (the failed comparison): 364 common teams, 0 only in one run; iterations 65 vs 65; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 9.948e-14   differ(!=)  275/364   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 7.105e-14   differ(!=)  281/364   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  223/364   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 7.105e-14   differ(!=)  286/364   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.819e-12   differ(!=)  257/364   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    top 5 by |dAdjEM|:
+      BYU                    AdjEM 21.295872900 vs 21.295872900  d=7.105e-14  aor d=5.68e-14 adr d=1.42e-14 pace d=0.00e+00  terms (2236.676723631308, 150, 107.271, 107.271) vs (2236.6767236313085, 150, 107.271, 107.271)
+      Youngstown St.         AdjEM -1.643369683 vs -1.643369683  d=7.105e-14  aor d=8.53e-14 adr d=1.42e-14 pace d=1.42e-14  terms (1976.3235926033128, 150, 107.271, 107.271) vs (1976.3235926033126, 150, 107.271, 107.271)
+      Auburn                 AdjEM 33.090686249 vs 33.090686249  d=5.684e-14  aor d=2.84e-14 adr d=2.84e-14 pace d=0.00e+00  terms (2453.20783513507, 150, 107.271, 107.271) vs (2453.20783513507, 150, 107.271, 107.271)
+      Austin Peay            AdjEM -9.294567473 vs -9.294567473  d=5.684e-14  aor d=2.84e-14 adr d=2.84e-14 pace d=0.00e+00  terms (1869.8423955252292, 150, 107.271, 107.271) vs (1869.8423955252297, 150, 107.271, 107.271)
+      Boston University      AdjEM -9.841238486 vs -9.841238486  d=5.684e-14  aor d=2.84e-14 adr d=2.84e-14 pace d=7.11e-15  terms (1752.5619861127866, 150, 107.271, 107.271) vs (1752.5619861127861, 150, 107.271, 107.271)
+  A1 vs A2 (same path, noise floor): 364 common teams, 0 only in one run; iterations 65 vs 65; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 1.137e-13   differ(!=)  288/364   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 7.105e-14   differ(!=)  276/364   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  228/364   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 7.105e-14   differ(!=)  284/364   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 2.274e-12   differ(!=)  256/364   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+  B1 vs B2 (same path, noise floor): 364 common teams, 0 only in one run; iterations 65 vs 65; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 1.137e-13   differ(!=)  262/364   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 7.105e-14   differ(!=)  271/364   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 5.684e-14   differ(!=)  220/364   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 8.527e-14   differ(!=)  288/364   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.364e-12   differ(!=)  235/364   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+  A2 vs B2: 364 common teams, 0 only in one run; iterations 65 vs 65; prior_mode projection vs projection; use_bpr_prior True vs True
+    aor          max|diff| 8.527e-14   differ(!=)  274/364   >1e-9    0   >1e-6    0   >1e-3    0
+    adr          max|diff| 7.105e-14   differ(!=)  273/364   >1e-9    0   >1e-6    0   >1e-3    0
+    pace         max|diff| 4.263e-14   differ(!=)  219/364   >1e-9    0   >1e-6    0   >1e-3    0
+    AdjEM        max|diff| 9.948e-14   differ(!=)  278/364   >1e-9    0   >1e-6    0   >1e-3    0
+    sum_weights  max|diff| 1.819e-12   differ(!=)  239/364   >1e-9    0   >1e-6    0   >1e-3    0
+    k            max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_off    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+    prior_def    max|diff| 0.000e+00   differ(!=)    0/364   >1e-9    0   >1e-6    0   >1e-3    0
+  VERDICT 2025 pass 2 (one repeatable-read snapshot): A != B by 7.11e-14, the same size as run-to-run noise of one path (8.53e-14): the solve is not reproducible here; the guard is not the cause
+
+  input fingerprint after both passes equal to before: True
+
+====================================================================================================
+AFTER
+====================================================================================================
+table stats after:
+  relname | live | dead | mod_since_analyze | upd | hot_upd | autovac | autoanalyze | vac | analyze
+  core_game | 129254 | 7915 | 11740 | 516914 | 75821 | 12-09 04:24:39 | 12-09 04:24:39 | None | None
+  core_team | 933 | 60 | 49 | 37 | 32 | None | 11-27 19:15:01 | None | None
+  core_teamgamestats | 252320 | 29449 | 7812 | 744591 | 149328 | 12-16 10:04:12 | 12-18 10:04:02 | 12-08 02:33:12 | 12-08 02:33:12
+  core_teamseasonmembership | 10876 | 42 | 147 | 768 | 17 | 11-25 19:46:49 | 11-25 19:46:49 | None | None
+  core_teamseasonmetrics | 15757 | 417 | 365 | 82555 | 32310 | 12-13 10:03:41 | 12-18 10:02:01 | None | None
+  core_teamseasonprojection | 4039 | 633 | 0 | 28401 | 0 | 12-17 10:30:55 | 12-18 10:30:03 | None | None
+other active backends now: 0 (was 0)
+S2 GUARD DIAG DONE (nothing was written)

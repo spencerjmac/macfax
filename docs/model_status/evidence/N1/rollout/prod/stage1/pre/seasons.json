@@ -1,0 +1,140 @@
+[
+    {
+        "display_name": "2026-27",
+        "id": 24,
+        "is_current": true,
+        "year": 2027
+    },
+    {
+        "display_name": "2025-26",
+        "id": 1,
+        "is_current": false,
+        "year": 2026
+    },
+    {
+        "display_name": "2024-25",
+        "id": 3,
+        "is_current": false,
+        "year": 2025
+    },
+    {
+        "display_name": "2023-24",
+        "id": 23,
+        "is_current": false,
+        "year": 2024
+    },
+    {
+        "display_name": "2022-23",
+        "id": 22,
+        "is_current": false,
+        "year": 2023
+    },
+    {
+        "display_name": "2021-22",
+        "id": 21,
+        "is_current": false,
+        "year": 2022
+    },
+    {
+        "display_name": "2020-21",
+        "id": 20,
+        "is_current": false,
+        "year": 2021
+    },
+    {
+        "display_name": "2019-20",
+        "id": 19,
+        "is_current": false,
+        "year": 2020
+    },
+    {
+        "display_name": "2018-19",
+        "id": 18,
+        "is_current": false,
+        "year": 2019
+    },
+    {
+        "display_name": "2017-18",
+        "id": 17,
+        "is_current": false,
+        "year": 2018
+    },
+    {
+        "display_name": "2016-17",
+        "id": 16,
+        "is_current": false,
+        "year": 2017
+    },
+    {
+        "display_name": "2015-16",
+        "id": 15,
+        "is_current": false,
+        "year": 2016
+    },
+    {
+        "display_name": "2014-15",
+        "id": 14,
+        "is_current": false,
+        "year": 2015
+    },
+    {
+        "display_name": "2013-14",
+        "id": 13,
+        "is_current": false,
+        "year": 2014
+    },
+    {
+        "display_name": "2012-13",
+        "id": 12,
+        "is_current": false,
+        "year": 2013
+    },
+    {
+        "display_name": "2011-12",
+        "id": 11,
+        "is_current": false,
+        "year": 2012
+    },
+    {
+        "display_name": "2010-11",
+        "id": 10,
+        "is_current": false,
+        "year": 2011
+    },
+    {
+        "display_name": "2009-10",
+        "id": 9,
+        "is_current": false,
+        "year": 2010
+    },
+    {
+        "display_name": "2008-09",
+        "id": 8,
+        "is_current": false,
+        "year": 2009
+    },
+    {
+        "display_name": "2007-08",
+        "id": 7,
+        "is_current": false,
+        "year": 2008
+    },
+    {
+        "display_name": "2006-07",
+        "id": 6,
+        "is_current": false,
+        "year": 2007
+    },
+    {
+        "display_name": "2005-06",
+        "id": 5,
+        "is_current": false,
+        "year": 2006
+    },
+    {
+        "display_name": "2004-05",
+        "id": 4,
+        "is_current": false,
+        "year": 2005
+    }
+]

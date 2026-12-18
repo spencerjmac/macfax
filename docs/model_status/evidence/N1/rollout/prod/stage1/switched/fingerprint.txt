@@ -1,0 +1,5 @@
+nationalaverages|23|f7375d0e6d0f926e8b41d70cea6ee76e
+predictionsnapshot|379|c1e546d18109cdb5217e8d6a0be8e820
+ratings<=2026|15392|97b205b996ee02e09854efa61ddf1668
+ratings2027|365|83a402cc778fa8dccc54853342c5f1f8
+teamgamestats.game_*|251058|9ca09209f7bd4a2a9c81f26beaaa13c5
