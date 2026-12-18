@@ -286,6 +286,10 @@ class PipelineConfig(models.Model):
     # projection; no fade. Tempo is shrunk to its prior too.
     ADJ_PRIOR_PROJECTION = "projection"
     ADJ_PRIOR_LAST_SEASONS = "last_seasons"
+    # Season guard: V applies only to seasons >= this year. compute_adjusted_ratings solves an earlier
+    # season with the projection path, whatever adj_prior_mode or --prior-mode say, so switching the mode
+    # can never change the stored 2005-2026 ratings (Option A of the V rollout: 2027 only).
+    ADJ_PRIOR_V_FIRST_SEASON = 2027
     adj_prior_mode = models.CharField(
         max_length=16,
         choices=[(ADJ_PRIOR_PROJECTION, "Projection prior (model 1.0)"),

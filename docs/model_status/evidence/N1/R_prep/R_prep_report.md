@@ -388,6 +388,31 @@ eval "$PSQL" -At < docs/model_status/evidence/N1/R_prep/fingerprint.sql | diff -
   pre-chain values. Rerun `update_ncaa_teams` for 2027, or wait for the next nightly.
 - Any 2.0 snapshots written meanwhile stay tagged 2.0 and are excluded from the 1.0 summaries.
 
+## Addendum 2026-12-18: season guard
+
+V applies only to seasons >= `PipelineConfig.ADJ_PRIOR_V_FIRST_SEASON` (2027, a class constant, no migration).
+`compute_adjusted_ratings` solves an earlier season with the projection path, whatever `adj_prior_mode` or
+`--prior-mode` say, and prints `Season guard: ...`. So switching the mode cannot change 2005–2026 even if a past
+season is recomputed, and the full-history chain (Option B) is no longer reachable from the mode alone.
+
+- **Test (local data, full-season no-write solves, every solved rating and prior term, byte compare of the
+  dump from `guard_snap.py`):**
+
+| Solve | Before the guard | After the guard |
+|---|---|---|
+| 2026, projection | `c7a21d9a…` | `c7a21d9a…` (same) |
+| 2026, `--prior-mode last_seasons` | `06ef3b7e…` (differs) | `c7a21d9a…` = the projection solve |
+| 2027, `--prior-mode last_seasons` | `5cb24a68…` | `5cb24a68…` (same) |
+
+- Unit tests (`test_ratings_prior_v`, 7 new): config mode, `--prior-mode`, season given as text, the boundary season,
+  `--no-bpr-prior`, and the stored rows of a full solve are identical in either mode for a guarded season. They fail
+  with the guard removed. Full suite 2084 tests, exit 0.
+- `guard_check.py` is the read-only check for prod (`manage.py shell < guard_check.py`) after the switch.
+- Not covered: `ratings_model_version` (hence the 1.0/2.0 tag on snapshots and validation summaries) still follows
+  the global mode, not the season. A snapshot or summary command run for a past season in V mode would tag it 2.0.
+  `v_closure.py` passes `prior_mode="last_seasons"` for past seasons and would now get the projection solve there;
+  it is the record of the earlier run, not a rerunnable check.
+
 ## Files
 
 | File | What |
@@ -398,4 +423,5 @@ eval "$PSQL" -At < docs/model_status/evidence/N1/R_prep/fingerprint.sql | diff -
 | `v_diff.py` | After vs before backup and vs a fresh live solve: ΔAdjEM, top-25, WAB, SOR, champions |
 | `guards.sh`, `p30_closure.py` | Checklist (both modes), Power 30 closure, trapezoid audit and NBA lines against a local API |
 | `make_restore.sh`, `fingerprint.sql` | Rollback kit and fingerprints |
+| `guard_snap.py`, `guard_check.py` | Season-guard solve dump (byte compare) and the prod read-only check |
 | `out/` | Outputs of the runs above (see `../sources.md`) |

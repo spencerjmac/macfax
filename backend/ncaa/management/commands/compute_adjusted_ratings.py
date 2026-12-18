@@ -209,6 +209,14 @@ class Command(BaseCommand):
         update_natavg = options["update_natavg"]
         is_pre_tournament = options["pre_tournament"]
         prior_mode = options.get("prior_mode") or cfg.adj_prior_mode
+        # Season guard: V (last_seasons) only for seasons >= ADJ_PRIOR_V_FIRST_SEASON; an earlier season is
+        # solved exactly as under the projection prior, whatever the mode (config or --prior-mode)
+        if (prior_mode == PipelineConfig.ADJ_PRIOR_LAST_SEASONS
+                and int(season_year) < PipelineConfig.ADJ_PRIOR_V_FIRST_SEASON):
+            self.stdout.write(
+                f"Season guard: last_seasons prior applies from {PipelineConfig.ADJ_PRIOR_V_FIRST_SEASON}; "
+                f"{season_year} uses the projection prior")
+            prior_mode = PipelineConfig.ADJ_PRIOR_PROJECTION
         if options.get("no_bpr_prior"):
             prior_mode = "flat"
         # V (last_seasons) replaces the projection prior

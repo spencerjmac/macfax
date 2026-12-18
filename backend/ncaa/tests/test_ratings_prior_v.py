@@ -7,10 +7,14 @@ Pinned:
 - prior strength k = avg_pace * max(floor, K0 * max(0, 1 - games/G));
 - V with no past seasons and a constant strength is the flat prior with that fixed shrinkage;
 - a team's past seasons pull its rating toward them; --no-bpr-prior is flat whatever the mode;
-- the default mode is the projection prior (1.0) and the model version follows the mode.
+- the default mode is the projection prior (1.0) and the model version follows the mode;
+- season guard: V applies only to seasons >= PipelineConfig.ADJ_PRIOR_V_FIRST_SEASON (2027); an earlier season
+  is solved exactly as under the projection prior, whatever the mode. The fixture seasons here are 2010 and
+  before, so setUp moves the first V season to 2010; the guard tests move it around 2010.
 """
 from datetime import date
 from io import StringIO
+from unittest import mock
 
 from django.core.management import call_command
 from django.test import TestCase
@@ -29,6 +33,10 @@ def box(game, team, opp, ha, pts, fga=60, fta=20, oreb=10, tov=12):
 
 class LastSeasonsPriorTests(TestCase):
     def setUp(self):
+        self.real_first_season = PipelineConfig.ADJ_PRIOR_V_FIRST_SEASON
+        patcher = mock.patch.object(PipelineConfig, "ADJ_PRIOR_V_FIRST_SEASON", 2010)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.teams = [Team.objects.create(name=n, slug=n.lower(), is_d1=True) for n in ("Alpha", "Beta", "Gamma")]
         self.outsider = Team.objects.create(name="Delta", slug="delta", is_d1=False)
         a, b, c = self.teams
@@ -151,3 +159,62 @@ class LastSeasonsPriorTests(TestCase):
         self.assertEqual(current_model_version(), "2.0")
         call_command("set_ratings_prior", mode="projection", stdout=StringIO())
         self.assertEqual(current_model_version(), "1.0")
+
+    # ── season guard ────────────────────────────────────────────────────────────────────────────────────
+    def _same(self, a, b):
+        self.assertEqual(a.prior_mode, b.prior_mode)
+        self.assertEqual(a.solved, b.solved)
+        self.assertEqual(a.team_terms, b.team_terms)
+
+    def test_guard_first_season_is_2027(self):
+        self.assertEqual(self.real_first_season, 2027)
+
+    def test_guard_config_mode_solves_earlier_season_as_projection(self):
+        proj = self._solve()                                       # mode projection (default)
+        self._set(adj_prior_mode="last_seasons")
+        with mock.patch.object(PipelineConfig, "ADJ_PRIOR_V_FIRST_SEASON", 2011):
+            guarded = self._solve()
+        self._same(guarded, proj)
+        # control: without the guard the same config mode gives a different solve
+        unguarded = self._solve()
+        self.assertEqual(unguarded.prior_mode, "last_seasons")
+        self.assertNotEqual(unguarded.solved, proj.solved)
+
+    def test_guard_explicit_flag_solves_earlier_season_as_projection(self):
+        proj = self._solve(prior_mode="projection")
+        with mock.patch.object(PipelineConfig, "ADJ_PRIOR_V_FIRST_SEASON", 2011):
+            self._same(self._solve(prior_mode="last_seasons"), proj)
+
+    def test_guard_season_given_as_text(self):
+        # call_command callers pass the season as text (the CLI parses an int)
+        proj = Solver()
+        call_command(proj, season="2010", stdout=StringIO(), iterations=40, as_of=date(2010, 2, 1))
+        self._set(adj_prior_mode="last_seasons")
+        guarded = Solver()
+        with mock.patch.object(PipelineConfig, "ADJ_PRIOR_V_FIRST_SEASON", 2011):
+            call_command(guarded, season="2010", stdout=StringIO(), iterations=40, as_of=date(2010, 2, 1))
+        self._same(guarded, proj)
+
+    def test_guard_season_at_the_first_season_gets_v(self):
+        self._set(adj_prior_mode="last_seasons")
+        with mock.patch.object(PipelineConfig, "ADJ_PRIOR_V_FIRST_SEASON", 2010):
+            self.assertEqual(self._solve().prior_mode, "last_seasons")
+
+    def test_guard_no_bpr_prior_still_flat(self):
+        flat = self._solve(no_bpr_prior=True)
+        self._set(adj_prior_mode="last_seasons")
+        with mock.patch.object(PipelineConfig, "ADJ_PRIOR_V_FIRST_SEASON", 2011):
+            self._same(self._solve(no_bpr_prior=True), flat)
+
+    def test_guard_stored_ratings_identical_in_either_mode(self):
+        """The full (writing) solve of a guarded season stores the same rows whichever the mode."""
+        def stored():
+            call_command("compute_adjusted_ratings", season=2010, stdout=StringIO(), iterations=40)
+            return sorted(TeamSeasonRatings.all_objects.filter(season=self.season, is_pre_tournament=False)
+                          .values_list("team_id", "adj_o", "adj_d", "adj_em", "adj_tempo"))
+        proj = stored()
+        self.assertEqual(len(proj), 3)
+        TeamSeasonRatings.all_objects.filter(season=self.season).delete()
+        self._set(adj_prior_mode="last_seasons")
+        with mock.patch.object(PipelineConfig, "ADJ_PRIOR_V_FIRST_SEASON", 2011):
+            self.assertEqual(stored(), proj)
