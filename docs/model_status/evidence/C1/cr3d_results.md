@@ -22,7 +22,7 @@ All location and date inputs cover > 99% of FBS games in every season, so the ta
 
 By component (ablation, §3):
 
-- **(a) Scale** is the largest single piece: alone -0.0109 ± 0.0082 (s = 0.95 in every fold, as CR-3b's descriptive check found); dropping it from the bundle costs +0.0183 ± 0.0095. It improves bowls (-0.055 ± 0.019, 2.8 SE) but hurts title games (+0.088 ± 0.040).
+- **(a) Scale** is the largest single piece: alone -0.0109 ± 0.0082 (s 0.94-0.96 across folds, 0.95 full-sample, as CR-3b's descriptive check found); dropping it from the bundle costs +0.0183 ± 0.0095. It improves bowls (-0.055 ± 0.019, 2.8 SE) but hurts title games (+0.088 ± 0.040).
 - **(b) Game-type multipliers**: bowls want **less** spread (m_bowl 0.55-0.75 on top of s), conference title games and the CFP **more** (m_ccg 1.25-1.30, m_cfp 1.10-1.70, unstable: 49 CFP games). Alone -0.0105 ± 0.0076; bowls -0.189 ± 0.137 (the bowl SE is large: the shrink moves each bowl prediction by several points, for better or worse).
 - **(c) Travel** τ = +0.6 points per 1,000 miles of extra visitor travel (folds 0.5-0.6); alone -0.0015 ± 0.0039. The direction is the expected one; the size is too small to measure.
 - **(d) Rest** ρ = +0.16 points per day of rest advantage (folds 0.12-0.22; a bye against a normal week, 7 days, ≈ +1.1 points); alone -0.0032 ± 0.0054. The baseline's residual is +1.6 ± 0.6 points for home teams with ≥ 3 more rest days (n 752), but the −1..−2-day cell goes the other way, so the linear term buys little.
