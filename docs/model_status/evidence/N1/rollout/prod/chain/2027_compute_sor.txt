@@ -1,0 +1,34 @@
+
+================================================================================
+Computing SOR for 2026-27 (exact, D1 vs D1 games only)
+================================================================================
+📏 Baseline team: mean of D1 ranks #20-#30 (11 teams): AdjEM 24.36, AdjO 121.22, AdjD 96.87
+  • Teams ranked: 365
+  • D1 teams with no D1 game (no SOR rank): 0
+  • sor_rank written: 335 rows changed, 365 ranked
+
+📈 TOP 10 SOR (Best Resumes):
+   1. LSU                            W=11/11  P(baseline >= 11) = 0.02823
+   2. Texas                          W=12/12  P(baseline >= 12) = 0.04613
+   3. Illinois                       W=10/11  P(baseline >= 10) = 0.08623
+   4. Indiana                        W=12/12  P(baseline >= 12) = 0.1031
+   5. Vanderbilt                     W=11/11  P(baseline >= 11) = 0.1172
+   6. Houston                        W=11/12  P(baseline >= 11) = 0.1252
+   7. USC                            W=11/12  P(baseline >= 11) = 0.1675
+   8. Arizona                        W= 9/11  P(baseline >= 9) = 0.1983
+   9. Michigan St.                   W=10/11  P(baseline >= 10) = 0.224
+  10. Florida                        W= 9/11  P(baseline >= 9) = 0.2484
+
+📉 BOTTOM 10 SOR (Worst Resumes):
+  356. Stetson                        W= 0/ 9  P(baseline >= 0) = 1
+  357. Prairie View A&M               W= 0/ 8  P(baseline >= 0) = 1
+  358. Incarnate Word                 W= 0/11  P(baseline >= 0) = 1
+  359. Texas Southern                 W= 0/10  P(baseline >= 0) = 1
+  360. North Carolina Central         W= 0/11  P(baseline >= 0) = 1
+  361. Mississippi Valley St.         W= 0/10  P(baseline >= 0) = 1
+  362. Alcorn St.                     W= 0/12  P(baseline >= 0) = 1
+  363. Florida A&M                    W= 0/11  P(baseline >= 0) = 1
+  364. Maryland Eastern Shore         W= 0/13  P(baseline >= 0) = 1
+  365. Arkansas Pine Bluff            W= 0/12  P(baseline >= 0) = 1
+
+================================================================================

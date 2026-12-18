@@ -1,0 +1,131 @@
+
+Computing Adjusted Ratings for 2026-27
+National Average ORtg: 108.16
+National Average Pace: 68.38
+Max Iterations: 150
+Convergence Threshold: 0.001
+Recency Lambda: 0.004 (half-life ≈ 173 days)
+Importance Weighting: enabled (IMP_C=40.0, IMP_FLOOR=0.35, freeze@iter 0)
+Last-seasons prior (model 2.0): 364/365 teams with a past season (seasons 3, rho 0.5); strength max(0, 6 x max(0, 1 - games/90)) games
+Dynamic Shrinkage: k=233.1 (avg 10.7 games/team)
+Adaptive Freeze Iteration: 5 (based on 10.7 avg games)
+============================================================
+Processing 365 teams...
+
+Pre-computed recency weights for 2428 games
+Computed recency rescale factors for 365 teams
+
+Pre-loading game data into memory...
+Loaded 3906 team-game rows across 365 teams
+
+[1/1] Initializing with raw ratings...
+
+[Iteration 1]
+  Max AdjEM change: 30.3002
+
+[Iteration 2]
+  Max AdjEM change: 6.5506
+
+[Iteration 3]
+  Max AdjEM change: 2.1844
+
+[Iteration 4]
+  Max AdjEM change: 0.8108
+
+[Iteration 5]
+  ✓ Importance weights frozen (3906 team-game entries)
+  ✓ Importance rescale computed for 365 teams
+  Importance stats: mean=0.9065, median=0.9750, floor_hit_rate=0.0013
+  Max AdjEM change: 0.3507
+
+[Iteration 6]
+  Max AdjEM change: 1.8028
+
+[Iteration 7]
+  Max AdjEM change: 0.3334
+
+[Iteration 8]
+  Max AdjEM change: 0.1221
+
+[Iteration 9]
+  Max AdjEM change: 0.0561
+
+[Iteration 10]
+  Max AdjEM change: 0.0198
+
+[Iteration 11]
+  Max AdjEM change: 0.0134
+
+[Iteration 12]
+  Max AdjEM change: 0.0054
+
+[Iteration 13]
+  Max AdjEM change: 0.0043
+
+[Iteration 14]
+  Max AdjEM change: 0.0023
+
+[Iteration 15]
+  Max AdjEM change: 0.0018
+
+[Iteration 16]
+  Max AdjEM change: 0.0010
+
+[Iteration 17]
+  Max AdjEM change: 0.0008
+  ✓ Converged! (change < 0.001)
+
+✓ Converged after 17 iterations
+Teams with box rows that fell back to the prior: 0
+
+[3/3] Saving to database...
+Game scores: 3906 team-games set, 0 cleared, 3906 rows written
+Computing rankings...
+National average ortg unchanged (pass --update-natavg to update)
+
+============================================================
+SUMMARY
+============================================================
+Created:  0
+Updated:  365
+============================================================
+
+Top 10 Teams by Adjusted Net Rating:
+============================================================
+ 1. Illinois                       AOR=137.64 ADR= 93.90 Net=+43.74 Pace= 73.5
+ 2. Houston                        AOR=127.04 ADR= 90.82 Net=+36.22 Pace= 65.3
+ 3. Duke                           AOR=122.82 ADR= 90.52 Net=+32.30 Pace= 69.3
+ 4. Arizona                        AOR=128.15 ADR= 96.38 Net=+31.77 Pace= 71.1
+ 5. Vanderbilt                     AOR=125.20 ADR= 93.53 Net=+31.67 Pace= 68.9
+ 6. Utah St.                       AOR=128.48 ADR= 96.91 Net=+31.57 Pace= 70.4
+ 7. Kansas                         AOR=123.34 ADR= 92.19 Net=+31.15 Pace= 72.1
+ 8. Florida                        AOR=129.01 ADR= 98.52 Net=+30.49 Pace= 67.7
+ 9. Connecticut                    AOR=124.83 ADR= 95.33 Net=+29.50 Pace= 66.1
+10. Iowa St.                       AOR=117.74 ADR= 88.80 Net=+28.94 Pace= 68.1
+============================================================
+
+Biggest Movers vs Previous Ratings (AdjEM):
+============================================================
+Team                                Old      New       Δ
+------------------------------------------------------------
+Mississippi Valley St.           -16.66   -24.71  -8.05
+Purdue                            13.57    20.42 +  6.85
+VMI                               -6.22   -13.08  -6.85
+Duke                              25.56    32.30 +  6.74
+Florida                           23.81    30.49 +  6.68
+Michigan                          14.78    21.11 +  6.33
+Alabama                           17.33    23.54 +  6.21
+Gonzaga                           20.08    26.22 +  6.14
+Tennessee                         16.52    22.65 +  6.13
+Northern Illinois                  0.90    -5.00  -5.91
+Houston                           30.42    36.22 +  5.79
+Iowa St.                          23.30    28.94 +  5.65
+Michigan St.                      20.63    26.22 +  5.59
+Binghamton                        -9.55   -15.13  -5.58
+Arizona                           26.37    31.77 +  5.39
+Connecticut                       24.28    29.50 +  5.22
+Western Illinois                 -14.34   -19.39  -5.04
+Louisville                        16.60    21.55 +  4.95
+The Citadel                       -8.63   -13.57  -4.94
+Wisconsin                          8.43    13.29 +  4.86
+============================================================

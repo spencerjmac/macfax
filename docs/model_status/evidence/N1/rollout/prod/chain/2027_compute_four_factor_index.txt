@@ -1,0 +1,34 @@
+Computing Four Factor Index for 2026-27...
+
+=== Computing Raw FFI ===
+Raw Margins - eFG: μ=-0.20 σ=7.05, TOV: μ=-0.08 σ=4.10, REB: μ=-0.18 σ=7.43, FTR: μ=-0.31 σ=9.44
+Computed raw FFI for 365 teams
+
+=== Computing Adjusted FFI ===
+Adjusted Margins - eFG: μ=0.06 σ=5.14, TOV: μ=0.06 σ=3.20, REB: μ=0.12 σ=5.55, FTR: μ=0.00 σ=6.93
+
+Complete! Updated: 365, Errors: 0
+
+=== Top 10 Teams by Adjusted FFI ===
+ 1. Illinois                  - Raw FFI:  90.7, Adj FFI:  98.1, Adj eFG: +15.5, Adj TOV:  +3.5, Adj REB: +17.3
+ 2. Vanderbilt                - Raw FFI:  88.9, Adj FFI:  89.6, Adj eFG: +14.3, Adj TOV:  +3.7, Adj REB:  +9.4
+ 3. Houston                   - Raw FFI:  80.4, Adj FFI:  87.7, Adj eFG:  +9.4, Adj TOV:  +6.4, Adj REB: +12.1
+ 4. Utah St.                  - Raw FFI:  84.4, Adj FFI:  86.8, Adj eFG: +13.4, Adj TOV:  +4.5, Adj REB:  +7.4
+ 5. Kansas                    - Raw FFI:  74.0, Adj FFI:  83.8, Adj eFG: +12.3, Adj TOV:  +1.1, Adj REB:  +8.8
+ 6. Miami (FL)                - Raw FFI:  82.4, Adj FFI:  82.9, Adj eFG: +11.4, Adj TOV:  +3.7, Adj REB:  +7.2
+ 7. Texas                     - Raw FFI:  83.3, Adj FFI:  82.7, Adj eFG:  +7.8, Adj TOV:  +2.1, Adj REB: +14.4
+ 8. Virginia                  - Raw FFI:  78.2, Adj FFI:  81.5, Adj eFG:  +9.9, Adj TOV:  +2.6, Adj REB: +13.2
+ 9. Florida                   - Raw FFI:  71.8, Adj FFI:  81.5, Adj eFG: +10.5, Adj TOV:  -2.4, Adj REB: +17.1
+10. Texas Tech                - Raw FFI:  79.4, Adj FFI:  81.4, Adj eFG:  +7.6, Adj TOV:  +8.2, Adj REB:  +7.8
+
+=== Bottom 10 Teams by Adjusted FFI ===
+ 1. Arkansas Pine Bluff       - Raw FFI:   0.0, Adj FFI:   3.5, Adj eFG: -12.9, Adj TOV:  -9.6, Adj REB: -10.0
+ 2. Alcorn St.                - Raw FFI:   5.5, Adj FFI:  12.1, Adj eFG: -14.5, Adj TOV:  -2.1, Adj REB:  -7.2
+ 3. Florida A&M               - Raw FFI:  18.9, Adj FFI:  18.4, Adj eFG:  -8.4, Adj TOV:  -4.5, Adj REB: -11.8
+ 4. Maryland Eastern Shore    - Raw FFI:  16.3, Adj FFI:  19.3, Adj eFG: -10.6, Adj TOV:  -3.4, Adj REB:  -5.6
+ 5. Canisius                  - Raw FFI:  26.8, Adj FFI:  21.6, Adj eFG:  -6.8, Adj TOV:  -3.6, Adj REB: -12.4
+ 6. Jackson St.               - Raw FFI:  13.8, Adj FFI:  23.6, Adj eFG:  -9.7, Adj TOV:  +2.5, Adj REB: -10.3
+ 7. Rider                     - Raw FFI:  25.0, Adj FFI:  23.6, Adj eFG:  -7.7, Adj TOV:  -2.7, Adj REB:  -7.5
+ 8. Detroit Mercy             - Raw FFI:  22.3, Adj FFI:  23.7, Adj eFG: -10.9, Adj TOV:  -4.7, Adj REB:  +0.6
+ 9. Norfolk St.               - Raw FFI:  26.6, Adj FFI:  24.6, Adj eFG: -11.0, Adj TOV:  -1.9, Adj REB:  -3.7
+10. Morgan St.                - Raw FFI:  31.1, Adj FFI:  24.6, Adj eFG: -10.2, Adj TOV:  -2.5, Adj REB:  -5.1

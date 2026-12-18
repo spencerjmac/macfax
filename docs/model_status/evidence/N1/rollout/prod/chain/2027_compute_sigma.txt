@@ -1,0 +1,27 @@
+
+================================================================================
+COMPUTING PREDICTION SIGMA (Error Standard Deviation)
+================================================================================
+Season: 2026-27
+Using HCA: 3.69 points
+Team ratings cached: 365 teams
+Total D1 vs D1 games: 1953
+
+--------------------------------------------------------------------------------
+RESIDUAL STATISTICS
+--------------------------------------------------------------------------------
+  Games analyzed: 1953  |  Skipped: 0
+  Mean error (bias): 0.04 points
+  Median error:      -0.30 points
+  Sigma (std dev):   10.62 points
+
+--------------------------------------------------------------------------------
+PREDICTION INTERVALS (assuming normal distribution)
+--------------------------------------------------------------------------------
+  68% of games within ±10.6 points of prediction
+  95% of games within ±21.2 points of prediction
+  99% of games within ±31.9 points of prediction
+
+================================================================================
+✓ Sigma stored: 10.62 points
+================================================================================

@@ -1,0 +1,21 @@
+disk: 27 GB free (floor 10)
+total 688992
+drwxrwxr-x 2 macfax macfax      4096 Dec 18 11:46 .
+drwxrwxr-x 4 macfax macfax      4096 Dec 18 11:46 ..
+-rw-rw-r-- 1 macfax macfax       237 Dec 18 11:46 fingerprint_pre.txt
+-rw-rw-r-- 1 macfax macfax       952 Dec 18 11:46 pipelineconfig.csv
+-rw-rw-r-- 1 macfax macfax     92316 Dec 18 11:46 predictionsnapshot.csv
+-rw-rw-r-- 1 macfax macfax 685476536 Dec 18 11:49 pre-rollout-v.dump
+-rw-rw-r-- 1 macfax macfax   1067998 Dec 18 11:46 rankings_2027_pre.json
+-rw-rw-r-- 1 macfax macfax    124646 Dec 18 11:46 ratings_2027.csv
+-rw-rw-r-- 1 macfax macfax  18727623 Dec 18 11:46 restore_v.sql
+-rw-rw-r-- 1 macfax macfax        42 Dec 18 11:46 snapshot_counts.txt
+-rw-rw-r-- 1 macfax macfax        36 Dec 18 11:46 started.txt
+nationalaverages|23|e4f5299e17e3f26304415afc677a2571
+pipelineconfig.adj_prior_mode|1|projection
+teamgamestats.game_*|251058|695af80b011b5cce5c1bbf2b600c026f
+teamseasonratings|15757|66e5d2adfdcd3e7ca7b3fbab281973f7
+teamseasonstats.wab|0|
+snapshots|1.0|379|379|379
+summaries|1.0|4
+S2 BACKUP OK 2026-12-18T18:49:49Z

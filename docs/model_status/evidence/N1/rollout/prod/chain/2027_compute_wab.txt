@@ -1,0 +1,48 @@
+
+================================================================================
+Computing WAB for 2026-27 (Full Season)
+================================================================================
+📊 Bubble Team (#45): North Carolina
+   • Adj EM: 18.72
+   • Adj O: 116.24
+   • Adj D: 97.52
+Computing WAB for 365 teams...
+  Processed 50/365 teams...
+  Processed 100/365 teams...
+  Processed 150/365 teams...
+  Processed 200/365 teams...
+  Processed 250/365 teams...
+  Processed 300/365 teams...
+  Processed 350/365 teams...
+
+================================================================================
+✅ WAB Computation Complete
+================================================================================
+  • Teams updated: 365
+  • Teams skipped: 0
+
+📈 TOP 10 WAB TEAMS:
+   1. Texas                          WAB:   3.00 (12 games)
+   2. LSU                            WAB:   2.91 (11 games)
+   3. Houston                        WAB:   2.77 (12 games)
+   4. Indiana                        WAB:   2.63 (12 games)
+   5. USC                            WAB:   2.60 (12 games)
+   6. Illinois                       WAB:   2.48 (11 games)
+   7. Vanderbilt                     WAB:   2.44 (11 games)
+   8. Arizona                        WAB:   2.42 (11 games)
+   9. Florida                        WAB:   2.14 (11 games)
+  10. Michigan St.                   WAB:   2.03 (11 games)
+
+📉 BOTTOM 10 WAB TEAMS:
+   1. Vermont                        WAB:  -8.00 (13 games)
+   2. Nicholls St.                   WAB:  -8.00 (11 games)
+   3. North Dakota St.               WAB:  -8.06 (13 games)
+   4. Holy Cross                     WAB:  -8.14 (11 games)
+   5. NJIT                           WAB:  -8.21 (14 games)
+   6. Albany                         WAB:  -8.45 (13 games)
+   7. Western Illinois               WAB:  -8.47 (12 games)
+   8. Norfolk St.                    WAB:  -8.64 (12 games)
+   9. Florida A&M                    WAB:  -8.87 (11 games)
+  10. Maryland Eastern Shore         WAB:  -9.30 (13 games)
+
+================================================================================

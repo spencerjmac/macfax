@@ -1,0 +1,51 @@
+
+================================================================================
+Computing Game Value for 2026-27
+================================================================================
+📊 National Context:
+  • Avg ORtg: 108.16
+  • HCA: 3.69 pts
+  • Sigma: 10.62
+🎯 Bubble Team: North Carolina (Rank #45)
+  • AdjEM: 18.72
+  • AdjO: 116.24
+  • AdjD: 97.52
+Found 3,906 completed game stats to process
+  Processed 500/3,906 games...
+  Processed 1,000/3,906 games...
+  Processed 1,500/3,906 games...
+  Processed 2,000/3,906 games...
+  Processed 2,500/3,906 games...
+  Processed 3,000/3,906 games...
+  Processed 3,500/3,906 games...
+
+================================================================================
+✅ Game Value Computation Complete
+================================================================================
+  • Games updated: 3,906
+  • Games skipped: 0
+📈 Top 10 Best Game Values (biggest resume wins):
+   1. Illinois vs Duke (A): GV=0.892
+   2. Texas Tech vs Illinois (H): GV=0.891
+   3. LSU vs Houston (N): GV=0.861
+   4. Duke vs Florida (A): GV=0.848
+   5. Ohio St. vs Nebraska (A): GV=0.818
+   6. Michigan St. vs Duke (N): GV=0.813
+   7. Arizona vs Auburn (A): GV=0.808
+   8. Kentucky vs Virginia (A): GV=0.798
+   9. LSU vs Gonzaga (A): GV=0.796
+  10. Houston vs Kansas (N): GV=0.793
+
+📉 Top 10 Worst Game Values (biggest resume losses):
+   1. Niagara vs Morgan St. (H): GV=-0.999
+   2. Brown vs Canisius (H): GV=-0.999
+   3. Canisius vs Rider (H): GV=-0.999
+   4. Manhattan vs Albany (H): GV=-0.998
+   5. Canisius vs Mount St. Mary's (H): GV=-0.998
+   6. Loyola MD vs Morgan St. (N): GV=-0.998
+   7. Purdue Fort Wayne vs Detroit Mercy (H): GV=-0.998
+   8. Morgan St. vs Mount St. Mary's (H): GV=-0.998
+   9. Holy Cross vs Albany (H): GV=-0.998
+  10. Delaware St. vs Niagara (H): GV=-0.998
+
+================================================================================

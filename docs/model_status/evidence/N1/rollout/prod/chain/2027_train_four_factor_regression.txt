@@ -1,0 +1,21 @@
+Training four factor regression for 2026-27...
+Found 3906 game records
+Found 1953 complete games
+Built training set with 1953 games
+✓ Sklearn regression successful
+
+✓ Four factor coefficients computed and stored (PACE-AWARE):
+  eFG% edge:  +1.406 efficiency pts per 100 poss per %
+  TOV% edge:  +1.305 efficiency pts per 100 poss per %
+  ORB% edge:  +0.667 efficiency pts per 100 poss per %
+  FTR edge:   +0.131 efficiency pts per 100 poss per %
+  Intercept:  +0.390 efficiency pts per 100 poss
+  R²:         0.958
+
+Interpretation (at average pace of 68.4 possessions):
+  • Each 1% advantage in eFG% is worth 0.96 points
+  • Each 1% advantage in TOV% is worth 0.89 points
+  • Each 1% advantage in ORB% is worth 0.46 points
+  • Each 1% advantage in FTR is worth 0.09 points
+
+  Note: These coefficients scale with game pace automatically.

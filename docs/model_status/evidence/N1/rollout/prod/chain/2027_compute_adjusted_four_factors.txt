@@ -1,0 +1,42 @@
+Computing adjusted four factors for 2026-27 (max 75 iterations, convergence < 0.01)...
+National Averages: eFG=50.97%, TOV=18.05%, ORB=31.95%, FTR=35.55
+Initialized 365 teams with raw four factors
+Pre-fetching game data...
+Dynamic Shrinkage: k=233.1 (avg 10.7 games/team)
+Iteration 1: max change=12.41466
+Iteration 2: max change=6.00364
+Iteration 3: max change=2.17387
+Iteration 4: max change=1.24393
+Iteration 5: max change=0.90103
+Iteration 6: max change=0.57471
+Iteration 7: max change=0.39487
+Iteration 8: max change=0.26630
+Iteration 9: max change=0.18105
+Iteration 10: max change=0.12881
+Iteration 11: max change=0.08783
+Iteration 12: max change=0.06532
+Iteration 13: max change=0.04555
+Iteration 14: max change=0.03447
+Iteration 15: max change=0.02668
+Iteration 16: max change=0.01875
+Iteration 17: max change=0.01554
+Iteration 18: max change=0.01091
+Iteration 19: max change=0.00902 — converged
+
+Converged after 19 iterations
+
+Saving adjusted four factors to database...
+
+Complete! Created: 0, Updated: 365, Errors: 0
+
+Sample Adjusted Four Factors (Top 10 by Adj eFG margin):
+ 1. Illinois                  - Adj eFG:  61.3% (vs  45.8%), Margin: +15.5, Adj TOV:  14.2% (vs  17.8%), Edge:  +3.5
+ 2. Vanderbilt                - Adj eFG:  57.8% (vs  43.5%), Margin: +14.3, Adj TOV:  16.0% (vs  19.6%), Edge:  +3.7
+ 3. Utah St.                  - Adj eFG:  61.1% (vs  47.7%), Margin: +13.4, Adj TOV:  14.4% (vs  19.0%), Edge:  +4.5
+ 4. Tennessee                 - Adj eFG:  55.0% (vs  41.7%), Margin: +13.4, Adj TOV:  19.5% (vs  15.8%), Edge:  -3.7
+ 5. Kansas                    - Adj eFG:  56.3% (vs  44.0%), Margin: +12.3, Adj TOV:  16.9% (vs  18.0%), Edge:  +1.1
+ 6. Saint Louis               - Adj eFG:  59.3% (vs  47.5%), Margin: +11.9, Adj TOV:  16.6% (vs  18.2%), Edge:  +1.6
+ 7. Auburn                    - Adj eFG:  56.1% (vs  44.5%), Margin: +11.6, Adj TOV:  16.2% (vs  19.3%), Edge:  +3.1
+ 8. Miami (FL)                - Adj eFG:  55.9% (vs  44.5%), Margin: +11.4, Adj TOV:  15.6% (vs  19.3%), Edge:  +3.7
+ 9. Nebraska                  - Adj eFG:  58.2% (vs  46.8%), Margin: +11.4, Adj TOV:  15.2% (vs  19.5%), Edge:  +4.3
+10. LSU                       - Adj eFG:  56.9% (vs  45.9%), Margin: +11.0, Adj TOV:  16.5% (vs  20.1%), Edge:  +3.5

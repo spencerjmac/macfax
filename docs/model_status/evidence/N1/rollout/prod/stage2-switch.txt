@@ -1,0 +1,19 @@
+current: adj_prior_mode=projection (model 1.0); seasons=3 rho=0.5 K0=6 G=90 floor=0; use_bpr_prior=True bpr_prior_decay_games=30
+before: adj_prior_mode=projection (model 1.0); seasons=3 rho=0.5 K0=6 G=90 floor=0; use_bpr_prior=True bpr_prior_decay_games=30
+after: adj_prior_mode=last_seasons (model 2.0); seasons=3 rho=0.5 K0=6 G=90 floor=0; use_bpr_prior=True bpr_prior_decay_games=30
+START 2026-12-18T18:51:06Z seasons 2027-2027
+18:51:15 2027 compute_adjusted_ratings rc=0 9s
+18:51:24 2027 compute_hca rc=0 9s
+18:51:27 2027 compute_sigma rc=0 3s
+18:51:45 2027 compute_adjusted_four_factors rc=0 18s
+18:51:49 2027 compute_four_factor_index rc=0 4s
+18:51:58 2027 train_four_factor_regression rc=0 9s
+18:52:03 2027 compute_sor rc=0 5s
+18:52:15 2027 compute_game_value rc=0 12s
+18:52:25 2027 compute_sos rc=0 10s
+18:52:41 2027 compute_wab rc=0 16s
+2027 pre-tournament skipped (Selection Sunday '2027-03-14' not past)
+2027 DONE 96s
+ALL DONE 2026-12-18T18:52:42Z
+current: adj_prior_mode=last_seasons (model 2.0); seasons=3 rho=0.5 K0=6 G=90 floor=0; use_bpr_prior=True bpr_prior_decay_games=30
+S2 SWITCH OK 2026-12-18T18:52:45Z
