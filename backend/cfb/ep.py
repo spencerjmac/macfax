@@ -400,3 +400,104 @@ def game_ep_after(R: dict, ep: np.ndarray) -> np.ndarray:
         out[a:b] = ep_after(R["period"][a:b], R["offense"][a:b], kind[a:b], R["score_team"][a:b],
                             R["is_ep"][a:b], ep[a:b])
     return out
+
+
+# ── CR-4a-2 (prereg docs/model_status/prereg/C5_ep2.md): M3 per-down logit, M4 gradient-boosted trees ──────
+LD_KNOTS = tuple(float(np.log(d)) for d in (1, 2, 4, 7, 10, 15))
+GBM_DEPTHS = (3, 4, 5, 6, 8)
+GBM_ROUNDS = 250
+GBM_FIXED = dict(learning_rate=0.1, min_samples_leaf=100, l2_regularization=0.0, max_bins=255, max_leaf_nodes=None,
+                 early_stopping=False, random_state=0)
+GBM_CATEGORICAL = [0, 5]  # down, era
+GBM_VAL_CAP = 200_000     # inner validation rows scored per direction (fixed random subset, seed 0)
+
+
+def design_m3(distance, ytg, t, era) -> np.ndarray:
+    """M3 features within one down: splines of yards to goal, log distance and t, the yards x log distance
+    interaction, goal-to-go, era dummies and era x t."""
+    distance = np.asarray(distance, float)
+    ytg = np.asarray(ytg, float)
+    t = np.asarray(t, float)
+    era = np.asarray(era)
+    ld = np.log(distance)
+    e2, e3 = (era == 2).astype(float), (era == 3).astype(float)
+    cols = (list(ncs_basis(ytg, YTG_KNOTS).T / 100.0) + list(ncs_basis(ld, LD_KNOTS).T) + [ytg / 100.0 * ld]
+            + list(ncs_basis(t, T_KNOTS).T) + [(distance >= ytg).astype(float), e2, e3, e2 * t, e3 * t])
+    return np.column_stack(cols)
+
+
+@dataclass
+class PerDownModel:
+    """M3: one EPModel per down."""
+
+    models: dict
+
+    @classmethod
+    def fit(cls, down, X, y) -> "PerDownModel":
+        down = np.asarray(down)
+        return cls({d: EPModel.fit(X[down == d], y[down == d]) for d in (1, 2, 3, 4)})
+
+    def proba(self, down, X) -> np.ndarray:
+        down = np.asarray(down)
+        P = np.zeros((len(X), len(CLASSES)))
+        for d, m in self.models.items():
+            k = down == d
+            if k.any():
+                P[k] = m.proba(X[k])
+        return P
+
+
+def gbm_features(down, distance, ytg, t, era) -> np.ndarray:
+    """M4 inputs: down (categorical), yards to goal, log distance, t, goal-to-go, era (categorical)."""
+    distance = np.asarray(distance, float)
+    ytg = np.asarray(ytg, float)
+    return np.column_stack([np.asarray(down, float), ytg, np.log(distance), np.asarray(t, float),
+                            (distance >= ytg).astype(float), np.asarray(era, float)])
+
+
+def gbm_fit(X, y, depth: int, rounds: int):
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    m = HistGradientBoostingClassifier(max_depth=depth, max_iter=rounds, categorical_features=GBM_CATEGORICAL,
+                                       **GBM_FIXED)
+    m.fit(X, y)
+    if list(m.classes_) != list(range(len(CLASSES))):
+        raise ValueError(f"training rows lack classes: {m.classes_}")
+    return m
+
+
+def gbm_curve(model, X, y) -> np.ndarray:
+    """Summed -log p(observed class) after each boosting round."""
+    out = []
+    rows = np.arange(len(y))
+    for P in model.staged_predict_proba(X):
+        out.append(-np.log(np.clip(P[rows, y], 1e-15, None)).sum())
+    return np.array(out)
+
+
+def gbm_tune(X, y, seasons, depths=GBM_DEPTHS, rounds=GBM_ROUNDS, val_cap=GBM_VAL_CAP) -> dict:
+    """Inner tuning for one outer fold: the training seasons (sorted) split by alternate position into two
+    inner folds; each depth fitted on one and scored on the other, both ways; (depth, rounds) with the lowest
+    pooled inner log loss."""
+    seasons = np.asarray(seasons)
+    order = sorted(set(seasons.tolist()))
+    halves = (order[0::2], order[1::2])
+    rng = np.random.default_rng(0)
+    table = {}
+    best = (np.inf, None, None)
+    for depth in depths:
+        total, n = np.zeros(rounds), 0
+        for a, b in (halves, halves[::-1]):
+            tr, va = np.flatnonzero(np.isin(seasons, a)), np.flatnonzero(np.isin(seasons, b))
+            if len(va) > val_cap:
+                va = np.sort(rng.choice(va, val_cap, replace=False))
+            m = gbm_fit(X[tr], y[tr], depth, rounds)
+            total += gbm_curve(m, X[va], y[va])
+            n += len(va)
+        ll = total / n
+        r = int(np.argmin(ll))
+        table[depth] = {"rounds": r + 1, "log_loss": float(ll[r]), "log_loss_at_max": float(ll[-1])}
+        if ll[r] < best[0]:
+            best = (float(ll[r]), depth, r + 1)
+    return {"depth": best[1], "rounds": best[2], "inner_log_loss": best[0], "halves": [list(h) for h in halves],
+            "by_depth": table}
