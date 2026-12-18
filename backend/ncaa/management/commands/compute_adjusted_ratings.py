@@ -469,8 +469,11 @@ class Command(BaseCommand):
         if cutoff:
             _tgs_d1 &= through_q(cutoff, late_ids, "game__")
 
+        # Fixed sort order: every per-team sum below runs in this row order, and float addition is not
+        # associative. Without it prod's parallel plan returned the rows in a different order on each run
+        # and a repeated solve differed at about 1e-13.
         _all_tgs_rows = list(
-            TeamGameStats.objects.filter(_tgs_d1, **_tgs_filter).values(
+            TeamGameStats.objects.filter(_tgs_d1, **_tgs_filter).order_by("game_id", "team_id").values(
                 "team_id", "opponent_id", "game_id",
                 "fga", "oreb", "tov", "fta", "pts",
                 "home_away", "minutes", "game__period_count", "game__went_to_ot",
