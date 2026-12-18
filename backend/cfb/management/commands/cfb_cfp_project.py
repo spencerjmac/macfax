@@ -30,9 +30,11 @@ class Command(BaseCommand):
         parser.add_argument("--model", default="l1-v0")
         parser.add_argument("--as-of", default=None, help="Ratings date (default: latest for model/season)")
         parser.add_argument("--out", default=str(Path.home() / "macfax-runs" / "cfb-v0" / "v0-3"))
+        parser.add_argument("--label", default=LABEL, help="Caption label written to the JSON and report")
+        parser.add_argument("--tag", default="v0", help="Version tag in the report title (v0 / v1)")
 
     def handle(self, *args, **o):
-        season, model = o["season"], o["model"]
+        season, model, label = o["season"], o["model"], o["label"]
         cfg = load_bracket(season)
         errors = validate_bracket(cfg)
 
@@ -92,9 +94,9 @@ class Command(BaseCommand):
                     "adj_points_against": round(adjusted[tid][1], 1)}
 
         bracket = run_bracket(cfg, rating, hfa, points, results)
-        meta = {"label": LABEL, "model": model, "season": season, "ratings_as_of": str(as_of),
+        meta = {"label": label, "model": model, "season": season, "ratings_as_of": str(as_of),
                 "constants": params, "campus_hfa": round(hfa, 2), "probabilities": None,
-                "note": "Margins and scores only. Win probabilities failed the v0 bar and are not published.",
+                "note": "Margins and scores only. No win probabilities are published.",
                 "score_model": {"mu": round(points.mu, 2), "eta": round(points.eta, 2),
                                 "games": len(games), "lam": params["lam"], "lam_fcs": params["lam_fcs"]}}
         teams = {tid: team(tid) for tid in seeds.values()}
@@ -121,7 +123,7 @@ class Command(BaseCommand):
              "champion_pick": all_games[-1]["pick"]}, indent=2))
         (out / "matchups_first_round.json").write_text(json.dumps({**meta, "games": first}, indent=2))
 
-        lines = [f"# {cfg['label']}: MacFax bracket (v0)", "", f"_{LABEL}_", "",
+        lines = [f"# {cfg['label']}: MacFax bracket ({o['tag']})", "", f"_{label}_", "",
                  f"Model {model}, ratings as of {as_of}, constants {params}. Campus HFA {hfa:.2f}; bowls neutral. "
                  "Margins and scores only: no win probabilities.", "",
                  "| Slot | Game | Site | Projected | Score | Pick |", "|---|---|---|---|---|---|"]
