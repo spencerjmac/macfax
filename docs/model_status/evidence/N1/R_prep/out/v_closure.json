@@ -1,0 +1,154 @@
+{
+ "asof": [
+  {
+   "season": 2015,
+   "cutoff": "2014-11-20",
+   "teams": 351,
+   "max_abs_diff": 4.9996188877798886e-05,
+   "seconds": 1.7,
+   "pass": true
+  },
+  {
+   "season": 2015,
+   "cutoff": "2015-01-15",
+   "teams": 351,
+   "max_abs_diff": 4.99960563189461e-05,
+   "seconds": 2.0,
+   "pass": true
+  },
+  {
+   "season": 2015,
+   "cutoff": "2015-03-15",
+   "teams": 351,
+   "max_abs_diff": 4.986145989960278e-05,
+   "seconds": 2.7,
+   "pass": true
+  },
+  {
+   "season": 2020,
+   "cutoff": "2019-11-15",
+   "teams": 353,
+   "max_abs_diff": 4.9847314016915334e-05,
+   "seconds": 1.7,
+   "pass": true
+  },
+  {
+   "season": 2020,
+   "cutoff": "2020-02-15",
+   "teams": 353,
+   "max_abs_diff": 4.996068666685005e-05,
+   "seconds": 2.4,
+   "pass": true
+  },
+  {
+   "season": 2025,
+   "cutoff": "2024-11-10",
+   "teams": 364,
+   "max_abs_diff": 4.994861157570085e-05,
+   "seconds": 1.7,
+   "pass": true
+  },
+  {
+   "season": 2025,
+   "cutoff": "2025-01-10",
+   "teams": 364,
+   "max_abs_diff": 4.998040105874679e-05,
+   "seconds": 1.9,
+   "pass": true
+  },
+  {
+   "season": 2025,
+   "cutoff": "2025-03-01",
+   "teams": 364,
+   "max_abs_diff": 4.9993450105034754e-05,
+   "seconds": 2.5,
+   "pass": true
+  },
+  {
+   "season": 2026,
+   "cutoff": "2025-11-15",
+   "teams": 365,
+   "max_abs_diff": 4.998449531967708e-05,
+   "seconds": 1.7,
+   "pass": true
+  },
+  {
+   "season": 2026,
+   "cutoff": "2026-03-15",
+   "teams": 365,
+   "max_abs_diff": 4.98417075789348e-05,
+   "seconds": 2.8,
+   "pass": true
+  },
+  {
+   "season": 2027,
+   "cutoff": "2026-11-15",
+   "teams": 365,
+   "max_abs_diff": 4.993185754642582e-05,
+   "seconds": 1.7,
+   "pass": true
+  },
+  {
+   "season": 2027,
+   "cutoff": "2026-12-06",
+   "teams": 365,
+   "max_abs_diff": 4.989935193577821e-05,
+   "seconds": 1.8,
+   "pass": true
+  }
+ ],
+ "final": [
+  {
+   "season": 2025,
+   "path": "full season (stored metrics start)",
+   "teams": 364,
+   "max_abs_diff": 8.526512829121202e-14,
+   "pass": true
+  },
+  {
+   "season": 2026,
+   "path": "full season (stored metrics start)",
+   "teams": 365,
+   "max_abs_diff": 1.1368683772161603e-13,
+   "pass": true
+  }
+ ],
+ "dev": [
+  {
+   "season": 2015,
+   "teams": 351,
+   "with_history": 351,
+   "nan_pattern_equal": true,
+   "max_abs_diff": 1.5631940186722204e-13
+  },
+  {
+   "season": 2020,
+   "teams": 353,
+   "with_history": 352,
+   "nan_pattern_equal": true,
+   "max_abs_diff": 4.263256414560601e-14
+  },
+  {
+   "season": 2025,
+   "teams": 364,
+   "with_history": 362,
+   "nan_pattern_equal": true,
+   "max_abs_diff": 7.105427357601002e-14
+  },
+  {
+   "season": 2026,
+   "teams": 365,
+   "with_history": 364,
+   "nan_pattern_equal": true,
+   "max_abs_diff": 2.842170943040401e-14
+  },
+  {
+   "season": 2027,
+   "teams": 365,
+   "with_history": 364,
+   "nan_pattern_equal": true,
+   "max_abs_diff": 5.684341886080802e-14
+  }
+ ],
+ "all_pass": true
+}

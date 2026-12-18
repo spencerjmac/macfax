@@ -1,0 +1,90 @@
+Loading season data (2005-2026, skip 2020)...
+Loaded 21 seasons.
+Wrote 7343 rows to /home/spencer/Workspace/macfax-rollout/backend/backtest_output/checklist_backtest.csv
+
+=== CURRENT (15 criteria, post-bugfix) ===
+  Trapezoid of Excellence          Champ: 19/21  ( 90.5%)  Field:   2.3%  Tourney:  11.9%
+    misses:                          2011 Connecticut, 2014 Connecticut
+  Balanced Dominance               Champ: 20/21  ( 95.2%)  Field:   3.2%  Tourney:  16.5%
+    misses:                          2014 Connecticut
+  Title Favorite (AdjEM Top-22)    Champ: 20/21  ( 95.2%)  Field:   6.3%  Tourney:  32.6%
+    misses:                          2014 Connecticut
+  Win Percentage                   Champ: 21/21  (100.0%)  Field:  10.4%  Tourney:  45.2%
+  Elite Efficiency                 Champ: 18/21  ( 85.7%)  Field:   2.6%  Tourney:  13.3%
+    misses:                          2011 Connecticut, 2013 Louisville, 2014 Connecticut
+  3-Point %                        Champ: 21/21  (100.0%)  Field:  69.9%  Tourney:  88.9%
+  Elite AdjEM                      Champ: 20/21  ( 95.2%)  Field:   5.0%  Tourney:  26.1%
+    misses:                          2014 Connecticut
+  AP Poll Week 6                   Champ: 21/21  (100.0%)  Field:   3.4%  Tourney:  17.2%
+  eFG Margin                       Champ: 20/21  ( 95.2%)  Field:   9.2%  Tourney:  40.2%
+    misses:                          2011 Connecticut
+  FTR Margin                       Champ: 21/21  (100.0%)  Field:  71.8%  Tourney:  91.8%
+  Rebounding Edge                  Champ: 21/21  (100.0%)  Field:  41.7%  Tourney:  75.9%
+  Turnover Edge                    Champ: 21/21  (100.0%)  Field:  43.5%  Tourney:  73.4%
+  Four Factor Index                Champ: 19/21  ( 90.5%)  Field:   2.6%  Tourney:  13.5%
+    misses:                          2011 Connecticut, 2014 Connecticut
+  WAB (Wins Above Bubble)          Champ: 20/21  ( 95.2%)  Field:   4.3%  Tourney:  22.3%
+    misses:                          2014 Connecticut
+  Free Throw %                     Champ: 21/21  (100.0%)  Field:  69.7%  Tourney:  81.3%
+
+=== CANDIDATE (14 criteria, weakness-rank<=180) ===
+  Trapezoid of Excellence          Champ: 19/21  ( 90.5%)  Field:   2.3%  Tourney:  11.9%
+    misses:                          2011 Connecticut, 2014 Connecticut
+  Title Favorite (AdjEM Top-22)    Champ: 20/21  ( 95.2%)  Field:   6.3%  Tourney:  32.6%
+    misses:                          2014 Connecticut
+  Win Percentage                   Champ: 21/21  (100.0%)  Field:  10.4%  Tourney:  45.2%
+  Elite Efficiency                 Champ: 18/21  ( 85.7%)  Field:   2.2%  Tourney:  11.3%
+    misses:                          2011 Connecticut, 2013 Louisville, 2014 Connecticut
+  AP Poll Week 6                   Champ: 21/21  (100.0%)  Field:   3.4%  Tourney:  17.2%
+  eFG Margin                       Champ: 20/21  ( 95.2%)  Field:   9.2%  Tourney:  40.2%
+    misses:                          2011 Connecticut
+  FTR Margin                       Champ: 21/21  (100.0%)  Field:  71.8%  Tourney:  91.8%
+  Rebounding Edge                  Champ: 21/21  (100.0%)  Field:  41.7%  Tourney:  75.9%
+  Turnover Edge                    Champ: 21/21  (100.0%)  Field:  43.5%  Tourney:  73.4%
+  Four Factor Index                Champ: 19/21  ( 90.5%)  Field:   2.6%  Tourney:  13.5%
+    misses:                          2011 Connecticut, 2014 Connecticut
+  WAB (Wins Above Bubble)          Champ: 19/21  ( 90.5%)  Field:  10.1%  Tourney:  22.3%
+    misses:                          2014 Connecticut, 2023 Connecticut
+  Free Throw %                     Champ: 21/21  (100.0%)  Field:  69.7%  Tourney:  81.3%
+  Strength of Schedule             Champ: 13/21  ( 61.9%)  Field:   9.4%  Tourney:  29.4%
+    misses:                          2006 Florida, 2007 Florida, 2012 Kentucky, 2014 Connecticut, 2019 Virginia, 2021 Baylor, 2023 Connecticut, 2024 Connecticut
+  No Glaring Weakness              Champ:  2/21  (  9.5%)  Field:   1.7%  Tourney:   6.5%
+    misses:                          2005 North Carolina, 2006 Florida, 2007 Florida, 2009 North Carolina, 2010 Duke, 2011 Connecticut, 2012 Kentucky, 2013 Louisville, 2014 Connecticut, 2015 Duke, 2016 Villanova, 2018 Villanova, 2019 Virginia, 2021 Baylor, 2022 Kansas, 2023 Connecticut, 2024 Connecticut, 2025 Florida, 2026 Michigan
+
+=== passedCount distribution ===
+
+CURRENT (out of 15):
+  champ   : n=21    mean=14.43 median=15.0 min=8 max=15
+  field   : n=7343  mean=3.46 median=3.0 min=0 max=15
+  tourney : n=1410  mean=6.50 median=5.0 min=0 max=15
+
+CANDIDATE (out of 14):
+  champ   : n=21    mean=12.19 median=13.0 min=7 max=14
+  field   : n=7343  mean=2.85 median=2.0 min=0 max=14
+  tourney : n=1410  mean=5.53 median=5.0 min=0 max=14
+
+=== Champions (current 15), exempt: 2011 Connecticut, 2014 Connecticut ===
+  Non-exempt champions at 15/15: 18/19
+    MISS 2013 Louisville: 14/15, failed elite_efficiency
+    exempt 2011 Connecticut: 11/15
+    exempt 2014 Connecticut: 8/15
+
+=== Spotlight: known historical near-misses ===
+
+  2007 Florida: current 15/15, candidate 12/14
+    ft_pct               current: PASS (68.0% vs ≥ 67.0%)                  candidate: PASS (68.0% vs >= 67.0%)
+
+  2015 Duke: current 15/15, candidate 13/14
+    title_favorite       current: PASS (#5 vs Rank ≤ 22)                   candidate: PASS (#5 vs Rank <= 22)
+    ft_pct               current: PASS (69.1% vs ≥ 67.4%)                  candidate: PASS (69.1% vs >= 67.4%)
+
+  2016 Villanova: current 15/15, candidate 13/14
+    rebounding_edge      current: PASS (1.78 vs ≥ 1.44)                    candidate: PASS (1.78 vs ≥ 1.44)
+
+  2021 Baylor: current 15/15, candidate 12/14
+    title_favorite       current: PASS (#2 vs Rank ≤ 22)                   candidate: PASS (#2 vs Rank <= 22)
+    wab                  current: PASS (6.8 vs > 3.45)                     candidate: PASS (6.8 vs > 5 (or <27-game season exception))
+    sos                  current: n/a (not in current 15)                  candidate: FAIL (#78 vs Rank <= 33)
+
+  2022 Kansas: current 15/15, candidate 13/14
+    title_favorite       current: PASS (#6 vs Rank ≤ 22)                   candidate: PASS (#6 vs Rank <= 22)

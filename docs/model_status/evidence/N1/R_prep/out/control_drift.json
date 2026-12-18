@@ -1,0 +1,452 @@
+[
+ {
+  "season": 2005,
+  "pre": false,
+  "teams": 332,
+  "max": 0.2730241610198121,
+  "mean": 0.05552347640496967,
+  "over_0_01": 289,
+  "prior": "flat",
+  "seconds": 2.7
+ },
+ {
+  "season": 2005,
+  "pre": true,
+  "teams": 332,
+  "max": 0.3104541763844537,
+  "mean": 0.061164639205052614,
+  "over_0_01": 284,
+  "prior": "flat",
+  "seconds": 2.7
+ },
+ {
+  "season": 2006,
+  "pre": false,
+  "teams": 334,
+  "max": 0.08522059992655784,
+  "mean": 0.015867044466222533,
+  "over_0_01": 216,
+  "prior": "flat",
+  "seconds": 2.9
+ },
+ {
+  "season": 2006,
+  "pre": true,
+  "teams": 334,
+  "max": 0.11286375379475544,
+  "mean": 0.020151023619383358,
+  "over_0_01": 233,
+  "prior": "flat",
+  "seconds": 3.0
+ },
+ {
+  "season": 2007,
+  "pre": false,
+  "teams": 336,
+  "max": 0.057381554805374435,
+  "mean": 0.018400321010822635,
+  "over_0_01": 226,
+  "prior": "flat",
+  "seconds": 3.0
+ },
+ {
+  "season": 2007,
+  "pre": true,
+  "teams": 336,
+  "max": 0.057482038344378594,
+  "mean": 0.01532548251313914,
+  "over_0_01": 198,
+  "prior": "flat",
+  "seconds": 3.1
+ },
+ {
+  "season": 2008,
+  "pre": false,
+  "teams": 341,
+  "max": 0.02103784681340315,
+  "mean": 0.00443343667808882,
+  "over_0_01": 30,
+  "prior": "flat",
+  "seconds": 3.1
+ },
+ {
+  "season": 2008,
+  "pre": true,
+  "teams": 341,
+  "max": 0.027828621073673787,
+  "mean": 0.006814431885396867,
+  "over_0_01": 80,
+  "prior": "flat",
+  "seconds": 3.1
+ },
+ {
+  "season": 2009,
+  "pre": false,
+  "teams": 347,
+  "max": 0.0180649597682212,
+  "mean": 0.005108445444601445,
+  "over_0_01": 46,
+  "prior": "flat",
+  "seconds": 3.2
+ },
+ {
+  "season": 2009,
+  "pre": true,
+  "teams": 347,
+  "max": 0.017538257912079303,
+  "mean": 0.004183896404121412,
+  "over_0_01": 24,
+  "prior": "flat",
+  "seconds": 3.2
+ },
+ {
+  "season": 2010,
+  "pre": false,
+  "teams": 347,
+  "max": 0.016725490606525284,
+  "mean": 0.0040636324722212675,
+  "over_0_01": 22,
+  "prior": "flat",
+  "seconds": 3.2
+ },
+ {
+  "season": 2010,
+  "pre": true,
+  "teams": 347,
+  "max": 0.0215283403184916,
+  "mean": 0.005894276200808749,
+  "over_0_01": 58,
+  "prior": "flat",
+  "seconds": 3.3
+ },
+ {
+  "season": 2011,
+  "pre": false,
+  "teams": 346,
+  "max": 0.01726017962155524,
+  "mean": 0.003957330591808295,
+  "over_0_01": 22,
+  "prior": "flat",
+  "seconds": 3.2
+ },
+ {
+  "season": 2011,
+  "pre": true,
+  "teams": 346,
+  "max": 0.018820044477234177,
+  "mean": 0.0047233225629392086,
+  "over_0_01": 29,
+  "prior": "flat",
+  "seconds": 3.3
+ },
+ {
+  "season": 2012,
+  "pre": false,
+  "teams": 346,
+  "max": 0.3725805661444994,
+  "mean": 0.03977638577767197,
+  "over_0_01": 301,
+  "prior": "flat",
+  "seconds": 2.9
+ },
+ {
+  "season": 2012,
+  "pre": true,
+  "teams": 346,
+  "max": 0.3818348470927546,
+  "mean": 0.03999405646954564,
+  "over_0_01": 296,
+  "prior": "flat",
+  "seconds": 2.9
+ },
+ {
+  "season": 2013,
+  "pre": false,
+  "teams": 347,
+  "max": 0.2755391326100707,
+  "mean": 0.05254937454265775,
+  "over_0_01": 300,
+  "prior": "flat",
+  "seconds": 3.0
+ },
+ {
+  "season": 2013,
+  "pre": true,
+  "teams": 347,
+  "max": 0.2608821116242339,
+  "mean": 0.05240593744519289,
+  "over_0_01": 292,
+  "prior": "flat",
+  "seconds": 3.0
+ },
+ {
+  "season": 2014,
+  "pre": false,
+  "teams": 351,
+  "max": 0.017994164663212686,
+  "mean": 0.005114101076034428,
+  "over_0_01": 44,
+  "prior": "flat",
+  "seconds": 3.4
+ },
+ {
+  "season": 2014,
+  "pre": true,
+  "teams": 351,
+  "max": 0.02052928955726152,
+  "mean": 0.005552517340940885,
+  "over_0_01": 50,
+  "prior": "flat",
+  "seconds": 3.3
+ },
+ {
+  "season": 2015,
+  "pre": false,
+  "teams": 351,
+  "max": 0.01756403908977333,
+  "mean": 0.0041865064588192625,
+  "over_0_01": 24,
+  "prior": "flat",
+  "seconds": 3.4
+ },
+ {
+  "season": 2015,
+  "pre": true,
+  "teams": 351,
+  "max": 0.018273490126880176,
+  "mean": 0.005523624395101603,
+  "over_0_01": 54,
+  "prior": "flat",
+  "seconds": 3.5
+ },
+ {
+  "season": 2016,
+  "pre": false,
+  "teams": 351,
+  "max": 0.020763111265313938,
+  "mean": 0.005020885916538383,
+  "over_0_01": 38,
+  "prior": "flat",
+  "seconds": 3.3
+ },
+ {
+  "season": 2016,
+  "pre": true,
+  "teams": 351,
+  "max": 0.022777315565108758,
+  "mean": 0.007372612547900572,
+  "over_0_01": 99,
+  "prior": "flat",
+  "seconds": 3.4
+ },
+ {
+  "season": 2017,
+  "pre": false,
+  "teams": 351,
+  "max": 0.022669628960514387,
+  "mean": 0.006148236356303016,
+  "over_0_01": 77,
+  "prior": "flat",
+  "seconds": 3.4
+ },
+ {
+  "season": 2017,
+  "pre": true,
+  "teams": 351,
+  "max": 0.01980397894596697,
+  "mean": 0.006437869388379163,
+  "over_0_01": 72,
+  "prior": "flat",
+  "seconds": 3.5
+ },
+ {
+  "season": 2018,
+  "pre": false,
+  "teams": 351,
+  "max": 0.02223029218352579,
+  "mean": 0.004443904604673327,
+  "over_0_01": 27,
+  "prior": "flat",
+  "seconds": 3.4
+ },
+ {
+  "season": 2018,
+  "pre": true,
+  "teams": 351,
+  "max": 0.01962287757347081,
+  "mean": 0.005370606458735964,
+  "over_0_01": 55,
+  "prior": "flat",
+  "seconds": 3.3
+ },
+ {
+  "season": 2019,
+  "pre": false,
+  "teams": 353,
+  "max": 0.021962707293269546,
+  "mean": 0.006792981883685046,
+  "over_0_01": 84,
+  "prior": "flat",
+  "seconds": 3.4
+ },
+ {
+  "season": 2019,
+  "pre": true,
+  "teams": 353,
+  "max": 0.02220560970622465,
+  "mean": 0.006575824624681181,
+  "over_0_01": 76,
+  "prior": "flat",
+  "seconds": 3.5
+ },
+ {
+  "season": 2020,
+  "pre": false,
+  "teams": 353,
+  "max": 0.03279969685031858,
+  "mean": 0.008550749846170394,
+  "over_0_01": 124,
+  "prior": "projection",
+  "seconds": 3.3
+ },
+ {
+  "season": 2020,
+  "pre": true,
+  "teams": 353,
+  "max": 0.03279969685031858,
+  "mean": 0.008550749846170394,
+  "over_0_01": 124,
+  "prior": "projection",
+  "seconds": 3.3
+ },
+ {
+  "season": 2021,
+  "pre": false,
+  "teams": 347,
+  "max": 4.998625166763304e-05,
+  "mean": 2.6487431848613587e-05,
+  "over_0_01": 0,
+  "prior": "flat",
+  "seconds": 2.7
+ },
+ {
+  "season": 2021,
+  "pre": true,
+  "teams": 347,
+  "max": 4.998784695509073e-05,
+  "mean": 2.516692365885559e-05,
+  "over_0_01": 0,
+  "prior": "flat",
+  "seconds": 2.6
+ },
+ {
+  "season": 2022,
+  "pre": false,
+  "teams": 358,
+  "max": 4.990217584799339e-05,
+  "mean": 2.4709823229278634e-05,
+  "over_0_01": 0,
+  "prior": "projection",
+  "seconds": 3.4
+ },
+ {
+  "season": 2022,
+  "pre": true,
+  "teams": 358,
+  "max": 4.9970478778860183e-05,
+  "mean": 2.431130686660965e-05,
+  "over_0_01": 0,
+  "prior": "projection",
+  "seconds": 3.3
+ },
+ {
+  "season": 2023,
+  "pre": false,
+  "teams": 363,
+  "max": 0.019419889053530426,
+  "mean": 0.004439418220290159,
+  "over_0_01": 29,
+  "prior": "projection",
+  "seconds": 3.5
+ },
+ {
+  "season": 2023,
+  "pre": true,
+  "teams": 363,
+  "max": 0.02138883174823647,
+  "mean": 0.0051422878762268495,
+  "over_0_01": 47,
+  "prior": "projection",
+  "seconds": 3.5
+ },
+ {
+  "season": 2024,
+  "pre": false,
+  "teams": 362,
+  "max": 0.022100825299609994,
+  "mean": 0.004462596142535638,
+  "over_0_01": 24,
+  "prior": "projection",
+  "seconds": 3.4
+ },
+ {
+  "season": 2024,
+  "pre": true,
+  "teams": 362,
+  "max": 0.021561839754184575,
+  "mean": 0.005701292692501031,
+  "over_0_01": 54,
+  "prior": "projection",
+  "seconds": 3.5
+ },
+ {
+  "season": 2025,
+  "pre": false,
+  "teams": 364,
+  "max": 0.019527030636293574,
+  "mean": 0.005284100811359097,
+  "over_0_01": 47,
+  "prior": "projection",
+  "seconds": 3.6
+ },
+ {
+  "season": 2025,
+  "pre": true,
+  "teams": 364,
+  "max": 0.02440469697521319,
+  "mean": 0.008029002493792601,
+  "over_0_01": 123,
+  "prior": "projection",
+  "seconds": 3.6
+ },
+ {
+  "season": 2026,
+  "pre": false,
+  "teams": 365,
+  "max": 4.999604561461979e-05,
+  "mean": 2.367293205061403e-05,
+  "over_0_01": 0,
+  "prior": "projection",
+  "seconds": 3.6
+ },
+ {
+  "season": 2026,
+  "pre": true,
+  "teams": 365,
+  "max": 4.985668984343328e-05,
+  "mean": 2.6317439797173352e-05,
+  "over_0_01": 0,
+  "prior": "projection",
+  "seconds": 3.5
+ },
+ {
+  "season": 2027,
+  "pre": false,
+  "teams": 365,
+  "max": 5.00624169561418,
+  "mean": 1.3549694530739667,
+  "over_0_01": 363,
+  "prior": "projection",
+  "seconds": 2.0
+ }
+]

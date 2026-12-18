@@ -1,0 +1,17 @@
+auth_permission|8|0|0
+cfb_cfbcoachseason|2945|0|0
+cfb_cfbdgameelo|7223|0|0
+cfb_cfbgame|7223|0|0
+cfb_cfbrecruit|11643|0|0
+cfb_cfbteam|3|218|0
+cfb_cfbteamexternalid|6|436|0
+cfb_cfbteamrecruiting|638|0|0
+cfb_cfbteamseason|1716|0|0
+cfb_cfbvenue|0|856|0
+core_nationalaverages|0|47|0
+core_pipelineconfig|0|1|0
+core_teamgamestats|0|475463|0
+core_teamseasonratings|0|165259|0
+django_content_type|2|0|0
+django_migrations|4|0|0
+world_cup_worldcupteam|0|48|0

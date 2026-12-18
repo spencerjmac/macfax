@@ -19,7 +19,7 @@ from django.db.models import F
 
 from ncaa.models import Game
 from ncaa.utils.played_games import played_games_q
-from validation.models import PredictionSnapshot, GameValidationResult, MATCHUP_SNAPSHOT_VERSION
+from validation.models import PredictionSnapshot, GameValidationResult
 
 
 class Command(BaseCommand):

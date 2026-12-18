@@ -1,0 +1,64 @@
+seasons 21: champions inside 19/21, Final Four inside 46/84, teams inside median 8 (6-10)
+season n avgT p10-p90 | y_bot y_top | xLT xLB xRB xRT | botW topW | elite branch | floor inside slantcut | FF in | champ (tempo, EM, rank, margin)
+2005 332 66.9 63.8-70.1 | 19.9 28.5 | 64.8 66.5 69.3 75.0 | 2.8 10.2 | 10 elite | 10 7 3 | 3/4 | North Carolina IN (74.21, 27.8, 2, 0.49)
+2006 334 66.6 62.9-70.7 | 21.9 30.6 | 63.7 66.5 70.8 73.3 | 4.3 9.7 | 10 elite | 10 7 3 | 1/4 | Florida IN (67.8, 24.8, 7, 2.95)
+2007 336 66.5 62.9-70.3 | 24.3 35.0 | 59.2 64.6 67.5 73.4 | 2.9 14.2 | 11 elite | 11 8 3 | 3/4 | Florida IN (65.98, 30.55, 2, 6.25)
+2008 341 66.7 62.8-70.6 | 24.4 36.8 | 61.3 65.2 71.0 74.5 | 5.8 13.2 | 11 elite | 11 7 4 | 3/4 | Kansas IN (68.67, 36.26, 1, 11.84)
+2009 347 66.1 62.4-69.9 | 24.7 33.5 | 63.9 66.4 67.9 74.2 | 1.6 10.3 | 11 elite | 11 9 2 | 2/4 | North Carolina IN (73.49, 32.95, 1, 0.54)
+2010 347 66.5 62.8-69.9 | 25.5 35.9 | 59.3 65.7 69.0 71.7 | 3.3 12.4 | 11 elite | 11 6 5 | 1/4 | Duke IN (66.36, 34.84, 2, 9.3)
+2011 346 66.0 62.8-69.4 | 25.7 36.3 | 56.8 64.5 67.6 72.1 | 3.1 15.3 | 11 elite | 11 9 2 | 1/4 | Connecticut OUT (65.44, 23.85, 16, -1.84)
+2012 346 65.5 62.3-68.9 | 24.4 35.4 | 57.5 65.3 66.8 72.1 | 1.5 14.6 | 11 elite | 11 9 2 | 3/4 | Kentucky IN (64.88, 34.88, 1, 9.94)
+2013 347 65.3 61.8-68.8 | 25.2 35.0 | 60.0 64.5 66.2 68.5 | 1.6 8.5 | 11 elite | 11 8 3 | 2/4 | Louisville IN (65.63, 31.02, 3, 5.81)
+2014 351 65.8 62.7-68.9 | 26.1 34.5 | 59.4 62.8 66.1 68.9 | 3.4 9.6 | 11 elite | 11 7 4 | 2/4 | Connecticut OUT (64.11, 21.03, 24, -5.06)
+2015 351 64.3 61.1-67.4 | 26.2 40.6 | 57.0 62.7 65.6 70.1 | 2.9 13.1 | 11 elite | 11 7 4 | 3/4 | Duke IN (65.47, 33.27, 5, 7.08)
+2016 351 68.4 65.2-71.8 | 26.3 33.3 | 60.4 66.9 69.6 72.7 | 2.7 12.3 | 11 elite | 11 8 3 | 1/4 | Villanova IN (67.11, 29.17, 6, 2.88)
+2017 351 68.8 65.4-72.0 | 28.2 34.9 | 59.2 68.4 70.9 73.6 | 2.5 14.4 | 11 elite | 11 8 3 | 2/4 | North Carolina IN (71.87, 31.86, 3, 1.19)
+2018 351 68.7 65.8-71.8 | 25.2 34.9 | 59.2 67.6 69.7 72.5 | 2.1 13.4 | 11 elite | 11 8 3 | 2/4 | Villanova IN (68.5, 34.37, 1, 9.18)
+2019 353 68.4 65.5-71.5 | 25.7 38.6 | 59.3 66.3 69.5 75.9 | 3.1 16.5 | 11 elite | 11 9 2 | 3/4 | Virginia IN (60.08, 38.12, 1, 0.88)
+2021 347 68.7 65.6-71.7 | 23.9 37.1 | 59.6 65.5 70.2 75.0 | 4.6 15.4 | 11 elite | 11 9 2 | 3/4 | Baylor IN (68.39, 31.65, 2, 7.7)
+2022 358 67.5 64.7-70.5 | 26.2 35.3 | 62.5 66.3 69.7 73.7 | 3.4 11.2 | 11 elite | 11 7 4 | 2/4 | Kansas IN (69.23, 28.84, 6, 2.67)
+2023 363 67.4 64.4-70.3 | 23.1 31.9 | 62.7 66.4 69.6 73.2 | 3.2 10.5 | 11 elite | 11 9 2 | 1/4 | Connecticut IN (66.55, 27.19, 6, 4.08)
+2024 362 67.8 65.2-71.0 | 25.9 35.4 | 62.7 67.2 70.7 73.8 | 3.5 11.1 | 11 elite | 11 10 1 | 2/4 | Connecticut IN (64.7, 34.88, 1, 3.69)
+2025 364 67.3 64.6-70.4 | 28.2 40.9 | 61.0 65.7 69.8 75.2 | 4.0 14.2 | 11 elite | 11 8 3 | 3/4 | Florida IN (69.79, 36.46, 4, 8.18)
+2026 365 67.6 64.8-70.3 | 28.9 41.4 | 63.1 65.3 69.1 71.8 | 3.8 8.7 | 11 elite | 11 9 2 | 3/4 | Michigan IN (71.08, 38.6, 3, 0.7)
+2027 365 69.2 66.2-72.1 | 28.8 44.2 | 65.2 68.5 71.4 74.8 | 2.9 9.6 | 11 elite | 11 9 2 | 0/0 |  - (None, None, None, None)
+
+Final Four teams outside:
+  2005 Final Four Michigan St.       seed  5 rank  12 tempo 66.7 EM 19.6 margin -0.22
+  2006 Runner-Up  UCLA               seed  2 rank  12 tempo 63.9 EM 21.0 margin -9.0
+  2006 Final Four LSU                seed  4 rank  14 tempo 68.6 EM 20.7 margin -1.18
+  2006 Final Four George Mason       seed 11 rank  41 tempo 64.1 EM 14.6 margin -14.71
+  2007 Final Four Georgetown         seed  2 rank   5 tempo 60.0 EM 28.8 margin -4.62
+  2008 Final Four North Carolina     seed  1 rank   2 tempo 73.7 EM 31.5 margin -2.57
+  2009 Runner-Up  Michigan St.       seed  2 rank  12 tempo 67.1 EM 24.1 margin -0.62
+  2009 Final Four Villanova          seed  3 rank  16 tempo 67.9 EM 23.5 margin -1.2
+  2010 Final Four West Virginia      seed  2 rank   5 tempo 63.1 EM 27.5 margin -2.23
+  2010 Final Four Michigan St.       seed  5 rank  19 tempo 67.0 EM 22.5 margin -3.06
+  2010 Runner-Up  Butler             seed  5 rank  29 tempo 64.2 EM 20.3 margin -7.68
+  2011 Champ      Connecticut        seed  3 rank  16 tempo 65.4 EM 23.9 margin -1.84
+  2011 Runner-Up  Butler             seed  8 rank  47 tempo 64.3 EM 16.4 margin -9.62
+  2011 Final Four VCU                seed 11 rank  83 tempo 66.2 EM 9.2 margin -16.48
+  2012 Final Four Louisville         seed  4 rank  26 tempo 67.0 EM 19.9 margin -5.08
+  2013 Runner-Up  Michigan           seed  4 rank   8 tempo 63.4 EM 26.9 margin -0.81
+  2013 Final Four Wichita St.        seed  9 rank  34 tempo 64.0 EM 18.5 margin -7.95
+  2014 Runner-Up  Kentucky           seed  8 rank  15 tempo 65.3 EM 24.3 margin -1.8
+  2014 Champ      Connecticut        seed  7 rank  24 tempo 64.1 EM 21.0 margin -5.06
+  2015 Final Four Michigan St.       seed  7 rank  16 tempo 63.1 EM 24.5 margin -1.69
+  2016 Runner-Up  North Carolina     seed  1 rank   4 tempo 71.9 EM 30.4 margin -1.19
+  2016 Final Four Oklahoma           seed  2 rank  11 tempo 70.2 EM 26.3 margin -1.28
+  2016 Final Four Syracuse           seed 10 rank  39 tempo 65.5 EM 18.1 margin -9.74
+  2017 Final Four Oregon             seed  3 rank  13 tempo 67.9 EM 27.6 margin -0.95
+  2017 Final Four South Carolina     seed  7 rank  40 tempo 69.3 EM 17.4 margin -10.76
+  2018 Runner-Up  Michigan           seed  3 rank  11 tempo 64.7 EM 26.1 margin -2.37
+  2018 Final Four Loyola Chicago     seed 11 rank  56 tempo 65.8 EM 14.2 margin -13.09
+  2019 Final Four Auburn             seed  5 rank  12 tempo 69.2 EM 25.7 margin -0.03
+  2021 Final Four UCLA               seed 11 rank  46 tempo 65.5 EM 16.2 margin -7.77
+  2022 Final Four Villanova          seed  2 rank   8 tempo 63.2 EM 26.8 margin -6.72
+  2022 Runner-Up  North Carolina     seed  8 rank  24 tempo 70.6 EM 19.0 margin -9.3
+  2023 Runner-Up  San Diego St.      seed  5 rank  28 tempo 66.1 EM 19.9 margin -3.89
+  2023 Final Four Miami (FL)         seed  5 rank  42 tempo 68.6 EM 17.2 margin -5.92
+  2023 Final Four Florida Atlantic   seed  9 rank  45 tempo 68.2 EM 16.7 margin -6.45
+  2024 Final Four Alabama            seed  4 rank  11 tempo 73.0 EM 26.0 margin -7.11
+  2024 Final Four NC State           seed 11 rank  57 tempo 68.3 EM 14.5 margin -11.44
+  2025 Runner-Up  Houston            seed  1 rank   2 tempo 61.7 EM 38.0 margin -0.92
+  2026 Runner-Up  Connecticut        seed  2 rank  10 tempo 64.8 EM 30.0 margin -1.66

@@ -1,0 +1,16940 @@
+[
+ {
+  "season": 2005,
+  "pre": false,
+  "vs_stored": {
+   "n": 332,
+   "mean_abs": 1.3646969879518072,
+   "mean": 0.33387108433734936,
+   "max_abs": 4.6358999999999995,
+   "worst": [
+    "texas-southern",
+    4.636
+   ]
+  },
+  "vs_live": {
+   "n": 332,
+   "mean_abs": 1.3188977326146547,
+   "mean": 0.36059138234700744,
+   "max_abs": 4.5532680330080915,
+   "worst": [
+    "texas-southern",
+    4.553
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "gonzaga",
+     26,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "iowa",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 3,
+   "mean_abs_move_in_old_top": 0.6,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "illinois",
+     2,
+     2
+    ],
+    [
+     "louisville",
+     3,
+     3
+    ],
+    [
+     "duke",
+     4,
+     4
+    ],
+    [
+     "wake-forest",
+     5,
+     5
+    ],
+    [
+     "oklahoma-st",
+     6,
+     6
+    ],
+    [
+     "villanova",
+     7,
+     7
+    ],
+    [
+     "michigan-st",
+     8,
+     9
+    ],
+    [
+     "florida",
+     9,
+     8
+    ],
+    [
+     "kentucky",
+     10,
+     10
+    ],
+    [
+     "connecticut",
+     11,
+     11
+    ],
+    [
+     "oklahoma",
+     12,
+     12
+    ],
+    [
+     "kansas",
+     13,
+     14
+    ],
+    [
+     "washington",
+     14,
+     13
+    ],
+    [
+     "wisconsin",
+     15,
+     15
+    ],
+    [
+     "syracuse",
+     16,
+     18
+    ],
+    [
+     "arizona",
+     17,
+     16
+    ],
+    [
+     "alabama",
+     18,
+     17
+    ],
+    [
+     "boston-college",
+     19,
+     19
+    ],
+    [
+     "georgia-tech",
+     20,
+     20
+    ],
+    [
+     "nc-state",
+     21,
+     23
+    ],
+    [
+     "cincinnati",
+     22,
+     22
+    ],
+    [
+     "utah",
+     23,
+     24
+    ],
+    [
+     "utah-st",
+     24,
+     21
+    ],
+    [
+     "iowa",
+     25,
+     26
+    ],
+    [
+     "gonzaga",
+     26,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "gonzaga",
+     26,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "iowa",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 3,
+   "mean_abs_move_in_old_top": 0.6,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "illinois",
+     2,
+     2
+    ],
+    [
+     "louisville",
+     3,
+     3
+    ],
+    [
+     "duke",
+     4,
+     4
+    ],
+    [
+     "wake-forest",
+     5,
+     5
+    ],
+    [
+     "oklahoma-st",
+     6,
+     6
+    ],
+    [
+     "villanova",
+     7,
+     7
+    ],
+    [
+     "michigan-st",
+     8,
+     9
+    ],
+    [
+     "florida",
+     9,
+     8
+    ],
+    [
+     "kentucky",
+     10,
+     10
+    ],
+    [
+     "connecticut",
+     11,
+     11
+    ],
+    [
+     "oklahoma",
+     12,
+     12
+    ],
+    [
+     "kansas",
+     13,
+     14
+    ],
+    [
+     "washington",
+     14,
+     13
+    ],
+    [
+     "wisconsin",
+     15,
+     15
+    ],
+    [
+     "syracuse",
+     16,
+     18
+    ],
+    [
+     "arizona",
+     17,
+     16
+    ],
+    [
+     "alabama",
+     18,
+     17
+    ],
+    [
+     "boston-college",
+     19,
+     19
+    ],
+    [
+     "georgia-tech",
+     20,
+     20
+    ],
+    [
+     "nc-state",
+     21,
+     23
+    ],
+    [
+     "cincinnati",
+     22,
+     22
+    ],
+    [
+     "utah",
+     23,
+     24
+    ],
+    [
+     "utah-st",
+     24,
+     21
+    ],
+    [
+     "iowa",
+     25,
+     26
+    ],
+    [
+     "gonzaga",
+     26,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 332,
+   "mean_abs": 0.6796777108433737,
+   "max_abs": 1.290999999999999
+  },
+  "sor_top50_overlap": 48,
+  "champion": [
+   {
+    "team": "north-carolina",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 13.082999999999995,
+    "wab_new": 13.070999999999996,
+    "sor_old": 1.0,
+    "sor_new": 2
+   }
+  ]
+ },
+ {
+  "season": 2005,
+  "pre": true,
+  "vs_stored": {
+   "n": 332,
+   "mean_abs": 1.407523795180723,
+   "mean": 0.22768765060240967,
+   "max_abs": 4.549300000000001,
+   "worst": [
+    "texas-southern",
+    4.549
+   ]
+  },
+  "vs_live": {
+   "n": 332,
+   "mean_abs": 1.3534279614288192,
+   "mean": 0.24897605664600997,
+   "max_abs": 4.456787898965347,
+   "worst": [
+    "north-dakota-st",
+    4.457
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [],
+   "left": [],
+   "max_move_in_old_top": 4,
+   "mean_abs_move_in_old_top": 0.96,
+   "number_one": [
+    "north-carolina",
+    "illinois"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     2
+    ],
+    [
+     "illinois",
+     2,
+     1
+    ],
+    [
+     "duke",
+     3,
+     4
+    ],
+    [
+     "wake-forest",
+     4,
+     5
+    ],
+    [
+     "louisville",
+     5,
+     3
+    ],
+    [
+     "florida",
+     6,
+     6
+    ],
+    [
+     "oklahoma-st",
+     7,
+     7
+    ],
+    [
+     "villanova",
+     8,
+     8
+    ],
+    [
+     "michigan-st",
+     9,
+     12
+    ],
+    [
+     "connecticut",
+     10,
+     10
+    ],
+    [
+     "oklahoma",
+     11,
+     9
+    ],
+    [
+     "kansas",
+     12,
+     13
+    ],
+    [
+     "kentucky",
+     13,
+     11
+    ],
+    [
+     "washington",
+     14,
+     14
+    ],
+    [
+     "alabama",
+     15,
+     15
+    ],
+    [
+     "syracuse",
+     16,
+     16
+    ],
+    [
+     "wisconsin",
+     17,
+     19
+    ],
+    [
+     "georgia-tech",
+     18,
+     18
+    ],
+    [
+     "boston-college",
+     19,
+     20
+    ],
+    [
+     "nc-state",
+     20,
+     22
+    ],
+    [
+     "utah-st",
+     21,
+     17
+    ],
+    [
+     "cincinnati",
+     22,
+     21
+    ],
+    [
+     "arizona",
+     23,
+     23
+    ],
+    [
+     "utah",
+     24,
+     24
+    ],
+    [
+     "iowa",
+     25,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [],
+   "left": [],
+   "max_move_in_old_top": 4,
+   "mean_abs_move_in_old_top": 0.96,
+   "number_one": [
+    "north-carolina",
+    "illinois"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     2
+    ],
+    [
+     "illinois",
+     2,
+     1
+    ],
+    [
+     "duke",
+     3,
+     4
+    ],
+    [
+     "wake-forest",
+     4,
+     5
+    ],
+    [
+     "louisville",
+     5,
+     3
+    ],
+    [
+     "florida",
+     6,
+     6
+    ],
+    [
+     "oklahoma-st",
+     7,
+     7
+    ],
+    [
+     "villanova",
+     8,
+     8
+    ],
+    [
+     "michigan-st",
+     9,
+     12
+    ],
+    [
+     "connecticut",
+     10,
+     10
+    ],
+    [
+     "oklahoma",
+     11,
+     9
+    ],
+    [
+     "kansas",
+     12,
+     13
+    ],
+    [
+     "kentucky",
+     13,
+     11
+    ],
+    [
+     "washington",
+     14,
+     14
+    ],
+    [
+     "alabama",
+     15,
+     15
+    ],
+    [
+     "syracuse",
+     16,
+     16
+    ],
+    [
+     "wisconsin",
+     17,
+     19
+    ],
+    [
+     "georgia-tech",
+     18,
+     18
+    ],
+    [
+     "boston-college",
+     19,
+     20
+    ],
+    [
+     "nc-state",
+     20,
+     22
+    ],
+    [
+     "utah-st",
+     21,
+     17
+    ],
+    [
+     "cincinnati",
+     22,
+     21
+    ],
+    [
+     "arizona",
+     23,
+     23
+    ],
+    [
+     "utah",
+     24,
+     24
+    ],
+    [
+     "iowa",
+     25,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 332,
+   "mean_abs": 0.6052861445783131,
+   "max_abs": 1.2369999999999997
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "north-carolina",
+    "em_rank_old": 1,
+    "em_rank_new": 2,
+    "wab_old": 9.86,
+    "wab_new": 9.815999999999999,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2006,
+  "pre": false,
+  "vs_stored": {
+   "n": 334,
+   "mean_abs": 1.056467365269461,
+   "mean": 0.012944011976047939,
+   "max_abs": 3.3915000000000006,
+   "worst": [
+    "maryland-eastern-shore",
+    -3.392
+   ]
+  },
+  "vs_live": {
+   "n": 334,
+   "mean_abs": 1.0663271104494483,
+   "mean": 0.018460618540497742,
+   "max_abs": 3.419587819118558,
+   "worst": [
+    "maryland-eastern-shore",
+    -3.42
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "michigan-st",
+     36,
+     25
+    ],
+    [
+     "nc-state",
+     33,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "george-mason",
+     21,
+     29
+    ],
+    [
+     "notre-dame",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 1.2,
+   "number_one": [
+    "florida",
+    "duke"
+   ],
+   "moves": [
+    [
+     "florida",
+     1,
+     2
+    ],
+    [
+     "duke",
+     2,
+     1
+    ],
+    [
+     "connecticut",
+     3,
+     3
+    ],
+    [
+     "texas",
+     4,
+     4
+    ],
+    [
+     "villanova",
+     5,
+     5
+    ],
+    [
+     "memphis",
+     6,
+     9
+    ],
+    [
+     "north-carolina",
+     7,
+     6
+    ],
+    [
+     "kansas",
+     8,
+     7
+    ],
+    [
+     "ucla",
+     9,
+     10
+    ],
+    [
+     "illinois",
+     10,
+     8
+    ],
+    [
+     "pittsburgh",
+     11,
+     11
+    ],
+    [
+     "lsu",
+     12,
+     12
+    ],
+    [
+     "georgetown",
+     13,
+     13
+    ],
+    [
+     "washington",
+     14,
+     15
+    ],
+    [
+     "ohio-st",
+     15,
+     16
+    ],
+    [
+     "west-virginia",
+     16,
+     17
+    ],
+    [
+     "boston-college",
+     17,
+     14
+    ],
+    [
+     "arkansas",
+     18,
+     18
+    ],
+    [
+     "tennessee",
+     19,
+     20
+    ],
+    [
+     "south-carolina",
+     20,
+     19
+    ],
+    [
+     "george-mason",
+     21,
+     29
+    ],
+    [
+     "arizona",
+     22,
+     21
+    ],
+    [
+     "iowa",
+     23,
+     23
+    ],
+    [
+     "kentucky",
+     24,
+     22
+    ],
+    [
+     "notre-dame",
+     25,
+     26
+    ],
+    [
+     "nc-state",
+     33,
+     24
+    ],
+    [
+     "michigan-st",
+     36,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "michigan-st",
+     36,
+     25
+    ],
+    [
+     "nc-state",
+     33,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "george-mason",
+     21,
+     29
+    ],
+    [
+     "notre-dame",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 1.2,
+   "number_one": [
+    "florida",
+    "duke"
+   ],
+   "moves": [
+    [
+     "florida",
+     1,
+     2
+    ],
+    [
+     "duke",
+     2,
+     1
+    ],
+    [
+     "connecticut",
+     3,
+     3
+    ],
+    [
+     "texas",
+     4,
+     4
+    ],
+    [
+     "villanova",
+     5,
+     5
+    ],
+    [
+     "memphis",
+     6,
+     9
+    ],
+    [
+     "north-carolina",
+     7,
+     6
+    ],
+    [
+     "kansas",
+     8,
+     7
+    ],
+    [
+     "ucla",
+     9,
+     10
+    ],
+    [
+     "illinois",
+     10,
+     8
+    ],
+    [
+     "pittsburgh",
+     11,
+     11
+    ],
+    [
+     "lsu",
+     12,
+     12
+    ],
+    [
+     "georgetown",
+     13,
+     13
+    ],
+    [
+     "washington",
+     14,
+     15
+    ],
+    [
+     "ohio-st",
+     15,
+     16
+    ],
+    [
+     "west-virginia",
+     16,
+     17
+    ],
+    [
+     "boston-college",
+     17,
+     14
+    ],
+    [
+     "arkansas",
+     18,
+     18
+    ],
+    [
+     "tennessee",
+     19,
+     20
+    ],
+    [
+     "south-carolina",
+     20,
+     19
+    ],
+    [
+     "george-mason",
+     21,
+     29
+    ],
+    [
+     "arizona",
+     22,
+     21
+    ],
+    [
+     "iowa",
+     23,
+     23
+    ],
+    [
+     "kentucky",
+     24,
+     22
+    ],
+    [
+     "notre-dame",
+     25,
+     26
+    ],
+    [
+     "nc-state",
+     33,
+     24
+    ],
+    [
+     "michigan-st",
+     36,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 334,
+   "mean_abs": 0.4362844311377245,
+   "max_abs": 1.179000000000002
+  },
+  "sor_top50_overlap": 48,
+  "champion": [
+   {
+    "team": "florida",
+    "em_rank_old": 1,
+    "em_rank_new": 2,
+    "wab_old": 9.398000000000001,
+    "wab_new": 10.101,
+    "sor_old": 4.0,
+    "sor_new": 4
+   }
+  ]
+ },
+ {
+  "season": 2006,
+  "pre": true,
+  "vs_stored": {
+   "n": 334,
+   "mean_abs": 1.0032730538922157,
+   "mean": -0.03460419161676647,
+   "max_abs": 3.4451,
+   "worst": [
+    "north-carolina",
+    3.445
+   ]
+  },
+  "vs_live": {
+   "n": 334,
+   "mean_abs": 1.0165764726338014,
+   "mean": -0.038143645093974034,
+   "max_abs": 3.483309501383321,
+   "worst": [
+    "north-carolina",
+    3.483
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "kentucky",
+     31,
+     23
+    ],
+    [
+     "michigan-st",
+     28,
+     22
+    ],
+    [
+     "oklahoma",
+     33,
+     24
+    ],
+    [
+     "wisconsin",
+     29,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "missouri-st",
+     21,
+     26
+    ],
+    [
+     "nevada",
+     22,
+     33
+    ],
+    [
+     "notre-dame",
+     23,
+     28
+    ],
+    [
+     "texas-am",
+     25,
+     31
+    ]
+   ],
+   "max_move_in_old_top": 11,
+   "mean_abs_move_in_old_top": 1.92,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "texas",
+     2,
+     3
+    ],
+    [
+     "connecticut",
+     3,
+     2
+    ],
+    [
+     "villanova",
+     4,
+     4
+    ],
+    [
+     "north-carolina",
+     5,
+     5
+    ],
+    [
+     "kansas",
+     6,
+     6
+    ],
+    [
+     "florida",
+     7,
+     7
+    ],
+    [
+     "memphis",
+     8,
+     9
+    ],
+    [
+     "illinois",
+     9,
+     8
+    ],
+    [
+     "ucla",
+     10,
+     12
+    ],
+    [
+     "ohio-st",
+     11,
+     10
+    ],
+    [
+     "pittsburgh",
+     12,
+     11
+    ],
+    [
+     "lsu",
+     13,
+     14
+    ],
+    [
+     "georgetown",
+     14,
+     15
+    ],
+    [
+     "washington",
+     15,
+     16
+    ],
+    [
+     "boston-college",
+     16,
+     13
+    ],
+    [
+     "arkansas",
+     17,
+     17
+    ],
+    [
+     "tennessee",
+     18,
+     20
+    ],
+    [
+     "west-virginia",
+     19,
+     18
+    ],
+    [
+     "iowa",
+     20,
+     19
+    ],
+    [
+     "missouri-st",
+     21,
+     26
+    ],
+    [
+     "nevada",
+     22,
+     33
+    ],
+    [
+     "notre-dame",
+     23,
+     28
+    ],
+    [
+     "nc-state",
+     24,
+     21
+    ],
+    [
+     "texas-am",
+     25,
+     31
+    ],
+    [
+     "michigan-st",
+     28,
+     22
+    ],
+    [
+     "wisconsin",
+     29,
+     25
+    ],
+    [
+     "kentucky",
+     31,
+     23
+    ],
+    [
+     "oklahoma",
+     33,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "kentucky",
+     31,
+     23
+    ],
+    [
+     "michigan-st",
+     27,
+     22
+    ],
+    [
+     "oklahoma",
+     33,
+     24
+    ],
+    [
+     "wisconsin",
+     29,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "missouri-st",
+     22,
+     26
+    ],
+    [
+     "nevada",
+     21,
+     33
+    ],
+    [
+     "notre-dame",
+     23,
+     28
+    ],
+    [
+     "texas-am",
+     25,
+     31
+    ]
+   ],
+   "max_move_in_old_top": 12,
+   "mean_abs_move_in_old_top": 1.92,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "texas",
+     2,
+     3
+    ],
+    [
+     "connecticut",
+     3,
+     2
+    ],
+    [
+     "villanova",
+     4,
+     4
+    ],
+    [
+     "north-carolina",
+     5,
+     5
+    ],
+    [
+     "kansas",
+     6,
+     6
+    ],
+    [
+     "florida",
+     7,
+     7
+    ],
+    [
+     "memphis",
+     8,
+     9
+    ],
+    [
+     "illinois",
+     9,
+     8
+    ],
+    [
+     "ucla",
+     10,
+     12
+    ],
+    [
+     "ohio-st",
+     11,
+     10
+    ],
+    [
+     "pittsburgh",
+     12,
+     11
+    ],
+    [
+     "lsu",
+     13,
+     14
+    ],
+    [
+     "georgetown",
+     14,
+     15
+    ],
+    [
+     "washington",
+     15,
+     16
+    ],
+    [
+     "boston-college",
+     16,
+     13
+    ],
+    [
+     "arkansas",
+     17,
+     17
+    ],
+    [
+     "tennessee",
+     18,
+     20
+    ],
+    [
+     "west-virginia",
+     19,
+     18
+    ],
+    [
+     "iowa",
+     20,
+     19
+    ],
+    [
+     "nevada",
+     21,
+     33
+    ],
+    [
+     "missouri-st",
+     22,
+     26
+    ],
+    [
+     "notre-dame",
+     23,
+     28
+    ],
+    [
+     "nc-state",
+     24,
+     21
+    ],
+    [
+     "texas-am",
+     25,
+     31
+    ],
+    [
+     "michigan-st",
+     27,
+     22
+    ],
+    [
+     "wisconsin",
+     29,
+     25
+    ],
+    [
+     "kentucky",
+     31,
+     23
+    ],
+    [
+     "oklahoma",
+     33,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 334,
+   "mean_abs": 0.5214700598802393,
+   "max_abs": 1.33
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "florida",
+    "em_rank_old": 7,
+    "em_rank_new": 7,
+    "wab_old": 6.066,
+    "wab_new": 5.955999999999998,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2007,
+  "pre": false,
+  "vs_stored": {
+   "n": 336,
+   "mean_abs": 1.326642261904762,
+   "mean": 0.030491666666666684,
+   "max_abs": 4.987300000000001,
+   "worst": [
+    "savannah-st",
+    -4.987
+   ]
+  },
+  "vs_live": {
+   "n": 336,
+   "mean_abs": 1.3121759759487095,
+   "mean": 0.02740945249535738,
+   "max_abs": 4.97054577881303,
+   "worst": [
+    "savannah-st",
+    -4.971
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "arizona",
+     30,
+     25
+    ],
+    [
+     "west-virginia",
+     27,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "butler",
+     22,
+     30
+    ],
+    [
+     "mississippi-st",
+     24,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 1.84,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     2
+    ],
+    [
+     "ohio-st",
+     3,
+     4
+    ],
+    [
+     "georgetown",
+     4,
+     3
+    ],
+    [
+     "texas-am",
+     5,
+     6
+    ],
+    [
+     "kansas",
+     6,
+     5
+    ],
+    [
+     "ucla",
+     7,
+     7
+    ],
+    [
+     "memphis",
+     8,
+     9
+    ],
+    [
+     "wisconsin",
+     9,
+     8
+    ],
+    [
+     "maryland",
+     10,
+     12
+    ],
+    [
+     "pittsburgh",
+     11,
+     11
+    ],
+    [
+     "duke",
+     12,
+     10
+    ],
+    [
+     "kentucky",
+     13,
+     13
+    ],
+    [
+     "notre-dame",
+     14,
+     15
+    ],
+    [
+     "indiana",
+     15,
+     18
+    ],
+    [
+     "georgia-tech",
+     16,
+     20
+    ],
+    [
+     "louisville",
+     17,
+     16
+    ],
+    [
+     "air-force",
+     18,
+     21
+    ],
+    [
+     "villanova",
+     19,
+     14
+    ],
+    [
+     "texas",
+     20,
+     17
+    ],
+    [
+     "oregon",
+     21,
+     22
+    ],
+    [
+     "butler",
+     22,
+     30
+    ],
+    [
+     "michigan-st",
+     23,
+     19
+    ],
+    [
+     "mississippi-st",
+     24,
+     26
+    ],
+    [
+     "tennessee",
+     25,
+     24
+    ],
+    [
+     "west-virginia",
+     27,
+     23
+    ],
+    [
+     "arizona",
+     30,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "arizona",
+     30,
+     25
+    ],
+    [
+     "west-virginia",
+     27,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "butler",
+     22,
+     30
+    ],
+    [
+     "mississippi-st",
+     24,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 1.84,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     2
+    ],
+    [
+     "ohio-st",
+     3,
+     4
+    ],
+    [
+     "georgetown",
+     4,
+     3
+    ],
+    [
+     "texas-am",
+     5,
+     6
+    ],
+    [
+     "kansas",
+     6,
+     5
+    ],
+    [
+     "ucla",
+     7,
+     7
+    ],
+    [
+     "memphis",
+     8,
+     9
+    ],
+    [
+     "wisconsin",
+     9,
+     8
+    ],
+    [
+     "maryland",
+     10,
+     12
+    ],
+    [
+     "duke",
+     11,
+     10
+    ],
+    [
+     "pittsburgh",
+     12,
+     11
+    ],
+    [
+     "kentucky",
+     13,
+     13
+    ],
+    [
+     "notre-dame",
+     14,
+     15
+    ],
+    [
+     "indiana",
+     15,
+     18
+    ],
+    [
+     "georgia-tech",
+     16,
+     20
+    ],
+    [
+     "louisville",
+     17,
+     16
+    ],
+    [
+     "air-force",
+     18,
+     21
+    ],
+    [
+     "villanova",
+     19,
+     14
+    ],
+    [
+     "texas",
+     20,
+     17
+    ],
+    [
+     "oregon",
+     21,
+     22
+    ],
+    [
+     "butler",
+     22,
+     30
+    ],
+    [
+     "michigan-st",
+     23,
+     19
+    ],
+    [
+     "mississippi-st",
+     24,
+     26
+    ],
+    [
+     "tennessee",
+     25,
+     24
+    ],
+    [
+     "west-virginia",
+     27,
+     23
+    ],
+    [
+     "arizona",
+     30,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 336,
+   "mean_abs": 0.3194166666666665,
+   "max_abs": 0.815
+  },
+  "sor_top50_overlap": 47,
+  "champion": [
+   {
+    "team": "florida",
+    "em_rank_old": 2,
+    "em_rank_new": 2,
+    "wab_old": 9.276999999999997,
+    "wab_new": 8.991999999999999,
+    "sor_old": 2.0,
+    "sor_new": 2
+   }
+  ]
+ },
+ {
+  "season": 2007,
+  "pre": true,
+  "vs_stored": {
+   "n": 336,
+   "mean_abs": 1.2580955357142858,
+   "mean": -0.022794940476190535,
+   "max_abs": 4.669300000000003,
+   "worst": [
+    "savannah-st",
+    -4.669
+   ]
+  },
+  "vs_live": {
+   "n": 336,
+   "mean_abs": 1.2477366324917194,
+   "mean": -0.029869307976177723,
+   "max_abs": 4.669121451521239,
+   "worst": [
+    "savannah-st",
+    -4.669
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "arizona",
+     28,
+     21
+    ],
+    [
+     "boston-college",
+     30,
+     22
+    ],
+    [
+     "syracuse",
+     32,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "air-force",
+     25,
+     27
+    ],
+    [
+     "butler",
+     21,
+     37
+    ],
+    [
+     "xavier",
+     22,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 16,
+   "mean_abs_move_in_old_top": 1.72,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "texas-am",
+     4,
+     4
+    ],
+    [
+     "ohio-st",
+     5,
+     6
+    ],
+    [
+     "georgetown",
+     6,
+     5
+    ],
+    [
+     "wisconsin",
+     7,
+     7
+    ],
+    [
+     "memphis",
+     8,
+     8
+    ],
+    [
+     "maryland",
+     9,
+     12
+    ],
+    [
+     "ucla",
+     10,
+     10
+    ],
+    [
+     "duke",
+     11,
+     9
+    ],
+    [
+     "notre-dame",
+     12,
+     14
+    ],
+    [
+     "pittsburgh",
+     13,
+     11
+    ],
+    [
+     "texas",
+     14,
+     13
+    ],
+    [
+     "georgia-tech",
+     15,
+     17
+    ],
+    [
+     "villanova",
+     16,
+     15
+    ],
+    [
+     "kentucky",
+     17,
+     16
+    ],
+    [
+     "indiana",
+     18,
+     20
+    ],
+    [
+     "michigan-st",
+     19,
+     19
+    ],
+    [
+     "louisville",
+     20,
+     18
+    ],
+    [
+     "butler",
+     21,
+     37
+    ],
+    [
+     "xavier",
+     22,
+     26
+    ],
+    [
+     "virginia-tech",
+     23,
+     23
+    ],
+    [
+     "oregon",
+     24,
+     25
+    ],
+    [
+     "air-force",
+     25,
+     27
+    ],
+    [
+     "arizona",
+     28,
+     21
+    ],
+    [
+     "boston-college",
+     30,
+     22
+    ],
+    [
+     "syracuse",
+     32,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "arizona",
+     28,
+     21
+    ],
+    [
+     "boston-college",
+     30,
+     22
+    ],
+    [
+     "syracuse",
+     32,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "air-force",
+     25,
+     27
+    ],
+    [
+     "butler",
+     21,
+     37
+    ],
+    [
+     "xavier",
+     22,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 16,
+   "mean_abs_move_in_old_top": 1.72,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "texas-am",
+     4,
+     4
+    ],
+    [
+     "ohio-st",
+     5,
+     6
+    ],
+    [
+     "georgetown",
+     6,
+     5
+    ],
+    [
+     "wisconsin",
+     7,
+     7
+    ],
+    [
+     "memphis",
+     8,
+     8
+    ],
+    [
+     "maryland",
+     9,
+     12
+    ],
+    [
+     "ucla",
+     10,
+     10
+    ],
+    [
+     "duke",
+     11,
+     9
+    ],
+    [
+     "notre-dame",
+     12,
+     14
+    ],
+    [
+     "pittsburgh",
+     13,
+     11
+    ],
+    [
+     "texas",
+     14,
+     13
+    ],
+    [
+     "georgia-tech",
+     15,
+     17
+    ],
+    [
+     "villanova",
+     16,
+     15
+    ],
+    [
+     "kentucky",
+     17,
+     16
+    ],
+    [
+     "indiana",
+     18,
+     20
+    ],
+    [
+     "michigan-st",
+     19,
+     19
+    ],
+    [
+     "louisville",
+     20,
+     18
+    ],
+    [
+     "butler",
+     21,
+     37
+    ],
+    [
+     "xavier",
+     22,
+     26
+    ],
+    [
+     "virginia-tech",
+     23,
+     23
+    ],
+    [
+     "oregon",
+     24,
+     25
+    ],
+    [
+     "air-force",
+     25,
+     27
+    ],
+    [
+     "arizona",
+     28,
+     21
+    ],
+    [
+     "boston-college",
+     30,
+     22
+    ],
+    [
+     "syracuse",
+     32,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 336,
+   "mean_abs": 0.22923214285714275,
+   "max_abs": 0.6850000000000005
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "florida",
+    "em_rank_old": 2,
+    "em_rank_new": 2,
+    "wab_old": 6.300999999999998,
+    "wab_new": 6.160999999999999,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2008,
+  "pre": false,
+  "vs_stored": {
+   "n": 341,
+   "mean_abs": 1.6389240469208213,
+   "mean": -0.12789296187683288,
+   "max_abs": 4.143300000000002,
+   "worst": [
+    "savannah-st",
+    -4.143
+   ]
+  },
+  "vs_live": {
+   "n": 341,
+   "mean_abs": 1.6374553972370818,
+   "mean": -0.129373209703347,
+   "max_abs": 4.152579530138045,
+   "worst": [
+    "savannah-st",
+    -4.153
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "arizona",
+     27,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "butler",
+     25,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 2.0,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "memphis",
+     2,
+     3
+    ],
+    [
+     "north-carolina",
+     3,
+     2
+    ],
+    [
+     "ucla",
+     4,
+     4
+    ],
+    [
+     "wisconsin",
+     5,
+     6
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "texas",
+     7,
+     8
+    ],
+    [
+     "georgetown",
+     8,
+     7
+    ],
+    [
+     "louisville",
+     9,
+     9
+    ],
+    [
+     "marquette",
+     10,
+     11
+    ],
+    [
+     "tennessee",
+     11,
+     10
+    ],
+    [
+     "washington-st",
+     12,
+     12
+    ],
+    [
+     "davidson",
+     13,
+     19
+    ],
+    [
+     "xavier",
+     14,
+     15
+    ],
+    [
+     "stanford",
+     15,
+     16
+    ],
+    [
+     "clemson",
+     16,
+     13
+    ],
+    [
+     "michigan-st",
+     17,
+     14
+    ],
+    [
+     "drake",
+     18,
+     22
+    ],
+    [
+     "west-virginia",
+     19,
+     17
+    ],
+    [
+     "kansas-st",
+     20,
+     25
+    ],
+    [
+     "gonzaga",
+     21,
+     24
+    ],
+    [
+     "pittsburgh",
+     22,
+     18
+    ],
+    [
+     "connecticut",
+     23,
+     20
+    ],
+    [
+     "texas-am",
+     24,
+     21
+    ],
+    [
+     "butler",
+     25,
+     29
+    ],
+    [
+     "arizona",
+     27,
+     23
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "arizona",
+     26,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "butler",
+     25,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 2.0,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "memphis",
+     2,
+     3
+    ],
+    [
+     "north-carolina",
+     3,
+     2
+    ],
+    [
+     "ucla",
+     4,
+     4
+    ],
+    [
+     "wisconsin",
+     5,
+     6
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "texas",
+     7,
+     8
+    ],
+    [
+     "georgetown",
+     8,
+     7
+    ],
+    [
+     "louisville",
+     9,
+     9
+    ],
+    [
+     "marquette",
+     10,
+     11
+    ],
+    [
+     "tennessee",
+     11,
+     10
+    ],
+    [
+     "washington-st",
+     12,
+     12
+    ],
+    [
+     "davidson",
+     13,
+     19
+    ],
+    [
+     "xavier",
+     14,
+     15
+    ],
+    [
+     "stanford",
+     15,
+     16
+    ],
+    [
+     "clemson",
+     16,
+     13
+    ],
+    [
+     "michigan-st",
+     17,
+     14
+    ],
+    [
+     "drake",
+     18,
+     22
+    ],
+    [
+     "west-virginia",
+     19,
+     17
+    ],
+    [
+     "kansas-st",
+     20,
+     25
+    ],
+    [
+     "gonzaga",
+     21,
+     24
+    ],
+    [
+     "pittsburgh",
+     22,
+     18
+    ],
+    [
+     "connecticut",
+     23,
+     20
+    ],
+    [
+     "texas-am",
+     24,
+     21
+    ],
+    [
+     "butler",
+     25,
+     29
+    ],
+    [
+     "arizona",
+     26,
+     23
+    ]
+   ]
+  },
+  "wab": {
+   "n": 341,
+   "mean_abs": 0.7357184750733137,
+   "max_abs": 1.325000000000001
+  },
+  "sor_top50_overlap": 48,
+  "champion": [
+   {
+    "team": "kansas",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 13.553999999999998,
+    "wab_new": 12.961000000000002,
+    "sor_old": 1.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2008,
+  "pre": true,
+  "vs_stored": {
+   "n": 341,
+   "mean_abs": 1.588274486803519,
+   "mean": -0.1909659824046921,
+   "max_abs": 3.913499999999999,
+   "worst": [
+    "alabama-st",
+    -3.913
+   ]
+  },
+  "vs_live": {
+   "n": 341,
+   "mean_abs": 1.5930566090759117,
+   "mean": -0.19000035724346723,
+   "max_abs": 3.916909583322278,
+   "worst": [
+    "alabama-st",
+    -3.917
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "notre-dame",
+     27,
+     25
+    ],
+    [
+     "texas-am",
+     26,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "davidson",
+     21,
+     31
+    ],
+    [
+     "kansas-st",
+     19,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 10,
+   "mean_abs_move_in_old_top": 2.52,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "memphis",
+     2,
+     4
+    ],
+    [
+     "ucla",
+     3,
+     3
+    ],
+    [
+     "north-carolina",
+     4,
+     2
+    ],
+    [
+     "duke",
+     5,
+     5
+    ],
+    [
+     "wisconsin",
+     6,
+     6
+    ],
+    [
+     "texas",
+     7,
+     8
+    ],
+    [
+     "georgetown",
+     8,
+     7
+    ],
+    [
+     "tennessee",
+     9,
+     9
+    ],
+    [
+     "marquette",
+     10,
+     11
+    ],
+    [
+     "xavier",
+     11,
+     16
+    ],
+    [
+     "louisville",
+     12,
+     10
+    ],
+    [
+     "washington-st",
+     13,
+     13
+    ],
+    [
+     "stanford",
+     14,
+     15
+    ],
+    [
+     "clemson",
+     15,
+     12
+    ],
+    [
+     "drake",
+     16,
+     19
+    ],
+    [
+     "michigan-st",
+     17,
+     14
+    ],
+    [
+     "gonzaga",
+     18,
+     24
+    ],
+    [
+     "kansas-st",
+     19,
+     26
+    ],
+    [
+     "connecticut",
+     20,
+     17
+    ],
+    [
+     "davidson",
+     21,
+     31
+    ],
+    [
+     "pittsburgh",
+     22,
+     18
+    ],
+    [
+     "west-virginia",
+     23,
+     22
+    ],
+    [
+     "arizona",
+     24,
+     21
+    ],
+    [
+     "indiana",
+     25,
+     20
+    ],
+    [
+     "texas-am",
+     26,
+     23
+    ],
+    [
+     "notre-dame",
+     27,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "notre-dame",
+     27,
+     25
+    ],
+    [
+     "texas-am",
+     26,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "davidson",
+     21,
+     31
+    ],
+    [
+     "kansas-st",
+     19,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 10,
+   "mean_abs_move_in_old_top": 2.52,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "memphis",
+     2,
+     4
+    ],
+    [
+     "ucla",
+     3,
+     3
+    ],
+    [
+     "north-carolina",
+     4,
+     2
+    ],
+    [
+     "duke",
+     5,
+     5
+    ],
+    [
+     "wisconsin",
+     6,
+     6
+    ],
+    [
+     "texas",
+     7,
+     8
+    ],
+    [
+     "georgetown",
+     8,
+     7
+    ],
+    [
+     "tennessee",
+     9,
+     9
+    ],
+    [
+     "marquette",
+     10,
+     11
+    ],
+    [
+     "xavier",
+     11,
+     16
+    ],
+    [
+     "louisville",
+     12,
+     10
+    ],
+    [
+     "washington-st",
+     13,
+     13
+    ],
+    [
+     "stanford",
+     14,
+     15
+    ],
+    [
+     "clemson",
+     15,
+     12
+    ],
+    [
+     "drake",
+     16,
+     19
+    ],
+    [
+     "michigan-st",
+     17,
+     14
+    ],
+    [
+     "gonzaga",
+     18,
+     24
+    ],
+    [
+     "kansas-st",
+     19,
+     26
+    ],
+    [
+     "connecticut",
+     20,
+     17
+    ],
+    [
+     "davidson",
+     21,
+     31
+    ],
+    [
+     "pittsburgh",
+     22,
+     18
+    ],
+    [
+     "west-virginia",
+     23,
+     22
+    ],
+    [
+     "arizona",
+     24,
+     21
+    ],
+    [
+     "indiana",
+     25,
+     20
+    ],
+    [
+     "texas-am",
+     26,
+     23
+    ],
+    [
+     "notre-dame",
+     27,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 341,
+   "mean_abs": 0.9120879765395893,
+   "max_abs": 1.509
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "kansas",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 9.616,
+    "wab_new": 8.522000000000002,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2009,
+  "pre": false,
+  "vs_stored": {
+   "n": 347,
+   "mean_abs": 1.8142876080691643,
+   "mean": -0.2016524495677233,
+   "max_abs": 5.1342,
+   "worst": [
+    "maryland-eastern-shore",
+    -5.134
+   ]
+  },
+  "vs_live": {
+   "n": 347,
+   "mean_abs": 1.8110086060741712,
+   "mean": -0.20026739641923963,
+   "max_abs": 5.121047170248836,
+   "worst": [
+    "maryland-eastern-shore",
+    -5.121
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "georgetown",
+     30,
+     24
+    ],
+    [
+     "tennessee",
+     26,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "byu",
+     21,
+     26
+    ],
+    [
+     "oklahoma-st",
+     25,
+     31
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.52,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "connecticut",
+     2,
+     2
+    ],
+    [
+     "memphis",
+     3,
+     3
+    ],
+    [
+     "pittsburgh",
+     4,
+     4
+    ],
+    [
+     "louisville",
+     5,
+     5
+    ],
+    [
+     "missouri",
+     6,
+     9
+    ],
+    [
+     "gonzaga",
+     7,
+     10
+    ],
+    [
+     "duke",
+     8,
+     6
+    ],
+    [
+     "ucla",
+     9,
+     7
+    ],
+    [
+     "kansas",
+     10,
+     8
+    ],
+    [
+     "oklahoma",
+     11,
+     14
+    ],
+    [
+     "west-virginia",
+     12,
+     11
+    ],
+    [
+     "villanova",
+     13,
+     13
+    ],
+    [
+     "michigan-st",
+     14,
+     12
+    ],
+    [
+     "syracuse",
+     15,
+     15
+    ],
+    [
+     "arizona-st",
+     16,
+     16
+    ],
+    [
+     "washington",
+     17,
+     19
+    ],
+    [
+     "purdue",
+     18,
+     17
+    ],
+    [
+     "marquette",
+     19,
+     18
+    ],
+    [
+     "clemson",
+     20,
+     20
+    ],
+    [
+     "byu",
+     21,
+     26
+    ],
+    [
+     "xavier",
+     22,
+     22
+    ],
+    [
+     "wake-forest",
+     23,
+     25
+    ],
+    [
+     "texas",
+     24,
+     21
+    ],
+    [
+     "oklahoma-st",
+     25,
+     31
+    ],
+    [
+     "tennessee",
+     26,
+     23
+    ],
+    [
+     "georgetown",
+     30,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "georgetown",
+     30,
+     24
+    ],
+    [
+     "tennessee",
+     26,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "byu",
+     21,
+     26
+    ],
+    [
+     "oklahoma-st",
+     25,
+     31
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.52,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "connecticut",
+     2,
+     2
+    ],
+    [
+     "memphis",
+     3,
+     3
+    ],
+    [
+     "pittsburgh",
+     4,
+     4
+    ],
+    [
+     "louisville",
+     5,
+     5
+    ],
+    [
+     "missouri",
+     6,
+     9
+    ],
+    [
+     "gonzaga",
+     7,
+     10
+    ],
+    [
+     "duke",
+     8,
+     6
+    ],
+    [
+     "ucla",
+     9,
+     7
+    ],
+    [
+     "kansas",
+     10,
+     8
+    ],
+    [
+     "oklahoma",
+     11,
+     14
+    ],
+    [
+     "west-virginia",
+     12,
+     11
+    ],
+    [
+     "villanova",
+     13,
+     13
+    ],
+    [
+     "michigan-st",
+     14,
+     12
+    ],
+    [
+     "syracuse",
+     15,
+     15
+    ],
+    [
+     "arizona-st",
+     16,
+     16
+    ],
+    [
+     "washington",
+     17,
+     19
+    ],
+    [
+     "purdue",
+     18,
+     17
+    ],
+    [
+     "marquette",
+     19,
+     18
+    ],
+    [
+     "clemson",
+     20,
+     20
+    ],
+    [
+     "byu",
+     21,
+     26
+    ],
+    [
+     "xavier",
+     22,
+     22
+    ],
+    [
+     "wake-forest",
+     23,
+     25
+    ],
+    [
+     "texas",
+     24,
+     21
+    ],
+    [
+     "oklahoma-st",
+     25,
+     31
+    ],
+    [
+     "tennessee",
+     26,
+     23
+    ],
+    [
+     "georgetown",
+     30,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 347,
+   "mean_abs": 0.8139682997118156,
+   "max_abs": 1.6149999999999967
+  },
+  "sor_top50_overlap": 47,
+  "champion": [
+   {
+    "team": "north-carolina",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 11.460999999999999,
+    "wab_new": 11.578,
+    "sor_old": 1.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2009,
+  "pre": true,
+  "vs_stored": {
+   "n": 347,
+   "mean_abs": 1.7636515850144094,
+   "mean": -0.2672832853025937,
+   "max_abs": 4.8603999999999985,
+   "worst": [
+    "maryland-eastern-shore",
+    -4.86
+   ]
+  },
+  "vs_live": {
+   "n": 347,
+   "mean_abs": 1.7650425439617279,
+   "mean": -0.26854583644222696,
+   "max_abs": 4.8586426708365344,
+   "worst": [
+    "maryland-eastern-shore",
+    -4.859
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "texas",
+     27,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "xavier",
+     23,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 4,
+   "mean_abs_move_in_old_top": 1.28,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "memphis",
+     2,
+     2
+    ],
+    [
+     "pittsburgh",
+     3,
+     3
+    ],
+    [
+     "connecticut",
+     4,
+     4
+    ],
+    [
+     "gonzaga",
+     5,
+     7
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "ucla",
+     7,
+     6
+    ],
+    [
+     "louisville",
+     8,
+     8
+    ],
+    [
+     "west-virginia",
+     9,
+     10
+    ],
+    [
+     "missouri",
+     10,
+     11
+    ],
+    [
+     "kansas",
+     11,
+     9
+    ],
+    [
+     "arizona-st",
+     12,
+     15
+    ],
+    [
+     "oklahoma",
+     13,
+     14
+    ],
+    [
+     "syracuse",
+     14,
+     13
+    ],
+    [
+     "michigan-st",
+     15,
+     12
+    ],
+    [
+     "villanova",
+     16,
+     16
+    ],
+    [
+     "purdue",
+     17,
+     17
+    ],
+    [
+     "washington",
+     18,
+     20
+    ],
+    [
+     "byu",
+     19,
+     22
+    ],
+    [
+     "clemson",
+     20,
+     18
+    ],
+    [
+     "marquette",
+     21,
+     19
+    ],
+    [
+     "wake-forest",
+     22,
+     21
+    ],
+    [
+     "xavier",
+     23,
+     27
+    ],
+    [
+     "illinois",
+     24,
+     23
+    ],
+    [
+     "tennessee",
+     25,
+     24
+    ],
+    [
+     "texas",
+     27,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "texas",
+     27,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "xavier",
+     23,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 4,
+   "mean_abs_move_in_old_top": 1.28,
+   "number_one": [
+    "north-carolina",
+    "north-carolina"
+   ],
+   "moves": [
+    [
+     "north-carolina",
+     1,
+     1
+    ],
+    [
+     "memphis",
+     2,
+     2
+    ],
+    [
+     "pittsburgh",
+     3,
+     3
+    ],
+    [
+     "connecticut",
+     4,
+     4
+    ],
+    [
+     "gonzaga",
+     5,
+     7
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "ucla",
+     7,
+     6
+    ],
+    [
+     "louisville",
+     8,
+     8
+    ],
+    [
+     "west-virginia",
+     9,
+     10
+    ],
+    [
+     "missouri",
+     10,
+     11
+    ],
+    [
+     "kansas",
+     11,
+     9
+    ],
+    [
+     "arizona-st",
+     12,
+     15
+    ],
+    [
+     "oklahoma",
+     13,
+     14
+    ],
+    [
+     "syracuse",
+     14,
+     13
+    ],
+    [
+     "michigan-st",
+     15,
+     12
+    ],
+    [
+     "villanova",
+     16,
+     16
+    ],
+    [
+     "purdue",
+     17,
+     17
+    ],
+    [
+     "washington",
+     18,
+     20
+    ],
+    [
+     "byu",
+     19,
+     22
+    ],
+    [
+     "clemson",
+     20,
+     18
+    ],
+    [
+     "marquette",
+     21,
+     19
+    ],
+    [
+     "wake-forest",
+     22,
+     21
+    ],
+    [
+     "xavier",
+     23,
+     27
+    ],
+    [
+     "illinois",
+     24,
+     23
+    ],
+    [
+     "tennessee",
+     25,
+     24
+    ],
+    [
+     "texas",
+     27,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 347,
+   "mean_abs": 0.7486426512968298,
+   "max_abs": 1.496999999999998
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "north-carolina",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 7.922000000000001,
+    "wab_new": 8.279,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2010,
+  "pre": false,
+  "vs_stored": {
+   "n": 347,
+   "mean_abs": 1.7626170028818444,
+   "mean": -0.18341815561959654,
+   "max_abs": 5.3749,
+   "worst": [
+    "ucla",
+    5.375
+   ]
+  },
+  "vs_live": {
+   "n": 347,
+   "mean_abs": 1.7611711054715387,
+   "mean": -0.18332841077128623,
+   "max_abs": 5.377773226009548,
+   "worst": [
+    "ucla",
+    5.378
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "marquette",
+     26,
+     23
+    ],
+    [
+     "washington",
+     27,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "minnesota",
+     22,
+     26
+    ],
+    [
+     "utah-st",
+     21,
+     31
+    ]
+   ],
+   "max_move_in_old_top": 10,
+   "mean_abs_move_in_old_top": 1.68,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "kansas",
+     2,
+     2
+    ],
+    [
+     "syracuse",
+     3,
+     3
+    ],
+    [
+     "kentucky",
+     4,
+     4
+    ],
+    [
+     "baylor",
+     5,
+     6
+    ],
+    [
+     "west-virginia",
+     6,
+     5
+    ],
+    [
+     "kansas-st",
+     7,
+     7
+    ],
+    [
+     "ohio-st",
+     8,
+     8
+    ],
+    [
+     "byu",
+     9,
+     10
+    ],
+    [
+     "wisconsin",
+     10,
+     9
+    ],
+    [
+     "maryland",
+     11,
+     13
+    ],
+    [
+     "georgetown",
+     12,
+     11
+    ],
+    [
+     "california",
+     13,
+     12
+    ],
+    [
+     "xavier",
+     14,
+     17
+    ],
+    [
+     "texas",
+     15,
+     14
+    ],
+    [
+     "butler",
+     16,
+     20
+    ],
+    [
+     "missouri",
+     17,
+     18
+    ],
+    [
+     "purdue",
+     18,
+     15
+    ],
+    [
+     "villanova",
+     19,
+     16
+    ],
+    [
+     "texas-am",
+     20,
+     19
+    ],
+    [
+     "utah-st",
+     21,
+     31
+    ],
+    [
+     "minnesota",
+     22,
+     26
+    ],
+    [
+     "michigan-st",
+     23,
+     21
+    ],
+    [
+     "pittsburgh",
+     24,
+     22
+    ],
+    [
+     "clemson",
+     25,
+     25
+    ],
+    [
+     "marquette",
+     26,
+     23
+    ],
+    [
+     "washington",
+     27,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "marquette",
+     26,
+     23
+    ],
+    [
+     "washington",
+     27,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "minnesota",
+     22,
+     26
+    ],
+    [
+     "utah-st",
+     21,
+     31
+    ]
+   ],
+   "max_move_in_old_top": 10,
+   "mean_abs_move_in_old_top": 1.68,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "kansas",
+     2,
+     2
+    ],
+    [
+     "syracuse",
+     3,
+     3
+    ],
+    [
+     "kentucky",
+     4,
+     4
+    ],
+    [
+     "baylor",
+     5,
+     6
+    ],
+    [
+     "west-virginia",
+     6,
+     5
+    ],
+    [
+     "kansas-st",
+     7,
+     7
+    ],
+    [
+     "ohio-st",
+     8,
+     8
+    ],
+    [
+     "byu",
+     9,
+     10
+    ],
+    [
+     "wisconsin",
+     10,
+     9
+    ],
+    [
+     "maryland",
+     11,
+     13
+    ],
+    [
+     "georgetown",
+     12,
+     11
+    ],
+    [
+     "california",
+     13,
+     12
+    ],
+    [
+     "xavier",
+     14,
+     17
+    ],
+    [
+     "texas",
+     15,
+     14
+    ],
+    [
+     "butler",
+     16,
+     20
+    ],
+    [
+     "missouri",
+     17,
+     18
+    ],
+    [
+     "purdue",
+     18,
+     15
+    ],
+    [
+     "villanova",
+     19,
+     16
+    ],
+    [
+     "texas-am",
+     20,
+     19
+    ],
+    [
+     "utah-st",
+     21,
+     31
+    ],
+    [
+     "minnesota",
+     22,
+     26
+    ],
+    [
+     "michigan-st",
+     23,
+     21
+    ],
+    [
+     "pittsburgh",
+     24,
+     22
+    ],
+    [
+     "clemson",
+     25,
+     25
+    ],
+    [
+     "marquette",
+     26,
+     23
+    ],
+    [
+     "washington",
+     27,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 347,
+   "mean_abs": 0.7806974063400576,
+   "max_abs": 1.6049999999999995
+  },
+  "sor_top50_overlap": 49,
+  "champion": [
+   {
+    "team": "duke",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 11.932,
+    "wab_new": 11.764,
+    "sor_old": 2.0,
+    "sor_new": 2
+   }
+  ]
+ },
+ {
+  "season": 2010,
+  "pre": true,
+  "vs_stored": {
+   "n": 347,
+   "mean_abs": 1.7281397694524494,
+   "mean": -0.24788270893371755,
+   "max_abs": 4.996799999999997,
+   "worst": [
+    "grambling-st",
+    -4.997
+   ]
+  },
+  "vs_live": {
+   "n": 347,
+   "mean_abs": 1.7323469942586145,
+   "mean": -0.25125870249976506,
+   "max_abs": 4.999509491202176,
+   "worst": [
+    "grambling-st",
+    -5.0
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "washington",
+     26,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "utah-st",
+     16,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 11,
+   "mean_abs_move_in_old_top": 2.0,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "syracuse",
+     3,
+     3
+    ],
+    [
+     "kentucky",
+     4,
+     6
+    ],
+    [
+     "wisconsin",
+     5,
+     4
+    ],
+    [
+     "west-virginia",
+     6,
+     5
+    ],
+    [
+     "baylor",
+     7,
+     10
+    ],
+    [
+     "byu",
+     8,
+     11
+    ],
+    [
+     "kansas-st",
+     9,
+     8
+    ],
+    [
+     "ohio-st",
+     10,
+     7
+    ],
+    [
+     "georgetown",
+     11,
+     9
+    ],
+    [
+     "maryland",
+     12,
+     12
+    ],
+    [
+     "villanova",
+     13,
+     13
+    ],
+    [
+     "california",
+     14,
+     14
+    ],
+    [
+     "purdue",
+     15,
+     15
+    ],
+    [
+     "utah-st",
+     16,
+     27
+    ],
+    [
+     "texas",
+     17,
+     16
+    ],
+    [
+     "minnesota",
+     18,
+     20
+    ],
+    [
+     "missouri",
+     19,
+     18
+    ],
+    [
+     "xavier",
+     20,
+     24
+    ],
+    [
+     "clemson",
+     21,
+     22
+    ],
+    [
+     "marquette",
+     22,
+     17
+    ],
+    [
+     "michigan-st",
+     23,
+     19
+    ],
+    [
+     "texas-am",
+     24,
+     23
+    ],
+    [
+     "pittsburgh",
+     25,
+     21
+    ],
+    [
+     "washington",
+     26,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "washington",
+     26,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "utah-st",
+     16,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 11,
+   "mean_abs_move_in_old_top": 2.0,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "syracuse",
+     3,
+     3
+    ],
+    [
+     "kentucky",
+     4,
+     6
+    ],
+    [
+     "wisconsin",
+     5,
+     4
+    ],
+    [
+     "west-virginia",
+     6,
+     5
+    ],
+    [
+     "baylor",
+     7,
+     10
+    ],
+    [
+     "byu",
+     8,
+     11
+    ],
+    [
+     "kansas-st",
+     9,
+     8
+    ],
+    [
+     "ohio-st",
+     10,
+     7
+    ],
+    [
+     "georgetown",
+     11,
+     9
+    ],
+    [
+     "maryland",
+     12,
+     12
+    ],
+    [
+     "villanova",
+     13,
+     13
+    ],
+    [
+     "california",
+     14,
+     14
+    ],
+    [
+     "purdue",
+     15,
+     15
+    ],
+    [
+     "utah-st",
+     16,
+     27
+    ],
+    [
+     "texas",
+     17,
+     16
+    ],
+    [
+     "minnesota",
+     18,
+     20
+    ],
+    [
+     "missouri",
+     19,
+     18
+    ],
+    [
+     "xavier",
+     20,
+     24
+    ],
+    [
+     "clemson",
+     21,
+     22
+    ],
+    [
+     "marquette",
+     22,
+     17
+    ],
+    [
+     "michigan-st",
+     23,
+     19
+    ],
+    [
+     "texas-am",
+     24,
+     23
+    ],
+    [
+     "pittsburgh",
+     25,
+     21
+    ],
+    [
+     "washington",
+     26,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 347,
+   "mean_abs": 0.6869913544668584,
+   "max_abs": 1.476
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "duke",
+    "em_rank_old": 2,
+    "em_rank_new": 2,
+    "wab_old": 8.164000000000001,
+    "wab_new": 8.095999999999998,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2011,
+  "pre": false,
+  "vs_stored": {
+   "n": 346,
+   "mean_abs": 1.8914265895953757,
+   "mean": -0.058520809248554836,
+   "max_abs": 10.0346,
+   "worst": [
+    "new-orleans",
+    -10.035
+   ]
+  },
+  "vs_live": {
+   "n": 346,
+   "mean_abs": 1.8899380490874984,
+   "mean": -0.060344399442718216,
+   "max_abs": 10.033789120412072,
+   "worst": [
+    "new-orleans",
+    -10.034
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "clemson",
+     26,
+     21
+    ],
+    [
+     "kansas-st",
+     28,
+     25
+    ],
+    [
+     "marquette",
+     29,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "belmont",
+     22,
+     43
+    ],
+    [
+     "utah-st",
+     20,
+     26
+    ],
+    [
+     "wichita-st",
+     23,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 21,
+   "mean_abs_move_in_old_top": 2.36,
+   "number_one": [
+    "ohio-st",
+    "ohio-st"
+   ],
+   "moves": [
+    [
+     "ohio-st",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "pittsburgh",
+     4,
+     4
+    ],
+    [
+     "texas",
+     5,
+     5
+    ],
+    [
+     "kentucky",
+     6,
+     6
+    ],
+    [
+     "wisconsin",
+     7,
+     7
+    ],
+    [
+     "san-diego-st",
+     8,
+     13
+    ],
+    [
+     "purdue",
+     9,
+     8
+    ],
+    [
+     "notre-dame",
+     10,
+     9
+    ],
+    [
+     "byu",
+     11,
+     15
+    ],
+    [
+     "connecticut",
+     12,
+     11
+    ],
+    [
+     "syracuse",
+     13,
+     10
+    ],
+    [
+     "washington",
+     14,
+     12
+    ],
+    [
+     "north-carolina",
+     15,
+     14
+    ],
+    [
+     "louisville",
+     16,
+     16
+    ],
+    [
+     "florida",
+     17,
+     17
+    ],
+    [
+     "arizona",
+     18,
+     19
+    ],
+    [
+     "illinois",
+     19,
+     20
+    ],
+    [
+     "utah-st",
+     20,
+     26
+    ],
+    [
+     "west-virginia",
+     21,
+     18
+    ],
+    [
+     "belmont",
+     22,
+     43
+    ],
+    [
+     "wichita-st",
+     23,
+     29
+    ],
+    [
+     "cincinnati",
+     24,
+     24
+    ],
+    [
+     "vanderbilt",
+     25,
+     22
+    ],
+    [
+     "clemson",
+     26,
+     21
+    ],
+    [
+     "kansas-st",
+     28,
+     25
+    ],
+    [
+     "marquette",
+     29,
+     23
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "clemson",
+     26,
+     21
+    ],
+    [
+     "kansas-st",
+     28,
+     25
+    ],
+    [
+     "marquette",
+     29,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "belmont",
+     22,
+     43
+    ],
+    [
+     "utah-st",
+     20,
+     26
+    ],
+    [
+     "wichita-st",
+     23,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 21,
+   "mean_abs_move_in_old_top": 2.36,
+   "number_one": [
+    "ohio-st",
+    "ohio-st"
+   ],
+   "moves": [
+    [
+     "ohio-st",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "pittsburgh",
+     4,
+     4
+    ],
+    [
+     "texas",
+     5,
+     5
+    ],
+    [
+     "kentucky",
+     6,
+     6
+    ],
+    [
+     "wisconsin",
+     7,
+     7
+    ],
+    [
+     "san-diego-st",
+     8,
+     13
+    ],
+    [
+     "purdue",
+     9,
+     8
+    ],
+    [
+     "notre-dame",
+     10,
+     9
+    ],
+    [
+     "byu",
+     11,
+     15
+    ],
+    [
+     "connecticut",
+     12,
+     11
+    ],
+    [
+     "syracuse",
+     13,
+     10
+    ],
+    [
+     "washington",
+     14,
+     12
+    ],
+    [
+     "north-carolina",
+     15,
+     14
+    ],
+    [
+     "louisville",
+     16,
+     16
+    ],
+    [
+     "florida",
+     17,
+     17
+    ],
+    [
+     "arizona",
+     18,
+     19
+    ],
+    [
+     "illinois",
+     19,
+     20
+    ],
+    [
+     "utah-st",
+     20,
+     26
+    ],
+    [
+     "west-virginia",
+     21,
+     18
+    ],
+    [
+     "belmont",
+     22,
+     43
+    ],
+    [
+     "wichita-st",
+     23,
+     29
+    ],
+    [
+     "cincinnati",
+     24,
+     24
+    ],
+    [
+     "vanderbilt",
+     25,
+     22
+    ],
+    [
+     "clemson",
+     26,
+     21
+    ],
+    [
+     "kansas-st",
+     28,
+     25
+    ],
+    [
+     "marquette",
+     29,
+     23
+    ]
+   ]
+  },
+  "wab": {
+   "n": 346,
+   "mean_abs": 0.7764566473988438,
+   "max_abs": 1.7579999999999973
+  },
+  "sor_top50_overlap": 47,
+  "champion": [
+   {
+    "team": "connecticut",
+    "em_rank_old": 12,
+    "em_rank_new": 11,
+    "wab_old": 9.950000000000001,
+    "wab_new": 10.604999999999997,
+    "sor_old": 5.0,
+    "sor_new": 4
+   }
+  ]
+ },
+ {
+  "season": 2011,
+  "pre": true,
+  "vs_stored": {
+   "n": 346,
+   "mean_abs": 1.8466517341040463,
+   "mean": -0.12131878612716754,
+   "max_abs": 9.8696,
+   "worst": [
+    "new-orleans",
+    -9.87
+   ]
+  },
+  "vs_live": {
+   "n": 346,
+   "mean_abs": 1.849594414788847,
+   "mean": -0.1224816275891791,
+   "max_abs": 9.87587014575958,
+   "worst": [
+    "new-orleans",
+    -9.876
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "georgetown",
+     29,
+     22
+    ],
+    [
+     "missouri",
+     27,
+     21
+    ],
+    [
+     "villanova",
+     26,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "belmont",
+     19,
+     40
+    ],
+    [
+     "cincinnati",
+     23,
+     29
+    ],
+    [
+     "unlv",
+     24,
+     30
+    ]
+   ],
+   "max_move_in_old_top": 21,
+   "mean_abs_move_in_old_top": 2.4,
+   "number_one": [
+    "ohio-st",
+    "ohio-st"
+   ],
+   "moves": [
+    [
+     "ohio-st",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "texas",
+     4,
+     4
+    ],
+    [
+     "pittsburgh",
+     5,
+     5
+    ],
+    [
+     "kentucky",
+     6,
+     7
+    ],
+    [
+     "wisconsin",
+     7,
+     6
+    ],
+    [
+     "purdue",
+     8,
+     8
+    ],
+    [
+     "notre-dame",
+     9,
+     9
+    ],
+    [
+     "san-diego-st",
+     10,
+     12
+    ],
+    [
+     "byu",
+     11,
+     14
+    ],
+    [
+     "washington",
+     12,
+     11
+    ],
+    [
+     "syracuse",
+     13,
+     10
+    ],
+    [
+     "louisville",
+     14,
+     13
+    ],
+    [
+     "north-carolina",
+     15,
+     15
+    ],
+    [
+     "connecticut",
+     16,
+     16
+    ],
+    [
+     "florida",
+     17,
+     17
+    ],
+    [
+     "utah-st",
+     18,
+     25
+    ],
+    [
+     "belmont",
+     19,
+     40
+    ],
+    [
+     "west-virginia",
+     20,
+     18
+    ],
+    [
+     "illinois",
+     21,
+     19
+    ],
+    [
+     "arizona",
+     22,
+     20
+    ],
+    [
+     "cincinnati",
+     23,
+     29
+    ],
+    [
+     "unlv",
+     24,
+     30
+    ],
+    [
+     "vanderbilt",
+     25,
+     23
+    ],
+    [
+     "villanova",
+     26,
+     24
+    ],
+    [
+     "missouri",
+     27,
+     21
+    ],
+    [
+     "georgetown",
+     29,
+     22
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "georgetown",
+     29,
+     22
+    ],
+    [
+     "missouri",
+     27,
+     21
+    ],
+    [
+     "villanova",
+     26,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "belmont",
+     19,
+     40
+    ],
+    [
+     "cincinnati",
+     24,
+     29
+    ],
+    [
+     "unlv",
+     23,
+     30
+    ]
+   ],
+   "max_move_in_old_top": 21,
+   "mean_abs_move_in_old_top": 2.4,
+   "number_one": [
+    "ohio-st",
+    "ohio-st"
+   ],
+   "moves": [
+    [
+     "ohio-st",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "texas",
+     4,
+     4
+    ],
+    [
+     "pittsburgh",
+     5,
+     5
+    ],
+    [
+     "kentucky",
+     6,
+     7
+    ],
+    [
+     "wisconsin",
+     7,
+     6
+    ],
+    [
+     "purdue",
+     8,
+     8
+    ],
+    [
+     "notre-dame",
+     9,
+     9
+    ],
+    [
+     "san-diego-st",
+     10,
+     12
+    ],
+    [
+     "byu",
+     11,
+     14
+    ],
+    [
+     "washington",
+     12,
+     11
+    ],
+    [
+     "syracuse",
+     13,
+     10
+    ],
+    [
+     "louisville",
+     14,
+     13
+    ],
+    [
+     "north-carolina",
+     15,
+     15
+    ],
+    [
+     "connecticut",
+     16,
+     16
+    ],
+    [
+     "florida",
+     17,
+     17
+    ],
+    [
+     "utah-st",
+     18,
+     25
+    ],
+    [
+     "belmont",
+     19,
+     40
+    ],
+    [
+     "west-virginia",
+     20,
+     18
+    ],
+    [
+     "illinois",
+     21,
+     19
+    ],
+    [
+     "arizona",
+     22,
+     20
+    ],
+    [
+     "unlv",
+     23,
+     30
+    ],
+    [
+     "cincinnati",
+     24,
+     29
+    ],
+    [
+     "vanderbilt",
+     25,
+     23
+    ],
+    [
+     "villanova",
+     26,
+     24
+    ],
+    [
+     "missouri",
+     27,
+     21
+    ],
+    [
+     "georgetown",
+     29,
+     22
+    ]
+   ]
+  },
+  "wab": {
+   "n": 346,
+   "mean_abs": 1.0924971098265894,
+   "max_abs": 1.9329999999999998
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "connecticut",
+    "em_rank_old": 16,
+    "em_rank_new": 16,
+    "wab_old": 6.833,
+    "wab_new": 6.067,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2012,
+  "pre": false,
+  "vs_stored": {
+   "n": 346,
+   "mean_abs": 2.213213005780347,
+   "mean": 0.011319364161849648,
+   "max_abs": 6.233799999999999,
+   "worst": [
+    "southern",
+    -6.234
+   ]
+  },
+  "vs_live": {
+   "n": 346,
+   "mean_abs": 2.1843816451407934,
+   "mean": 0.013397076864734597,
+   "max_abs": 6.158361821391317,
+   "worst": [
+    "southern",
+    -6.158
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "kansas-st",
+     31,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "belmont",
+     24,
+     51
+    ]
+   ],
+   "max_move_in_old_top": 27,
+   "mean_abs_move_in_old_top": 3.36,
+   "number_one": [
+    "kentucky",
+    "kentucky"
+   ],
+   "moves": [
+    [
+     "kentucky",
+     1,
+     1
+    ],
+    [
+     "ohio-st",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "syracuse",
+     4,
+     4
+    ],
+    [
+     "michigan-st",
+     5,
+     5
+    ],
+    [
+     "north-carolina",
+     6,
+     6
+    ],
+    [
+     "wichita-st",
+     7,
+     10
+    ],
+    [
+     "indiana",
+     8,
+     11
+    ],
+    [
+     "florida",
+     9,
+     9
+    ],
+    [
+     "wisconsin",
+     10,
+     7
+    ],
+    [
+     "memphis",
+     11,
+     16
+    ],
+    [
+     "missouri",
+     12,
+     8
+    ],
+    [
+     "saint-louis",
+     13,
+     23
+    ],
+    [
+     "new-mexico",
+     14,
+     18
+    ],
+    [
+     "baylor",
+     15,
+     13
+    ],
+    [
+     "georgetown",
+     16,
+     15
+    ],
+    [
+     "marquette",
+     17,
+     14
+    ],
+    [
+     "vanderbilt",
+     18,
+     17
+    ],
+    [
+     "duke",
+     19,
+     12
+    ],
+    [
+     "louisville",
+     20,
+     21
+    ],
+    [
+     "california",
+     21,
+     22
+    ],
+    [
+     "purdue",
+     22,
+     19
+    ],
+    [
+     "gonzaga",
+     23,
+     24
+    ],
+    [
+     "belmont",
+     24,
+     51
+    ],
+    [
+     "texas",
+     25,
+     20
+    ],
+    [
+     "kansas-st",
+     31,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "kansas-st",
+     31,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "belmont",
+     24,
+     51
+    ]
+   ],
+   "max_move_in_old_top": 27,
+   "mean_abs_move_in_old_top": 3.36,
+   "number_one": [
+    "kentucky",
+    "kentucky"
+   ],
+   "moves": [
+    [
+     "kentucky",
+     1,
+     1
+    ],
+    [
+     "ohio-st",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "syracuse",
+     4,
+     4
+    ],
+    [
+     "michigan-st",
+     5,
+     5
+    ],
+    [
+     "north-carolina",
+     6,
+     6
+    ],
+    [
+     "wichita-st",
+     7,
+     10
+    ],
+    [
+     "indiana",
+     8,
+     11
+    ],
+    [
+     "florida",
+     9,
+     9
+    ],
+    [
+     "wisconsin",
+     10,
+     7
+    ],
+    [
+     "memphis",
+     11,
+     16
+    ],
+    [
+     "missouri",
+     12,
+     8
+    ],
+    [
+     "saint-louis",
+     13,
+     23
+    ],
+    [
+     "new-mexico",
+     14,
+     18
+    ],
+    [
+     "baylor",
+     15,
+     13
+    ],
+    [
+     "georgetown",
+     16,
+     15
+    ],
+    [
+     "marquette",
+     17,
+     14
+    ],
+    [
+     "vanderbilt",
+     18,
+     17
+    ],
+    [
+     "duke",
+     19,
+     12
+    ],
+    [
+     "louisville",
+     20,
+     21
+    ],
+    [
+     "california",
+     21,
+     22
+    ],
+    [
+     "purdue",
+     22,
+     19
+    ],
+    [
+     "gonzaga",
+     23,
+     24
+    ],
+    [
+     "belmont",
+     24,
+     51
+    ],
+    [
+     "texas",
+     25,
+     20
+    ],
+    [
+     "kansas-st",
+     31,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 346,
+   "mean_abs": 1.0549797687861273,
+   "max_abs": 2.1550000000000002
+  },
+  "sor_top50_overlap": 46,
+  "champion": [
+   {
+    "team": "kentucky",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 14.288000000000002,
+    "wab_new": 14.215000000000002,
+    "sor_old": 1.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2012,
+  "pre": true,
+  "vs_stored": {
+   "n": 346,
+   "mean_abs": 2.1577702312138727,
+   "mean": -0.03653843930635838,
+   "max_abs": 6.0599000000000025,
+   "worst": [
+    "kansas",
+    6.06
+   ]
+  },
+  "vs_live": {
+   "n": 346,
+   "mean_abs": 2.1299855467787236,
+   "mean": -0.03794604180010286,
+   "max_abs": 5.9161034213904955,
+   "worst": [
+    "kansas",
+    5.916
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "kansas-st",
+     27,
+     22
+    ],
+    [
+     "notre-dame",
+     31,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "belmont",
+     22,
+     45
+    ],
+    [
+     "virginia",
+     24,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 23,
+   "mean_abs_move_in_old_top": 3.48,
+   "number_one": [
+    "kentucky",
+    "kentucky"
+   ],
+   "moves": [
+    [
+     "kentucky",
+     1,
+     1
+    ],
+    [
+     "ohio-st",
+     2,
+     3
+    ],
+    [
+     "kansas",
+     3,
+     2
+    ],
+    [
+     "michigan-st",
+     4,
+     4
+    ],
+    [
+     "north-carolina",
+     5,
+     5
+    ],
+    [
+     "syracuse",
+     6,
+     6
+    ],
+    [
+     "wichita-st",
+     7,
+     9
+    ],
+    [
+     "indiana",
+     8,
+     12
+    ],
+    [
+     "missouri",
+     9,
+     7
+    ],
+    [
+     "memphis",
+     10,
+     15
+    ],
+    [
+     "new-mexico",
+     11,
+     17
+    ],
+    [
+     "wisconsin",
+     12,
+     10
+    ],
+    [
+     "saint-louis",
+     13,
+     23
+    ],
+    [
+     "duke",
+     14,
+     8
+    ],
+    [
+     "baylor",
+     15,
+     11
+    ],
+    [
+     "florida",
+     16,
+     16
+    ],
+    [
+     "georgetown",
+     17,
+     14
+    ],
+    [
+     "marquette",
+     18,
+     13
+    ],
+    [
+     "vanderbilt",
+     19,
+     19
+    ],
+    [
+     "california",
+     20,
+     21
+    ],
+    [
+     "purdue",
+     21,
+     20
+    ],
+    [
+     "belmont",
+     22,
+     45
+    ],
+    [
+     "texas",
+     23,
+     18
+    ],
+    [
+     "virginia",
+     24,
+     29
+    ],
+    [
+     "michigan",
+     25,
+     24
+    ],
+    [
+     "kansas-st",
+     27,
+     22
+    ],
+    [
+     "notre-dame",
+     31,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "kansas-st",
+     27,
+     22
+    ],
+    [
+     "notre-dame",
+     31,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "belmont",
+     22,
+     45
+    ],
+    [
+     "virginia",
+     24,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 23,
+   "mean_abs_move_in_old_top": 3.48,
+   "number_one": [
+    "kentucky",
+    "kentucky"
+   ],
+   "moves": [
+    [
+     "kentucky",
+     1,
+     1
+    ],
+    [
+     "ohio-st",
+     2,
+     3
+    ],
+    [
+     "kansas",
+     3,
+     2
+    ],
+    [
+     "michigan-st",
+     4,
+     4
+    ],
+    [
+     "north-carolina",
+     5,
+     5
+    ],
+    [
+     "syracuse",
+     6,
+     6
+    ],
+    [
+     "wichita-st",
+     7,
+     9
+    ],
+    [
+     "indiana",
+     8,
+     12
+    ],
+    [
+     "missouri",
+     9,
+     7
+    ],
+    [
+     "memphis",
+     10,
+     15
+    ],
+    [
+     "new-mexico",
+     11,
+     17
+    ],
+    [
+     "wisconsin",
+     12,
+     10
+    ],
+    [
+     "saint-louis",
+     13,
+     23
+    ],
+    [
+     "duke",
+     14,
+     8
+    ],
+    [
+     "baylor",
+     15,
+     11
+    ],
+    [
+     "florida",
+     16,
+     16
+    ],
+    [
+     "georgetown",
+     17,
+     14
+    ],
+    [
+     "marquette",
+     18,
+     13
+    ],
+    [
+     "vanderbilt",
+     19,
+     19
+    ],
+    [
+     "california",
+     20,
+     21
+    ],
+    [
+     "purdue",
+     21,
+     20
+    ],
+    [
+     "belmont",
+     22,
+     45
+    ],
+    [
+     "texas",
+     23,
+     18
+    ],
+    [
+     "virginia",
+     24,
+     29
+    ],
+    [
+     "michigan",
+     25,
+     24
+    ],
+    [
+     "kansas-st",
+     27,
+     22
+    ],
+    [
+     "notre-dame",
+     31,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 346,
+   "mean_abs": 1.1029913294797686,
+   "max_abs": 2.267000000000002
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "kentucky",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 10.732999999999999,
+    "wab_new": 10.896999999999998,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2013,
+  "pre": false,
+  "vs_stored": {
+   "n": 347,
+   "mean_abs": 2.2074187319884726,
+   "mean": -0.04607291066282423,
+   "max_abs": 6.8731,
+   "worst": [
+    "southern",
+    -6.873
+   ]
+  },
+  "vs_live": {
+   "n": 347,
+   "mean_abs": 2.1654946727198037,
+   "mean": -0.05903114482418868,
+   "max_abs": 6.914256683998873,
+   "worst": [
+    "southern",
+    -6.914
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "kansas-st",
+     27,
+     24
+    ],
+    [
+     "marquette",
+     26,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "saint-louis",
+     25,
+     31
+    ],
+    [
+     "virginia",
+     24,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 2.08,
+   "number_one": [
+    "louisville",
+    "louisville"
+   ],
+   "moves": [
+    [
+     "louisville",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     2
+    ],
+    [
+     "indiana",
+     3,
+     3
+    ],
+    [
+     "michigan",
+     4,
+     4
+    ],
+    [
+     "gonzaga",
+     5,
+     7
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "syracuse",
+     7,
+     10
+    ],
+    [
+     "kansas",
+     8,
+     6
+    ],
+    [
+     "michigan-st",
+     9,
+     9
+    ],
+    [
+     "ohio-st",
+     10,
+     8
+    ],
+    [
+     "pittsburgh",
+     11,
+     11
+    ],
+    [
+     "saint-marys",
+     12,
+     14
+    ],
+    [
+     "miami-fl",
+     13,
+     12
+    ],
+    [
+     "vcu",
+     14,
+     17
+    ],
+    [
+     "creighton",
+     15,
+     20
+    ],
+    [
+     "arizona",
+     16,
+     15
+    ],
+    [
+     "wisconsin",
+     17,
+     13
+    ],
+    [
+     "wichita-st",
+     18,
+     22
+    ],
+    [
+     "iowa-st",
+     19,
+     19
+    ],
+    [
+     "minnesota",
+     20,
+     23
+    ],
+    [
+     "baylor",
+     21,
+     16
+    ],
+    [
+     "georgetown",
+     22,
+     18
+    ],
+    [
+     "missouri",
+     23,
+     21
+    ],
+    [
+     "virginia",
+     24,
+     26
+    ],
+    [
+     "saint-louis",
+     25,
+     31
+    ],
+    [
+     "marquette",
+     26,
+     25
+    ],
+    [
+     "kansas-st",
+     27,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "kansas-st",
+     27,
+     24
+    ],
+    [
+     "marquette",
+     26,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "saint-louis",
+     25,
+     31
+    ],
+    [
+     "virginia",
+     24,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 2.08,
+   "number_one": [
+    "louisville",
+    "louisville"
+   ],
+   "moves": [
+    [
+     "louisville",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     2
+    ],
+    [
+     "indiana",
+     3,
+     3
+    ],
+    [
+     "michigan",
+     4,
+     4
+    ],
+    [
+     "gonzaga",
+     5,
+     7
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "syracuse",
+     7,
+     10
+    ],
+    [
+     "kansas",
+     8,
+     6
+    ],
+    [
+     "michigan-st",
+     9,
+     9
+    ],
+    [
+     "ohio-st",
+     10,
+     8
+    ],
+    [
+     "pittsburgh",
+     11,
+     11
+    ],
+    [
+     "saint-marys",
+     12,
+     14
+    ],
+    [
+     "miami-fl",
+     13,
+     12
+    ],
+    [
+     "vcu",
+     14,
+     17
+    ],
+    [
+     "creighton",
+     15,
+     20
+    ],
+    [
+     "arizona",
+     16,
+     15
+    ],
+    [
+     "wisconsin",
+     17,
+     13
+    ],
+    [
+     "wichita-st",
+     18,
+     22
+    ],
+    [
+     "iowa-st",
+     19,
+     19
+    ],
+    [
+     "minnesota",
+     20,
+     23
+    ],
+    [
+     "baylor",
+     21,
+     16
+    ],
+    [
+     "georgetown",
+     22,
+     18
+    ],
+    [
+     "missouri",
+     23,
+     21
+    ],
+    [
+     "virginia",
+     24,
+     26
+    ],
+    [
+     "saint-louis",
+     25,
+     31
+    ],
+    [
+     "marquette",
+     26,
+     25
+    ],
+    [
+     "kansas-st",
+     27,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 347,
+   "mean_abs": 0.8602824207492797,
+   "max_abs": 1.867999999999995
+  },
+  "sor_top50_overlap": 46,
+  "champion": [
+   {
+    "team": "louisville",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 12.343000000000002,
+    "wab_new": 12.365999999999998,
+    "sor_old": 1.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2013,
+  "pre": true,
+  "vs_stored": {
+   "n": 347,
+   "mean_abs": 2.175763976945245,
+   "mean": -0.09808962536023061,
+   "max_abs": 6.7207,
+   "worst": [
+    "southern",
+    -6.721
+   ]
+  },
+  "vs_live": {
+   "n": 347,
+   "mean_abs": 2.1362531138564647,
+   "mean": -0.10615485674186102,
+   "max_abs": 6.754435767440769,
+   "worst": [
+    "southern",
+    -6.754
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "kentucky",
+     35,
+     24
+    ],
+    [
+     "north-carolina",
+     31,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "arizona",
+     24,
+     26
+    ],
+    [
+     "saint-louis",
+     20,
+     28
+    ]
+   ],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 2.04,
+   "number_one": [
+    "florida",
+    "florida"
+   ],
+   "moves": [
+    [
+     "florida",
+     1,
+     1
+    ],
+    [
+     "indiana",
+     2,
+     2
+    ],
+    [
+     "louisville",
+     3,
+     3
+    ],
+    [
+     "gonzaga",
+     4,
+     5
+    ],
+    [
+     "duke",
+     5,
+     4
+    ],
+    [
+     "kansas",
+     6,
+     6
+    ],
+    [
+     "pittsburgh",
+     7,
+     10
+    ],
+    [
+     "michigan",
+     8,
+     8
+    ],
+    [
+     "ohio-st",
+     9,
+     7
+    ],
+    [
+     "michigan-st",
+     10,
+     9
+    ],
+    [
+     "miami-fl",
+     11,
+     13
+    ],
+    [
+     "syracuse",
+     12,
+     11
+    ],
+    [
+     "saint-marys",
+     13,
+     17
+    ],
+    [
+     "creighton",
+     14,
+     16
+    ],
+    [
+     "georgetown",
+     15,
+     14
+    ],
+    [
+     "wisconsin",
+     16,
+     12
+    ],
+    [
+     "vcu",
+     17,
+     22
+    ],
+    [
+     "missouri",
+     18,
+     15
+    ],
+    [
+     "virginia",
+     19,
+     20
+    ],
+    [
+     "saint-louis",
+     20,
+     28
+    ],
+    [
+     "oklahoma-st",
+     21,
+     21
+    ],
+    [
+     "marquette",
+     22,
+     18
+    ],
+    [
+     "kansas-st",
+     23,
+     19
+    ],
+    [
+     "arizona",
+     24,
+     26
+    ],
+    [
+     "iowa-st",
+     25,
+     23
+    ],
+    [
+     "north-carolina",
+     31,
+     25
+    ],
+    [
+     "kentucky",
+     35,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "kentucky",
+     34,
+     24
+    ],
+    [
+     "north-carolina",
+     31,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "arizona",
+     23,
+     26
+    ],
+    [
+     "saint-louis",
+     20,
+     28
+    ]
+   ],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 2.12,
+   "number_one": [
+    "florida",
+    "florida"
+   ],
+   "moves": [
+    [
+     "florida",
+     1,
+     1
+    ],
+    [
+     "indiana",
+     2,
+     2
+    ],
+    [
+     "louisville",
+     3,
+     3
+    ],
+    [
+     "gonzaga",
+     4,
+     5
+    ],
+    [
+     "duke",
+     5,
+     4
+    ],
+    [
+     "kansas",
+     6,
+     6
+    ],
+    [
+     "pittsburgh",
+     7,
+     10
+    ],
+    [
+     "michigan",
+     8,
+     8
+    ],
+    [
+     "ohio-st",
+     9,
+     7
+    ],
+    [
+     "michigan-st",
+     10,
+     9
+    ],
+    [
+     "miami-fl",
+     11,
+     13
+    ],
+    [
+     "syracuse",
+     12,
+     11
+    ],
+    [
+     "saint-marys",
+     13,
+     17
+    ],
+    [
+     "creighton",
+     14,
+     16
+    ],
+    [
+     "wisconsin",
+     15,
+     12
+    ],
+    [
+     "georgetown",
+     16,
+     14
+    ],
+    [
+     "vcu",
+     17,
+     22
+    ],
+    [
+     "missouri",
+     18,
+     15
+    ],
+    [
+     "virginia",
+     19,
+     20
+    ],
+    [
+     "saint-louis",
+     20,
+     28
+    ],
+    [
+     "oklahoma-st",
+     21,
+     21
+    ],
+    [
+     "marquette",
+     22,
+     18
+    ],
+    [
+     "arizona",
+     23,
+     26
+    ],
+    [
+     "kansas-st",
+     24,
+     19
+    ],
+    [
+     "iowa-st",
+     25,
+     23
+    ],
+    [
+     "north-carolina",
+     31,
+     25
+    ],
+    [
+     "kentucky",
+     34,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 347,
+   "mean_abs": 0.8500172910662824,
+   "max_abs": 1.850999999999992
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "louisville",
+    "em_rank_old": 3,
+    "em_rank_new": 3,
+    "wab_old": 8.759999999999998,
+    "wab_new": 8.911999999999999,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2014,
+  "pre": false,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 1.7929846153846152,
+   "mean": 0.019356125356125336,
+   "max_abs": 6.974800000000002,
+   "worst": [
+    "grambling-st",
+    -6.975
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 1.791532995161569,
+   "mean": 0.01613914199276725,
+   "max_abs": 6.960745819072905,
+   "worst": [
+    "grambling-st",
+    -6.961
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "north-carolina",
+     28,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "gonzaga",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 4,
+   "mean_abs_move_in_old_top": 1.6,
+   "number_one": [
+    "louisville",
+    "louisville"
+   ],
+   "moves": [
+    [
+     "louisville",
+     1,
+     1
+    ],
+    [
+     "arizona",
+     2,
+     3
+    ],
+    [
+     "florida",
+     3,
+     2
+    ],
+    [
+     "wisconsin",
+     4,
+     4
+    ],
+    [
+     "virginia",
+     5,
+     6
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "wichita-st",
+     7,
+     10
+    ],
+    [
+     "michigan",
+     8,
+     7
+    ],
+    [
+     "kansas",
+     9,
+     8
+    ],
+    [
+     "michigan-st",
+     10,
+     9
+    ],
+    [
+     "tennessee",
+     11,
+     12
+    ],
+    [
+     "villanova",
+     12,
+     13
+    ],
+    [
+     "ucla",
+     13,
+     16
+    ],
+    [
+     "kentucky",
+     14,
+     11
+    ],
+    [
+     "creighton",
+     15,
+     15
+    ],
+    [
+     "pittsburgh",
+     16,
+     14
+    ],
+    [
+     "connecticut",
+     17,
+     19
+    ],
+    [
+     "iowa-st",
+     18,
+     20
+    ],
+    [
+     "iowa",
+     19,
+     21
+    ],
+    [
+     "oklahoma-st",
+     20,
+     22
+    ],
+    [
+     "syracuse",
+     21,
+     17
+    ],
+    [
+     "ohio-st",
+     22,
+     18
+    ],
+    [
+     "san-diego-st",
+     23,
+     25
+    ],
+    [
+     "baylor",
+     24,
+     23
+    ],
+    [
+     "gonzaga",
+     25,
+     26
+    ],
+    [
+     "north-carolina",
+     28,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "north-carolina",
+     28,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "gonzaga",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 4,
+   "mean_abs_move_in_old_top": 1.6,
+   "number_one": [
+    "louisville",
+    "louisville"
+   ],
+   "moves": [
+    [
+     "louisville",
+     1,
+     1
+    ],
+    [
+     "arizona",
+     2,
+     3
+    ],
+    [
+     "florida",
+     3,
+     2
+    ],
+    [
+     "wisconsin",
+     4,
+     4
+    ],
+    [
+     "virginia",
+     5,
+     6
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "wichita-st",
+     7,
+     10
+    ],
+    [
+     "michigan",
+     8,
+     7
+    ],
+    [
+     "kansas",
+     9,
+     8
+    ],
+    [
+     "michigan-st",
+     10,
+     9
+    ],
+    [
+     "tennessee",
+     11,
+     12
+    ],
+    [
+     "villanova",
+     12,
+     13
+    ],
+    [
+     "ucla",
+     13,
+     16
+    ],
+    [
+     "kentucky",
+     14,
+     11
+    ],
+    [
+     "creighton",
+     15,
+     15
+    ],
+    [
+     "pittsburgh",
+     16,
+     14
+    ],
+    [
+     "connecticut",
+     17,
+     19
+    ],
+    [
+     "iowa-st",
+     18,
+     20
+    ],
+    [
+     "iowa",
+     19,
+     21
+    ],
+    [
+     "oklahoma-st",
+     20,
+     22
+    ],
+    [
+     "syracuse",
+     21,
+     17
+    ],
+    [
+     "ohio-st",
+     22,
+     18
+    ],
+    [
+     "san-diego-st",
+     23,
+     25
+    ],
+    [
+     "baylor",
+     24,
+     23
+    ],
+    [
+     "gonzaga",
+     25,
+     26
+    ],
+    [
+     "north-carolina",
+     28,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.8558433048433047,
+   "max_abs": 1.8120000000000083
+  },
+  "sor_top50_overlap": 47,
+  "champion": [
+   {
+    "team": "connecticut",
+    "em_rank_old": 17,
+    "em_rank_new": 19,
+    "wab_old": 9.362000000000004,
+    "wab_new": 9.297,
+    "sor_old": 5.0,
+    "sor_new": 6
+   }
+  ]
+ },
+ {
+  "season": 2014,
+  "pre": true,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 1.7538475783475784,
+   "mean": -0.02646353276353268,
+   "max_abs": 6.729199999999999,
+   "worst": [
+    "grambling-st",
+    -6.729
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 1.7572690697199727,
+   "mean": -0.02888975516665948,
+   "max_abs": 6.721322789025635,
+   "worst": [
+    "grambling-st",
+    -6.721
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "north-carolina",
+     27,
+     22
+    ]
+   ],
+   "left": [
+    [
+     "vcu",
+     23,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 7,
+   "mean_abs_move_in_old_top": 2.36,
+   "number_one": [
+    "louisville",
+    "louisville"
+   ],
+   "moves": [
+    [
+     "louisville",
+     1,
+     1
+    ],
+    [
+     "arizona",
+     2,
+     3
+    ],
+    [
+     "florida",
+     3,
+     2
+    ],
+    [
+     "duke",
+     4,
+     4
+    ],
+    [
+     "virginia",
+     5,
+     6
+    ],
+    [
+     "creighton",
+     6,
+     9
+    ],
+    [
+     "kansas",
+     7,
+     5
+    ],
+    [
+     "wichita-st",
+     8,
+     12
+    ],
+    [
+     "villanova",
+     9,
+     11
+    ],
+    [
+     "michigan-st",
+     10,
+     8
+    ],
+    [
+     "michigan",
+     11,
+     7
+    ],
+    [
+     "wisconsin",
+     12,
+     10
+    ],
+    [
+     "ucla",
+     13,
+     18
+    ],
+    [
+     "oklahoma-st",
+     14,
+     19
+    ],
+    [
+     "iowa",
+     15,
+     16
+    ],
+    [
+     "pittsburgh",
+     16,
+     14
+    ],
+    [
+     "kentucky",
+     17,
+     15
+    ],
+    [
+     "tennessee",
+     18,
+     21
+    ],
+    [
+     "iowa-st",
+     19,
+     20
+    ],
+    [
+     "ohio-st",
+     20,
+     13
+    ],
+    [
+     "syracuse",
+     21,
+     17
+    ],
+    [
+     "gonzaga",
+     22,
+     23
+    ],
+    [
+     "vcu",
+     23,
+     27
+    ],
+    [
+     "cincinnati",
+     24,
+     25
+    ],
+    [
+     "connecticut",
+     25,
+     24
+    ],
+    [
+     "north-carolina",
+     27,
+     22
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "north-carolina",
+     27,
+     22
+    ]
+   ],
+   "left": [
+    [
+     "vcu",
+     23,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 7,
+   "mean_abs_move_in_old_top": 2.36,
+   "number_one": [
+    "louisville",
+    "louisville"
+   ],
+   "moves": [
+    [
+     "louisville",
+     1,
+     1
+    ],
+    [
+     "arizona",
+     2,
+     3
+    ],
+    [
+     "florida",
+     3,
+     2
+    ],
+    [
+     "duke",
+     4,
+     4
+    ],
+    [
+     "virginia",
+     5,
+     6
+    ],
+    [
+     "creighton",
+     6,
+     9
+    ],
+    [
+     "kansas",
+     7,
+     5
+    ],
+    [
+     "wichita-st",
+     8,
+     12
+    ],
+    [
+     "villanova",
+     9,
+     11
+    ],
+    [
+     "michigan-st",
+     10,
+     8
+    ],
+    [
+     "michigan",
+     11,
+     7
+    ],
+    [
+     "wisconsin",
+     12,
+     10
+    ],
+    [
+     "ucla",
+     13,
+     18
+    ],
+    [
+     "oklahoma-st",
+     14,
+     19
+    ],
+    [
+     "iowa",
+     15,
+     16
+    ],
+    [
+     "pittsburgh",
+     16,
+     14
+    ],
+    [
+     "kentucky",
+     17,
+     15
+    ],
+    [
+     "tennessee",
+     18,
+     21
+    ],
+    [
+     "iowa-st",
+     19,
+     20
+    ],
+    [
+     "ohio-st",
+     20,
+     13
+    ],
+    [
+     "syracuse",
+     21,
+     17
+    ],
+    [
+     "gonzaga",
+     22,
+     23
+    ],
+    [
+     "vcu",
+     23,
+     27
+    ],
+    [
+     "cincinnati",
+     24,
+     25
+    ],
+    [
+     "connecticut",
+     25,
+     24
+    ],
+    [
+     "north-carolina",
+     27,
+     22
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.9052250712250713,
+   "max_abs": 1.9150000000000027
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "connecticut",
+    "em_rank_old": 25,
+    "em_rank_new": 24,
+    "wab_old": 4.42,
+    "wab_new": 4.270999999999999,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2015,
+  "pre": false,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 2.002168945868946,
+   "mean": -0.10019971509971501,
+   "max_abs": 5.528400000000005,
+   "worst": [
+    "grambling-st",
+    -5.528
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 2.000930759092363,
+   "mean": -0.10143235374749969,
+   "max_abs": 5.521856857849954,
+   "worst": [
+    "grambling-st",
+    -5.522
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "nc-state",
+     28,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "smu",
+     24,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 5,
+   "mean_abs_move_in_old_top": 1.24,
+   "number_one": [
+    "kentucky",
+    "kentucky"
+   ],
+   "moves": [
+    [
+     "kentucky",
+     1,
+     1
+    ],
+    [
+     "wisconsin",
+     2,
+     2
+    ],
+    [
+     "duke",
+     3,
+     3
+    ],
+    [
+     "arizona",
+     4,
+     4
+    ],
+    [
+     "villanova",
+     5,
+     5
+    ],
+    [
+     "virginia",
+     6,
+     6
+    ],
+    [
+     "gonzaga",
+     7,
+     7
+    ],
+    [
+     "utah",
+     8,
+     10
+    ],
+    [
+     "notre-dame",
+     9,
+     9
+    ],
+    [
+     "north-carolina",
+     10,
+     8
+    ],
+    [
+     "ohio-st",
+     11,
+     12
+    ],
+    [
+     "wichita-st",
+     12,
+     17
+    ],
+    [
+     "baylor",
+     13,
+     14
+    ],
+    [
+     "kansas",
+     14,
+     11
+    ],
+    [
+     "iowa-st",
+     15,
+     15
+    ],
+    [
+     "oklahoma",
+     16,
+     18
+    ],
+    [
+     "michigan-st",
+     17,
+     13
+    ],
+    [
+     "louisville",
+     18,
+     16
+    ],
+    [
+     "northern-iowa",
+     19,
+     20
+    ],
+    [
+     "iowa",
+     20,
+     19
+    ],
+    [
+     "butler",
+     21,
+     23
+    ],
+    [
+     "texas",
+     22,
+     21
+    ],
+    [
+     "xavier",
+     23,
+     22
+    ],
+    [
+     "smu",
+     24,
+     26
+    ],
+    [
+     "georgetown",
+     25,
+     24
+    ],
+    [
+     "nc-state",
+     28,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "nc-state",
+     28,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "smu",
+     24,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 5,
+   "mean_abs_move_in_old_top": 1.24,
+   "number_one": [
+    "kentucky",
+    "kentucky"
+   ],
+   "moves": [
+    [
+     "kentucky",
+     1,
+     1
+    ],
+    [
+     "wisconsin",
+     2,
+     2
+    ],
+    [
+     "duke",
+     3,
+     3
+    ],
+    [
+     "arizona",
+     4,
+     4
+    ],
+    [
+     "villanova",
+     5,
+     5
+    ],
+    [
+     "virginia",
+     6,
+     6
+    ],
+    [
+     "gonzaga",
+     7,
+     7
+    ],
+    [
+     "utah",
+     8,
+     10
+    ],
+    [
+     "notre-dame",
+     9,
+     9
+    ],
+    [
+     "north-carolina",
+     10,
+     8
+    ],
+    [
+     "ohio-st",
+     11,
+     12
+    ],
+    [
+     "wichita-st",
+     12,
+     17
+    ],
+    [
+     "baylor",
+     13,
+     14
+    ],
+    [
+     "kansas",
+     14,
+     11
+    ],
+    [
+     "iowa-st",
+     15,
+     15
+    ],
+    [
+     "oklahoma",
+     16,
+     18
+    ],
+    [
+     "michigan-st",
+     17,
+     13
+    ],
+    [
+     "louisville",
+     18,
+     16
+    ],
+    [
+     "northern-iowa",
+     19,
+     20
+    ],
+    [
+     "iowa",
+     20,
+     19
+    ],
+    [
+     "butler",
+     21,
+     23
+    ],
+    [
+     "texas",
+     22,
+     21
+    ],
+    [
+     "xavier",
+     23,
+     22
+    ],
+    [
+     "smu",
+     24,
+     26
+    ],
+    [
+     "georgetown",
+     25,
+     24
+    ],
+    [
+     "nc-state",
+     28,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.9429259259259256,
+   "max_abs": 1.8330000000000028
+  },
+  "sor_top50_overlap": 48,
+  "champion": [
+   {
+    "team": "duke",
+    "em_rank_old": 3,
+    "em_rank_new": 3,
+    "wab_old": 14.170999999999998,
+    "wab_new": 14.026000000000003,
+    "sor_old": 3.0,
+    "sor_new": 2
+   }
+  ]
+ },
+ {
+  "season": 2015,
+  "pre": true,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 1.9368068376068377,
+   "mean": -0.1607783475783476,
+   "max_abs": 5.263300000000001,
+   "worst": [
+    "grambling-st",
+    -5.263
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 1.940550770734522,
+   "mean": -0.16145826591280463,
+   "max_abs": 5.2644901249643254,
+   "worst": [
+    "grambling-st",
+    -5.264
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "xavier",
+     26,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "smu",
+     23,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 3,
+   "mean_abs_move_in_old_top": 1.08,
+   "number_one": [
+    "kentucky",
+    "kentucky"
+   ],
+   "moves": [
+    [
+     "kentucky",
+     1,
+     1
+    ],
+    [
+     "wisconsin",
+     2,
+     2
+    ],
+    [
+     "arizona",
+     3,
+     3
+    ],
+    [
+     "villanova",
+     4,
+     4
+    ],
+    [
+     "virginia",
+     5,
+     6
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "gonzaga",
+     7,
+     7
+    ],
+    [
+     "utah",
+     8,
+     9
+    ],
+    [
+     "north-carolina",
+     9,
+     8
+    ],
+    [
+     "notre-dame",
+     10,
+     10
+    ],
+    [
+     "baylor",
+     11,
+     13
+    ],
+    [
+     "iowa-st",
+     12,
+     11
+    ],
+    [
+     "ohio-st",
+     13,
+     14
+    ],
+    [
+     "oklahoma",
+     14,
+     15
+    ],
+    [
+     "kansas",
+     15,
+     12
+    ],
+    [
+     "wichita-st",
+     16,
+     18
+    ],
+    [
+     "michigan-st",
+     17,
+     16
+    ],
+    [
+     "louisville",
+     18,
+     17
+    ],
+    [
+     "northern-iowa",
+     19,
+     21
+    ],
+    [
+     "texas",
+     20,
+     19
+    ],
+    [
+     "iowa",
+     21,
+     20
+    ],
+    [
+     "butler",
+     22,
+     23
+    ],
+    [
+     "smu",
+     23,
+     26
+    ],
+    [
+     "west-virginia",
+     24,
+     24
+    ],
+    [
+     "georgetown",
+     25,
+     22
+    ],
+    [
+     "xavier",
+     26,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "xavier",
+     26,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "smu",
+     23,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 3,
+   "mean_abs_move_in_old_top": 1.08,
+   "number_one": [
+    "kentucky",
+    "kentucky"
+   ],
+   "moves": [
+    [
+     "kentucky",
+     1,
+     1
+    ],
+    [
+     "wisconsin",
+     2,
+     2
+    ],
+    [
+     "arizona",
+     3,
+     3
+    ],
+    [
+     "villanova",
+     4,
+     4
+    ],
+    [
+     "virginia",
+     5,
+     6
+    ],
+    [
+     "duke",
+     6,
+     5
+    ],
+    [
+     "gonzaga",
+     7,
+     7
+    ],
+    [
+     "utah",
+     8,
+     9
+    ],
+    [
+     "north-carolina",
+     9,
+     8
+    ],
+    [
+     "notre-dame",
+     10,
+     10
+    ],
+    [
+     "baylor",
+     11,
+     13
+    ],
+    [
+     "iowa-st",
+     12,
+     11
+    ],
+    [
+     "ohio-st",
+     13,
+     14
+    ],
+    [
+     "oklahoma",
+     14,
+     15
+    ],
+    [
+     "kansas",
+     15,
+     12
+    ],
+    [
+     "wichita-st",
+     16,
+     18
+    ],
+    [
+     "michigan-st",
+     17,
+     16
+    ],
+    [
+     "louisville",
+     18,
+     17
+    ],
+    [
+     "northern-iowa",
+     19,
+     21
+    ],
+    [
+     "texas",
+     20,
+     19
+    ],
+    [
+     "iowa",
+     21,
+     20
+    ],
+    [
+     "butler",
+     22,
+     23
+    ],
+    [
+     "smu",
+     23,
+     26
+    ],
+    [
+     "west-virginia",
+     24,
+     24
+    ],
+    [
+     "georgetown",
+     25,
+     22
+    ],
+    [
+     "xavier",
+     26,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.9471794871794873,
+   "max_abs": 1.891999999999999
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "duke",
+    "em_rank_old": 6,
+    "em_rank_new": 5,
+    "wab_old": 10.439,
+    "wab_new": 10.421,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2016,
+  "pre": false,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 1.860701709401709,
+   "mean": -0.025521652421652385,
+   "max_abs": 6.997800000000002,
+   "worst": [
+    "grambling-st",
+    -6.998
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 1.8587387438507128,
+   "mean": -0.02837399618980923,
+   "max_abs": 6.994727683852332,
+   "worst": [
+    "grambling-st",
+    -6.995
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "butler",
+     27,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "connecticut",
+     25,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.36,
+   "number_one": [
+    "villanova",
+    "villanova"
+   ],
+   "moves": [
+    [
+     "villanova",
+     1,
+     1
+    ],
+    [
+     "north-carolina",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     4
+    ],
+    [
+     "virginia",
+     4,
+     3
+    ],
+    [
+     "michigan-st",
+     5,
+     5
+    ],
+    [
+     "kentucky",
+     6,
+     6
+    ],
+    [
+     "louisville",
+     7,
+     7
+    ],
+    [
+     "west-virginia",
+     8,
+     9
+    ],
+    [
+     "indiana",
+     9,
+     8
+    ],
+    [
+     "purdue",
+     10,
+     11
+    ],
+    [
+     "oklahoma",
+     11,
+     13
+    ],
+    [
+     "wichita-st",
+     12,
+     14
+    ],
+    [
+     "smu",
+     13,
+     19
+    ],
+    [
+     "oregon",
+     14,
+     15
+    ],
+    [
+     "duke",
+     15,
+     10
+    ],
+    [
+     "miami-fl",
+     16,
+     16
+    ],
+    [
+     "arizona",
+     17,
+     12
+    ],
+    [
+     "xavier",
+     18,
+     17
+    ],
+    [
+     "gonzaga",
+     19,
+     18
+    ],
+    [
+     "texas-am",
+     20,
+     21
+    ],
+    [
+     "iowa-st",
+     21,
+     20
+    ],
+    [
+     "maryland",
+     22,
+     22
+    ],
+    [
+     "baylor",
+     23,
+     24
+    ],
+    [
+     "iowa",
+     24,
+     23
+    ],
+    [
+     "connecticut",
+     25,
+     27
+    ],
+    [
+     "butler",
+     27,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "butler",
+     27,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "connecticut",
+     25,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.36,
+   "number_one": [
+    "villanova",
+    "villanova"
+   ],
+   "moves": [
+    [
+     "villanova",
+     1,
+     1
+    ],
+    [
+     "north-carolina",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     4
+    ],
+    [
+     "virginia",
+     4,
+     3
+    ],
+    [
+     "michigan-st",
+     5,
+     5
+    ],
+    [
+     "kentucky",
+     6,
+     6
+    ],
+    [
+     "louisville",
+     7,
+     7
+    ],
+    [
+     "west-virginia",
+     8,
+     9
+    ],
+    [
+     "indiana",
+     9,
+     8
+    ],
+    [
+     "purdue",
+     10,
+     11
+    ],
+    [
+     "oklahoma",
+     11,
+     13
+    ],
+    [
+     "wichita-st",
+     12,
+     14
+    ],
+    [
+     "smu",
+     13,
+     19
+    ],
+    [
+     "oregon",
+     14,
+     15
+    ],
+    [
+     "duke",
+     15,
+     10
+    ],
+    [
+     "miami-fl",
+     16,
+     16
+    ],
+    [
+     "arizona",
+     17,
+     12
+    ],
+    [
+     "xavier",
+     18,
+     17
+    ],
+    [
+     "gonzaga",
+     19,
+     18
+    ],
+    [
+     "texas-am",
+     20,
+     21
+    ],
+    [
+     "iowa-st",
+     21,
+     20
+    ],
+    [
+     "maryland",
+     22,
+     22
+    ],
+    [
+     "baylor",
+     23,
+     24
+    ],
+    [
+     "iowa",
+     24,
+     23
+    ],
+    [
+     "connecticut",
+     25,
+     27
+    ],
+    [
+     "butler",
+     27,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.46245299145299146,
+   "max_abs": 1.161999999999999
+  },
+  "sor_top50_overlap": 48,
+  "champion": [
+   {
+    "team": "villanova",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 11.939000000000002,
+    "wab_new": 12.536999999999999,
+    "sor_old": 2.0,
+    "sor_new": 2
+   }
+  ]
+ },
+ {
+  "season": 2016,
+  "pre": true,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 1.84278660968661,
+   "mean": -0.06520541310541303,
+   "max_abs": 6.598599999999998,
+   "worst": [
+    "grambling-st",
+    -6.599
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 1.8459504874030124,
+   "mean": -0.07177938658919265,
+   "max_abs": 6.610488668307365,
+   "worst": [
+    "grambling-st",
+    -6.61
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [],
+   "left": [],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.36,
+   "number_one": [
+    "michigan-st",
+    "michigan-st"
+   ],
+   "moves": [
+    [
+     "michigan-st",
+     1,
+     1
+    ],
+    [
+     "kansas",
+     2,
+     2
+    ],
+    [
+     "virginia",
+     3,
+     3
+    ],
+    [
+     "north-carolina",
+     4,
+     4
+    ],
+    [
+     "villanova",
+     5,
+     6
+    ],
+    [
+     "kentucky",
+     6,
+     5
+    ],
+    [
+     "west-virginia",
+     7,
+     7
+    ],
+    [
+     "purdue",
+     8,
+     9
+    ],
+    [
+     "louisville",
+     9,
+     8
+    ],
+    [
+     "oklahoma",
+     10,
+     11
+    ],
+    [
+     "indiana",
+     11,
+     13
+    ],
+    [
+     "smu",
+     12,
+     18
+    ],
+    [
+     "arizona",
+     13,
+     12
+    ],
+    [
+     "duke",
+     14,
+     10
+    ],
+    [
+     "oregon",
+     15,
+     15
+    ],
+    [
+     "miami-fl",
+     16,
+     14
+    ],
+    [
+     "wichita-st",
+     17,
+     17
+    ],
+    [
+     "texas-am",
+     18,
+     21
+    ],
+    [
+     "xavier",
+     19,
+     19
+    ],
+    [
+     "maryland",
+     20,
+     22
+    ],
+    [
+     "iowa-st",
+     21,
+     16
+    ],
+    [
+     "iowa",
+     22,
+     20
+    ],
+    [
+     "gonzaga",
+     23,
+     24
+    ],
+    [
+     "baylor",
+     24,
+     23
+    ],
+    [
+     "vanderbilt",
+     25,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [],
+   "left": [],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.36,
+   "number_one": [
+    "michigan-st",
+    "michigan-st"
+   ],
+   "moves": [
+    [
+     "michigan-st",
+     1,
+     1
+    ],
+    [
+     "kansas",
+     2,
+     2
+    ],
+    [
+     "virginia",
+     3,
+     3
+    ],
+    [
+     "north-carolina",
+     4,
+     4
+    ],
+    [
+     "villanova",
+     5,
+     6
+    ],
+    [
+     "kentucky",
+     6,
+     5
+    ],
+    [
+     "west-virginia",
+     7,
+     7
+    ],
+    [
+     "purdue",
+     8,
+     9
+    ],
+    [
+     "louisville",
+     9,
+     8
+    ],
+    [
+     "oklahoma",
+     10,
+     11
+    ],
+    [
+     "indiana",
+     11,
+     13
+    ],
+    [
+     "smu",
+     12,
+     18
+    ],
+    [
+     "arizona",
+     13,
+     12
+    ],
+    [
+     "duke",
+     14,
+     10
+    ],
+    [
+     "oregon",
+     15,
+     15
+    ],
+    [
+     "miami-fl",
+     16,
+     14
+    ],
+    [
+     "wichita-st",
+     17,
+     17
+    ],
+    [
+     "texas-am",
+     18,
+     21
+    ],
+    [
+     "xavier",
+     19,
+     19
+    ],
+    [
+     "maryland",
+     20,
+     22
+    ],
+    [
+     "iowa-st",
+     21,
+     16
+    ],
+    [
+     "iowa",
+     22,
+     20
+    ],
+    [
+     "gonzaga",
+     23,
+     24
+    ],
+    [
+     "baylor",
+     24,
+     23
+    ],
+    [
+     "vanderbilt",
+     25,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.7306011396011395,
+   "max_abs": 1.6179999999999986
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "villanova",
+    "em_rank_old": 5,
+    "em_rank_new": 6,
+    "wab_old": 8.284,
+    "wab_new": 8.839999999999998,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2017,
+  "pre": false,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 1.8648185185185184,
+   "mean": -0.018227065527065562,
+   "max_abs": 5.247499999999999,
+   "worst": [
+    "grambling-st",
+    -5.247
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 1.8629355281051976,
+   "mean": -0.023497563152150142,
+   "max_abs": 5.255118991317385,
+   "worst": [
+    "grambling-st",
+    -5.255
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "notre-dame",
+     26,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "florida-st",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 1.68,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "villanova",
+     2,
+     2
+    ],
+    [
+     "north-carolina",
+     3,
+     3
+    ],
+    [
+     "kansas",
+     4,
+     4
+    ],
+    [
+     "kentucky",
+     5,
+     5
+    ],
+    [
+     "west-virginia",
+     6,
+     6
+    ],
+    [
+     "wichita-st",
+     7,
+     8
+    ],
+    [
+     "florida",
+     8,
+     7
+    ],
+    [
+     "smu",
+     9,
+     12
+    ],
+    [
+     "oregon",
+     10,
+     10
+    ],
+    [
+     "duke",
+     11,
+     9
+    ],
+    [
+     "louisville",
+     12,
+     11
+    ],
+    [
+     "ucla",
+     13,
+     13
+    ],
+    [
+     "saint-marys",
+     14,
+     22
+    ],
+    [
+     "michigan",
+     15,
+     16
+    ],
+    [
+     "iowa-st",
+     16,
+     15
+    ],
+    [
+     "arizona",
+     17,
+     14
+    ],
+    [
+     "purdue",
+     18,
+     20
+    ],
+    [
+     "oklahoma-st",
+     19,
+     21
+    ],
+    [
+     "cincinnati",
+     20,
+     23
+    ],
+    [
+     "wisconsin",
+     21,
+     18
+    ],
+    [
+     "baylor",
+     22,
+     19
+    ],
+    [
+     "virginia",
+     23,
+     17
+    ],
+    [
+     "butler",
+     24,
+     25
+    ],
+    [
+     "florida-st",
+     25,
+     26
+    ],
+    [
+     "notre-dame",
+     26,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "notre-dame",
+     26,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "florida-st",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 1.68,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "villanova",
+     2,
+     2
+    ],
+    [
+     "north-carolina",
+     3,
+     3
+    ],
+    [
+     "kansas",
+     4,
+     4
+    ],
+    [
+     "kentucky",
+     5,
+     5
+    ],
+    [
+     "west-virginia",
+     6,
+     6
+    ],
+    [
+     "wichita-st",
+     7,
+     8
+    ],
+    [
+     "florida",
+     8,
+     7
+    ],
+    [
+     "smu",
+     9,
+     12
+    ],
+    [
+     "oregon",
+     10,
+     10
+    ],
+    [
+     "duke",
+     11,
+     9
+    ],
+    [
+     "louisville",
+     12,
+     11
+    ],
+    [
+     "ucla",
+     13,
+     13
+    ],
+    [
+     "saint-marys",
+     14,
+     22
+    ],
+    [
+     "michigan",
+     15,
+     16
+    ],
+    [
+     "iowa-st",
+     16,
+     15
+    ],
+    [
+     "arizona",
+     17,
+     14
+    ],
+    [
+     "purdue",
+     18,
+     20
+    ],
+    [
+     "oklahoma-st",
+     19,
+     21
+    ],
+    [
+     "cincinnati",
+     20,
+     23
+    ],
+    [
+     "wisconsin",
+     21,
+     18
+    ],
+    [
+     "baylor",
+     22,
+     19
+    ],
+    [
+     "virginia",
+     23,
+     17
+    ],
+    [
+     "butler",
+     24,
+     25
+    ],
+    [
+     "florida-st",
+     25,
+     26
+    ],
+    [
+     "notre-dame",
+     26,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.8592535612535614,
+   "max_abs": 1.7750000000000012
+  },
+  "sor_top50_overlap": 47,
+  "champion": [
+   {
+    "team": "north-carolina",
+    "em_rank_old": 3,
+    "em_rank_new": 3,
+    "wab_old": 11.207000000000004,
+    "wab_new": 11.011000000000001,
+    "sor_old": 3.0,
+    "sor_new": 3
+   }
+  ]
+ },
+ {
+  "season": 2017,
+  "pre": true,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 1.807776923076923,
+   "mean": -0.07102820512820515,
+   "max_abs": 4.979100000000001,
+   "worst": [
+    "grambling-st",
+    -4.979
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 1.8107684120766858,
+   "mean": -0.07636714332496708,
+   "max_abs": 4.997562145168111,
+   "worst": [
+    "grambling-st",
+    -4.998
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [],
+   "left": [],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 2.32,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "villanova",
+     2,
+     2
+    ],
+    [
+     "north-carolina",
+     3,
+     3
+    ],
+    [
+     "wichita-st",
+     4,
+     9
+    ],
+    [
+     "kentucky",
+     5,
+     4
+    ],
+    [
+     "west-virginia",
+     6,
+     7
+    ],
+    [
+     "smu",
+     7,
+     11
+    ],
+    [
+     "louisville",
+     8,
+     5
+    ],
+    [
+     "duke",
+     9,
+     6
+    ],
+    [
+     "florida",
+     10,
+     12
+    ],
+    [
+     "kansas",
+     11,
+     8
+    ],
+    [
+     "saint-marys",
+     12,
+     20
+    ],
+    [
+     "virginia",
+     13,
+     10
+    ],
+    [
+     "oregon",
+     14,
+     13
+    ],
+    [
+     "purdue",
+     15,
+     14
+    ],
+    [
+     "ucla",
+     16,
+     18
+    ],
+    [
+     "michigan",
+     17,
+     19
+    ],
+    [
+     "baylor",
+     18,
+     15
+    ],
+    [
+     "iowa-st",
+     19,
+     17
+    ],
+    [
+     "arizona",
+     20,
+     16
+    ],
+    [
+     "cincinnati",
+     21,
+     25
+    ],
+    [
+     "florida-st",
+     22,
+     23
+    ],
+    [
+     "oklahoma-st",
+     23,
+     22
+    ],
+    [
+     "wisconsin",
+     24,
+     21
+    ],
+    [
+     "notre-dame",
+     25,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [],
+   "left": [],
+   "max_move_in_old_top": 8,
+   "mean_abs_move_in_old_top": 2.32,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "villanova",
+     2,
+     2
+    ],
+    [
+     "north-carolina",
+     3,
+     3
+    ],
+    [
+     "wichita-st",
+     4,
+     9
+    ],
+    [
+     "kentucky",
+     5,
+     4
+    ],
+    [
+     "west-virginia",
+     6,
+     7
+    ],
+    [
+     "smu",
+     7,
+     11
+    ],
+    [
+     "louisville",
+     8,
+     5
+    ],
+    [
+     "duke",
+     9,
+     6
+    ],
+    [
+     "florida",
+     10,
+     12
+    ],
+    [
+     "kansas",
+     11,
+     8
+    ],
+    [
+     "saint-marys",
+     12,
+     20
+    ],
+    [
+     "virginia",
+     13,
+     10
+    ],
+    [
+     "oregon",
+     14,
+     13
+    ],
+    [
+     "purdue",
+     15,
+     14
+    ],
+    [
+     "ucla",
+     16,
+     18
+    ],
+    [
+     "michigan",
+     17,
+     19
+    ],
+    [
+     "baylor",
+     18,
+     15
+    ],
+    [
+     "iowa-st",
+     19,
+     17
+    ],
+    [
+     "arizona",
+     20,
+     16
+    ],
+    [
+     "cincinnati",
+     21,
+     25
+    ],
+    [
+     "florida-st",
+     22,
+     23
+    ],
+    [
+     "oklahoma-st",
+     23,
+     22
+    ],
+    [
+     "wisconsin",
+     24,
+     21
+    ],
+    [
+     "notre-dame",
+     25,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.7532250712250712,
+   "max_abs": 1.4800000000000022
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "north-carolina",
+    "em_rank_old": 3,
+    "em_rank_new": 3,
+    "wab_old": 7.001,
+    "wab_new": 7.6610000000000005,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2018,
+  "pre": false,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 1.7982105413105411,
+   "mean": 0.007333618233618254,
+   "max_abs": 5.381400000000001,
+   "worst": [
+    "iowa-st",
+    5.381
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 1.7969446283493575,
+   "mean": 0.005047490648618533,
+   "max_abs": 5.370631521274037,
+   "worst": [
+    "iowa-st",
+    5.371
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "seton-hall",
+     27,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "nevada",
+     25,
+     34
+    ]
+   ],
+   "max_move_in_old_top": 9,
+   "mean_abs_move_in_old_top": 1.72,
+   "number_one": [
+    "villanova",
+    "villanova"
+   ],
+   "moves": [
+    [
+     "villanova",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "virginia",
+     3,
+     3
+    ],
+    [
+     "purdue",
+     4,
+     4
+    ],
+    [
+     "cincinnati",
+     5,
+     6
+    ],
+    [
+     "michigan-st",
+     6,
+     5
+    ],
+    [
+     "michigan",
+     7,
+     9
+    ],
+    [
+     "kansas",
+     8,
+     7
+    ],
+    [
+     "west-virginia",
+     9,
+     10
+    ],
+    [
+     "gonzaga",
+     10,
+     11
+    ],
+    [
+     "north-carolina",
+     11,
+     8
+    ],
+    [
+     "texas-tech",
+     12,
+     12
+    ],
+    [
+     "xavier",
+     13,
+     13
+    ],
+    [
+     "tennessee",
+     14,
+     15
+    ],
+    [
+     "houston",
+     15,
+     20
+    ],
+    [
+     "ohio-st",
+     16,
+     17
+    ],
+    [
+     "clemson",
+     17,
+     16
+    ],
+    [
+     "kentucky",
+     18,
+     14
+    ],
+    [
+     "penn-st",
+     19,
+     24
+    ],
+    [
+     "wichita-st",
+     20,
+     18
+    ],
+    [
+     "butler",
+     21,
+     21
+    ],
+    [
+     "florida",
+     22,
+     19
+    ],
+    [
+     "tcu",
+     23,
+     23
+    ],
+    [
+     "arizona",
+     24,
+     22
+    ],
+    [
+     "nevada",
+     25,
+     34
+    ],
+    [
+     "seton-hall",
+     27,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "seton-hall",
+     27,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "nevada",
+     25,
+     34
+    ]
+   ],
+   "max_move_in_old_top": 9,
+   "mean_abs_move_in_old_top": 1.72,
+   "number_one": [
+    "villanova",
+    "villanova"
+   ],
+   "moves": [
+    [
+     "villanova",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "virginia",
+     3,
+     3
+    ],
+    [
+     "purdue",
+     4,
+     4
+    ],
+    [
+     "cincinnati",
+     5,
+     6
+    ],
+    [
+     "michigan-st",
+     6,
+     5
+    ],
+    [
+     "michigan",
+     7,
+     9
+    ],
+    [
+     "kansas",
+     8,
+     7
+    ],
+    [
+     "west-virginia",
+     9,
+     10
+    ],
+    [
+     "gonzaga",
+     10,
+     11
+    ],
+    [
+     "north-carolina",
+     11,
+     8
+    ],
+    [
+     "texas-tech",
+     12,
+     12
+    ],
+    [
+     "xavier",
+     13,
+     13
+    ],
+    [
+     "tennessee",
+     14,
+     15
+    ],
+    [
+     "houston",
+     15,
+     20
+    ],
+    [
+     "ohio-st",
+     16,
+     17
+    ],
+    [
+     "clemson",
+     17,
+     16
+    ],
+    [
+     "kentucky",
+     18,
+     14
+    ],
+    [
+     "penn-st",
+     19,
+     24
+    ],
+    [
+     "wichita-st",
+     20,
+     18
+    ],
+    [
+     "butler",
+     21,
+     21
+    ],
+    [
+     "florida",
+     22,
+     19
+    ],
+    [
+     "tcu",
+     23,
+     23
+    ],
+    [
+     "arizona",
+     24,
+     22
+    ],
+    [
+     "nevada",
+     25,
+     34
+    ],
+    [
+     "seton-hall",
+     27,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.8211082621082622,
+   "max_abs": 1.8159999999999963
+  },
+  "sor_top50_overlap": 46,
+  "champion": [
+   {
+    "team": "villanova",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 13.812999999999995,
+    "wab_new": 14.208999999999996,
+    "sor_old": 2.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2018,
+  "pre": true,
+  "vs_stored": {
+   "n": 351,
+   "mean_abs": 1.7670945868945866,
+   "mean": -0.062029629629629685,
+   "max_abs": 5.301200000000001,
+   "worst": [
+    "iowa-st",
+    5.301
+   ]
+  },
+  "vs_live": {
+   "n": 351,
+   "mean_abs": 1.7706966646921376,
+   "mean": -0.06432519089561889,
+   "max_abs": 5.300605762825409,
+   "worst": [
+    "iowa-st",
+    5.301
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "louisville",
+     31,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "saint-marys",
+     25,
+     31
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.68,
+   "number_one": [
+    "villanova",
+    "villanova"
+   ],
+   "moves": [
+    [
+     "villanova",
+     1,
+     1
+    ],
+    [
+     "virginia",
+     2,
+     2
+    ],
+    [
+     "duke",
+     3,
+     3
+    ],
+    [
+     "purdue",
+     4,
+     4
+    ],
+    [
+     "michigan-st",
+     5,
+     5
+    ],
+    [
+     "cincinnati",
+     6,
+     6
+    ],
+    [
+     "gonzaga",
+     7,
+     10
+    ],
+    [
+     "north-carolina",
+     8,
+     7
+    ],
+    [
+     "kansas",
+     9,
+     8
+    ],
+    [
+     "michigan",
+     10,
+     11
+    ],
+    [
+     "west-virginia",
+     11,
+     9
+    ],
+    [
+     "xavier",
+     12,
+     12
+    ],
+    [
+     "texas-tech",
+     13,
+     13
+    ],
+    [
+     "houston",
+     14,
+     19
+    ],
+    [
+     "tennessee",
+     15,
+     17
+    ],
+    [
+     "ohio-st",
+     16,
+     18
+    ],
+    [
+     "wichita-st",
+     17,
+     15
+    ],
+    [
+     "auburn",
+     18,
+     23
+    ],
+    [
+     "kentucky",
+     19,
+     14
+    ],
+    [
+     "arizona",
+     20,
+     16
+    ],
+    [
+     "tcu",
+     21,
+     21
+    ],
+    [
+     "clemson",
+     22,
+     22
+    ],
+    [
+     "florida",
+     23,
+     20
+    ],
+    [
+     "butler",
+     24,
+     24
+    ],
+    [
+     "saint-marys",
+     25,
+     31
+    ],
+    [
+     "louisville",
+     31,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "louisville",
+     31,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "saint-marys",
+     25,
+     31
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.68,
+   "number_one": [
+    "villanova",
+    "villanova"
+   ],
+   "moves": [
+    [
+     "villanova",
+     1,
+     1
+    ],
+    [
+     "virginia",
+     2,
+     2
+    ],
+    [
+     "duke",
+     3,
+     3
+    ],
+    [
+     "purdue",
+     4,
+     4
+    ],
+    [
+     "michigan-st",
+     5,
+     5
+    ],
+    [
+     "cincinnati",
+     6,
+     6
+    ],
+    [
+     "gonzaga",
+     7,
+     10
+    ],
+    [
+     "north-carolina",
+     8,
+     7
+    ],
+    [
+     "kansas",
+     9,
+     8
+    ],
+    [
+     "michigan",
+     10,
+     11
+    ],
+    [
+     "west-virginia",
+     11,
+     9
+    ],
+    [
+     "xavier",
+     12,
+     12
+    ],
+    [
+     "texas-tech",
+     13,
+     13
+    ],
+    [
+     "houston",
+     14,
+     19
+    ],
+    [
+     "tennessee",
+     15,
+     17
+    ],
+    [
+     "ohio-st",
+     16,
+     18
+    ],
+    [
+     "wichita-st",
+     17,
+     15
+    ],
+    [
+     "auburn",
+     18,
+     23
+    ],
+    [
+     "kentucky",
+     19,
+     14
+    ],
+    [
+     "arizona",
+     20,
+     16
+    ],
+    [
+     "tcu",
+     21,
+     21
+    ],
+    [
+     "clemson",
+     22,
+     22
+    ],
+    [
+     "florida",
+     23,
+     20
+    ],
+    [
+     "butler",
+     24,
+     24
+    ],
+    [
+     "saint-marys",
+     25,
+     31
+    ],
+    [
+     "louisville",
+     31,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 351,
+   "mean_abs": 0.9766096866096864,
+   "max_abs": 1.8610000000000007
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "villanova",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 9.612,
+    "wab_new": 9.927999999999999,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2019,
+  "pre": false,
+  "vs_stored": {
+   "n": 353,
+   "mean_abs": 1.8870974504249292,
+   "mean": -0.0019682719546741468,
+   "max_abs": 5.487299999999999,
+   "worst": [
+    "villanova",
+    5.487
+   ]
+  },
+  "vs_live": {
+   "n": 353,
+   "mean_abs": 1.8861483598353013,
+   "mean": -0.007917882307620189,
+   "max_abs": 5.47443420087928,
+   "worst": [
+    "villanova",
+    5.474
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "cincinnati",
+     26,
+     24
+    ],
+    [
+     "villanova",
+     31,
+     20
+    ]
+   ],
+   "left": [
+    [
+     "buffalo",
+     16,
+     30
+    ],
+    [
+     "wofford",
+     19,
+     40
+    ]
+   ],
+   "max_move_in_old_top": 21,
+   "mean_abs_move_in_old_top": 2.64,
+   "number_one": [
+    "gonzaga",
+    "virginia"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     2
+    ],
+    [
+     "virginia",
+     2,
+     1
+    ],
+    [
+     "duke",
+     3,
+     3
+    ],
+    [
+     "michigan-st",
+     4,
+     4
+    ],
+    [
+     "texas-tech",
+     5,
+     5
+    ],
+    [
+     "north-carolina",
+     6,
+     6
+    ],
+    [
+     "kentucky",
+     7,
+     8
+    ],
+    [
+     "purdue",
+     8,
+     7
+    ],
+    [
+     "michigan",
+     9,
+     9
+    ],
+    [
+     "tennessee",
+     10,
+     10
+    ],
+    [
+     "auburn",
+     11,
+     11
+    ],
+    [
+     "houston",
+     12,
+     12
+    ],
+    [
+     "virginia-tech",
+     13,
+     13
+    ],
+    [
+     "iowa-st",
+     14,
+     14
+    ],
+    [
+     "florida-st",
+     15,
+     16
+    ],
+    [
+     "buffalo",
+     16,
+     30
+    ],
+    [
+     "kansas",
+     17,
+     15
+    ],
+    [
+     "lsu",
+     18,
+     19
+    ],
+    [
+     "wofford",
+     19,
+     40
+    ],
+    [
+     "nevada",
+     20,
+     25
+    ],
+    [
+     "mississippi-st",
+     21,
+     23
+    ],
+    [
+     "wisconsin",
+     22,
+     17
+    ],
+    [
+     "louisville",
+     23,
+     18
+    ],
+    [
+     "kansas-st",
+     24,
+     21
+    ],
+    [
+     "texas",
+     25,
+     22
+    ],
+    [
+     "cincinnati",
+     26,
+     24
+    ],
+    [
+     "villanova",
+     31,
+     20
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "cincinnati",
+     26,
+     24
+    ],
+    [
+     "villanova",
+     31,
+     20
+    ]
+   ],
+   "left": [
+    [
+     "buffalo",
+     16,
+     30
+    ],
+    [
+     "wofford",
+     19,
+     40
+    ]
+   ],
+   "max_move_in_old_top": 21,
+   "mean_abs_move_in_old_top": 2.64,
+   "number_one": [
+    "gonzaga",
+    "virginia"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     2
+    ],
+    [
+     "virginia",
+     2,
+     1
+    ],
+    [
+     "duke",
+     3,
+     3
+    ],
+    [
+     "michigan-st",
+     4,
+     4
+    ],
+    [
+     "texas-tech",
+     5,
+     5
+    ],
+    [
+     "north-carolina",
+     6,
+     6
+    ],
+    [
+     "kentucky",
+     7,
+     8
+    ],
+    [
+     "purdue",
+     8,
+     7
+    ],
+    [
+     "michigan",
+     9,
+     9
+    ],
+    [
+     "tennessee",
+     10,
+     10
+    ],
+    [
+     "auburn",
+     11,
+     11
+    ],
+    [
+     "houston",
+     12,
+     12
+    ],
+    [
+     "virginia-tech",
+     13,
+     13
+    ],
+    [
+     "iowa-st",
+     14,
+     14
+    ],
+    [
+     "florida-st",
+     15,
+     16
+    ],
+    [
+     "buffalo",
+     16,
+     30
+    ],
+    [
+     "kansas",
+     17,
+     15
+    ],
+    [
+     "lsu",
+     18,
+     19
+    ],
+    [
+     "wofford",
+     19,
+     40
+    ],
+    [
+     "nevada",
+     20,
+     25
+    ],
+    [
+     "mississippi-st",
+     21,
+     23
+    ],
+    [
+     "wisconsin",
+     22,
+     17
+    ],
+    [
+     "louisville",
+     23,
+     18
+    ],
+    [
+     "kansas-st",
+     24,
+     21
+    ],
+    [
+     "texas",
+     25,
+     22
+    ],
+    [
+     "cincinnati",
+     26,
+     24
+    ],
+    [
+     "villanova",
+     31,
+     20
+    ]
+   ]
+  },
+  "wab": {
+   "n": 353,
+   "mean_abs": 0.9574192634560905,
+   "max_abs": 1.9419999999999988
+  },
+  "sor_top50_overlap": 47,
+  "champion": [
+   {
+    "team": "virginia",
+    "em_rank_old": 2,
+    "em_rank_new": 1,
+    "wab_old": 14.899000000000001,
+    "wab_new": 14.655000000000001,
+    "sor_old": 1.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2019,
+  "pre": true,
+  "vs_stored": {
+   "n": 353,
+   "mean_abs": 1.8768628895184136,
+   "mean": -0.07498583569405101,
+   "max_abs": 5.4482,
+   "worst": [
+    "villanova",
+    5.448
+   ]
+  },
+  "vs_live": {
+   "n": 353,
+   "mean_abs": 1.8808162103728001,
+   "mean": -0.0797954686567733,
+   "max_abs": 5.450948123220478,
+   "worst": [
+    "villanova",
+    5.451
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "maryland",
+     27,
+     25
+    ],
+    [
+     "villanova",
+     26,
+     19
+    ]
+   ],
+   "left": [
+    [
+     "buffalo",
+     15,
+     29
+    ],
+    [
+     "wofford",
+     22,
+     44
+    ]
+   ],
+   "max_move_in_old_top": 22,
+   "mean_abs_move_in_old_top": 2.6,
+   "number_one": [
+    "gonzaga",
+    "virginia"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     2
+    ],
+    [
+     "virginia",
+     2,
+     1
+    ],
+    [
+     "duke",
+     3,
+     3
+    ],
+    [
+     "michigan-st",
+     4,
+     4
+    ],
+    [
+     "north-carolina",
+     5,
+     5
+    ],
+    [
+     "michigan",
+     6,
+     6
+    ],
+    [
+     "tennessee",
+     7,
+     8
+    ],
+    [
+     "kentucky",
+     8,
+     7
+    ],
+    [
+     "texas-tech",
+     9,
+     9
+    ],
+    [
+     "purdue",
+     10,
+     10
+    ],
+    [
+     "virginia-tech",
+     11,
+     11
+    ],
+    [
+     "auburn",
+     12,
+     12
+    ],
+    [
+     "houston",
+     13,
+     14
+    ],
+    [
+     "iowa-st",
+     14,
+     13
+    ],
+    [
+     "buffalo",
+     15,
+     29
+    ],
+    [
+     "florida-st",
+     16,
+     16
+    ],
+    [
+     "wisconsin",
+     17,
+     17
+    ],
+    [
+     "lsu",
+     18,
+     21
+    ],
+    [
+     "louisville",
+     19,
+     18
+    ],
+    [
+     "nevada",
+     20,
+     24
+    ],
+    [
+     "mississippi-st",
+     21,
+     22
+    ],
+    [
+     "wofford",
+     22,
+     44
+    ],
+    [
+     "kansas",
+     23,
+     15
+    ],
+    [
+     "kansas-st",
+     24,
+     20
+    ],
+    [
+     "marquette",
+     25,
+     23
+    ],
+    [
+     "villanova",
+     26,
+     19
+    ],
+    [
+     "maryland",
+     27,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "maryland",
+     27,
+     25
+    ],
+    [
+     "villanova",
+     26,
+     19
+    ]
+   ],
+   "left": [
+    [
+     "buffalo",
+     15,
+     29
+    ],
+    [
+     "wofford",
+     22,
+     44
+    ]
+   ],
+   "max_move_in_old_top": 22,
+   "mean_abs_move_in_old_top": 2.6,
+   "number_one": [
+    "gonzaga",
+    "virginia"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     2
+    ],
+    [
+     "virginia",
+     2,
+     1
+    ],
+    [
+     "duke",
+     3,
+     3
+    ],
+    [
+     "michigan-st",
+     4,
+     4
+    ],
+    [
+     "north-carolina",
+     5,
+     5
+    ],
+    [
+     "michigan",
+     6,
+     6
+    ],
+    [
+     "tennessee",
+     7,
+     8
+    ],
+    [
+     "kentucky",
+     8,
+     7
+    ],
+    [
+     "texas-tech",
+     9,
+     9
+    ],
+    [
+     "purdue",
+     10,
+     10
+    ],
+    [
+     "virginia-tech",
+     11,
+     11
+    ],
+    [
+     "auburn",
+     12,
+     12
+    ],
+    [
+     "houston",
+     13,
+     14
+    ],
+    [
+     "iowa-st",
+     14,
+     13
+    ],
+    [
+     "buffalo",
+     15,
+     29
+    ],
+    [
+     "florida-st",
+     16,
+     16
+    ],
+    [
+     "wisconsin",
+     17,
+     17
+    ],
+    [
+     "lsu",
+     18,
+     21
+    ],
+    [
+     "louisville",
+     19,
+     18
+    ],
+    [
+     "nevada",
+     20,
+     24
+    ],
+    [
+     "mississippi-st",
+     21,
+     22
+    ],
+    [
+     "wofford",
+     22,
+     44
+    ],
+    [
+     "kansas",
+     23,
+     15
+    ],
+    [
+     "kansas-st",
+     24,
+     20
+    ],
+    [
+     "marquette",
+     25,
+     23
+    ],
+    [
+     "villanova",
+     26,
+     19
+    ],
+    [
+     "maryland",
+     27,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 353,
+   "mean_abs": 1.1204475920679886,
+   "max_abs": 2.028000000000004
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "virginia",
+    "em_rank_old": 2,
+    "em_rank_new": 1,
+    "wab_old": 10.759,
+    "wab_new": 10.863999999999999,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2020,
+  "pre": false,
+  "vs_stored": {
+   "n": 353,
+   "mean_abs": 1.8283249291784702,
+   "mean": -0.09711473087818694,
+   "max_abs": 6.207300000000002,
+   "worst": [
+    "virginia",
+    6.207
+   ]
+  },
+  "vs_live": {
+   "n": 353,
+   "mean_abs": 1.8218137543005695,
+   "mean": -0.09973587160658151,
+   "max_abs": 6.1866411820382545,
+   "worst": [
+    "virginia",
+    6.187
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "florida",
+     26,
+     24
+    ],
+    [
+     "purdue",
+     27,
+     21
+    ]
+   ],
+   "left": [
+    [
+     "butler",
+     24,
+     26
+    ],
+    [
+     "byu",
+     15,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 14,
+   "mean_abs_move_in_old_top": 3.2,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "gonzaga",
+     2,
+     2
+    ],
+    [
+     "dayton",
+     3,
+     6
+    ],
+    [
+     "duke",
+     4,
+     3
+    ],
+    [
+     "michigan-st",
+     5,
+     4
+    ],
+    [
+     "san-diego-st",
+     6,
+     9
+    ],
+    [
+     "baylor",
+     7,
+     5
+    ],
+    [
+     "ohio-st",
+     8,
+     8
+    ],
+    [
+     "houston",
+     9,
+     14
+    ],
+    [
+     "louisville",
+     10,
+     7
+    ],
+    [
+     "oregon",
+     11,
+     18
+    ],
+    [
+     "arizona",
+     12,
+     20
+    ],
+    [
+     "creighton",
+     13,
+     12
+    ],
+    [
+     "west-virginia",
+     14,
+     15
+    ],
+    [
+     "byu",
+     15,
+     29
+    ],
+    [
+     "florida-st",
+     16,
+     13
+    ],
+    [
+     "maryland",
+     17,
+     16
+    ],
+    [
+     "villanova",
+     18,
+     17
+    ],
+    [
+     "texas-tech",
+     19,
+     11
+    ],
+    [
+     "michigan",
+     20,
+     10
+    ],
+    [
+     "seton-hall",
+     21,
+     23
+    ],
+    [
+     "kentucky",
+     22,
+     19
+    ],
+    [
+     "wisconsin",
+     23,
+     22
+    ],
+    [
+     "butler",
+     24,
+     26
+    ],
+    [
+     "iowa",
+     25,
+     25
+    ],
+    [
+     "florida",
+     26,
+     24
+    ],
+    [
+     "purdue",
+     27,
+     21
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "florida",
+     26,
+     24
+    ],
+    [
+     "purdue",
+     27,
+     21
+    ]
+   ],
+   "left": [
+    [
+     "butler",
+     24,
+     26
+    ],
+    [
+     "byu",
+     15,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 14,
+   "mean_abs_move_in_old_top": 3.2,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "gonzaga",
+     2,
+     2
+    ],
+    [
+     "dayton",
+     3,
+     6
+    ],
+    [
+     "duke",
+     4,
+     3
+    ],
+    [
+     "michigan-st",
+     5,
+     4
+    ],
+    [
+     "san-diego-st",
+     6,
+     9
+    ],
+    [
+     "baylor",
+     7,
+     5
+    ],
+    [
+     "ohio-st",
+     8,
+     8
+    ],
+    [
+     "houston",
+     9,
+     14
+    ],
+    [
+     "louisville",
+     10,
+     7
+    ],
+    [
+     "oregon",
+     11,
+     18
+    ],
+    [
+     "arizona",
+     12,
+     20
+    ],
+    [
+     "creighton",
+     13,
+     12
+    ],
+    [
+     "west-virginia",
+     14,
+     15
+    ],
+    [
+     "byu",
+     15,
+     29
+    ],
+    [
+     "florida-st",
+     16,
+     13
+    ],
+    [
+     "maryland",
+     17,
+     16
+    ],
+    [
+     "villanova",
+     18,
+     17
+    ],
+    [
+     "texas-tech",
+     19,
+     11
+    ],
+    [
+     "michigan",
+     20,
+     10
+    ],
+    [
+     "seton-hall",
+     21,
+     23
+    ],
+    [
+     "kentucky",
+     22,
+     19
+    ],
+    [
+     "wisconsin",
+     23,
+     22
+    ],
+    [
+     "butler",
+     24,
+     26
+    ],
+    [
+     "iowa",
+     25,
+     25
+    ],
+    [
+     "florida",
+     26,
+     24
+    ],
+    [
+     "purdue",
+     27,
+     21
+    ]
+   ]
+  },
+  "wab": {
+   "n": 353,
+   "mean_abs": 0.7605439093484418,
+   "max_abs": 1.5969999999999978
+  },
+  "sor_top50_overlap": 45,
+  "champion": []
+ },
+ {
+  "season": 2020,
+  "pre": true,
+  "vs_stored": {
+   "n": 353,
+   "mean_abs": 1.8283249291784702,
+   "mean": -0.09711473087818694,
+   "max_abs": 6.207300000000002,
+   "worst": [
+    "virginia",
+    6.207
+   ]
+  },
+  "vs_live": {
+   "n": 353,
+   "mean_abs": 1.8218137543005695,
+   "mean": -0.09973587160658151,
+   "max_abs": 6.1866411820382545,
+   "worst": [
+    "virginia",
+    6.187
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "florida",
+     26,
+     24
+    ],
+    [
+     "purdue",
+     27,
+     21
+    ]
+   ],
+   "left": [
+    [
+     "butler",
+     24,
+     26
+    ],
+    [
+     "byu",
+     15,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 14,
+   "mean_abs_move_in_old_top": 3.2,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "gonzaga",
+     2,
+     2
+    ],
+    [
+     "dayton",
+     3,
+     6
+    ],
+    [
+     "duke",
+     4,
+     3
+    ],
+    [
+     "michigan-st",
+     5,
+     4
+    ],
+    [
+     "san-diego-st",
+     6,
+     9
+    ],
+    [
+     "baylor",
+     7,
+     5
+    ],
+    [
+     "ohio-st",
+     8,
+     8
+    ],
+    [
+     "houston",
+     9,
+     14
+    ],
+    [
+     "louisville",
+     10,
+     7
+    ],
+    [
+     "oregon",
+     11,
+     18
+    ],
+    [
+     "arizona",
+     12,
+     20
+    ],
+    [
+     "creighton",
+     13,
+     12
+    ],
+    [
+     "west-virginia",
+     14,
+     15
+    ],
+    [
+     "byu",
+     15,
+     29
+    ],
+    [
+     "florida-st",
+     16,
+     13
+    ],
+    [
+     "maryland",
+     17,
+     16
+    ],
+    [
+     "villanova",
+     18,
+     17
+    ],
+    [
+     "texas-tech",
+     19,
+     11
+    ],
+    [
+     "michigan",
+     20,
+     10
+    ],
+    [
+     "seton-hall",
+     21,
+     23
+    ],
+    [
+     "kentucky",
+     22,
+     19
+    ],
+    [
+     "wisconsin",
+     23,
+     22
+    ],
+    [
+     "butler",
+     24,
+     26
+    ],
+    [
+     "iowa",
+     25,
+     25
+    ],
+    [
+     "florida",
+     26,
+     24
+    ],
+    [
+     "purdue",
+     27,
+     21
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "florida",
+     26,
+     24
+    ],
+    [
+     "purdue",
+     27,
+     21
+    ]
+   ],
+   "left": [
+    [
+     "butler",
+     24,
+     26
+    ],
+    [
+     "byu",
+     15,
+     29
+    ]
+   ],
+   "max_move_in_old_top": 14,
+   "mean_abs_move_in_old_top": 3.2,
+   "number_one": [
+    "kansas",
+    "kansas"
+   ],
+   "moves": [
+    [
+     "kansas",
+     1,
+     1
+    ],
+    [
+     "gonzaga",
+     2,
+     2
+    ],
+    [
+     "dayton",
+     3,
+     6
+    ],
+    [
+     "duke",
+     4,
+     3
+    ],
+    [
+     "michigan-st",
+     5,
+     4
+    ],
+    [
+     "san-diego-st",
+     6,
+     9
+    ],
+    [
+     "baylor",
+     7,
+     5
+    ],
+    [
+     "ohio-st",
+     8,
+     8
+    ],
+    [
+     "houston",
+     9,
+     14
+    ],
+    [
+     "louisville",
+     10,
+     7
+    ],
+    [
+     "oregon",
+     11,
+     18
+    ],
+    [
+     "arizona",
+     12,
+     20
+    ],
+    [
+     "creighton",
+     13,
+     12
+    ],
+    [
+     "west-virginia",
+     14,
+     15
+    ],
+    [
+     "byu",
+     15,
+     29
+    ],
+    [
+     "florida-st",
+     16,
+     13
+    ],
+    [
+     "maryland",
+     17,
+     16
+    ],
+    [
+     "villanova",
+     18,
+     17
+    ],
+    [
+     "texas-tech",
+     19,
+     11
+    ],
+    [
+     "michigan",
+     20,
+     10
+    ],
+    [
+     "seton-hall",
+     21,
+     23
+    ],
+    [
+     "kentucky",
+     22,
+     19
+    ],
+    [
+     "wisconsin",
+     23,
+     22
+    ],
+    [
+     "butler",
+     24,
+     26
+    ],
+    [
+     "iowa",
+     25,
+     25
+    ],
+    [
+     "florida",
+     26,
+     24
+    ],
+    [
+     "purdue",
+     27,
+     21
+    ]
+   ]
+  },
+  "wab": {
+   "n": 353,
+   "mean_abs": 0.7605439093484418,
+   "max_abs": 1.5969999999999978
+  },
+  "sor_top50_overlap": null,
+  "champion": []
+ },
+ {
+  "season": 2021,
+  "pre": false,
+  "vs_stored": {
+   "n": 347,
+   "mean_abs": 3.2416466858789628,
+   "mean": 0.22704438040345817,
+   "max_abs": 12.076,
+   "worst": [
+    "howard",
+    -12.076
+   ]
+  },
+  "vs_live": {
+   "n": 347,
+   "mean_abs": 3.2416435683973415,
+   "mean": 0.22704420087329064,
+   "max_abs": 12.075971580619566,
+   "worst": [
+    "howard",
+    -12.076
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "creighton",
+     27,
+     20
+    ],
+    [
+     "kansas",
+     32,
+     21
+    ],
+    [
+     "purdue",
+     35,
+     23
+    ],
+    [
+     "texas",
+     28,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "byu",
+     18,
+     35
+    ],
+    [
+     "memphis",
+     24,
+     33
+    ],
+    [
+     "san-diego-st",
+     21,
+     29
+    ],
+    [
+     "tennessee",
+     25,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 17,
+   "mean_abs_move_in_old_top": 4.12,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "baylor",
+     2,
+     2
+    ],
+    [
+     "houston",
+     3,
+     3
+    ],
+    [
+     "illinois",
+     4,
+     5
+    ],
+    [
+     "michigan",
+     5,
+     4
+    ],
+    [
+     "usc",
+     6,
+     7
+    ],
+    [
+     "iowa",
+     7,
+     6
+    ],
+    [
+     "alabama",
+     8,
+     8
+    ],
+    [
+     "loyola-chicago",
+     9,
+     19
+    ],
+    [
+     "colorado",
+     10,
+     12
+    ],
+    [
+     "villanova",
+     11,
+     10
+    ],
+    [
+     "texas-tech",
+     12,
+     11
+    ],
+    [
+     "ohio-st",
+     13,
+     9
+    ],
+    [
+     "arkansas",
+     14,
+     18
+    ],
+    [
+     "ucla",
+     15,
+     22
+    ],
+    [
+     "lsu",
+     16,
+     17
+    ],
+    [
+     "oregon",
+     17,
+     24
+    ],
+    [
+     "byu",
+     18,
+     35
+    ],
+    [
+     "florida-st",
+     19,
+     14
+    ],
+    [
+     "west-virginia",
+     20,
+     16
+    ],
+    [
+     "san-diego-st",
+     21,
+     29
+    ],
+    [
+     "virginia",
+     22,
+     13
+    ],
+    [
+     "wisconsin",
+     23,
+     15
+    ],
+    [
+     "memphis",
+     24,
+     33
+    ],
+    [
+     "tennessee",
+     25,
+     27
+    ],
+    [
+     "creighton",
+     27,
+     20
+    ],
+    [
+     "texas",
+     28,
+     25
+    ],
+    [
+     "kansas",
+     32,
+     21
+    ],
+    [
+     "purdue",
+     35,
+     23
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "creighton",
+     27,
+     20
+    ],
+    [
+     "kansas",
+     32,
+     21
+    ],
+    [
+     "purdue",
+     35,
+     23
+    ],
+    [
+     "texas",
+     28,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "byu",
+     18,
+     35
+    ],
+    [
+     "memphis",
+     24,
+     33
+    ],
+    [
+     "san-diego-st",
+     21,
+     29
+    ],
+    [
+     "tennessee",
+     25,
+     27
+    ]
+   ],
+   "max_move_in_old_top": 17,
+   "mean_abs_move_in_old_top": 4.12,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "baylor",
+     2,
+     2
+    ],
+    [
+     "houston",
+     3,
+     3
+    ],
+    [
+     "illinois",
+     4,
+     5
+    ],
+    [
+     "michigan",
+     5,
+     4
+    ],
+    [
+     "usc",
+     6,
+     7
+    ],
+    [
+     "iowa",
+     7,
+     6
+    ],
+    [
+     "alabama",
+     8,
+     8
+    ],
+    [
+     "loyola-chicago",
+     9,
+     19
+    ],
+    [
+     "colorado",
+     10,
+     12
+    ],
+    [
+     "villanova",
+     11,
+     10
+    ],
+    [
+     "texas-tech",
+     12,
+     11
+    ],
+    [
+     "ohio-st",
+     13,
+     9
+    ],
+    [
+     "arkansas",
+     14,
+     18
+    ],
+    [
+     "ucla",
+     15,
+     22
+    ],
+    [
+     "lsu",
+     16,
+     17
+    ],
+    [
+     "oregon",
+     17,
+     24
+    ],
+    [
+     "byu",
+     18,
+     35
+    ],
+    [
+     "florida-st",
+     19,
+     14
+    ],
+    [
+     "west-virginia",
+     20,
+     16
+    ],
+    [
+     "san-diego-st",
+     21,
+     29
+    ],
+    [
+     "virginia",
+     22,
+     13
+    ],
+    [
+     "wisconsin",
+     23,
+     15
+    ],
+    [
+     "memphis",
+     24,
+     33
+    ],
+    [
+     "tennessee",
+     25,
+     27
+    ],
+    [
+     "creighton",
+     27,
+     20
+    ],
+    [
+     "texas",
+     28,
+     25
+    ],
+    [
+     "kansas",
+     32,
+     21
+    ],
+    [
+     "purdue",
+     35,
+     23
+    ]
+   ]
+  },
+  "wab": {
+   "n": 347,
+   "mean_abs": 1.223815561959654,
+   "max_abs": 2.9220000000000006
+  },
+  "sor_top50_overlap": 46,
+  "champion": [
+   {
+    "team": "baylor",
+    "em_rank_old": 2,
+    "em_rank_new": 2,
+    "wab_old": 10.956999999999999,
+    "wab_new": 10.980999999999998,
+    "sor_old": 2.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2021,
+  "pre": true,
+  "vs_stored": {
+   "n": 347,
+   "mean_abs": 3.3272014409221904,
+   "mean": 0.1648262247838617,
+   "max_abs": 11.7928,
+   "worst": [
+    "howard",
+    -11.793
+   ]
+  },
+  "vs_live": {
+   "n": 347,
+   "mean_abs": 3.32720387917904,
+   "mean": 0.16482600492176197,
+   "max_abs": 11.79282749643837,
+   "worst": [
+    "howard",
+    -11.793
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "kansas",
+     26,
+     13
+    ],
+    [
+     "north-carolina",
+     28,
+     17
+    ],
+    [
+     "purdue",
+     30,
+     16
+    ],
+    [
+     "texas",
+     27,
+     21
+    ],
+    [
+     "wisconsin",
+     29,
+     22
+    ]
+   ],
+   "left": [
+    [
+     "byu",
+     20,
+     32
+    ],
+    [
+     "colgate",
+     10,
+     76
+    ],
+    [
+     "connecticut",
+     23,
+     26
+    ],
+    [
+     "loyola-chicago",
+     8,
+     28
+    ],
+    [
+     "st-bonaventure",
+     17,
+     37
+    ]
+   ],
+   "max_move_in_old_top": 66,
+   "mean_abs_move_in_old_top": 8.72,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     3
+    ],
+    [
+     "baylor",
+     3,
+     2
+    ],
+    [
+     "illinois",
+     4,
+     5
+    ],
+    [
+     "michigan",
+     5,
+     4
+    ],
+    [
+     "iowa",
+     6,
+     6
+    ],
+    [
+     "alabama",
+     7,
+     8
+    ],
+    [
+     "loyola-chicago",
+     8,
+     28
+    ],
+    [
+     "ohio-st",
+     9,
+     7
+    ],
+    [
+     "colgate",
+     10,
+     76
+    ],
+    [
+     "usc",
+     11,
+     20
+    ],
+    [
+     "colorado",
+     12,
+     23
+    ],
+    [
+     "arkansas",
+     13,
+     19
+    ],
+    [
+     "san-diego-st",
+     14,
+     25
+    ],
+    [
+     "villanova",
+     15,
+     9
+    ],
+    [
+     "texas-tech",
+     16,
+     11
+    ],
+    [
+     "st-bonaventure",
+     17,
+     37
+    ],
+    [
+     "virginia",
+     18,
+     10
+    ],
+    [
+     "tennessee",
+     19,
+     18
+    ],
+    [
+     "byu",
+     20,
+     32
+    ],
+    [
+     "lsu",
+     21,
+     24
+    ],
+    [
+     "florida-st",
+     22,
+     12
+    ],
+    [
+     "connecticut",
+     23,
+     26
+    ],
+    [
+     "west-virginia",
+     24,
+     14
+    ],
+    [
+     "creighton",
+     25,
+     15
+    ],
+    [
+     "kansas",
+     26,
+     13
+    ],
+    [
+     "texas",
+     27,
+     21
+    ],
+    [
+     "north-carolina",
+     28,
+     17
+    ],
+    [
+     "wisconsin",
+     29,
+     22
+    ],
+    [
+     "purdue",
+     30,
+     16
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "kansas",
+     26,
+     13
+    ],
+    [
+     "north-carolina",
+     28,
+     17
+    ],
+    [
+     "purdue",
+     30,
+     16
+    ],
+    [
+     "texas",
+     27,
+     21
+    ],
+    [
+     "wisconsin",
+     29,
+     22
+    ]
+   ],
+   "left": [
+    [
+     "byu",
+     20,
+     32
+    ],
+    [
+     "colgate",
+     10,
+     76
+    ],
+    [
+     "connecticut",
+     23,
+     26
+    ],
+    [
+     "loyola-chicago",
+     8,
+     28
+    ],
+    [
+     "st-bonaventure",
+     17,
+     37
+    ]
+   ],
+   "max_move_in_old_top": 66,
+   "mean_abs_move_in_old_top": 8.72,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     3
+    ],
+    [
+     "baylor",
+     3,
+     2
+    ],
+    [
+     "illinois",
+     4,
+     5
+    ],
+    [
+     "michigan",
+     5,
+     4
+    ],
+    [
+     "iowa",
+     6,
+     6
+    ],
+    [
+     "alabama",
+     7,
+     8
+    ],
+    [
+     "loyola-chicago",
+     8,
+     28
+    ],
+    [
+     "ohio-st",
+     9,
+     7
+    ],
+    [
+     "colgate",
+     10,
+     76
+    ],
+    [
+     "usc",
+     11,
+     20
+    ],
+    [
+     "colorado",
+     12,
+     23
+    ],
+    [
+     "arkansas",
+     13,
+     19
+    ],
+    [
+     "san-diego-st",
+     14,
+     25
+    ],
+    [
+     "villanova",
+     15,
+     9
+    ],
+    [
+     "texas-tech",
+     16,
+     11
+    ],
+    [
+     "st-bonaventure",
+     17,
+     37
+    ],
+    [
+     "virginia",
+     18,
+     10
+    ],
+    [
+     "tennessee",
+     19,
+     18
+    ],
+    [
+     "byu",
+     20,
+     32
+    ],
+    [
+     "lsu",
+     21,
+     24
+    ],
+    [
+     "florida-st",
+     22,
+     12
+    ],
+    [
+     "connecticut",
+     23,
+     26
+    ],
+    [
+     "west-virginia",
+     24,
+     14
+    ],
+    [
+     "creighton",
+     25,
+     15
+    ],
+    [
+     "kansas",
+     26,
+     13
+    ],
+    [
+     "texas",
+     27,
+     21
+    ],
+    [
+     "north-carolina",
+     28,
+     17
+    ],
+    [
+     "wisconsin",
+     29,
+     22
+    ],
+    [
+     "purdue",
+     30,
+     16
+    ]
+   ]
+  },
+  "wab": {
+   "n": 347,
+   "mean_abs": 1.3632708933717579,
+   "max_abs": 3.2359999999999998
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "baylor",
+    "em_rank_old": 3,
+    "em_rank_new": 2,
+    "wab_old": 6.997000000000001,
+    "wab_new": 6.848000000000001,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2022,
+  "pre": false,
+  "vs_stored": {
+   "n": 358,
+   "mean_abs": 2.065208938547486,
+   "mean": -0.06409999999999999,
+   "max_abs": 6.7654,
+   "worst": [
+    "maryland-eastern-shore",
+    -6.765
+   ]
+  },
+  "vs_live": {
+   "n": 358,
+   "mean_abs": 2.0652095768650476,
+   "mean": -0.06409860391345748,
+   "max_abs": 6.765365716952331,
+   "worst": [
+    "maryland-eastern-shore",
+    -6.765
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "michigan",
+     27,
+     21
+    ],
+    [
+     "ohio-st",
+     28,
+     22
+    ]
+   ],
+   "left": [
+    [
+     "loyola-chicago",
+     25,
+     32
+    ],
+    [
+     "san-francisco",
+     24,
+     35
+    ]
+   ],
+   "max_move_in_old_top": 11,
+   "mean_abs_move_in_old_top": 2.16,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "arizona",
+     4,
+     5
+    ],
+    [
+     "baylor",
+     5,
+     4
+    ],
+    [
+     "kentucky",
+     6,
+     7
+    ],
+    [
+     "texas-tech",
+     7,
+     8
+    ],
+    [
+     "duke",
+     8,
+     6
+    ],
+    [
+     "tennessee",
+     9,
+     12
+    ],
+    [
+     "villanova",
+     10,
+     9
+    ],
+    [
+     "ucla",
+     11,
+     13
+    ],
+    [
+     "iowa",
+     12,
+     10
+    ],
+    [
+     "purdue",
+     13,
+     11
+    ],
+    [
+     "auburn",
+     14,
+     14
+    ],
+    [
+     "texas",
+     15,
+     16
+    ],
+    [
+     "north-carolina",
+     16,
+     15
+    ],
+    [
+     "connecticut",
+     17,
+     19
+    ],
+    [
+     "arkansas",
+     18,
+     20
+    ],
+    [
+     "saint-marys",
+     19,
+     24
+    ],
+    [
+     "virginia-tech",
+     20,
+     18
+    ],
+    [
+     "illinois",
+     21,
+     17
+    ],
+    [
+     "lsu",
+     22,
+     23
+    ],
+    [
+     "memphis",
+     23,
+     25
+    ],
+    [
+     "san-francisco",
+     24,
+     35
+    ],
+    [
+     "loyola-chicago",
+     25,
+     32
+    ],
+    [
+     "michigan",
+     27,
+     21
+    ],
+    [
+     "ohio-st",
+     28,
+     22
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "michigan",
+     27,
+     21
+    ],
+    [
+     "ohio-st",
+     28,
+     22
+    ]
+   ],
+   "left": [
+    [
+     "loyola-chicago",
+     25,
+     32
+    ],
+    [
+     "san-francisco",
+     24,
+     35
+    ]
+   ],
+   "max_move_in_old_top": 11,
+   "mean_abs_move_in_old_top": 2.16,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "kansas",
+     3,
+     3
+    ],
+    [
+     "arizona",
+     4,
+     5
+    ],
+    [
+     "baylor",
+     5,
+     4
+    ],
+    [
+     "kentucky",
+     6,
+     7
+    ],
+    [
+     "texas-tech",
+     7,
+     8
+    ],
+    [
+     "duke",
+     8,
+     6
+    ],
+    [
+     "tennessee",
+     9,
+     12
+    ],
+    [
+     "villanova",
+     10,
+     9
+    ],
+    [
+     "ucla",
+     11,
+     13
+    ],
+    [
+     "iowa",
+     12,
+     10
+    ],
+    [
+     "purdue",
+     13,
+     11
+    ],
+    [
+     "auburn",
+     14,
+     14
+    ],
+    [
+     "texas",
+     15,
+     16
+    ],
+    [
+     "north-carolina",
+     16,
+     15
+    ],
+    [
+     "connecticut",
+     17,
+     19
+    ],
+    [
+     "arkansas",
+     18,
+     20
+    ],
+    [
+     "saint-marys",
+     19,
+     24
+    ],
+    [
+     "virginia-tech",
+     20,
+     18
+    ],
+    [
+     "illinois",
+     21,
+     17
+    ],
+    [
+     "lsu",
+     22,
+     23
+    ],
+    [
+     "memphis",
+     23,
+     25
+    ],
+    [
+     "san-francisco",
+     24,
+     35
+    ],
+    [
+     "loyola-chicago",
+     25,
+     32
+    ],
+    [
+     "michigan",
+     27,
+     21
+    ],
+    [
+     "ohio-st",
+     28,
+     22
+    ]
+   ]
+  },
+  "wab": {
+   "n": 358,
+   "mean_abs": 1.0647458100558662,
+   "max_abs": 2.317000000000001
+  },
+  "sor_top50_overlap": 45,
+  "champion": [
+   {
+    "team": "kansas",
+    "em_rank_old": 3,
+    "em_rank_new": 3,
+    "wab_old": 12.666,
+    "wab_new": 12.561000000000002,
+    "sor_old": 1.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2022,
+  "pre": true,
+  "vs_stored": {
+   "n": 358,
+   "mean_abs": 2.039973463687151,
+   "mean": -0.11358296089385479,
+   "max_abs": 6.961399999999999,
+   "worst": [
+    "maryland-eastern-shore",
+    -6.961
+   ]
+  },
+  "vs_live": {
+   "n": 358,
+   "mean_abs": 2.0399758192636295,
+   "mean": -0.11358088095131949,
+   "max_abs": 6.961364442140269,
+   "worst": [
+    "maryland-eastern-shore",
+    -6.961
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "michigan",
+     32,
+     22
+    ],
+    [
+     "north-carolina",
+     30,
+     24
+    ],
+    [
+     "ohio-st",
+     29,
+     21
+    ]
+   ],
+   "left": [
+    [
+     "loyola-chicago",
+     21,
+     27
+    ],
+    [
+     "murray-st",
+     24,
+     55
+    ],
+    [
+     "san-francisco",
+     23,
+     34
+    ]
+   ],
+   "max_move_in_old_top": 31,
+   "mean_abs_move_in_old_top": 3.56,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "arizona",
+     3,
+     3
+    ],
+    [
+     "kentucky",
+     4,
+     5
+    ],
+    [
+     "kansas",
+     5,
+     6
+    ],
+    [
+     "baylor",
+     6,
+     4
+    ],
+    [
+     "tennessee",
+     7,
+     12
+    ],
+    [
+     "iowa",
+     8,
+     7
+    ],
+    [
+     "texas-tech",
+     9,
+     10
+    ],
+    [
+     "auburn",
+     10,
+     13
+    ],
+    [
+     "villanova",
+     11,
+     8
+    ],
+    [
+     "ucla",
+     12,
+     14
+    ],
+    [
+     "duke",
+     13,
+     11
+    ],
+    [
+     "purdue",
+     14,
+     9
+    ],
+    [
+     "connecticut",
+     15,
+     17
+    ],
+    [
+     "texas",
+     16,
+     16
+    ],
+    [
+     "illinois",
+     17,
+     15
+    ],
+    [
+     "arkansas",
+     18,
+     19
+    ],
+    [
+     "lsu",
+     19,
+     18
+    ],
+    [
+     "saint-marys",
+     20,
+     25
+    ],
+    [
+     "loyola-chicago",
+     21,
+     27
+    ],
+    [
+     "virginia-tech",
+     22,
+     20
+    ],
+    [
+     "san-francisco",
+     23,
+     34
+    ],
+    [
+     "murray-st",
+     24,
+     55
+    ],
+    [
+     "alabama",
+     25,
+     23
+    ],
+    [
+     "ohio-st",
+     29,
+     21
+    ],
+    [
+     "north-carolina",
+     30,
+     24
+    ],
+    [
+     "michigan",
+     32,
+     22
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "michigan",
+     32,
+     22
+    ],
+    [
+     "north-carolina",
+     30,
+     24
+    ],
+    [
+     "ohio-st",
+     29,
+     21
+    ]
+   ],
+   "left": [
+    [
+     "loyola-chicago",
+     21,
+     27
+    ],
+    [
+     "murray-st",
+     24,
+     55
+    ],
+    [
+     "san-francisco",
+     23,
+     34
+    ]
+   ],
+   "max_move_in_old_top": 31,
+   "mean_abs_move_in_old_top": 3.56,
+   "number_one": [
+    "gonzaga",
+    "gonzaga"
+   ],
+   "moves": [
+    [
+     "gonzaga",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "arizona",
+     3,
+     3
+    ],
+    [
+     "kentucky",
+     4,
+     5
+    ],
+    [
+     "kansas",
+     5,
+     6
+    ],
+    [
+     "baylor",
+     6,
+     4
+    ],
+    [
+     "tennessee",
+     7,
+     12
+    ],
+    [
+     "iowa",
+     8,
+     7
+    ],
+    [
+     "texas-tech",
+     9,
+     10
+    ],
+    [
+     "auburn",
+     10,
+     13
+    ],
+    [
+     "villanova",
+     11,
+     8
+    ],
+    [
+     "ucla",
+     12,
+     14
+    ],
+    [
+     "duke",
+     13,
+     11
+    ],
+    [
+     "purdue",
+     14,
+     9
+    ],
+    [
+     "connecticut",
+     15,
+     17
+    ],
+    [
+     "texas",
+     16,
+     16
+    ],
+    [
+     "illinois",
+     17,
+     15
+    ],
+    [
+     "arkansas",
+     18,
+     19
+    ],
+    [
+     "lsu",
+     19,
+     18
+    ],
+    [
+     "saint-marys",
+     20,
+     25
+    ],
+    [
+     "loyola-chicago",
+     21,
+     27
+    ],
+    [
+     "virginia-tech",
+     22,
+     20
+    ],
+    [
+     "san-francisco",
+     23,
+     34
+    ],
+    [
+     "murray-st",
+     24,
+     55
+    ],
+    [
+     "alabama",
+     25,
+     23
+    ],
+    [
+     "ohio-st",
+     29,
+     21
+    ],
+    [
+     "north-carolina",
+     30,
+     24
+    ],
+    [
+     "michigan",
+     32,
+     22
+    ]
+   ]
+  },
+  "wab": {
+   "n": 358,
+   "mean_abs": 0.9730251396648042,
+   "max_abs": 2.051
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "kansas",
+    "em_rank_old": 5,
+    "em_rank_new": 6,
+    "wab_old": 9.762,
+    "wab_new": 10.509999999999996,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2023,
+  "pre": false,
+  "vs_stored": {
+   "n": 363,
+   "mean_abs": 2.030704683195592,
+   "mean": -0.07105234159779612,
+   "max_abs": 5.4384,
+   "worst": [
+    "iowa",
+    5.438
+   ]
+  },
+  "vs_live": {
+   "n": 363,
+   "mean_abs": 2.0290992377016375,
+   "mean": -0.07190908194868678,
+   "max_abs": 5.439452582885405,
+   "worst": [
+    "iowa",
+    5.439
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "iowa",
+     34,
+     19
+    ],
+    [
+     "kentucky",
+     27,
+     21
+    ],
+    [
+     "michigan-st",
+     28,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "florida-atlantic",
+     15,
+     36
+    ],
+    [
+     "memphis",
+     20,
+     26
+    ],
+    [
+     "utah-st",
+     25,
+     41
+    ]
+   ],
+   "max_move_in_old_top": 21,
+   "mean_abs_move_in_old_top": 3.48,
+   "number_one": [
+    "connecticut",
+    "connecticut"
+   ],
+   "moves": [
+    [
+     "connecticut",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "alabama",
+     3,
+     3
+    ],
+    [
+     "ucla",
+     4,
+     4
+    ],
+    [
+     "texas",
+     5,
+     6
+    ],
+    [
+     "tennessee",
+     6,
+     7
+    ],
+    [
+     "gonzaga",
+     7,
+     8
+    ],
+    [
+     "purdue",
+     8,
+     5
+    ],
+    [
+     "arizona",
+     9,
+     10
+    ],
+    [
+     "kansas",
+     10,
+     9
+    ],
+    [
+     "saint-marys",
+     11,
+     15
+    ],
+    [
+     "creighton",
+     12,
+     12
+    ],
+    [
+     "marquette",
+     13,
+     13
+    ],
+    [
+     "baylor",
+     14,
+     11
+    ],
+    [
+     "florida-atlantic",
+     15,
+     36
+    ],
+    [
+     "san-diego-st",
+     16,
+     25
+    ],
+    [
+     "duke",
+     17,
+     14
+    ],
+    [
+     "xavier",
+     18,
+     16
+    ],
+    [
+     "kansas-st",
+     19,
+     22
+    ],
+    [
+     "memphis",
+     20,
+     26
+    ],
+    [
+     "west-virginia",
+     21,
+     17
+    ],
+    [
+     "arkansas",
+     22,
+     18
+    ],
+    [
+     "miami-fl",
+     23,
+     20
+    ],
+    [
+     "tcu",
+     24,
+     23
+    ],
+    [
+     "utah-st",
+     25,
+     41
+    ],
+    [
+     "kentucky",
+     27,
+     21
+    ],
+    [
+     "michigan-st",
+     28,
+     24
+    ],
+    [
+     "iowa",
+     34,
+     19
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "iowa",
+     34,
+     19
+    ],
+    [
+     "kentucky",
+     27,
+     21
+    ],
+    [
+     "michigan-st",
+     28,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "florida-atlantic",
+     15,
+     36
+    ],
+    [
+     "memphis",
+     20,
+     26
+    ],
+    [
+     "utah-st",
+     25,
+     41
+    ]
+   ],
+   "max_move_in_old_top": 21,
+   "mean_abs_move_in_old_top": 3.48,
+   "number_one": [
+    "connecticut",
+    "connecticut"
+   ],
+   "moves": [
+    [
+     "connecticut",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "alabama",
+     3,
+     3
+    ],
+    [
+     "ucla",
+     4,
+     4
+    ],
+    [
+     "texas",
+     5,
+     6
+    ],
+    [
+     "tennessee",
+     6,
+     7
+    ],
+    [
+     "gonzaga",
+     7,
+     8
+    ],
+    [
+     "purdue",
+     8,
+     5
+    ],
+    [
+     "arizona",
+     9,
+     10
+    ],
+    [
+     "kansas",
+     10,
+     9
+    ],
+    [
+     "saint-marys",
+     11,
+     15
+    ],
+    [
+     "creighton",
+     12,
+     12
+    ],
+    [
+     "marquette",
+     13,
+     13
+    ],
+    [
+     "baylor",
+     14,
+     11
+    ],
+    [
+     "florida-atlantic",
+     15,
+     36
+    ],
+    [
+     "san-diego-st",
+     16,
+     25
+    ],
+    [
+     "duke",
+     17,
+     14
+    ],
+    [
+     "xavier",
+     18,
+     16
+    ],
+    [
+     "kansas-st",
+     19,
+     22
+    ],
+    [
+     "memphis",
+     20,
+     26
+    ],
+    [
+     "west-virginia",
+     21,
+     17
+    ],
+    [
+     "arkansas",
+     22,
+     18
+    ],
+    [
+     "miami-fl",
+     23,
+     20
+    ],
+    [
+     "tcu",
+     24,
+     23
+    ],
+    [
+     "utah-st",
+     25,
+     41
+    ],
+    [
+     "kentucky",
+     27,
+     21
+    ],
+    [
+     "michigan-st",
+     28,
+     24
+    ],
+    [
+     "iowa",
+     34,
+     19
+    ]
+   ]
+  },
+  "wab": {
+   "n": 363,
+   "mean_abs": 0.7605179063360883,
+   "max_abs": 1.5460000000000003
+  },
+  "sor_top50_overlap": 43,
+  "champion": [
+   {
+    "team": "connecticut",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 8.117,
+    "wab_new": 8.082,
+    "sor_old": 8.0,
+    "sor_new": 6
+   }
+  ]
+ },
+ {
+  "season": 2023,
+  "pre": true,
+  "vs_stored": {
+   "n": 363,
+   "mean_abs": 1.9977366391184572,
+   "mean": -0.12707878787878793,
+   "max_abs": 5.384,
+   "worst": [
+    "iowa",
+    5.384
+   ]
+  },
+  "vs_live": {
+   "n": 363,
+   "mean_abs": 2.001186880227137,
+   "mean": -0.12868494208243214,
+   "max_abs": 5.396584817286964,
+   "worst": [
+    "iowa",
+    5.397
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "illinois",
+     32,
+     22
+    ],
+    [
+     "iowa",
+     31,
+     19
+    ],
+    [
+     "kentucky",
+     26,
+     20
+    ],
+    [
+     "maryland",
+     28,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "florida-atlantic",
+     21,
+     45
+    ],
+    [
+     "san-diego-st",
+     15,
+     28
+    ],
+    [
+     "texas-am",
+     24,
+     27
+    ],
+    [
+     "utah-st",
+     16,
+     33
+    ]
+   ],
+   "max_move_in_old_top": 24,
+   "mean_abs_move_in_old_top": 3.52,
+   "number_one": [
+    "houston",
+    "houston"
+   ],
+   "moves": [
+    [
+     "houston",
+     1,
+     1
+    ],
+    [
+     "alabama",
+     2,
+     2
+    ],
+    [
+     "ucla",
+     3,
+     3
+    ],
+    [
+     "tennessee",
+     4,
+     5
+    ],
+    [
+     "gonzaga",
+     5,
+     7
+    ],
+    [
+     "connecticut",
+     6,
+     6
+    ],
+    [
+     "purdue",
+     7,
+     4
+    ],
+    [
+     "texas",
+     8,
+     8
+    ],
+    [
+     "arizona",
+     9,
+     10
+    ],
+    [
+     "kansas",
+     10,
+     9
+    ],
+    [
+     "saint-marys",
+     11,
+     14
+    ],
+    [
+     "baylor",
+     12,
+     11
+    ],
+    [
+     "marquette",
+     13,
+     12
+    ],
+    [
+     "creighton",
+     14,
+     13
+    ],
+    [
+     "san-diego-st",
+     15,
+     28
+    ],
+    [
+     "utah-st",
+     16,
+     33
+    ],
+    [
+     "arkansas",
+     17,
+     18
+    ],
+    [
+     "xavier",
+     18,
+     17
+    ],
+    [
+     "west-virginia",
+     19,
+     16
+    ],
+    [
+     "memphis",
+     20,
+     23
+    ],
+    [
+     "florida-atlantic",
+     21,
+     45
+    ],
+    [
+     "duke",
+     22,
+     15
+    ],
+    [
+     "tcu",
+     23,
+     21
+    ],
+    [
+     "texas-am",
+     24,
+     27
+    ],
+    [
+     "kansas-st",
+     25,
+     25
+    ],
+    [
+     "kentucky",
+     26,
+     20
+    ],
+    [
+     "maryland",
+     28,
+     24
+    ],
+    [
+     "iowa",
+     31,
+     19
+    ],
+    [
+     "illinois",
+     32,
+     22
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "illinois",
+     33,
+     22
+    ],
+    [
+     "iowa",
+     31,
+     19
+    ],
+    [
+     "kentucky",
+     26,
+     20
+    ],
+    [
+     "maryland",
+     28,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "florida-atlantic",
+     21,
+     45
+    ],
+    [
+     "san-diego-st",
+     15,
+     28
+    ],
+    [
+     "texas-am",
+     24,
+     27
+    ],
+    [
+     "utah-st",
+     16,
+     33
+    ]
+   ],
+   "max_move_in_old_top": 24,
+   "mean_abs_move_in_old_top": 3.52,
+   "number_one": [
+    "houston",
+    "houston"
+   ],
+   "moves": [
+    [
+     "houston",
+     1,
+     1
+    ],
+    [
+     "alabama",
+     2,
+     2
+    ],
+    [
+     "ucla",
+     3,
+     3
+    ],
+    [
+     "tennessee",
+     4,
+     5
+    ],
+    [
+     "gonzaga",
+     5,
+     7
+    ],
+    [
+     "connecticut",
+     6,
+     6
+    ],
+    [
+     "purdue",
+     7,
+     4
+    ],
+    [
+     "texas",
+     8,
+     8
+    ],
+    [
+     "arizona",
+     9,
+     10
+    ],
+    [
+     "kansas",
+     10,
+     9
+    ],
+    [
+     "saint-marys",
+     11,
+     14
+    ],
+    [
+     "baylor",
+     12,
+     11
+    ],
+    [
+     "marquette",
+     13,
+     12
+    ],
+    [
+     "creighton",
+     14,
+     13
+    ],
+    [
+     "san-diego-st",
+     15,
+     28
+    ],
+    [
+     "utah-st",
+     16,
+     33
+    ],
+    [
+     "arkansas",
+     17,
+     18
+    ],
+    [
+     "xavier",
+     18,
+     17
+    ],
+    [
+     "west-virginia",
+     19,
+     16
+    ],
+    [
+     "memphis",
+     20,
+     23
+    ],
+    [
+     "florida-atlantic",
+     21,
+     45
+    ],
+    [
+     "duke",
+     22,
+     15
+    ],
+    [
+     "tcu",
+     23,
+     21
+    ],
+    [
+     "texas-am",
+     24,
+     27
+    ],
+    [
+     "kansas-st",
+     25,
+     25
+    ],
+    [
+     "kentucky",
+     26,
+     20
+    ],
+    [
+     "maryland",
+     28,
+     24
+    ],
+    [
+     "iowa",
+     31,
+     19
+    ],
+    [
+     "illinois",
+     33,
+     22
+    ]
+   ]
+  },
+  "wab": {
+   "n": 363,
+   "mean_abs": 1.078168044077135,
+   "max_abs": 2.0429999999999993
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "connecticut",
+    "em_rank_old": 6,
+    "em_rank_new": 6,
+    "wab_old": 4.635000000000001,
+    "wab_new": 4.870999999999999,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2024,
+  "pre": false,
+  "vs_stored": {
+   "n": 362,
+   "mean_abs": 1.878031767955801,
+   "mean": 0.007714640883977886,
+   "max_abs": 5.160799999999999,
+   "worst": [
+    "ucla",
+    5.161
+   ]
+  },
+  "vs_live": {
+   "n": 362,
+   "mean_abs": 1.876450786514283,
+   "mean": 0.006821585357705389,
+   "max_abs": 5.156194554529041,
+   "worst": [
+    "ucla",
+    5.156
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "kansas",
+     34,
+     23
+    ],
+    [
+     "texas-tech",
+     30,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "indiana-st",
+     24,
+     43
+    ],
+    [
+     "san-diego-st",
+     25,
+     28
+    ]
+   ],
+   "max_move_in_old_top": 19,
+   "mean_abs_move_in_old_top": 1.64,
+   "number_one": [
+    "connecticut",
+    "connecticut"
+   ],
+   "moves": [
+    [
+     "connecticut",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "purdue",
+     3,
+     3
+    ],
+    [
+     "auburn",
+     4,
+     5
+    ],
+    [
+     "arizona",
+     5,
+     4
+    ],
+    [
+     "tennessee",
+     6,
+     6
+    ],
+    [
+     "duke",
+     7,
+     7
+    ],
+    [
+     "iowa-st",
+     8,
+     9
+    ],
+    [
+     "north-carolina",
+     9,
+     8
+    ],
+    [
+     "illinois",
+     10,
+     10
+    ],
+    [
+     "gonzaga",
+     11,
+     12
+    ],
+    [
+     "alabama",
+     12,
+     11
+    ],
+    [
+     "creighton",
+     13,
+     13
+    ],
+    [
+     "baylor",
+     14,
+     14
+    ],
+    [
+     "marquette",
+     15,
+     15
+    ],
+    [
+     "saint-marys",
+     16,
+     17
+    ],
+    [
+     "byu",
+     17,
+     19
+    ],
+    [
+     "michigan-st",
+     18,
+     16
+    ],
+    [
+     "st-johns",
+     19,
+     22
+    ],
+    [
+     "kentucky",
+     20,
+     18
+    ],
+    [
+     "wisconsin",
+     21,
+     20
+    ],
+    [
+     "texas",
+     22,
+     21
+    ],
+    [
+     "clemson",
+     23,
+     24
+    ],
+    [
+     "indiana-st",
+     24,
+     43
+    ],
+    [
+     "san-diego-st",
+     25,
+     28
+    ],
+    [
+     "texas-tech",
+     30,
+     25
+    ],
+    [
+     "kansas",
+     34,
+     23
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "kansas",
+     34,
+     23
+    ],
+    [
+     "texas-tech",
+     30,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "indiana-st",
+     24,
+     43
+    ],
+    [
+     "san-diego-st",
+     25,
+     28
+    ]
+   ],
+   "max_move_in_old_top": 19,
+   "mean_abs_move_in_old_top": 1.64,
+   "number_one": [
+    "connecticut",
+    "connecticut"
+   ],
+   "moves": [
+    [
+     "connecticut",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "purdue",
+     3,
+     3
+    ],
+    [
+     "auburn",
+     4,
+     5
+    ],
+    [
+     "arizona",
+     5,
+     4
+    ],
+    [
+     "tennessee",
+     6,
+     6
+    ],
+    [
+     "duke",
+     7,
+     7
+    ],
+    [
+     "iowa-st",
+     8,
+     9
+    ],
+    [
+     "north-carolina",
+     9,
+     8
+    ],
+    [
+     "illinois",
+     10,
+     10
+    ],
+    [
+     "gonzaga",
+     11,
+     12
+    ],
+    [
+     "alabama",
+     12,
+     11
+    ],
+    [
+     "creighton",
+     13,
+     13
+    ],
+    [
+     "baylor",
+     14,
+     14
+    ],
+    [
+     "marquette",
+     15,
+     15
+    ],
+    [
+     "saint-marys",
+     16,
+     17
+    ],
+    [
+     "byu",
+     17,
+     19
+    ],
+    [
+     "michigan-st",
+     18,
+     16
+    ],
+    [
+     "st-johns",
+     19,
+     22
+    ],
+    [
+     "kentucky",
+     20,
+     18
+    ],
+    [
+     "wisconsin",
+     21,
+     20
+    ],
+    [
+     "texas",
+     22,
+     21
+    ],
+    [
+     "clemson",
+     23,
+     24
+    ],
+    [
+     "indiana-st",
+     24,
+     43
+    ],
+    [
+     "san-diego-st",
+     25,
+     28
+    ],
+    [
+     "texas-tech",
+     30,
+     25
+    ],
+    [
+     "kansas",
+     34,
+     23
+    ]
+   ]
+  },
+  "wab": {
+   "n": 362,
+   "mean_abs": 1.0364861878453038,
+   "max_abs": 1.8949999999999978
+  },
+  "sor_top50_overlap": 45,
+  "champion": [
+   {
+    "team": "connecticut",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 13.604000000000003,
+    "wab_new": 14.131,
+    "sor_old": 1.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2024,
+  "pre": true,
+  "vs_stored": {
+   "n": 362,
+   "mean_abs": 1.8422519337016576,
+   "mean": -0.04041049723756905,
+   "max_abs": 4.932000000000001,
+   "worst": [
+    "ucla",
+    4.932
+   ]
+  },
+  "vs_live": {
+   "n": 362,
+   "mean_abs": 1.846132961118685,
+   "mean": -0.04177952373971389,
+   "max_abs": 4.93508104840399,
+   "worst": [
+    "ucla",
+    4.935
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "kansas",
+     26,
+     22
+    ]
+   ],
+   "left": [
+    [
+     "new-mexico",
+     22,
+     34
+    ]
+   ],
+   "max_move_in_old_top": 12,
+   "mean_abs_move_in_old_top": 1.04,
+   "number_one": [
+    "houston",
+    "connecticut"
+   ],
+   "moves": [
+    [
+     "houston",
+     1,
+     2
+    ],
+    [
+     "connecticut",
+     2,
+     1
+    ],
+    [
+     "purdue",
+     3,
+     3
+    ],
+    [
+     "auburn",
+     4,
+     5
+    ],
+    [
+     "arizona",
+     5,
+     4
+    ],
+    [
+     "iowa-st",
+     6,
+     7
+    ],
+    [
+     "tennessee",
+     7,
+     6
+    ],
+    [
+     "illinois",
+     8,
+     8
+    ],
+    [
+     "duke",
+     9,
+     9
+    ],
+    [
+     "north-carolina",
+     10,
+     10
+    ],
+    [
+     "alabama",
+     11,
+     11
+    ],
+    [
+     "baylor",
+     12,
+     12
+    ],
+    [
+     "creighton",
+     13,
+     13
+    ],
+    [
+     "gonzaga",
+     14,
+     14
+    ],
+    [
+     "saint-marys",
+     15,
+     17
+    ],
+    [
+     "marquette",
+     16,
+     15
+    ],
+    [
+     "byu",
+     17,
+     16
+    ],
+    [
+     "kentucky",
+     18,
+     18
+    ],
+    [
+     "michigan-st",
+     19,
+     20
+    ],
+    [
+     "wisconsin",
+     20,
+     19
+    ],
+    [
+     "texas",
+     21,
+     21
+    ],
+    [
+     "new-mexico",
+     22,
+     34
+    ],
+    [
+     "st-johns",
+     23,
+     24
+    ],
+    [
+     "texas-tech",
+     24,
+     23
+    ],
+    [
+     "san-diego-st",
+     25,
+     25
+    ],
+    [
+     "kansas",
+     26,
+     22
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "kansas",
+     26,
+     22
+    ]
+   ],
+   "left": [
+    [
+     "new-mexico",
+     22,
+     34
+    ]
+   ],
+   "max_move_in_old_top": 12,
+   "mean_abs_move_in_old_top": 1.04,
+   "number_one": [
+    "houston",
+    "connecticut"
+   ],
+   "moves": [
+    [
+     "houston",
+     1,
+     2
+    ],
+    [
+     "connecticut",
+     2,
+     1
+    ],
+    [
+     "purdue",
+     3,
+     3
+    ],
+    [
+     "auburn",
+     4,
+     5
+    ],
+    [
+     "arizona",
+     5,
+     4
+    ],
+    [
+     "iowa-st",
+     6,
+     7
+    ],
+    [
+     "tennessee",
+     7,
+     6
+    ],
+    [
+     "illinois",
+     8,
+     8
+    ],
+    [
+     "duke",
+     9,
+     9
+    ],
+    [
+     "north-carolina",
+     10,
+     10
+    ],
+    [
+     "alabama",
+     11,
+     11
+    ],
+    [
+     "baylor",
+     12,
+     12
+    ],
+    [
+     "creighton",
+     13,
+     13
+    ],
+    [
+     "gonzaga",
+     14,
+     14
+    ],
+    [
+     "saint-marys",
+     15,
+     17
+    ],
+    [
+     "marquette",
+     16,
+     15
+    ],
+    [
+     "byu",
+     17,
+     16
+    ],
+    [
+     "kentucky",
+     18,
+     18
+    ],
+    [
+     "michigan-st",
+     19,
+     20
+    ],
+    [
+     "wisconsin",
+     20,
+     19
+    ],
+    [
+     "texas",
+     21,
+     21
+    ],
+    [
+     "new-mexico",
+     22,
+     34
+    ],
+    [
+     "st-johns",
+     23,
+     24
+    ],
+    [
+     "texas-tech",
+     24,
+     23
+    ],
+    [
+     "san-diego-st",
+     25,
+     25
+    ],
+    [
+     "kansas",
+     26,
+     22
+    ]
+   ]
+  },
+  "wab": {
+   "n": 362,
+   "mean_abs": 0.9499585635359111,
+   "max_abs": 1.6449999999999996
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "connecticut",
+    "em_rank_old": 2,
+    "em_rank_new": 1,
+    "wab_old": 9.865,
+    "wab_new": 10.655000000000003,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2025,
+  "pre": false,
+  "vs_stored": {
+   "n": 364,
+   "mean_abs": 1.9289478021978024,
+   "mean": -0.01685109890109892,
+   "max_abs": 5.6286999999999985,
+   "worst": [
+    "connecticut",
+    5.629
+   ]
+  },
+  "vs_live": {
+   "n": 364,
+   "mean_abs": 1.9266022978938417,
+   "mean": -0.019249333710594306,
+   "max_abs": 5.624637584506683,
+   "worst": [
+    "connecticut",
+    5.625
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "baylor",
+     29,
+     22
+    ],
+    [
+     "connecticut",
+     27,
+     18
+    ]
+   ],
+   "left": [
+    [
+     "mississippi",
+     23,
+     29
+    ],
+    [
+     "saint-marys",
+     25,
+     28
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.4,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     3
+    ],
+    [
+     "houston",
+     3,
+     2
+    ],
+    [
+     "auburn",
+     4,
+     4
+    ],
+    [
+     "alabama",
+     5,
+     5
+    ],
+    [
+     "tennessee",
+     6,
+     6
+    ],
+    [
+     "gonzaga",
+     7,
+     8
+    ],
+    [
+     "texas-tech",
+     8,
+     7
+    ],
+    [
+     "maryland",
+     9,
+     11
+    ],
+    [
+     "michigan-st",
+     10,
+     10
+    ],
+    [
+     "arizona",
+     11,
+     9
+    ],
+    [
+     "iowa-st",
+     12,
+     12
+    ],
+    [
+     "wisconsin",
+     13,
+     14
+    ],
+    [
+     "purdue",
+     14,
+     13
+    ],
+    [
+     "st-johns",
+     15,
+     15
+    ],
+    [
+     "kentucky",
+     16,
+     17
+    ],
+    [
+     "illinois",
+     17,
+     16
+    ],
+    [
+     "missouri",
+     18,
+     23
+    ],
+    [
+     "byu",
+     19,
+     19
+    ],
+    [
+     "ucla",
+     20,
+     20
+    ],
+    [
+     "michigan",
+     21,
+     24
+    ],
+    [
+     "clemson",
+     22,
+     25
+    ],
+    [
+     "mississippi",
+     23,
+     29
+    ],
+    [
+     "kansas",
+     24,
+     21
+    ],
+    [
+     "saint-marys",
+     25,
+     28
+    ],
+    [
+     "connecticut",
+     27,
+     18
+    ],
+    [
+     "baylor",
+     29,
+     22
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "baylor",
+     29,
+     22
+    ],
+    [
+     "connecticut",
+     27,
+     18
+    ]
+   ],
+   "left": [
+    [
+     "mississippi",
+     23,
+     29
+    ],
+    [
+     "saint-marys",
+     25,
+     28
+    ]
+   ],
+   "max_move_in_old_top": 6,
+   "mean_abs_move_in_old_top": 1.4,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     3
+    ],
+    [
+     "houston",
+     3,
+     2
+    ],
+    [
+     "auburn",
+     4,
+     4
+    ],
+    [
+     "alabama",
+     5,
+     5
+    ],
+    [
+     "tennessee",
+     6,
+     6
+    ],
+    [
+     "gonzaga",
+     7,
+     8
+    ],
+    [
+     "texas-tech",
+     8,
+     7
+    ],
+    [
+     "maryland",
+     9,
+     11
+    ],
+    [
+     "michigan-st",
+     10,
+     10
+    ],
+    [
+     "arizona",
+     11,
+     9
+    ],
+    [
+     "iowa-st",
+     12,
+     12
+    ],
+    [
+     "wisconsin",
+     13,
+     14
+    ],
+    [
+     "purdue",
+     14,
+     13
+    ],
+    [
+     "st-johns",
+     15,
+     15
+    ],
+    [
+     "kentucky",
+     16,
+     17
+    ],
+    [
+     "illinois",
+     17,
+     16
+    ],
+    [
+     "missouri",
+     18,
+     23
+    ],
+    [
+     "byu",
+     19,
+     19
+    ],
+    [
+     "ucla",
+     20,
+     20
+    ],
+    [
+     "michigan",
+     21,
+     24
+    ],
+    [
+     "clemson",
+     22,
+     25
+    ],
+    [
+     "mississippi",
+     23,
+     29
+    ],
+    [
+     "kansas",
+     24,
+     21
+    ],
+    [
+     "saint-marys",
+     25,
+     28
+    ],
+    [
+     "connecticut",
+     27,
+     18
+    ],
+    [
+     "baylor",
+     29,
+     22
+    ]
+   ]
+  },
+  "wab": {
+   "n": 364,
+   "mean_abs": 0.7818928571428573,
+   "max_abs": 1.618000000000002
+  },
+  "sor_top50_overlap": 45,
+  "champion": [
+   {
+    "team": "florida",
+    "em_rank_old": 2,
+    "em_rank_new": 3,
+    "wab_old": 15.168,
+    "wab_new": 14.764,
+    "sor_old": 1.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2025,
+  "pre": true,
+  "vs_stored": {
+   "n": 364,
+   "mean_abs": 1.8561879120879123,
+   "mean": -0.08185989010989013,
+   "max_abs": 5.512899999999998,
+   "worst": [
+    "connecticut",
+    5.513
+   ]
+  },
+  "vs_live": {
+   "n": 364,
+   "mean_abs": 1.8605270666544154,
+   "mean": -0.08864628586125463,
+   "max_abs": 5.51784384243965,
+   "worst": [
+    "connecticut",
+    5.518
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "baylor",
+     28,
+     22
+    ],
+    [
+     "connecticut",
+     30,
+     20
+    ],
+    [
+     "marquette",
+     27,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "louisville",
+     22,
+     29
+    ],
+    [
+     "saint-marys",
+     21,
+     26
+    ],
+    [
+     "vcu",
+     23,
+     30
+    ]
+   ],
+   "max_move_in_old_top": 7,
+   "mean_abs_move_in_old_top": 1.92,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     4
+    ],
+    [
+     "auburn",
+     3,
+     3
+    ],
+    [
+     "houston",
+     4,
+     2
+    ],
+    [
+     "alabama",
+     5,
+     5
+    ],
+    [
+     "tennessee",
+     6,
+     6
+    ],
+    [
+     "texas-tech",
+     7,
+     7
+    ],
+    [
+     "gonzaga",
+     8,
+     8
+    ],
+    [
+     "maryland",
+     9,
+     12
+    ],
+    [
+     "michigan-st",
+     10,
+     11
+    ],
+    [
+     "iowa-st",
+     11,
+     10
+    ],
+    [
+     "arizona",
+     12,
+     9
+    ],
+    [
+     "st-johns",
+     13,
+     13
+    ],
+    [
+     "wisconsin",
+     14,
+     14
+    ],
+    [
+     "missouri",
+     15,
+     19
+    ],
+    [
+     "kentucky",
+     16,
+     17
+    ],
+    [
+     "purdue",
+     17,
+     15
+    ],
+    [
+     "illinois",
+     18,
+     16
+    ],
+    [
+     "byu",
+     19,
+     18
+    ],
+    [
+     "clemson",
+     20,
+     24
+    ],
+    [
+     "saint-marys",
+     21,
+     26
+    ],
+    [
+     "louisville",
+     22,
+     29
+    ],
+    [
+     "vcu",
+     23,
+     30
+    ],
+    [
+     "kansas",
+     24,
+     21
+    ],
+    [
+     "texas-am",
+     25,
+     25
+    ],
+    [
+     "marquette",
+     27,
+     23
+    ],
+    [
+     "baylor",
+     28,
+     22
+    ],
+    [
+     "connecticut",
+     30,
+     20
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "baylor",
+     28,
+     22
+    ],
+    [
+     "connecticut",
+     30,
+     20
+    ],
+    [
+     "marquette",
+     27,
+     23
+    ]
+   ],
+   "left": [
+    [
+     "louisville",
+     22,
+     29
+    ],
+    [
+     "saint-marys",
+     21,
+     26
+    ],
+    [
+     "vcu",
+     23,
+     30
+    ]
+   ],
+   "max_move_in_old_top": 7,
+   "mean_abs_move_in_old_top": 1.84,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "florida",
+     2,
+     4
+    ],
+    [
+     "auburn",
+     3,
+     3
+    ],
+    [
+     "houston",
+     4,
+     2
+    ],
+    [
+     "alabama",
+     5,
+     5
+    ],
+    [
+     "tennessee",
+     6,
+     6
+    ],
+    [
+     "texas-tech",
+     7,
+     7
+    ],
+    [
+     "gonzaga",
+     8,
+     8
+    ],
+    [
+     "maryland",
+     9,
+     12
+    ],
+    [
+     "iowa-st",
+     10,
+     10
+    ],
+    [
+     "michigan-st",
+     11,
+     11
+    ],
+    [
+     "arizona",
+     12,
+     9
+    ],
+    [
+     "st-johns",
+     13,
+     13
+    ],
+    [
+     "wisconsin",
+     14,
+     14
+    ],
+    [
+     "missouri",
+     15,
+     19
+    ],
+    [
+     "kentucky",
+     16,
+     17
+    ],
+    [
+     "purdue",
+     17,
+     15
+    ],
+    [
+     "illinois",
+     18,
+     16
+    ],
+    [
+     "byu",
+     19,
+     18
+    ],
+    [
+     "clemson",
+     20,
+     24
+    ],
+    [
+     "saint-marys",
+     21,
+     26
+    ],
+    [
+     "louisville",
+     22,
+     29
+    ],
+    [
+     "vcu",
+     23,
+     30
+    ],
+    [
+     "kansas",
+     24,
+     21
+    ],
+    [
+     "texas-am",
+     25,
+     25
+    ],
+    [
+     "marquette",
+     27,
+     23
+    ],
+    [
+     "baylor",
+     28,
+     22
+    ],
+    [
+     "connecticut",
+     30,
+     20
+    ]
+   ]
+  },
+  "wab": {
+   "n": 364,
+   "mean_abs": 0.9044670329670328,
+   "max_abs": 1.7750000000000004
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "florida",
+    "em_rank_old": 2,
+    "em_rank_new": 4,
+    "wab_old": 10.695,
+    "wab_new": 10.474999999999998,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2026,
+  "pre": false,
+  "vs_stored": {
+   "n": 365,
+   "mean_abs": 1.9236950684931506,
+   "mean": -0.08650821917808224,
+   "max_abs": 5.000699999999998,
+   "worst": [
+    "alabama",
+    5.001
+   ]
+  },
+  "vs_live": {
+   "n": 365,
+   "mean_abs": 1.9236967012371835,
+   "mean": -0.08650736321184596,
+   "max_abs": 5.000707016490647,
+   "worst": [
+    "alabama",
+    5.001
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "kansas",
+     26,
+     24
+    ],
+    [
+     "ohio-st",
+     27,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "saint-louis",
+     23,
+     33
+    ],
+    [
+     "utah-st",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 10,
+   "mean_abs_move_in_old_top": 1.68,
+   "number_one": [
+    "michigan",
+    "michigan"
+   ],
+   "moves": [
+    [
+     "michigan",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "arizona",
+     3,
+     3
+    ],
+    [
+     "illinois",
+     4,
+     5
+    ],
+    [
+     "florida",
+     5,
+     6
+    ],
+    [
+     "houston",
+     6,
+     4
+    ],
+    [
+     "iowa-st",
+     7,
+     8
+    ],
+    [
+     "purdue",
+     8,
+     7
+    ],
+    [
+     "connecticut",
+     9,
+     9
+    ],
+    [
+     "gonzaga",
+     10,
+     12
+    ],
+    [
+     "michigan-st",
+     11,
+     10
+    ],
+    [
+     "alabama",
+     12,
+     11
+    ],
+    [
+     "vanderbilt",
+     13,
+     15
+    ],
+    [
+     "st-johns",
+     14,
+     13
+    ],
+    [
+     "nebraska",
+     15,
+     16
+    ],
+    [
+     "tennessee",
+     16,
+     14
+    ],
+    [
+     "arkansas",
+     17,
+     18
+    ],
+    [
+     "virginia",
+     18,
+     20
+    ],
+    [
+     "louisville",
+     19,
+     21
+    ],
+    [
+     "texas-tech",
+     20,
+     17
+    ],
+    [
+     "iowa",
+     21,
+     23
+    ],
+    [
+     "byu",
+     22,
+     22
+    ],
+    [
+     "saint-louis",
+     23,
+     33
+    ],
+    [
+     "wisconsin",
+     24,
+     19
+    ],
+    [
+     "utah-st",
+     25,
+     26
+    ],
+    [
+     "kansas",
+     26,
+     24
+    ],
+    [
+     "ohio-st",
+     27,
+     25
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "kansas",
+     26,
+     24
+    ],
+    [
+     "ohio-st",
+     27,
+     25
+    ]
+   ],
+   "left": [
+    [
+     "saint-louis",
+     23,
+     33
+    ],
+    [
+     "utah-st",
+     25,
+     26
+    ]
+   ],
+   "max_move_in_old_top": 10,
+   "mean_abs_move_in_old_top": 1.68,
+   "number_one": [
+    "michigan",
+    "michigan"
+   ],
+   "moves": [
+    [
+     "michigan",
+     1,
+     1
+    ],
+    [
+     "duke",
+     2,
+     2
+    ],
+    [
+     "arizona",
+     3,
+     3
+    ],
+    [
+     "illinois",
+     4,
+     5
+    ],
+    [
+     "florida",
+     5,
+     6
+    ],
+    [
+     "houston",
+     6,
+     4
+    ],
+    [
+     "iowa-st",
+     7,
+     8
+    ],
+    [
+     "purdue",
+     8,
+     7
+    ],
+    [
+     "connecticut",
+     9,
+     9
+    ],
+    [
+     "gonzaga",
+     10,
+     12
+    ],
+    [
+     "michigan-st",
+     11,
+     10
+    ],
+    [
+     "alabama",
+     12,
+     11
+    ],
+    [
+     "vanderbilt",
+     13,
+     15
+    ],
+    [
+     "st-johns",
+     14,
+     13
+    ],
+    [
+     "nebraska",
+     15,
+     16
+    ],
+    [
+     "tennessee",
+     16,
+     14
+    ],
+    [
+     "arkansas",
+     17,
+     18
+    ],
+    [
+     "virginia",
+     18,
+     20
+    ],
+    [
+     "louisville",
+     19,
+     21
+    ],
+    [
+     "texas-tech",
+     20,
+     17
+    ],
+    [
+     "iowa",
+     21,
+     23
+    ],
+    [
+     "byu",
+     22,
+     22
+    ],
+    [
+     "saint-louis",
+     23,
+     33
+    ],
+    [
+     "wisconsin",
+     24,
+     19
+    ],
+    [
+     "utah-st",
+     25,
+     26
+    ],
+    [
+     "kansas",
+     26,
+     24
+    ],
+    [
+     "ohio-st",
+     27,
+     25
+    ]
+   ]
+  },
+  "wab": {
+   "n": 365,
+   "mean_abs": 0.7920630136986303,
+   "max_abs": 1.4999999999999982
+  },
+  "sor_top50_overlap": 43,
+  "champion": [
+   {
+    "team": "michigan",
+    "em_rank_old": 1,
+    "em_rank_new": 1,
+    "wab_old": 16.747999999999998,
+    "wab_new": 17.218,
+    "sor_old": 1.0,
+    "sor_new": 1
+   }
+  ]
+ },
+ {
+  "season": 2026,
+  "pre": true,
+  "vs_stored": {
+   "n": 365,
+   "mean_abs": 1.9047101369863013,
+   "mean": -0.1473342465753425,
+   "max_abs": 5.5428999999999995,
+   "worst": [
+    "auburn",
+    5.543
+   ]
+  },
+  "vs_live": {
+   "n": 365,
+   "mean_abs": 1.9047076978871573,
+   "mean": -0.14733500963160384,
+   "max_abs": 5.542936513023857,
+   "worst": [
+    "auburn",
+    5.543
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "iowa",
+     27,
+     25
+    ],
+    [
+     "ohio-st",
+     29,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "saint-louis",
+     25,
+     39
+    ],
+    [
+     "saint-marys",
+     23,
+     28
+    ]
+   ],
+   "max_move_in_old_top": 14,
+   "mean_abs_move_in_old_top": 2.64,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "michigan",
+     2,
+     3
+    ],
+    [
+     "arizona",
+     3,
+     2
+    ],
+    [
+     "florida",
+     4,
+     5
+    ],
+    [
+     "houston",
+     5,
+     4
+    ],
+    [
+     "iowa-st",
+     6,
+     8
+    ],
+    [
+     "illinois",
+     7,
+     6
+    ],
+    [
+     "purdue",
+     8,
+     7
+    ],
+    [
+     "gonzaga",
+     9,
+     9
+    ],
+    [
+     "michigan-st",
+     10,
+     11
+    ],
+    [
+     "connecticut",
+     11,
+     10
+    ],
+    [
+     "vanderbilt",
+     12,
+     15
+    ],
+    [
+     "virginia",
+     13,
+     19
+    ],
+    [
+     "louisville",
+     14,
+     20
+    ],
+    [
+     "arkansas",
+     15,
+     17
+    ],
+    [
+     "texas-tech",
+     16,
+     13
+    ],
+    [
+     "st-johns",
+     17,
+     16
+    ],
+    [
+     "alabama",
+     18,
+     12
+    ],
+    [
+     "nebraska",
+     19,
+     18
+    ],
+    [
+     "tennessee",
+     20,
+     14
+    ],
+    [
+     "byu",
+     21,
+     22
+    ],
+    [
+     "wisconsin",
+     22,
+     21
+    ],
+    [
+     "saint-marys",
+     23,
+     28
+    ],
+    [
+     "kansas",
+     24,
+     23
+    ],
+    [
+     "saint-louis",
+     25,
+     39
+    ],
+    [
+     "iowa",
+     27,
+     25
+    ],
+    [
+     "ohio-st",
+     29,
+     24
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "iowa",
+     27,
+     25
+    ],
+    [
+     "ohio-st",
+     29,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "saint-louis",
+     25,
+     39
+    ],
+    [
+     "saint-marys",
+     23,
+     28
+    ]
+   ],
+   "max_move_in_old_top": 14,
+   "mean_abs_move_in_old_top": 2.64,
+   "number_one": [
+    "duke",
+    "duke"
+   ],
+   "moves": [
+    [
+     "duke",
+     1,
+     1
+    ],
+    [
+     "michigan",
+     2,
+     3
+    ],
+    [
+     "arizona",
+     3,
+     2
+    ],
+    [
+     "florida",
+     4,
+     5
+    ],
+    [
+     "houston",
+     5,
+     4
+    ],
+    [
+     "iowa-st",
+     6,
+     8
+    ],
+    [
+     "illinois",
+     7,
+     6
+    ],
+    [
+     "purdue",
+     8,
+     7
+    ],
+    [
+     "gonzaga",
+     9,
+     9
+    ],
+    [
+     "michigan-st",
+     10,
+     11
+    ],
+    [
+     "connecticut",
+     11,
+     10
+    ],
+    [
+     "vanderbilt",
+     12,
+     15
+    ],
+    [
+     "virginia",
+     13,
+     19
+    ],
+    [
+     "louisville",
+     14,
+     20
+    ],
+    [
+     "arkansas",
+     15,
+     17
+    ],
+    [
+     "texas-tech",
+     16,
+     13
+    ],
+    [
+     "st-johns",
+     17,
+     16
+    ],
+    [
+     "alabama",
+     18,
+     12
+    ],
+    [
+     "nebraska",
+     19,
+     18
+    ],
+    [
+     "tennessee",
+     20,
+     14
+    ],
+    [
+     "byu",
+     21,
+     22
+    ],
+    [
+     "wisconsin",
+     22,
+     21
+    ],
+    [
+     "saint-marys",
+     23,
+     28
+    ],
+    [
+     "kansas",
+     24,
+     23
+    ],
+    [
+     "saint-louis",
+     25,
+     39
+    ],
+    [
+     "iowa",
+     27,
+     25
+    ],
+    [
+     "ohio-st",
+     29,
+     24
+    ]
+   ]
+  },
+  "wab": {
+   "n": 365,
+   "mean_abs": 1.0183068493150684,
+   "max_abs": 1.7590000000000003
+  },
+  "sor_top50_overlap": null,
+  "champion": [
+   {
+    "team": "michigan",
+    "em_rank_old": 2,
+    "em_rank_new": 3,
+    "wab_old": 13.052999999999997,
+    "wab_new": 12.506000000000002,
+    "sor_old": null,
+    "sor_new": null
+   }
+  ]
+ },
+ {
+  "season": 2027,
+  "pre": false,
+  "vs_stored": {
+   "n": 365,
+   "mean_abs": 3.59879397260274,
+   "mean": -0.041026849315068566,
+   "max_abs": 12.1453,
+   "worst": [
+    "michigan",
+    12.145
+   ]
+  },
+  "vs_live": {
+   "n": 365,
+   "mean_abs": 3.0909183842036794,
+   "mean": -0.10505464355824641,
+   "max_abs": 10.682932102011442,
+   "worst": [
+    "mississippi-valley-st",
+    -10.683
+   ]
+  },
+  "top25_vs_stored": {
+   "entered": [
+    [
+     "auburn",
+     31,
+     16
+    ],
+    [
+     "byu",
+     38,
+     20
+    ],
+    [
+     "iowa-st",
+     29,
+     11
+    ],
+    [
+     "tennessee",
+     35,
+     21
+    ],
+    [
+     "texas-am",
+     28,
+     24
+    ]
+   ],
+   "left": [
+    [
+     "indiana",
+     21,
+     26
+    ],
+    [
+     "louisville",
+     24,
+     28
+    ],
+    [
+     "pittsburgh",
+     20,
+     39
+    ],
+    [
+     "saint-marys",
+     23,
+     36
+    ],
+    [
+     "usc",
+     17,
+     33
+    ]
+   ],
+   "max_move_in_old_top": 19,
+   "mean_abs_move_in_old_top": 6.24,
+   "number_one": [
+    "illinois",
+    "illinois"
+   ],
+   "moves": [
+    [
+     "illinois",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "vanderbilt",
+     3,
+     7
+    ],
+    [
+     "st-johns",
+     4,
+     8
+    ],
+    [
+     "duke",
+     5,
+     3
+    ],
+    [
+     "arizona",
+     6,
+     5
+    ],
+    [
+     "kansas",
+     7,
+     4
+    ],
+    [
+     "utah-st",
+     8,
+     10
+    ],
+    [
+     "nebraska",
+     9,
+     22
+    ],
+    [
+     "texas",
+     10,
+     19
+    ],
+    [
+     "virginia",
+     11,
+     23
+    ],
+    [
+     "ucla",
+     12,
+     13
+    ],
+    [
+     "miami-fl",
+     13,
+     14
+    ],
+    [
+     "iowa",
+     14,
+     18
+    ],
+    [
+     "florida",
+     15,
+     6
+    ],
+    [
+     "connecticut",
+     16,
+     9
+    ],
+    [
+     "usc",
+     17,
+     33
+    ],
+    [
+     "texas-tech",
+     18,
+     12
+    ],
+    [
+     "mississippi",
+     19,
+     25
+    ],
+    [
+     "pittsburgh",
+     20,
+     39
+    ],
+    [
+     "indiana",
+     21,
+     26
+    ],
+    [
+     "gonzaga",
+     22,
+     15
+    ],
+    [
+     "saint-marys",
+     23,
+     36
+    ],
+    [
+     "louisville",
+     24,
+     28
+    ],
+    [
+     "michigan-st",
+     25,
+     17
+    ],
+    [
+     "texas-am",
+     28,
+     24
+    ],
+    [
+     "iowa-st",
+     29,
+     11
+    ],
+    [
+     "auburn",
+     31,
+     16
+    ],
+    [
+     "tennessee",
+     35,
+     21
+    ],
+    [
+     "byu",
+     38,
+     20
+    ]
+   ]
+  },
+  "top25_vs_live": {
+   "entered": [
+    [
+     "auburn",
+     28,
+     16
+    ],
+    [
+     "gonzaga",
+     32,
+     15
+    ],
+    [
+     "michigan-st",
+     30,
+     17
+    ],
+    [
+     "tennessee",
+     33,
+     21
+    ]
+   ],
+   "left": [
+    [
+     "indiana",
+     17,
+     26
+    ],
+    [
+     "oklahoma-st",
+     13,
+     32
+    ],
+    [
+     "pittsburgh",
+     23,
+     39
+    ],
+    [
+     "usc",
+     20,
+     33
+    ]
+   ],
+   "max_move_in_old_top": 19,
+   "mean_abs_move_in_old_top": 5.88,
+   "number_one": [
+    "illinois",
+    "illinois"
+   ],
+   "moves": [
+    [
+     "illinois",
+     1,
+     1
+    ],
+    [
+     "houston",
+     2,
+     2
+    ],
+    [
+     "vanderbilt",
+     3,
+     7
+    ],
+    [
+     "kansas",
+     4,
+     4
+    ],
+    [
+     "utah-st",
+     5,
+     10
+    ],
+    [
+     "miami-fl",
+     6,
+     14
+    ],
+    [
+     "duke",
+     7,
+     3
+    ],
+    [
+     "st-johns",
+     8,
+     8
+    ],
+    [
+     "florida",
+     9,
+     6
+    ],
+    [
+     "arizona",
+     10,
+     5
+    ],
+    [
+     "ucla",
+     11,
+     13
+    ],
+    [
+     "texas",
+     12,
+     19
+    ],
+    [
+     "oklahoma-st",
+     13,
+     32
+    ],
+    [
+     "texas-tech",
+     14,
+     12
+    ],
+    [
+     "iowa",
+     15,
+     18
+    ],
+    [
+     "virginia",
+     16,
+     23
+    ],
+    [
+     "indiana",
+     17,
+     26
+    ],
+    [
+     "mississippi",
+     18,
+     25
+    ],
+    [
+     "byu",
+     19,
+     20
+    ],
+    [
+     "usc",
+     20,
+     33
+    ],
+    [
+     "texas-am",
+     21,
+     24
+    ],
+    [
+     "iowa-st",
+     22,
+     11
+    ],
+    [
+     "pittsburgh",
+     23,
+     39
+    ],
+    [
+     "nebraska",
+     24,
+     22
+    ],
+    [
+     "connecticut",
+     25,
+     9
+    ],
+    [
+     "auburn",
+     28,
+     16
+    ],
+    [
+     "michigan-st",
+     30,
+     17
+    ],
+    [
+     "gonzaga",
+     32,
+     15
+    ],
+    [
+     "tennessee",
+     33,
+     21
+    ]
+   ]
+  },
+  "wab": {
+   "n": 365,
+   "mean_abs": 0.9555068493150685,
+   "max_abs": 3.0029999999999992
+  },
+  "sor_top50_overlap": 24,
+  "champion": []
+ }
+]

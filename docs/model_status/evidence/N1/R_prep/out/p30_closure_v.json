@@ -1,0 +1,926 @@
+[
+ {
+  "season": 2012,
+  "selection_sunday": "2012-03-11",
+  "prior": false,
+  "asof": {
+   "n": 346,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "air-force",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 346,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "air-force",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 346,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "air-force",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 346,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 5.9161,
+   "mean": 2.1299875722543353,
+   "n_over_0_01": 346,
+   "n_over_0_1": 340,
+   "worst": [
+    "kansas",
+    -5.9161
+   ]
+  },
+  "t_asof": 2.8,
+  "t_pre": 2.9,
+  "t_noprior": 3.3,
+  "iters_asof": [
+   "\u2713 Converged after 32 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 32 iterations"
+  ]
+ },
+ {
+  "season": 2013,
+  "selection_sunday": "2013-03-17",
+  "prior": false,
+  "asof": {
+   "n": 347,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "air-force",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 347,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "air-force",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 347,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "air-force",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 347,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 6.7544,
+   "mean": 2.1362515850144095,
+   "n_over_0_01": 347,
+   "n_over_0_1": 340,
+   "worst": [
+    "southern",
+    6.7544
+   ]
+  },
+  "t_asof": 2.8,
+  "t_pre": 2.9,
+  "t_noprior": 3.3,
+  "iters_asof": [
+   "\u2713 Converged after 34 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 34 iterations"
+  ]
+ },
+ {
+  "season": 2014,
+  "selection_sunday": "2014-03-16",
+  "prior": false,
+  "asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 6.721299999999999,
+   "mean": 1.7572669515669517,
+   "n_over_0_01": 350,
+   "n_over_0_1": 344,
+   "worst": [
+    "grambling-st",
+    6.7213
+   ]
+  },
+  "t_asof": 3.1,
+  "t_pre": 3.3,
+  "t_noprior": 3.7,
+  "iters_asof": [
+   "\u2713 Converged after 39 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 39 iterations"
+  ]
+ },
+ {
+  "season": 2015,
+  "selection_sunday": "2015-03-15",
+  "prior": false,
+  "asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 5.264500000000005,
+   "mean": 1.9405524216524217,
+   "n_over_0_01": 349,
+   "n_over_0_1": 346,
+   "worst": [
+    "grambling-st",
+    5.2645
+   ]
+  },
+  "t_asof": 3.2,
+  "t_pre": 3.3,
+  "t_noprior": 3.8,
+  "iters_asof": [
+   "\u2713 Converged after 43 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 43 iterations"
+  ]
+ },
+ {
+  "season": 2016,
+  "selection_sunday": "2016-03-13",
+  "prior": false,
+  "asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 6.610499999999998,
+   "mean": 1.8459509971509973,
+   "n_over_0_01": 351,
+   "n_over_0_1": 342,
+   "worst": [
+    "grambling-st",
+    6.6105
+   ]
+  },
+  "t_asof": 3.0,
+  "t_pre": 3.2,
+  "t_noprior": 3.7,
+  "iters_asof": [
+   "\u2713 Converged after 36 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 36 iterations"
+  ]
+ },
+ {
+  "season": 2017,
+  "selection_sunday": "2017-03-12",
+  "prior": false,
+  "asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 4.9976,
+   "mean": 1.8107663817663817,
+   "n_over_0_01": 348,
+   "n_over_0_1": 338,
+   "worst": [
+    "grambling-st",
+    4.9976
+   ]
+  },
+  "t_asof": 3.1,
+  "t_pre": 3.3,
+  "t_noprior": 3.9,
+  "iters_asof": [
+   "\u2713 Converged after 41 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 41 iterations"
+  ]
+ },
+ {
+  "season": 2018,
+  "selection_sunday": "2018-03-11",
+  "prior": false,
+  "asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 351,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 5.300600000000001,
+   "mean": 1.7706962962962964,
+   "n_over_0_01": 349,
+   "n_over_0_1": 334,
+   "worst": [
+    "iowa-st",
+    -5.3006
+   ]
+  },
+  "t_asof": 3.0,
+  "t_pre": 3.2,
+  "t_noprior": 3.8,
+  "iters_asof": [
+   "\u2713 Converged after 38 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 38 iterations"
+  ]
+ },
+ {
+  "season": 2019,
+  "selection_sunday": "2019-03-17",
+  "prior": false,
+  "asof": {
+   "n": 353,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 353,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 353,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 353,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 5.450900000000001,
+   "mean": 1.8808164305949011,
+   "n_over_0_01": 349,
+   "n_over_0_1": 336,
+   "worst": [
+    "villanova",
+    -5.4509
+   ]
+  },
+  "t_asof": 3.1,
+  "t_pre": 3.3,
+  "t_noprior": 4.0,
+  "iters_asof": [
+   "\u2713 Converged after 40 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 40 iterations"
+  ]
+ },
+ {
+  "season": 2021,
+  "selection_sunday": "2021-03-14",
+  "prior": false,
+  "asof": {
+   "n": 347,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 347,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 347,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 347,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 11.7928,
+   "mean": 3.3272014409221904,
+   "n_over_0_01": 344,
+   "n_over_0_1": 338,
+   "worst": [
+    "howard",
+    11.7928
+   ]
+  },
+  "t_asof": 2.6,
+  "t_pre": 2.7,
+  "t_noprior": 2.9,
+  "iters_asof": [
+   "\u2713 Converged after 35 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 35 iterations"
+  ]
+ },
+ {
+  "season": 2022,
+  "selection_sunday": "2022-03-13",
+  "prior": false,
+  "asof": {
+   "n": 358,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 358,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 358,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 358,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 6.994199999999999,
+   "mean": 2.0556541899441343,
+   "n_over_0_01": 357,
+   "n_over_0_1": 349,
+   "worst": [
+    "maryland-eastern-shore",
+    6.9942
+   ]
+  },
+  "t_asof": 3.2,
+  "t_pre": 3.0,
+  "t_noprior": 3.9,
+  "iters_asof": [
+   "\u2713 Converged after 38 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 38 iterations"
+  ]
+ },
+ {
+  "season": 2023,
+  "selection_sunday": "2023-03-12",
+  "prior": false,
+  "asof": {
+   "n": 363,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 363,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 363,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 363,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 5.3893,
+   "mean": 2.0043595041322315,
+   "n_over_0_01": 363,
+   "n_over_0_1": 357,
+   "worst": [
+    "iowa",
+    -5.3893
+   ]
+  },
+  "t_asof": 3.1,
+  "t_pre": 3.5,
+  "t_noprior": 3.8,
+  "iters_asof": [
+   "\u2713 Converged after 38 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 38 iterations"
+  ]
+ },
+ {
+  "season": 2024,
+  "selection_sunday": "2024-03-17",
+  "prior": false,
+  "asof": {
+   "n": 362,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 362,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 362,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 362,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 4.935200000000001,
+   "mean": 1.846658287292818,
+   "n_over_0_01": 362,
+   "n_over_0_1": 346,
+   "worst": [
+    "ucla",
+    -4.9352
+   ]
+  },
+  "t_asof": 2.9,
+  "t_pre": 3.0,
+  "t_noprior": 3.8,
+  "iters_asof": [
+   "\u2713 Converged after 38 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 38 iterations"
+  ]
+ },
+ {
+  "season": 2025,
+  "selection_sunday": "2025-03-16",
+  "prior": false,
+  "asof": {
+   "n": 364,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 364,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 364,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 364,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 5.511900000000001,
+   "mean": 1.8627857142857143,
+   "n_over_0_01": 362,
+   "n_over_0_1": 353,
+   "worst": [
+    "connecticut",
+    -5.5119
+   ]
+  },
+  "t_asof": 3.3,
+  "t_pre": 3.4,
+  "t_noprior": 3.8,
+  "iters_asof": [
+   "\u2713 Converged after 41 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 41 iterations"
+  ]
+ },
+ {
+  "season": 2026,
+  "selection_sunday": "2026-03-15",
+  "prior": false,
+  "asof": {
+   "n": 365,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "pre": {
+   "n": 365,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "asof_vs_pre": {
+   "n": 365,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 0.0,
+   "mean": 0.0,
+   "n_over_0_01": 0,
+   "n_over_0_1": 0,
+   "worst": [
+    "abilene-christian",
+    0.0
+   ]
+  },
+  "noprior_vs_asof": {
+   "n": 365,
+   "only_run": 0,
+   "only_stored": 0,
+   "max": 5.531600000000001,
+   "mean": 1.9101761643835615,
+   "n_over_0_01": 364,
+   "n_over_0_1": 355,
+   "worst": [
+    "auburn",
+    -5.5316
+   ]
+  },
+  "t_asof": 3.2,
+  "t_pre": 3.6,
+  "t_noprior": 4.0,
+  "iters_asof": [
+   "\u2713 Converged after 40 iterations"
+  ],
+  "iters_pre": [
+   "\u2713 Converged after 40 iterations"
+  ]
+ }
+]

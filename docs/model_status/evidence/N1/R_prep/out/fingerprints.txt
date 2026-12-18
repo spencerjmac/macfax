@@ -1,0 +1,15 @@
+pre      pipelineconfig.adj_prior_mode|1|projection
+pre      teamseasonstats.wab|0|
+pre      nationalaverages|23|2717684564c1c48e3fb577956bdac157
+pre      teamseasonratings|15757|20553691db7cea828175ed0386fb7771
+pre      teamgamestats.game_*|250186|fc5cec50ba29619d03989ddf6b9d8dee
+V        pipelineconfig.adj_prior_mode|1|last_seasons
+V        nationalaverages|23|5ab81cf30c710049dffb83add2a2dbd7
+V        teamseasonstats.wab|0|
+V        teamseasonratings|15757|46444b8081a2c962aa8dcf5750751a2b
+V        teamgamestats.game_*|250186|4afb183ec51eee1c9fed0a951cf16209
+restored pipelineconfig.adj_prior_mode|1|projection
+restored nationalaverages|23|2717684564c1c48e3fb577956bdac157
+restored teamseasonstats.wab|0|
+restored teamseasonratings|15757|20553691db7cea828175ed0386fb7771
+restored teamgamestats.game_*|250186|fc5cec50ba29619d03989ddf6b9d8dee

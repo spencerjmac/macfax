@@ -48,3 +48,20 @@ ADJ-0 (2026-12-15, branch `audit/ncaa-adj`, main f611f29 + the ADJ-0 code in thi
 | P1_checkpoint.json | `~/Workspace/macfax-runs/p1/checkpoint.json` | 2026-12-16 | see file | Same run, every number in the report (statistics only: no Torvik rating or team row) |
 | P1_report.md | `python manage.py p1_prior --phase full` at 022def7 (output `~/Workspace/macfax-runs/p1/`; grid solves cached in `sae.jsonl` from the first full run at 1e99272, same solve code) | 2026-12-16 | see file | P1 held-out results to `prereg/N1_P1_prior.md` + addendum 1: V, V1, O tuned by nested LOSO; bar lines 1–5 vs B, rule R vs W; ADJ-0 tables vs Torvik and last season |
 | P1_summary.json | `~/Workspace/macfax-runs/p1/full.json` | 2026-12-16 | see file | Same run, every number in the report (statistics only: no Torvik rating or team row) |
+
+R-prep (2026-12-17, branch `rollout/ncaa-v` from main 583b663, code in this commit). Local database only; nothing on prod. The local DB was switched to V, recomputed 2005→2027, then restored to its pre-V state (fingerprints equal) with the rollback kit. No Torvik data is used.
+
+| File here | Original path | Date | Bytes | What it is |
+|---|---|---|---|---|
+| R_prep/R_prep_report.md | written for R-prep from the files below | 2026-12-17 | see file | V as a config option, closure, dry-run diff, guards before vs V, timings, prod command order + rollback |
+| R_prep/out/v_closure.json | `~/Workspace/macfax-runs/rollout-v/closure/closure.json` | 2026-12-17 | see file | `v_closure.py`: production `--prior-mode last_seasons` vs P1 numpy solve (12 as-of cutoffs, 2 full seasons, deviations) |
+| R_prep/out/control_drift.json | `~/Workspace/macfax-runs/rollout-v/control_drift.json` | 2026-12-17 | see file | `control_drift.py`: live config `--no-write` vs stored, 2005–2027 full + pre |
+| R_prep/out/chain_summary.txt | `~/Workspace/macfax-runs/rollout-v/chain/summary.txt` | 2026-12-17 | see file | `v_chain.sh 2005 2027` under V: per-step rc and seconds (340 steps rc 0, 71.9 min) |
+| R_prep/out/v_diff.json | `~/Workspace/macfax-runs/rollout-v/v_diff.json` | 2026-12-17 | see file | `v_diff.py`: V state vs backup CSV and vs fresh live solve (ΔAdjEM, top 25, WAB, SOR, champions) |
+| R_prep/out/checklist_*_{before,v}.txt | `~/Workspace/macfax-runs/rollout-v/guards_{before,v}/` | 2026-12-17 | see file | `backtest_checklist` stdout, default and `--exclude-reclassifying` |
+| R_prep/out/trapezoid_audit_{before,v}.txt | `~/Workspace/macfax-runs/rollout-v/guards_{before,v}/trap/audit_output.txt` | 2026-12-17 | see file | N9 `trapezoid_audit.py` against the local API (runserver :8765) |
+| R_prep/out/p30_closure_{before,v}.json | `~/Workspace/macfax-runs/rollout-v/guards_{before,v}/p30/closure.json` | 2026-12-17 | see file | `p30_closure.py` (copy of the Power 30 as-of closure) |
+| R_prep/out/nba_lines_{before,v}.txt | `~/Workspace/macfax-runs/rollout-v/guards_{before,v}/nba_lines.txt` | 2026-12-17 | see file | B7 `check_api_lines.py` against the local API |
+| R_prep/out/fingerprints.txt, tabstats_{mid,post}.txt | `~/Workspace/macfax-runs/rollout-v/fingerprint_*.txt`, `tabstats_*.txt` | 2026-12-17 | see file | md5 of every column the chain writes (pre / V / restored); `pg_stat_user_tables` write counters mid- and post-chain |
+
+Backup `~/Workspace/macfax-runs/rollout-v/backup/pre-rollout-v.dump` (584 MB, `pg_dump -Fc`) and `restore_v_local.sql` (18.6 MB) stay in the run directory, not in git.

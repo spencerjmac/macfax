@@ -17,7 +17,7 @@ from django.core.management.base import BaseCommand
 from django.db.models import Avg, Count, Sum, Q
 from django.utils import timezone
 
-from validation.models import GameValidationResult, ValidationSummary, MATCHUP_SNAPSHOT_VERSION
+from validation.models import GameValidationResult, ValidationSummary, current_model_version
 
 
 PERIOD_CONFIGS = [
@@ -48,12 +48,15 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"\nSummaries updated for season {season_year}.\n"))
 
     def _compute_period(self, season_year, period_type, days, today):
+        # Per model version: results of the current version's snapshots only (1.0 projection prior, 2.0 V)
+        version = current_model_version()
         if period_type == 'all_time':
-            qs = GameValidationResult.objects.all()
+            qs = GameValidationResult.objects.filter(prediction_snapshot__model_version=version)
             period_start = None
             period_end = today
         elif period_type == 'season':
-            qs = GameValidationResult.objects.filter(season_year=season_year)
+            qs = GameValidationResult.objects.filter(season_year=season_year,
+                                                     prediction_snapshot__model_version=version)
             period_start = None
             period_end = today
         else:
@@ -61,6 +64,7 @@ class Command(BaseCommand):
             period_end = today
             qs = GameValidationResult.objects.filter(
                 season_year=season_year,
+                prediction_snapshot__model_version=version,
                 game__game_date__gte=period_start,
                 game__game_date__lte=period_end,
             )
@@ -90,7 +94,7 @@ class Command(BaseCommand):
 
         summary, created = ValidationSummary.objects.update_or_create(
             season_year=season_year,
-            model_version=MATCHUP_SNAPSHOT_VERSION,
+            model_version=version,
             period_type=period_type,
             defaults={
                 'period_start': period_start,

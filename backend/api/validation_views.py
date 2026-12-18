@@ -12,7 +12,7 @@ from django.db.models import Avg, Count, Q
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from validation.models import GameValidationResult, ValidationSummary, MATCHUP_SNAPSHOT_VERSION
+from validation.models import GameValidationResult, ValidationSummary, current_model_version
 
 
 def _latest_season_year():
@@ -32,9 +32,10 @@ class ValidationSummaryView(APIView):
         else:
             season_year = _latest_season_year()
 
+        version = current_model_version()
         summaries = ValidationSummary.objects.filter(
             season_year=season_year,
-            model_version=MATCHUP_SNAPSHOT_VERSION,
+            model_version=version,
         ).order_by('period_type')
 
         data = [
@@ -58,7 +59,7 @@ class ValidationSummaryView(APIView):
             for s in summaries
         ]
 
-        return Response({'season': season_year, 'model_version': MATCHUP_SNAPSHOT_VERSION, 'summaries': data})
+        return Response({'season': season_year, 'model_version': version, 'summaries': data})
 
 
 class ValidationWeeklyView(APIView):

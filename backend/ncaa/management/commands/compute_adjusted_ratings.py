@@ -18,6 +18,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.db.models import Q, Count, Case, When, IntegerField, F
 
+from ncaa.analytics.ratings_prior import prior_k
 from ncaa.models import (
     Season,
     Team,
@@ -178,6 +179,14 @@ class Command(BaseCommand):
                  "game_adj_d). Stored ratings, rankings and national averages are left as they are.",
         )
         parser.add_argument(
+            "--prior-mode",
+            choices=("projection", "last_seasons"),
+            default=None,
+            help="Prior: 'projection' (model 1.0) or 'last_seasons' (V, model 2.0); default: "
+                 "PipelineConfig.adj_prior_mode. --no-bpr-prior still means a flat prior with the shrinkage "
+                 "schedule, whatever the mode.",
+        )
+        parser.add_argument(
             "--prior-decay-games",
             type=int,
             default=None,
@@ -199,7 +208,12 @@ class Command(BaseCommand):
         importance_enabled = False if options["no_importance"] else cfg.importance_enabled
         update_natavg = options["update_natavg"]
         is_pre_tournament = options["pre_tournament"]
-        use_bpr_prior = (options["use_bpr_prior"] or cfg.use_bpr_prior) and not options.get("no_bpr_prior")
+        prior_mode = options.get("prior_mode") or cfg.adj_prior_mode
+        if options.get("no_bpr_prior"):
+            prior_mode = "flat"
+        # V (last_seasons) replaces the projection prior
+        use_bpr_prior = ((options["use_bpr_prior"] or cfg.use_bpr_prior) and not options.get("no_bpr_prior")
+                         and prior_mode != PipelineConfig.ADJ_PRIOR_LAST_SEASONS)
         prior_decay_games = options["prior_decay_games"] if options["prior_decay_games"] is not None else cfg.bpr_prior_decay_games
         as_of = options.get("as_of")
         out_path = options.get("out")
@@ -308,6 +322,21 @@ class Command(BaseCommand):
                 self.stdout.write(
                     f"BPR prior coverage: {n_covered}/{num_d1_teams} D1 teams ({coverage:.1%}) ✓"
                 )
+
+        # V: last seasons' centred final ratings (o, d, tempo), per-team strength in games, no fade
+        last_dev: dict = {}
+        v_prior = prior_mode == PipelineConfig.ADJ_PRIOR_LAST_SEASONS
+        if v_prior:
+            from ncaa.analytics.ratings_prior import last_seasons_deviations
+            last_dev = last_seasons_deviations(season_year, [t.id for t in teams], cfg.adj_prior_seasons,
+                                               cfg.adj_prior_season_rho)
+            self.stdout.write(
+                f"Last-seasons prior (model 2.0): {len(last_dev)}/{num_d1_teams} teams with a past season "
+                f"(seasons {cfg.adj_prior_seasons}, rho {cfg.adj_prior_season_rho:g}); strength "
+                f"max({cfg.adj_prior_floor_games:g}, {cfg.adj_prior_k0_games:g} x max(0, 1 - games/"
+                f"{cfg.adj_prior_decay_games:g})) games"
+                + (" (fixed --shrinkage overrides the strength)" if shrinkage_k is not None else ""))
+        v_fixed_k = shrinkage_k   # --shrinkage given: a fixed k for V too
 
         # Calculate dynamic shrinkage k based on average games played
         # Count team-games (NOT matchups - each game counts twice, once per team)
@@ -616,8 +645,18 @@ class Command(BaseCommand):
                     sum_weighted_pace += weight * pace_g
                     sum_weights += weight
 
+                prior_pace = nat_avg.avg_pace
+                team_k = shrinkage_k
                 # BPR prior blend: alpha=1 at 0 games (full projection), 0 at decay_games (flat)
-                if use_bpr_prior and team_id in proj_ratings:
+                if v_prior:
+                    dev = last_dev.get(team_id)
+                    prior_off = nat_avg.avg_ortg + (dev[0] if dev else 0.0)
+                    prior_def = nat_avg.avg_ortg + (dev[1] if dev else 0.0)
+                    prior_pace = nat_avg.avg_pace + (dev[2] if dev else 0.0)
+                    team_k = v_fixed_k if v_fixed_k is not None else prior_k(
+                        nat_avg.avg_pace, n_valid_games, cfg.adj_prior_k0_games, cfg.adj_prior_decay_games,
+                        cfg.adj_prior_floor_games)
+                elif use_bpr_prior and team_id in proj_ratings:
                     alpha = max(0.0, 1.0 - n_valid_games / prior_decay_games)
                     proj = proj_ratings[team_id]
                     prior_off = alpha * proj["adj_o"] + (1 - alpha) * nat_avg.avg_ortg
@@ -627,23 +666,23 @@ class Command(BaseCommand):
                     prior_def = nat_avg.avg_ortg
 
                 if sum_weights > 0:
-                    aor_season = (sum_weighted_aor + shrinkage_k * prior_off) / (
-                        sum_weights + shrinkage_k
+                    aor_season = (sum_weighted_aor + team_k * prior_off) / (
+                        sum_weights + team_k
                     )
-                    adr_season = (sum_weighted_adr + shrinkage_k * prior_def) / (
-                        sum_weights + shrinkage_k
+                    adr_season = (sum_weighted_adr + team_k * prior_def) / (
+                        sum_weights + team_k
                     )
-                    pace_season = (sum_weighted_pace + shrinkage_k * nat_avg.avg_pace) / (
-                        sum_weights + shrinkage_k
+                    pace_season = (sum_weighted_pace + team_k * prior_pace) / (
+                        sum_weights + team_k
                     )
                 else:
                     aor_season = prior_off
                     adr_season = prior_def
-                    pace_season = nat_avg.avg_pace
+                    pace_season = prior_pace
                     if _by_team.get(team_id):
                         prior_only.append(team_id)
 
-                team_terms[team_id] = (sum_weights, shrinkage_k, prior_off, prior_def)
+                team_terms[team_id] = (sum_weights, team_k, prior_off, prior_def)
                 new_ratings[team_id] = {
                     "aor": aor_season,
                     "adr": adr_season,
@@ -748,6 +787,7 @@ class Command(BaseCommand):
         # --no-write (or --as-of / --out): hand the solved ratings to the caller, write nothing to the DB
         self.solved = {tid: dict(r) for tid, r in ratings.items()}
         self.use_bpr_prior = use_bpr_prior
+        self.prior_mode = "last_seasons" if v_prior else ("projection" if use_bpr_prior else "flat")
         # (team_id, game_id) -> (game_adj_o, game_adj_d, solver weight) and team_id -> (sum of weights, k,
         # prior off, prior def), from the final iteration: (Σ w·o + k·prior_off) / (Σ w + k) is the team's AdjO
         self.game_values = game_values

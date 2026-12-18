@@ -1,0 +1,5 @@
+champion   champions above 22/22 (below 0), CF above 69/88 (below 19), teams above 154 -> made playoffs 154 (100.0%)
+contender  champions above 22/22 (below 0), CF above 81/88 (below 7), teams above 220 -> made playoffs 215 (97.7%)
+playoff    champions above 22/22 (below 0), CF above 86/88 (below 2), teams above 330 -> made playoffs 302 (91.5%)
+lines strictly ordered champion > contender > playoff in all 23 seasons
+misplaced dots 2005-2027: 0 []

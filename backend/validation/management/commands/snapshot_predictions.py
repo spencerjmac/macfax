@@ -30,7 +30,7 @@ from ncaa.models import Game, Season, NationalAverages, TeamSeasonRatings
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.game_time import ET, listed_tip
 from api.matchup_engine import forecast_game
-from validation.models import PredictionSnapshot, MATCHUP_SNAPSHOT_VERSION
+from validation.models import PredictionSnapshot, current_model_version
 
 # A game with no listed tip-off counts as started from this Eastern time on its date
 NO_TIP_START_ET = time(10, 0)
@@ -113,7 +113,8 @@ class Command(BaseCommand):
             self.stdout.write(f"Window: tip-off in the next {next_hours:g} h (from {now.astimezone(ET):%Y-%m-%d %H:%M} ET)")
         else:
             self.stdout.write(f"Date range: {start_date} to {end_date}")
-        self.stdout.write(f"Model version: {MATCHUP_SNAPSHOT_VERSION}")
+        model_version = current_model_version()
+        self.stdout.write(f"Model version: {model_version}")
         self.stdout.write(f"Force overwrite (games not started): {force}")
         self.stdout.write(f"{'='*70}\n")
 
@@ -178,7 +179,7 @@ class Command(BaseCommand):
             # Skip if snapshot already locked (unless --force)
             existing = PredictionSnapshot.objects.filter(
                 game=game,
-                model_version=MATCHUP_SNAPSHOT_VERSION,
+                model_version=model_version,
             ).first()
 
             if existing and not force:
@@ -232,7 +233,7 @@ class Command(BaseCommand):
             PredictionSnapshot.objects.create(
                 game=game,
                 season_year=season_year,
-                model_version=MATCHUP_SNAPSHOT_VERSION,
+                model_version=model_version,
                 snapshot_type='pregame',
                 locked_at=now,
                 home_team=game.home_team,

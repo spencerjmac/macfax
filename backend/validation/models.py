@@ -5,6 +5,13 @@ from ncaa.models import Game, Team
 
 MATCHUP_SNAPSHOT_VERSION = "1.0"
 
+
+def current_model_version() -> str:
+    """Version tag for new snapshots and summaries: PipelineConfig.ratings_model_version (1.0 with the projection
+    prior, 2.0 with the last-seasons prior, V). MATCHUP_SNAPSHOT_VERSION stays the field default."""
+    from ncaa.models import PipelineConfig
+    return PipelineConfig.get_config().ratings_model_version
+
 PERIOD_TYPE_CHOICES = [
     ('season', 'Full Season'),
     ('last_7', 'Last 7 Days'),

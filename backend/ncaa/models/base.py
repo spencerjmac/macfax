@@ -277,6 +277,42 @@ class PipelineConfig(models.Model):
         default=0.95,
         help_text="Minimum fraction of D1 teams with projections required to enable BPR prior",
     )
+    # ── Adjusted Ratings prior (N1 P1, docs/model_status/evidence/N1/P1_report.md) ──
+    # "projection": the prior above (TeamSeasonProjection, use_bpr_prior / bpr_prior_*), the 1.0 model.
+    # "last_seasons": V, the 2.0 model: each team's stored final AdjO/AdjD/tempo of the last
+    # adj_prior_seasons seasons, as deviations from that season's D-I means, weighted rho**(j-1) and
+    # renormalised over the seasons the team has, added to the league averages; per-team strength in
+    # games: k = avg_pace * max(floor, K0 * max(0, 1 - games/G)). Replaces the shrinkage schedule and the
+    # projection; no fade. Tempo is shrunk to its prior too.
+    ADJ_PRIOR_PROJECTION = "projection"
+    ADJ_PRIOR_LAST_SEASONS = "last_seasons"
+    adj_prior_mode = models.CharField(
+        max_length=16,
+        choices=[(ADJ_PRIOR_PROJECTION, "Projection prior (model 1.0)"),
+                 (ADJ_PRIOR_LAST_SEASONS, "Last seasons prior, V (model 2.0)")],
+        default=ADJ_PRIOR_PROJECTION,
+        help_text="Adjusted-ratings prior: 'projection' (1.0, live) or 'last_seasons' (V, 2.0)",
+    )
+    adj_prior_seasons = models.IntegerField(
+        default=3,
+        help_text="last_seasons: number of past seasons in the prior (m)",
+    )
+    adj_prior_season_rho = models.FloatField(
+        default=0.5,
+        help_text="last_seasons: weight of season S-j is rho**(j-1), renormalised over the seasons a team has",
+    )
+    adj_prior_k0_games = models.FloatField(
+        default=6.0,
+        help_text="last_seasons: prior strength at 0 games, in games (x league avg pace = possessions)",
+    )
+    adj_prior_decay_games = models.FloatField(
+        default=90.0,
+        help_text="last_seasons: games over which the prior strength decays linearly to the floor (G)",
+    )
+    adj_prior_floor_games = models.FloatField(
+        default=0.0,
+        help_text="last_seasons: minimum prior strength, in games",
+    )
     adj_ratings_convergence = models.FloatField(
         default=0.001,
         help_text="Max AdjEM change between iterations to declare convergence",
@@ -416,3 +452,8 @@ class PipelineConfig(models.Model):
         """Return the singleton config row, creating it with defaults if absent."""
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+    @property
+    def ratings_model_version(self) -> str:
+        """Version of the ratings model the predictions come from: 2.0 with the last-seasons prior (V)."""
+        return "2.0" if self.adj_prior_mode == self.ADJ_PRIOR_LAST_SEASONS else "1.0"
