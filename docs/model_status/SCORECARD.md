@@ -1,6 +1,6 @@
 # Metric scorecard
 
-2026-12-15. One row per metric (17): how its accuracy is measured, our result, what it was compared with, and the grade. The numbers come from the S1–S5 audit runs (notes in `notes/`, summaries in `evidence/<card>/S*_*`). The card for each metric carries its grade and the full evidence trail; this page is the summary.
+2026-12-15 (NCAA AdjEM row updated 2026-12-18 for the V rollout). One row per metric (17): how its accuracy is measured, our result, what it was compared with, and the grade. The numbers come from the S1–S5 audit runs (notes in `notes/`, summaries in `evidence/<card>/S*_*`). The card for each metric carries its grade and the full evidence trail; this page is the summary.
 
 - **Grades are Spencer's rulings** (S6, 2026-12-15), applied to the evidence. The page does not compute them. Card statuses (Validated, Partial, In-sample, …) are unchanged and measure something different: how the evidence was gathered, not how well the metric does.
 - **Local DB, not prod.** Every number below was produced on the local DB in a read-only session. It differs from prod in ways that matter (see Caveats).
@@ -29,7 +29,7 @@ How the rule was applied:
 | Metric (card) | How accuracy is measured | Our result | Comparison | Grade |
 |---|---|---|---|---|
 | **NCAA Four Factor Index**, team, raw (N14) | Held-out game margin and win probability. Margin = β × (index difference) + H × home, β, H and σ fitted on the other seasons, same fit for each weight set. 64,395 games, 12 seasons (S1). | Our weights 0.47/0.24/0.21/0.08 beat Oliver's: MAE −0.015 (block SE 0.006), better in 10/12 seasons; Brier −0.0005 (0.0002), 10/12. | Oliver's 40/25/20/15 weights: beaten. Reference: weights fitted per fold beat both (ours +0.019 MAE, Oliver +0.034). The index trails AdjEM by 0.23 MAE: it is a profile, not a forecaster. | **A** (raw) |
-| **NCAA AdjEM** (N1) | As-of walk-forward: ratings through the day before predict each game; HCA and σ fitted per fold. 63,566 games, 12 counted seasons (S1, S2). | Margin MAE 9.221, Brier 0.1833 (S2). | Beats last season's rating by 0.65 MAE (block SE 0.08; 11/12 seasons). **Torvik beats us** by 0.413 MAE (block SE 0.064), 12/12 seasons; Brier +0.0062 (0.0009). By month: Nov +1.73, Dec +0.33, Jan +0.06, Feb +0.02, Mar +0.03. | **B** |
+| **NCAA AdjEM** (N1) | As-of walk-forward: ratings through the day before predict each game; HCA and σ fitted per fold. 63,566 games, 12 counted seasons (S1, S2). | Live 1.0 prior: margin MAE 9.221, Brier 0.1833 (S2). **V (model 2.0, live for 2027 since 2026-12-18), P1 held-out walk-forward on 66,970 games: MAE 8.869 vs 9.266 for 1.0 (−0.397, SE 0.075; 12/12 seasons), Brier 0.1780 vs 0.1839.** | Beats last season's rating by 0.65 MAE (block SE 0.08; 11/12 seasons) with the 1.0 prior; V beats it by 0.999 (SE 0.039; 12/12). **Torvik beats the 1.0 prior** by 0.413 MAE (block SE 0.064), 12/12 seasons; Brier +0.0062 (0.0009). By month: Nov +1.73, Dec +0.33, Jan +0.06, Feb +0.02, Mar +0.03. On the ADJ-0 games Torvik leads 1.0 by 0.426 and V by 0.032 (SE 0.010). | **B** (not re-graded) |
 | **NCAA matchup forecast** (N2) | Same walk-forward through the matchup formula (`forecast_game_unrounded`), 12 seasons (S2). | Margin MAE 9.221, Brier 0.1833, total MAE 14.05 (bias −1.08). | Last season's rating 9.873 / 0.2018 / 15.08; home court only 11.118 / 0.2300; constant total 15.20. Loses to last season's rating in November (10.89 vs 10.12) and in 2020. No outside matchup forecast (closing line, Elo) tested. | **B** |
 | **NCAA WAB** (N6) | Order agreement with Torvik's WAB, 2019–2026; at-large picks at Selection Sunday, 7 tournaments, 255 at-large bids (S1). | Spearman 0.989–0.999 (2021 lowest). Picks 233/255. | Torvik 237/255, NET 225/255. Ours minus Torvik by season: −1, −3, 0, 0, +1, 0, −1. | **B** |
 | **NCAA MPR** (N4) | Next-season lineup prediction: season S ratings predict S+1 five-man segments (D-I v D-I), possession-weighted squared error per 100, cross-fit by game id, same players and segments for every forecaster; 2022–2026 (S3). | Beats the null forecaster by 85.6 MSE. | **EvanMiya BPR is ahead** by 2.73 (game SE 0.74, block SE 1.13; better in 4/5 seasons), about 3% of MPR's gain over null. MPR's box prior alone is worse (+5.72, 0/5). Torvik PRPG/BPM not compared (captcha). | **B** |
@@ -59,7 +59,7 @@ How the rule was applied:
   - MPR is fitted on our own play-by-play processing, the same that builds the stints it is scored on. RAPTOR and LEBRON use other processing. The size of this advantage is not measured.
   - 2014+ RAPTOR is a different model from 2001–2013 RAPTOR, which this run cannot separate from the tuning effect.
 - **NCAA MPR and EvanMiya are not independent.** MPR's box prior is trained on EvanMiya ratings, and the two correlate at r 0.94 (2025). Local MPR also differs from prod's (the 2026 top 10 matches the reviewed prod list in 5 of 10).
-- **AdjEM's gap to Torvik is mostly November.** Torvik's early-season values may rest on a preseason prior built after the fact; the rebuild date of the bundles is 2026-12-01. From January the gap is 0.02–0.06. Discounted, the gap is small; taken at face value it is 1.73 points in November.
+- **AdjEM's gap to Torvik is mostly November.** Torvik's early-season values may rest on a preseason prior built after the fact; the rebuild date of the bundles is 2026-12-01. From January the gap is 0.02–0.06. Discounted, the gap is small; taken at face value it is 1.73 points in November. These numbers are for the 1.0 prior; V closes most of the gap on the P1 games (0.426 to 0.032), and V is what 2027 runs on, while 2005–2026 stay 1.0.
 - **The NCAA FFI A is for the raw index.** The adjusted four factors (`ffi_adj`) were not rebuilt as-of, so they were not tested; the same weights apply to them, but their numbers would differ.
 - **NBA FFI grade is for the weights.** The index does not forecast as well as Adjusted Net (+0.080 MAE for the site weights).
 - **Player Four Factor Impact is graded D on the closure basis.** It does carry next-season signal (it beats the null), but its closure is in-sample and misses by 20–40%.
@@ -85,12 +85,13 @@ How the rule was applied:
 | S3 NCAA MPR, W.Add, player FFI | `c104d22` | `fccb10c`: `evidence/N4`, `N5`, `N14` (`S3_*`) | `notes/S3_player_metrics.md` |
 | S4 NBA Adjusted Net, matchup, FFI, Crystal Ball | `7232d05` | `36eec14`: `evidence/B1`, `B2`, `B6` (`S4_*`) | `notes/S4_nba_team_metrics.md` |
 | S5 NBA MPR, W.Add | `cf73427` | `55b5cb9`: `evidence/B3`, `B4` (`S5_*`) | `notes/S5_nba_player_metrics.md` |
+| P1 NCAA V prior (held-out), R-prep, prod rollout | `583b663` (P1), `531d450` (R-prep), `277ff23` (guard) | `evidence/N1/P1_*`, `R_prep/`, `rollout/` | `prereg/N1_P1_prior.md` |
 | CR-1 CFB L1 v0 every week, baselines | branch `audit/cfb-rating-cr1` | `evidence/C1/cr1_results.md`, `evidence/C1/cr1/` | `prereg/C1_overall_bar.md` |
 
 ## What would move a grade
 
 - **NBA Adjusted Net and matchup:** shipping A3 clears the F. They stay B while 538 Elo is ahead.
-- **NCAA AdjEM:** the November gap is the early-season prior (1b-3 found it loses to last season's rating before December). Closing it is what separates B from A.
+- **NCAA AdjEM:** the November gap is the early-season prior (1b-3 found it loses to last season's rating before December). Closing it is what separates B from A. V (P1) closes most of it on the held-out games and has been live for 2027 since 2026-12-18; whether that moves the grade is Spencer's ruling. V has no live out-of-sample record yet (the first 2.0 forecasts are logged by the 2026-12-19 nightly), and 2005–2026 remain 1.0.
 - **CFB L1 v0:** weeks 0–2 (an early-season prior that beats last season's rating and Elo) and the FBS-v-FCS level; the gap to the closing line must fall from 0.76 toward 0.25 for an A.
 - **NCAA matchup:** a comparison with an outside matchup forecast (closing line, Elo). The prod forecast log is the free out-of-sample record.
 - **NCAA MPR:** the head-to-head on a model that does not train on EvanMiya, or Torvik PRPG/BPM if a lawful route exists.

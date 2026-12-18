@@ -1,0 +1,43 @@
+── prod lock taken (spencer@victor:1583454)
+── guard: no manage.py commands running
+── git pull ──────────────────────────────
+remote: Enumerating objects: 593, done.
+remote: Total 497 (delta 282), reused 395 (delta 182), pack-reused 0 (from 0)
+From github.com:spencerjmac/macfax
+   3dbabef..a1b0990  main              -> origin/main
+ * [new branch]      audit/ncaa-adj-p1 -> origin/audit/ncaa-adj-p1
+ * [new branch]      rollout/ncaa-v    -> origin/rollout/ncaa-v
+── origin/main a1b0990622d8 (as expected)
+HEAD is now at a1b0990 Merge branch 'cfb/cfp-v1'
+── docker compose build ──────────────────
+[+] build 3/3
+ ✔ Image macfax-backend   Built                                           163.3s
+ ✔ Image macfax-scheduler Built                                           163.3s
+ ✔ Image macfax-web       Built                                           163.3s
+── docker compose up -d ──────────────────
+[+] up 2/3
+ ✔ Container macfax-redis-1   Running                                       0.0s
+ ✔ Container macfax-db-1      Running                                       0.0s
+[+] up 3/5
+ ✔ Container macfax-redis-1     Running                                     0.0s
+ ✔ Container macfax-db-1        Running                                     0.0s
+ ✔ Container macfax-backend-1   Recreated                                   1.3s
+[+] up 4/5
+ ✔ Container macfax-web-1       Recreated                                   0.7s
+ ✔ Container macfax-redis-1     Healthy                                    11.6s
+ ✔ Container macfax-db-1        Healthy                                    11.6s
+ ✔ Container macfax-scheduler-1 Recreated                                  10.3s
+ ✔ Container macfax-backend-1   Started                                    11.9s
+ ✔ Container macfax-web-1       Started                                    10.9s
+[+] up 5/5
+ ✔ Container macfax-scheduler-1 Started                                    11.2s
+── reload swag (proxy) ───────────────────
+   swag reloaded
+── health check ──────────────────────────
+   https://macfax.org/ 200
+   https://macfax.usu.edu/api/seasons/ 200
+✓ Deploy complete
+── prune old macfax images and build cache ──
+   docker image prune: Total reclaimed space: 0B
+   docker builder prune: Total:	3.995GB
+── prod lock released

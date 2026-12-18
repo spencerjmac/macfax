@@ -407,7 +407,7 @@ season is recomputed, and the full-history chain (Option B) is no longer reachab
 - Unit tests (`test_ratings_prior_v`, 7 new): config mode, `--prior-mode`, season given as text, the boundary season,
   `--no-bpr-prior`, and the stored rows of a full solve are identical in either mode for a guarded season. They fail
   with the guard removed. Full suite 2084 tests, exit 0.
-- `guard_check.py` is the read-only check for prod (`manage.py shell < guard_check.py`) after the switch.
+- `guard_check.py` is the read-only check for prod (`manage.py shell < guard_check.py`) after the switch. It compares with max |diff| ≤ 1e-9, not a hash: on prod the first (hash) version failed on float noise of about 1e-13 (`../rollout/README.md`).
 - Not covered: `ratings_model_version` (hence the 1.0/2.0 tag on snapshots and validation summaries) still follows
   the global mode, not the season. A snapshot or summary command run for a past season in V mode would tag it 2.0.
   `v_closure.py` passes `prior_mode="last_seasons"` for past seasons and would now get the projection solve there;

@@ -65,3 +65,15 @@ R-prep (2026-12-17, branch `rollout/ncaa-v` from main 583b663, code in this comm
 | R_prep/out/fingerprints.txt, tabstats_{mid,post}.txt | `~/Workspace/macfax-runs/rollout-v/fingerprint_*.txt`, `tabstats_*.txt` | 2026-12-17 | see file | md5 of every column the chain writes (pre / V / restored); `pg_stat_user_tables` write counters mid- and post-chain |
 
 Backup `~/Workspace/macfax-runs/rollout-v/backup/pre-rollout-v.dump` (584 MB, `pg_dump -Fc`) and `restore_v_local.sql` (18.6 MB) stay in the run directory, not in git.
+
+Rollout on prod (2026-12-18). Files in `rollout/` are copies unless noted; see `rollout/README.md` for the sequence.
+
+| File here | Original path | Date | Bytes | What it is |
+|---|---|---|---|---|
+| rollout/README.md | written 2026-12-18 | 2026-12-18 | see file | Sequence of the Option A rollout, results as reported, what failed and why, what is pending |
+| rollout/GO_SHEET_option_a.md | `~/Workspace/macfax-runs/rollout-v/GO_SHEET_option_a.md` | 2026-12-18 | 35968 | The prepare-only go-sheet as run (Stage 1 deploy, Stage 2 switch, rollback); its embedded `s2_guard.py` is the exact-hash version |
+| rollout/stage1_fab_deploy_log.txt | `~/Workspace/macfax-runs/rollout-v/deploy.log` (2.4 MB) | 2026-12-18 11:36 -0700 | 2561 | `fab deploy --expect a1b0990` output with progress-bar lines removed, otherwise unmodified |
+| rollout/s1_capture.sh, s2_backup.sh, s2_switch.sh, s2_verify.py, s2_rollback.sh | `~/Workspace/macfax-runs/rollout-v/gosheet/` | 2026-12-18 | see files | Helper scripts as installed on the server (copies of the go-sheet heredocs) |
+| rollout/s2_guard.py | `~/Workspace/macfax-runs/rollout-v/gosheet/s2_guard.py`, rewritten 2026-12-18 | 2026-12-18 | 3391 | Season guard check with tolerance 1e-9 (replaces the exact-hash version, which failed on prod on float noise); also `R_prep/guard_check.py` |
+| rollout/GUARD_DIAG.md, s2_guard_diag.py | `~/Workspace/macfax-runs/rollout-v/` | 2026-12-18 | 17844 / 14740 | Read-only diagnostic run on prod after the failed check: both paths solved four times in two passes, per-field max difference, row-order and plan probe |
+
