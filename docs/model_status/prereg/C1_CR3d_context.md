@@ -1,6 +1,6 @@
 # C1 CR-3d: context adjustments to L1 predictions (pre-registration)
 
-Committed on branch `audit/cfb-rating-cr3d` (from main `684b73b`) at the start of task CR-3d, after the coverage check (step 0) and before any CR-3d result. Local DB read-only, CFBD cache only (no network, no CFBD call), no deploy, `L1_V0` and every constant in the repo unchanged, `OMP_NUM_THREADS=1`. CR-3d adds `evidence/C1/cr3d/`.
+Committed on branch `audit/cfb-rating-cr3d` (from main `684b73b`) at the start of task CR-3d, after the coverage check (step 0) and before any CR-3d result (one clarification of the interior rule for T, amended in a second commit, also before any result). Local DB read-only, CFBD cache only (no network, no CFBD call), no deploy, `L1_V0` and every constant in the repo unchanged, `OMP_NUM_THREADS=1`. CR-3d adds `evidence/C1/cr3d/`.
 
 ## 0. Coverage (done before this file; `evidence/C1/cr3d/cr3d_coverage.json`)
 
@@ -35,7 +35,7 @@ P = baseline prediction (home − away). The bundle's prediction is
 
 **Grids** (each widened at most once, in the direction of an edge pick, to the value in brackets): s 0.80…1.10 step 0.01 [0.70…1.20]; m_bowl, m_cfp, m_ccg 0.30…1.50 step 0.05 [0…2.00]; τ −2.0…4.0 step 0.1 [−4…8]; ρ −0.50…0.50 step 0.02 [−1.0…1.0]; α −4…8 step 0.25 [−8…16]; T {500, 750, 1000, 1250, 1500, 1750} [+250 below, +2000 above].
 
-**Fit.** All constants of a model jointly minimise pooled FBS-v-FBS all-weeks MAE (raw margin) over the fit seasons, by coordinate descent on the grids from the identity (s = m = 1, τ = ρ = α = 0, T 1000), (α, T) searched jointly, sweeps until no constant changes (max 30). **Nested LOSO**: each counted season (2014–2019, 2021–2025) predicted with constants fit on the other 10; 2020 and 2026 with constants fit on all 11. Constants fit on FBS-v-FBS games are applied to every game (FBS-v-FCS reported, not fitted). **Interior** = every fold's and the full-sample pick of every bundle constant is off its grid's edge after at most one widening (T's lower edge 500 and τ, ρ, α at 0 are interior values; a multiplier of 1 is interior).
+**Fit.** All constants of a model jointly minimise pooled FBS-v-FBS all-weeks MAE (raw margin) over the fit seasons, by coordinate descent on the grids from the identity (s = m = 1, τ = ρ = α = 0, T 1000), (α, T) searched jointly, sweeps until no constant changes (max 30). **Nested LOSO**: each counted season (2014–2019, 2021–2025) predicted with constants fit on the other 10; 2020 and 2026 with constants fit on all 11. Constants fit on FBS-v-FBS games are applied to every game (FBS-v-FCS reported, not fitted). **Interior** = every fold's and the full-sample pick of every bundle constant is off its grid's edge after at most one widening (a pick of 0 for τ, ρ or α, or of 1 for a multiplier, is an interior value; T is not identified when α = 0, so a T pick counts for interior only when that fit's α ≠ 0).
 
 ## Pass rule (from the task)
 
