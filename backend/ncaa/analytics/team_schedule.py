@@ -26,8 +26,9 @@ from ncaa.utils.game_time import listed_tip
 SITE_CODE = {"home": "H", "away": "A", "neutral": "N"}
 
 
-def forecast_home(home, away, neutral: bool, nat) -> dict:
-    """forecast_game_unrounded for the home side, with snapshot_predictions' inputs."""
+def forecast_home(home, away, neutral: bool, nat, eff_weights=None) -> dict:
+    """forecast_game_unrounded for the home side, with snapshot_predictions' inputs (eff_weights: model 2.1's
+    PipelineConfig.forecast_weights(season))."""
     return forecast_game_unrounded(
         adj_o_a=home.adj_o, adj_d_a=home.adj_d, adj_em_a=home.adj_em, tempo_a=home.adj_tempo,
         adj_o_b=away.adj_o, adj_d_b=away.adj_d, adj_em_b=away.adj_em, tempo_b=away.adj_tempo,
@@ -35,6 +36,7 @@ def forecast_home(home, away, neutral: bool, nat) -> dict:
         hca_points=nat.hca_points or 1.85,
         sigma=nat.prediction_sigma or 11.08,
         site="neutral" if neutral else "home",
+        eff_weights=eff_weights,
     )
 
 
@@ -81,7 +83,7 @@ def team_schedule(team, season) -> dict:
             non_d1 += 1
         elif mine and opp_rating and nat:
             home, away = (mine, opp_rating) if at_home else (opp_rating, mine)
-            f = forecast_home(home, away, g.neutral_site, nat)
+            f = forecast_home(home, away, g.neutral_site, nat, cfg.eff_weights(season.year))
             home_prob = round(f["prob_a"], 3)
             win_prob = home_prob if at_home else round(1 - home_prob, 3)
             pts = (f["pts_a"], f["pts_b"]) if at_home else (f["pts_b"], f["pts_a"])

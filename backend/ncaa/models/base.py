@@ -297,6 +297,22 @@ class PipelineConfig(models.Model):
         default=ADJ_PRIOR_PROJECTION,
         help_text="Adjusted-ratings prior: 'projection' (1.0, live) or 'last_seasons' (V, 2.0)",
     )
+    # ── Model 2.1 (N1 P2d + P2f, evidence/N1/P2d_report.md, P2f_report.md; rulings 2026-12-19) ──
+    # On top of V (requires adj_prior_mode = last_seasons): luck-neutral game efficiencies in the solve (d2:
+    # free throws at the shooter's as-of FT%, threes pulled toward its as-of 3P% by LUCK_R, offence and
+    # defence; FT%/3P% shrunk to the league rate with empirical-Bayes k's from season S-1), and the additive
+    # forecast avg + a (AdjO_A - avg) + d (AdjD_B - avg) with a, d = FORECAST_EFF_WEIGHTS, win probabilities at
+    # FORECAST_SIGMA_21 (P2f's sigma rule: SD of actual - forecast over the 12 counted walk-forward seasons
+    # 2014-2020, 2022-2026, with these a, d). Season guard: only seasons >= MODEL_21_FIRST_SEASON, whatever
+    # model_21 says; earlier seasons solve and forecast as before.
+    MODEL_21_FIRST_SEASON = 2027
+    LUCK_R = 0.25
+    FORECAST_EFF_WEIGHTS = (1.058, 1.035)
+    FORECAST_SIGMA_21 = 11.22196038753653
+    model_21 = models.BooleanField(
+        default=False,
+        help_text="Model 2.1 (needs last_seasons): luck-neutral solve + additive forecast weights, seasons >= 2027",
+    )
     adj_prior_seasons = models.IntegerField(
         default=3,
         help_text="last_seasons: number of past seasons in the prior (m)",
@@ -459,5 +475,22 @@ class PipelineConfig(models.Model):
 
     @property
     def ratings_model_version(self) -> str:
-        """Version of the ratings model the predictions come from: 2.0 with the last-seasons prior (V)."""
-        return "2.0" if self.adj_prior_mode == self.ADJ_PRIOR_LAST_SEASONS else "1.0"
+        """Version of the ratings model the predictions come from: 2.0 with the last-seasons prior (V), 2.1 with
+        model_21 on top of it."""
+        if self.adj_prior_mode != self.ADJ_PRIOR_LAST_SEASONS:
+            return "1.0"
+        return "2.1" if self.model_21 else "2.0"
+
+    def model_21_applies(self, season_year) -> bool:
+        """Model 2.1 is on (on top of V) and the season is inside its guard."""
+        return (bool(self.model_21) and self.adj_prior_mode == self.ADJ_PRIOR_LAST_SEASONS
+                and int(season_year) >= self.MODEL_21_FIRST_SEASON)
+
+    def eff_weights(self, season_year):
+        """(a, d) of the additive forecast for the season, or None (the multiplicative forecast)."""
+        return self.FORECAST_EFF_WEIGHTS if self.model_21_applies(season_year) else None
+
+    @classmethod
+    def forecast_weights(cls, season_year):
+        """eff_weights from the stored config: what every NCAA forecast passes to the matchup engine."""
+        return cls.get_config().eff_weights(season_year)

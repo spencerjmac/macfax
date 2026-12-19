@@ -26,7 +26,7 @@ from datetime import date, datetime, time, timedelta
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from ncaa.models import Game, Season, NationalAverages, TeamSeasonRatings
+from ncaa.models import Game, Season, NationalAverages, PipelineConfig, TeamSeasonRatings
 from ncaa.utils.d1 import d1_q
 from ncaa.utils.game_time import ET, listed_tip
 from api.matchup_engine import forecast_game
@@ -132,6 +132,10 @@ class Command(BaseCommand):
         hca = nat_avg.hca_points or 1.85
         sigma = nat_avg.prediction_sigma or 11.08
         avg_ortg = nat_avg.avg_ortg or 108.0
+        eff_weights = PipelineConfig.forecast_weights(season_year)   # model 2.1: additive forecast, else None
+        if eff_weights:
+            self.stdout.write(f"Forecast: additive efficiency weights a {eff_weights[0]:g}, d {eff_weights[1]:g}; "
+                              f"sigma {sigma:.4f}")
 
         # Scheduled D-I v D-I games in the date range (non-D-I teams have no ratings)
         games = list(
@@ -219,6 +223,7 @@ class Command(BaseCommand):
                     hca_points=hca,
                     sigma=sigma,
                     site=site,
+                    eff_weights=eff_weights,
                 )
             except Exception as e:
                 self.stdout.write(self.style.ERROR(f"  [FAIL] {game_label} — forecast error: {e}"))

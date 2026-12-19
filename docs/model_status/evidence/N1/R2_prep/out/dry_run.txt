@@ -1,0 +1,45 @@
+== pre 03:13:28
+captured 365 ratings, 243 forecasts, model 1.0 -> /home/spencer/Workspace/macfax-runs/r2prep/cap_pre.json
+== 2.0
+before: adj_prior_mode=projection model_21=off (model 1.0); seasons=3 rho=0.5 K0=6 G=90 floor=0; use_bpr_prior=True bpr_prior_decay_games=30
+after: adj_prior_mode=last_seasons model_21=off (model 2.0); seasons=3 rho=0.5 K0=6 G=90 floor=0; use_bpr_prior=True bpr_prior_decay_games=30
+START 2026-12-19T03:13:30Z seasons 2027-2027
+03:13:36 2027 compute_adjusted_ratings rc=0 6s
+03:13:39 2027 compute_hca rc=0 3s
+03:13:40 2027 compute_sigma rc=0 1s
+03:13:55 2027 compute_adjusted_four_factors rc=0 15s
+03:13:57 2027 compute_four_factor_index rc=0 2s
+03:14:03 2027 train_four_factor_regression rc=0 6s
+03:14:04 2027 compute_sor rc=0 1s
+03:14:10 2027 compute_game_value rc=0 6s
+03:14:24 2027 compute_sos rc=0 14s
+03:14:46 2027 compute_wab rc=0 22s
+2027 pre-tournament skipped (Selection Sunday '2027-03-14' not past)
+2027 DONE 76s
+ALL DONE 2026-12-19T03:14:46Z
+captured 365 ratings, 243 forecasts, model 2.0 -> /home/spencer/Workspace/macfax-runs/r2prep/cap_20.json
+== 2.1 03:14:48
+before: adj_prior_mode=last_seasons model_21=off (model 2.0); seasons=3 rho=0.5 K0=6 G=90 floor=0; use_bpr_prior=True bpr_prior_decay_games=30
+after: adj_prior_mode=last_seasons model_21=on (model 2.1); seasons=3 rho=0.5 K0=6 G=90 floor=0; use_bpr_prior=True bpr_prior_decay_games=30
+START 2026-12-19T03:14:49Z seasons 2027-2027
+03:14:55 2027 compute_adjusted_ratings rc=0 6s
+03:14:58 2027 compute_hca rc=0 3s
+03:14:59 2027 compute_sigma rc=0 1s
+03:15:14 2027 compute_adjusted_four_factors rc=0 15s
+03:15:16 2027 compute_four_factor_index rc=0 2s
+03:15:22 2027 train_four_factor_regression rc=0 6s
+03:15:23 2027 compute_sor rc=0 1s
+03:15:29 2027 compute_game_value rc=0 6s
+03:15:43 2027 compute_sos rc=0 14s
+03:16:05 2027 compute_wab rc=0 22s
+2027 pre-tournament skipped (Selection Sunday '2027-03-14' not past)
+2027 DONE 76s
+ALL DONE 2026-12-19T03:16:05Z
+captured 365 ratings, 243 forecasts, model 2.1 -> /home/spencer/Workspace/macfax-runs/r2prep/cap_21.json
+== guard
+guard check 2.1: adj_prior_mode=last_seasons model_21=True (model 2.1); first season 2027; tolerance 1e-09
+2026: luck None; prior projection; 365 teams; vs 2.0 max|diff| 0.00e+00; vs projection 0.00e+00; forecast weights None; IDENTICAL (within tolerance)
+2025: luck None; prior projection; 364 teams; vs 2.0 max|diff| 0.00e+00; vs projection 0.00e+00; forecast weights None; IDENTICAL (within tolerance)
+2027: luck (0.25, 236.85786261704848, 892.3165162693987); prior last_seasons; 365 teams; vs 2.0 max|diff| 36.422; forecast weights (1.058, 1.035); 2.1 APPLIES
+GUARD 2.1 OK
+DRY RUN DONE 03:16:39

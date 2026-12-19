@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 
-from ncaa.models import Season, TeamSeasonRatings, NationalAverages
+from ncaa.models import Season, TeamSeasonRatings, NationalAverages, PipelineConfig
 
 from .bracket_engine import (
     BRACKET_REGIONS,
@@ -76,7 +76,8 @@ class BracketView(APIView):
             )
 
         # Run simulation
-        probs = simulate_tournament(bracket, nat_avg_ortg, sigma, n_sims)
+        probs = simulate_tournament(bracket, nat_avg_ortg, sigma, n_sims,
+                                    eff_weights=PipelineConfig.forecast_weights(season.year))
 
         # Build region payloads: list of slots in R64_PODS order
         regions_payload: dict = {}

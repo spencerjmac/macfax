@@ -23,7 +23,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 
-from ncaa.models import Season, TeamSeasonRatings, TeamSeasonMetrics, NationalAverages
+from ncaa.models import Season, TeamSeasonRatings, TeamSeasonMetrics, NationalAverages, PipelineConfig
 from ncaa.utils.d1 import d1_q
 from .viz_snapshot import use_pre_tournament_rows
 from .serializers import RankingsSerializer
@@ -105,7 +105,7 @@ def _build_context(all_ratings, metrics_map):
 # Scoring engine
 # ---------------------------------------------------------------------------
 
-def _score(rating, ctx, metrics, bracket_region=None, nat_avg_ortg=None, sigma=None):
+def _score(rating, ctx, metrics, bracket_region=None, nat_avg_ortg=None, sigma=None, eff_weights=None):
     r   = rating
     m   = metrics  # TeamSeasonMetrics or None
     p_h = _pct_higher
@@ -178,7 +178,7 @@ def _score(rating, ctx, metrics, bracket_region=None, nat_avg_ortg=None, sigma=N
             losses=r.losses,
             is_first_four=len(bracket_region.get(r.tournament_seed, [])) == 2,
         )
-        p_sweet16 = compute_p_sweet16(bt, bracket_region, nat_avg_ortg, sigma)
+        p_sweet16 = compute_p_sweet16(bt, bracket_region, nat_avg_ortg, sigma, eff_weights)
 
     # ── Combined Profile ──────────────────────────────────────────────────
     profile = (
@@ -294,6 +294,7 @@ class CinderellaView(APIView):
             # No bracket yet — show all D1 teams so the page is still useful
             display_ratings = all_ratings
 
+        weights = PipelineConfig.forecast_weights(season.year)
         results = []
         for r in display_ratings:
             # Pass per-region bracket slice for P(Sweet 16) calculation
@@ -301,7 +302,8 @@ class CinderellaView(APIView):
             cin = _score(r, ctx, metrics_map.get(r.team_id),
                          bracket_region=region_bracket,
                          nat_avg_ortg=nat_avg_ortg,
-                         sigma=sigma)
+                         sigma=sigma,
+                         eff_weights=weights)
             results.append({
                 'team_name':         r.team.name,
                 'team_slug':         r.team.slug,

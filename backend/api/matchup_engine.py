@@ -27,12 +27,16 @@ def compute_pace(tempo_a: float, tempo_b: float) -> float:
 def compute_expected_efficiency(
     adj_o: float,
     opp_adj_d: float,
-    nat_avg_ortg: float
+    nat_avg_ortg: float,
+    eff_weights: Optional[Tuple[float, float]] = None,
 ) -> float:
     """
     Compute expected offensive efficiency for a team vs an opponent.
     
     Formula: (adj_o * opp_adj_d) / nat_avg_ortg
+    With eff_weights (a, d), the additive form of NCAA model 2.1 (N1 P2f):
+        nat_avg_ortg + a * (adj_o - nat_avg_ortg) + d * (opp_adj_d - nat_avg_ortg)
+    (PipelineConfig.forecast_weights(season) gives the weights, or None for the multiplicative form.)
     
     This multiplicative approach accounts for:
     - Team's offensive strength (adj_o)
@@ -43,7 +47,10 @@ def compute_expected_efficiency(
     """
     if nat_avg_ortg <= 0:
         nat_avg_ortg = 108.0  # Fallback
-    
+
+    if eff_weights is not None:
+        a, d = eff_weights
+        return nat_avg_ortg + a * (adj_o - nat_avg_ortg) + d * (opp_adj_d - nat_avg_ortg)
     return (adj_o * opp_adj_d) / nat_avg_ortg
 
 
@@ -175,6 +182,7 @@ def forecast_game_unrounded(
     sigma: float,
     site: str = 'neutral',
     ols_scale: Optional[float] = None,
+    eff_weights: Optional[Tuple[float, float]] = None,
 ) -> Dict:
     """
     Complete game forecast using multiplicative efficiency model, at full precision.
@@ -187,6 +195,7 @@ def forecast_game_unrounded(
         hca_points: Home court advantage in points
         sigma: Prediction error standard deviation
         site: 'home', 'away', or 'neutral'
+        eff_weights: (a, d) of the additive efficiency form (NCAA model 2.1), None = multiplicative
     
     Returns:
         {
@@ -207,8 +216,8 @@ def forecast_game_unrounded(
     pace = compute_pace(tempo_a, tempo_b)
     
     # 2. Compute expected efficiencies (per 100 possessions)
-    exp_oe_a = compute_expected_efficiency(adj_o_a, adj_d_b, nat_avg_ortg)
-    exp_oe_b = compute_expected_efficiency(adj_o_b, adj_d_a, nat_avg_ortg)
+    exp_oe_a = compute_expected_efficiency(adj_o_a, adj_d_b, nat_avg_ortg, eff_weights)
+    exp_oe_b = compute_expected_efficiency(adj_o_b, adj_d_a, nat_avg_ortg, eff_weights)
     
     # 3. Convert to points (neutral site)
     pts_a_neutral = exp_oe_a * (pace / 100)
@@ -778,7 +787,8 @@ def compute_wab_for_team(
     team_games,
     nat_avg_ortg: float,
     hca_points: float,
-    sigma: float
+    sigma: float,
+    eff_weights: Optional[Tuple[float, float]] = None,
 ) -> float:
     """
     Compute WAB (Wins Above Bubble) for a team.
@@ -837,7 +847,8 @@ def compute_wab_for_team(
             nat_avg_ortg=nat_avg_ortg,
             hca_points=hca_points,
             sigma=sigma,
-            site=site
+            site=site,
+            eff_weights=eff_weights,
         )
         
         # Extract bubble win probability

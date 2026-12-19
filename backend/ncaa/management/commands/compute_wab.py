@@ -135,7 +135,8 @@ class Command(BaseCommand):
                         team_games=team_games,
                         nat_avg_ortg=nat_avg_ortg,
                         hca_points=hca_points,
-                        sigma=sigma
+                        sigma=sigma,
+                        eff_weights=cfg.eff_weights(season.year),
                     )
                     
                     # Update TeamSeasonRatings with WAB

@@ -105,3 +105,13 @@ Rollout on prod (2026-12-18). Files in `rollout/` are copies unless noted; see `
 | P2f_report.md | written 2026-12-19 from `~/Workspace/macfax-runs/p2f/run/p2f.md` (summary paragraphs added on top) | 2026-12-19 | 10736 | `p2f_effweights` output: V+d2 (r 0.25) against fitted additive efficiency weights a, d (nested LOSO) and the a = d = 1 reference: bar lines 1-3 (revised line 2), per-fold a and d, pooled, per-season, buckets, totals, tails |
 | P2f_summary.json | `~/Workspace/macfax-runs/p2f/run/p2f.json` | 2026-12-19 | 159182 | Machine-readable tables behind the report, unmodified |
 | P2f_run.txt | `~/Workspace/macfax-runs/p2f/run.txt` | 2026-12-19 | 2632 | Console output of the `p2f_effweights` run that produced the report |
+| R2_prep/R2_prep_report.md | written for R2-prep from the files below | 2026-12-19 | see file | Model 2.1 (V + d2 r 0.25 + P2f weights, behind `model_21` and the 2027 guard): code, closure, off-path check, dry-run diff vs 2.0, guard, decisions to confirm |
+| R2_prep/GO_SHEET_2_1.md | written for R2-prep | 2026-12-19 | see file | Prepare-only two-stage prod runbook (deploy, STOP; backup, switch, 2027 chain, verify, guard; rollback R1–R5); deploy SHA filled after the merge |
+| R2_prep/out/closure_21.json | `~/Workspace/macfax-runs/r2prep/closure/closure_21.json` | 2026-12-19 | see file | `closure_21.py`: production 2.1 solves (11 as-of, 2 full) and forecasts vs the harness; k's; max 8.5e-14 |
+| R2_prep/out/closure_run.txt | `~/Workspace/macfax-runs/r2prep/closure.txt` | 2026-12-19 | see file | Console output of the closure run |
+| R2_prep/out/diff_21.json | `~/Workspace/macfax-runs/r2prep/diff_21.json` | 2026-12-19 | see file | `diff_21.py` on the dry run's 2.0 and 2.1 captures: ΔAdjEM, top 25, WAB, forecasts, API |
+| R2_prep/out/dry_run.txt | `~/Workspace/macfax-runs/r2prep/dry_run.txt` | 2026-12-19 | see file | `dry_run.sh` console: switches, both chains, captures, guard |
+| R2_prep/out/chain_20_summary.txt, chain_21_summary.txt | `~/Workspace/macfax-runs/r2prep/chain_2{0,1}/summary.txt` | 2026-12-19 | see file | `v_chain.sh 2027 2027` per-step rc and seconds, 2.0 and 2.1 |
+| R2_prep/out/fingerprints.txt | `~/Workspace/macfax-runs/r2prep/fingerprint_{pre,21state,restored}.txt` | 2026-12-19 | see file | `fingerprint_21.sql` before, in the 2.1 state, after the restore |
+| R2_prep/out/off_path_sha256.txt | sha256 of `~/Workspace/macfax-runs/r2prep/off_{main,branch}.json` | 2026-12-19 | see file | `off_path.py` on main ecd6af9 and on the branch, `model_21` off: identical |
+| R2_prep/out/fulltests_tail.txt | `~/Workspace/macfax-runs/r2prep/fulltests.txt` | 2026-12-19 | see file | Full suite: 2182 tests, OK |

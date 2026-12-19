@@ -68,11 +68,11 @@ class BracketTeam:
 # Win-probability helpers (no scipy confidence bands — fast path)
 # ---------------------------------------------------------------------------
 
-def _raw_win_prob(a: BracketTeam, b: BracketTeam, nat_avg_ortg: float, sigma: float) -> float:
-    """P(a wins) on a neutral court."""
+def _raw_win_prob(a: BracketTeam, b: BracketTeam, nat_avg_ortg: float, sigma: float, eff_weights=None) -> float:
+    """P(a wins) on a neutral court (eff_weights: model 2.1's additive form, PipelineConfig.forecast_weights)."""
     pace = compute_pace(a.adj_tempo, b.adj_tempo)
-    pts_a = compute_expected_efficiency(a.adj_o, b.adj_d, nat_avg_ortg) * (pace / 100)
-    pts_b = compute_expected_efficiency(b.adj_o, a.adj_d, nat_avg_ortg) * (pace / 100)
+    pts_a = compute_expected_efficiency(a.adj_o, b.adj_d, nat_avg_ortg, eff_weights) * (pace / 100)
+    pts_b = compute_expected_efficiency(b.adj_o, a.adj_d, nat_avg_ortg, eff_weights) * (pace / 100)
     margin = pts_a - pts_b
     return float(scipy_stats.norm.cdf(margin / sigma))
 
@@ -81,12 +81,13 @@ def _precompute_probs(
     all_teams: List[BracketTeam],
     nat_avg_ortg: float,
     sigma: float,
+    eff_weights=None,
 ) -> Dict[Tuple[int, int], float]:
     """Pre-compute win probability for every ordered (id_a, id_b) pair."""
     probs: Dict[Tuple[int, int], float] = {}
     for i, a in enumerate(all_teams):
         for b in all_teams[i + 1:]:
-            p = _raw_win_prob(a, b, nat_avg_ortg, sigma)
+            p = _raw_win_prob(a, b, nat_avg_ortg, sigma, eff_weights)
             probs[(a.team_id, b.team_id)] = p
             probs[(b.team_id, a.team_id)] = 1.0 - p
     return probs
@@ -211,6 +212,7 @@ def simulate_tournament(
     nat_avg_ortg: float,
     sigma: float,
     n_sims: int = 2000,
+    eff_weights=None,
 ) -> Dict[str, Dict[str, float]]:
     """
     Run n_sims Monte Carlo simulations of the full NCAA tournament.
@@ -231,7 +233,7 @@ def simulate_tournament(
     ]
 
     # Pre-compute pairwise win probabilities for speed
-    win_probs = _precompute_probs(all_teams, nat_avg_ortg, sigma)
+    win_probs = _precompute_probs(all_teams, nat_avg_ortg, sigma, eff_weights)
 
     # Initialize counts
     counts: Dict[str, Dict[str, int]] = {}
@@ -291,6 +293,7 @@ def compute_p_sweet16(
     region_bracket: Dict[int, List[BracketTeam]],
     nat_avg_ortg: float,
     sigma: float,
+    eff_weights=None,
 ) -> Optional[float]:
     """
     Analytical P(sweet 16) for a single team given the region bracket.
@@ -304,7 +307,7 @@ def compute_p_sweet16(
     seed = team.seed
 
     def p_ab(a: BracketTeam, b: BracketTeam) -> float:
-        return _raw_win_prob(a, b, nat_avg_ortg, sigma)
+        return _raw_win_prob(a, b, nat_avg_ortg, sigma, eff_weights)
 
     # ── P(enters R64) ────────────────────────────────────────────────────
     p_enter_r64 = 1.0

@@ -92,6 +92,10 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR('No games found!'))
             return
 
+        # Model 2.1 (seasons >= 2027 with model_21 on): the additive forecast, and sigma by P2f's rule (the
+        # walk-forward SD over the counted seasons, PipelineConfig.FORECAST_SIGMA_21) in place of this season's
+        # in-sample SD, which is still printed
+        eff_weights = cfg.eff_weights(season_year)
         residuals = []
         n_skipped = 0
 
@@ -114,6 +118,7 @@ class Command(BaseCommand):
                     hca_points=hca,
                     sigma=cfg.fallback_sigma,
                     site=site,
+                    eff_weights=eff_weights,
                 )
             except Exception as e:
                 n_skipped += 1
@@ -128,6 +133,11 @@ class Command(BaseCommand):
             return
 
         sigma = statistics.stdev(residuals) if len(residuals) > 1 else cfg.fallback_sigma
+        if eff_weights is not None:
+            self.stdout.write(
+                f'Model 2.1: additive forecast a {eff_weights[0]:g}, d {eff_weights[1]:g}; in-sample SD {sigma:.4f}; '
+                f'stored sigma = PipelineConfig.FORECAST_SIGMA_21 {PipelineConfig.FORECAST_SIGMA_21:.4f} (P2f rule)')
+            sigma = PipelineConfig.FORECAST_SIGMA_21
         mean_error = statistics.mean(residuals)
         median_error = statistics.median(residuals)
 

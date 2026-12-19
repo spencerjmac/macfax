@@ -151,7 +151,7 @@ class PlayedGamesAndRatingsTests(SeasonFixture):
         out = StringIO()
         with mock.patch("ncaa.models.PipelineConfig.get_config") as cfg:
             cfg.return_value = mock.Mock(wab_bubble_rank=2, fallback_avg_ortg=100.0, fallback_hca=3.0,
-                                         fallback_sigma=11.0)
+                                         fallback_sigma=11.0, eff_weights=mock.Mock(return_value=None))
             call_command("compute_game_value", season=2021, stdout=out, stderr=StringIO())
         for game in (self.canceled, self.postponed, self.zero):
             self.assertEqual(list(TeamGameStats.objects.filter(game=game).values_list("game_value", flat=True)),
