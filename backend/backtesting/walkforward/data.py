@@ -51,7 +51,7 @@ def load_season(year: int, team_ids: list[int], played_only: bool) -> SeasonData
     if played_only:
         q &= played_games_q("game__")
     rows = list(TeamGameStats.objects.filter(q).values(
-        "team_id", "opponent_id", "game_id", "game__game_date", "fga", "oreb", "tov", "fta", "pts",
+        "team_id", "opponent_id", "game_id", "game__game_date", "fga", "oreb", "tov", "fta", "pts", "ftm", "fg3m", "fg3a",
         "home_away", "minutes", "game__period_count", "game__went_to_ot", "game__neutral_site",
         "game__elevation"))
     rows.sort(key=lambda r: (r["game__game_date"], r["game_id"], r["team_id"]))
@@ -65,6 +65,7 @@ def load_season(year: int, team_ids: list[int], played_only: bool) -> SeasonData
     opp_pts = np.full(n, np.nan)
     opp_fga = np.zeros(n)
     opp_poss = np.zeros(n)
+    shot = {k: np.zeros(n) for k in ("ftm", "fg3m", "fg3a", "opp_ftm", "opp_fta", "opp_fg3m", "opp_fg3a")}
     dates = np.zeros(n, np.int64)
     games = np.zeros(n, np.int64)
     team = np.full(n, -1, np.int64)
@@ -78,6 +79,8 @@ def load_season(year: int, team_ids: list[int], played_only: bool) -> SeasonData
         opp[i] = index.get(r["opponent_id"], -1)
         for k in ("fga", "oreb", "tov", "fta", "pts"):
             out[k][i] = f(r[k])
+        for k in ("ftm", "fg3m", "fg3a"):
+            shot[k][i] = f(r[k])
         out["minutes"][i] = r["minutes"] or game_minutes_for(r["game__period_count"], r["game__went_to_ot"])
         out["game_elev"][i] = f(r["game__elevation"])
         ha[i] = r["home_away"] or ""
@@ -87,6 +90,8 @@ def load_season(year: int, team_ids: list[int], played_only: bool) -> SeasonData
             opp_pts[i] = f(o["pts"])
             opp_fga[i] = f(o["fga"])
             opp_poss[i] = f(o["fga"]) - f(o["oreb"]) + f(o["tov"]) + 0.44 * f(o["fta"])
+            for k in ("ftm", "fta", "fg3m", "fg3a"):
+                shot["opp_" + k][i] = f(o[k])
 
     gq = Game.objects.filter(season_year=year, status="final")
     if played_only:
@@ -106,6 +111,8 @@ def load_season(year: int, team_ids: list[int], played_only: bool) -> SeasonData
         all_game_ids=all_ids,
         all_game_dates=np.array([d.toordinal() for _, d in all_games], np.int64),
         row_gidx=row_gidx,
+        ftm=shot["ftm"], fg3m=shot["fg3m"], fg3a=shot["fg3a"], opp_ftm=shot["opp_ftm"], opp_fta=shot["opp_fta"],
+        opp_fg3m=shot["opp_fg3m"], opp_fg3a=shot["opp_fg3a"],
     )
 
 

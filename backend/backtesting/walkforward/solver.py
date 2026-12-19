@@ -53,6 +53,14 @@ class SeasonData:
     all_game_ids: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
     all_game_dates: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
     row_gidx: np.ndarray | None = None   # per team-game row, its index in all_game_ids (None: look up by id)
+    # shooting box (P2d); the opponent's from its own row of the game (0 when missing)
+    ftm: np.ndarray | None = None
+    fg3m: np.ndarray | None = None
+    fg3a: np.ndarray | None = None
+    opp_ftm: np.ndarray | None = None
+    opp_fta: np.ndarray | None = None
+    opp_fg3m: np.ndarray | None = None
+    opp_fg3a: np.ndarray | None = None
 
     @property
     def n_teams(self) -> int:
@@ -87,6 +95,9 @@ class SolveInputs:
     # adjustment. None = one average (avg_ortg) for every row, the production solve.
     date_avg: np.ndarray | None = None
     date_avg_base: int = 0
+    # P2d option (N1_P2d_luck.md): (variant, r, k_ft, k_3). Points rescored before the solve: free throws at the
+    # shooter's as-of FT%, threes pulled toward its as-of 3P% by r; "d1" defence only, "d2" offence and defence.
+    luck: tuple | None = None
 
 
 @dataclass
@@ -175,6 +186,11 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
     poss = poss_all[vi]
     raw_oe = 100 * d.pts[sl][vi] / poss
     raw_de = 100 * d.opp_pts[sl][vi] / poss
+    if x.luck is not None:
+        d_own, d_opp = luck_deltas(d, n, vi, x.luck)
+        if x.luck[0] == "d2":
+            raw_oe = 100 * (d.pts[sl][vi] + d_own) / poss
+        raw_de = 100 * (d.opp_pts[sl][vi] + d_opp) / poss
     if x.date_avg is not None:
         rescale = x.avg_ortg / x.date_avg[d.date[sl][vi] - x.date_avg_base]
         raw_oe, raw_de = raw_oe * rescale, raw_de * rescale
@@ -303,6 +319,57 @@ def nat_avg_asof(d: SeasonData, cutoff: date) -> tuple[float, float, int]:
     if tposs <= 0 or tmin <= 0:
         return math.nan, math.nan, 0
     return 100 * tp / tposs, 40 * tposs / tmin, games
+
+
+def _shrunk_rate(made, att, k_teams, team, k):
+    lg = made.sum() / att.sum() if att.sum() > 0 else 0.0
+    m = np.bincount(team, made, k_teams)
+    a = np.bincount(team, att, k_teams)
+    if math.isinf(k):
+        return np.full(k_teams, lg)
+    return np.where(a + k > 0, (m + k * lg) / np.where(a + k > 0, a + k, 1), lg)
+
+
+def as_of_rates(d: SeasonData, n: int, k_ft: float, k_3: float):
+    """Per team: shrunk FT% and 3P% over its own rows among the first n with a consistent box (P2d)."""
+    sl = slice(0, n)
+    ok = box_ok(d, n, own=True) & (d.team[sl] >= 0)
+    t = d.team[sl][ok]
+    p_ft = _shrunk_rate(d.ftm[sl][ok], d.fta[sl][ok], d.n_teams, t, k_ft)
+    p_3 = _shrunk_rate(d.fg3m[sl][ok], d.fg3a[sl][ok], d.n_teams, t, k_3)
+    return p_ft, p_3
+
+
+def box_ok(d: SeasonData, n: int, own: bool) -> np.ndarray:
+    sl = slice(0, n)
+    if own:
+        fga, ftm, fta, m3, a3 = d.fga[sl], d.ftm[sl], d.fta[sl], d.fg3m[sl], d.fg3a[sl]
+    else:
+        fga, ftm, fta, m3, a3 = d.opp_fga[sl], d.opp_ftm[sl], d.opp_fta[sl], d.opp_fg3m[sl], d.opp_fg3a[sl]
+    return (fga > 0) & (ftm >= 0) & (ftm <= fta) & (m3 >= 0) & (m3 <= a3)
+
+
+def luck_deltas(d: SeasonData, n: int, vi: np.ndarray, luck: tuple):
+    """Points changes for the rows vi (indices into the first n): (own shooting, opponent's shooting)."""
+    _, r, k_ft, k_3 = luck
+    p_ft, p_3 = as_of_rates(d, n, k_ft, k_3)
+    sl = slice(0, n)
+    t, o = d.team[sl][vi], d.opp[sl][vi]
+    own_ok = box_ok(d, n, own=True)[vi]
+    opp_ok = box_ok(d, n, own=False)[vi]
+    own = (d.fta[sl][vi] * p_ft[t] - d.ftm[sl][vi]) + 3 * r * (d.fg3a[sl][vi] * p_3[t] - d.fg3m[sl][vi])
+    opp = (d.opp_fta[sl][vi] * p_ft[o] - d.opp_ftm[sl][vi]) + 3 * r * (d.opp_fg3a[sl][vi] * p_3[o] - d.opp_fg3m[sl][vi])
+    return np.where(own_ok, own, 0.0), np.where(opp_ok, opp, 0.0)
+
+
+def eb_k(made: np.ndarray, att: np.ndarray) -> float:
+    """Empirical-Bayes prior strength in attempts from team totals: p(1-p) / tau^2; inf if tau^2 <= 0."""
+    keep = att > 0
+    made, att = made[keep], att[keep]
+    p = made.sum() / att.sum()
+    pi = made / att
+    tau2 = float(np.var(pi, ddof=1) - np.mean(p * (1 - p) / att))
+    return p * (1 - p) / tau2 if tau2 > 0 else math.inf
 
 
 def date_averages(d: SeasonData, prev_avg_ortg: float, window: int | None, blend_games: float = 1000.0):

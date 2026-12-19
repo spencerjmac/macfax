@@ -1,0 +1,45 @@
+Start check: numpy solve vs compute_adjusted_ratings --as-of
+  2015 2015-01-15: max |diff| 0.000050 (351 teams)
+  2020 2020-02-15: max |diff| 0.000050 (353 teams)
+  2025 2025-03-01: max |diff| 0.000050 (364 teams)
+Season contexts
+  2012: 5290 games, 140 days, 346 teams, 10580 team-game rows, prior flat (0 mapped)
+  2013: 5384 games, 145 days, 347 teams, 10764 team-game rows, prior flat (0 mapped)
+  2014: 5508 games, 147 days, 351 teams, 10994 team-game rows, prior flat (0 mapped)
+  2015: 5499 games, 140 days, 351 teams, 10998 team-game rows, prior flat (0 mapped)
+  2016: 5516 games, 142 days, 351 teams, 11032 team-game rows, prior flat (0 mapped)
+  2017: 5527 games, 143 days, 351 teams, 11048 team-game rows, prior flat (0 mapped)
+  2018: 5540 games, 142 days, 351 teams, 11080 team-game rows, prior flat (0 mapped)
+  2019: 5603 games, 152 days, 353 teams, 11200 team-game rows, prior flat (0 mapped)
+  2020: 5329 games, 127 days, 353 teams, 10656 team-game rows, prior on (349 mapped)
+  2021: 3949 games, 124 days, 355 teams, 7896 team-game rows, prior flat (0 mapped)
+  2022: 5486 games, 143 days, 358 teams, 10972 team-game rows, prior on (344 mapped)
+  2023: 5721 games, 141 days, 363 teams, 11442 team-game rows, prior on (356 mapped)
+  2024: 5726 games, 148 days, 362 teams, 11438 team-game rows, prior on (359 mapped)
+  2025: 5764 games, 151 days, 364 teams, 11524 team-game rows, prior on (360 mapped)
+  2026: 5751 games, 147 days, 365 teams, 11502 team-game rows, prior on (362 mapped)
+Empirical-Bayes k per season (from S-1)
+  2012: k_FT 169, k_3 724 (from 2011)
+  2013: k_FT 160, k_3 431 (from 2012)
+  2014: k_FT 173, k_3 527 (from 2013)
+  2015: k_FT 239, k_3 567 (from 2014)
+  2016: k_FT 230, k_3 462 (from 2015)
+  2017: k_FT 243, k_3 536 (from 2016)
+  2018: k_FT 193, k_3 595 (from 2017)
+  2019: k_FT 212, k_3 715 (from 2018)
+  2020: k_FT 209, k_3 723 (from 2019)
+  2021: k_FT 175, k_3 705 (from 2020)
+  2022: k_FT 170, k_3 959 (from 2021)
+  2023: k_FT 211, k_3 835 (from 2022)
+  2024: k_FT 206, k_3 1171 (from 2023)
+  2025: k_FT 219, k_3 778 (from 2024)
+  2026: k_FT 187, k_3 826 (from 2025)
+Closure, k = 0 (max |team sum of deltas|): 2015 2015-01-15 5.6e-14; 2020 2020-02-15 8.3e-14; 2025 2025-03-01 8.9e-14
+V and 10 VL specs
+  solving 165 season-specs (full) on 10 workers
+V vs the P2a run (max |diff|): 2012 0.0e+00; 2013 0.0e+00; 2014 0.0e+00; 2015 0.0e+00; 2016 0.0e+00; 2017 0.0e+00; 2018 0.0e+00; 2019 0.0e+00; 2020 0.0e+00; 2021 0.0e+00; 2022 0.0e+00; 2023 0.0e+00; 2024 0.0e+00; 2025 0.0e+00; 2026 0.0e+00
+  solving 15 season-specs (full) on 10 workers
+d1: picks 2014:0.25, 2015:0.25, 2016:0.25, 2017:0.5, 2018:0.25, 2019:0.25, 2020:0.25, 2022:0.5, 2023:0.25, 2024:0.25, 2025:0.25, 2026:0.25; all 0.25
+d2: picks 2014:0.25, 2015:0.25, 2016:0.25, 2017:0.5, 2018:0.25, 2019:0.5, 2020:0.5, 2022:0.5, 2023:0.25, 2024:0.5, 2025:0.25, 2026:0.25; all 0.25
+Done in 63.1 s. /home/spencer/Workspace/macfax-runs/p2d/run/p2d.md
+rc=0
