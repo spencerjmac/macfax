@@ -1,6 +1,6 @@
-# C4 CR-4a: MacFax expected points model, results
+# C5 CR-4a: MacFax expected points model, results (filed under C4 at first; moved to C5 in CR-4a-2)
 
-Branch `audit/cfb-ep`. Pre-registration: `docs/model_status/prereg/C4_ep.md`, committed before any fit. Local DB read-only, no CFBD calls, no deploy, no rating change. Built by `python manage.py cfb_ep_build --enable` (`backend/cfb/ep.py`, off by default; tests `backend/cfb/tests/test_ep.py`). Report JSON: `evidence/C4/ep_report.json`; final coefficients: `evidence/C4/ep_model.json`.
+Branch `audit/cfb-ep`. Pre-registration: `docs/model_status/prereg/C4_ep.md`, committed before any fit. Local DB read-only, no CFBD calls, no deploy, no rating change. Built by `python manage.py cfb_ep_build --enable` (`backend/cfb/ep.py`, off by default; tests `backend/cfb/tests/test_ep.py`). Report JSON: `evidence/C5/ep_report.json`; final coefficients: `evidence/C5/ep_model.json`.
 
 ## Answer
 

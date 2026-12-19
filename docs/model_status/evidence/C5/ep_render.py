@@ -1,6 +1,6 @@
-"""Render docs/model_status/evidence/C4/ep_results.md from the cfb_ep_build report.
+"""Render docs/model_status/evidence/C5/ep_results.md from the cfb_ep_build report.
 
-    python docs/model_status/evidence/C4/ep_render.py ~/macfax-runs/cfb-ep/report.json docs/model_status/evidence/C4/ep_results.md
+    python docs/model_status/evidence/C5/ep_render.py ~/macfax-runs/cfb-ep/report.json docs/model_status/evidence/C5/ep_results.md
 """
 import json
 import sys
@@ -23,12 +23,12 @@ w = L.append
 kept = rep["kept"]
 ev = rep["evaluation"]
 m1 = ev["M1"]
-w("# C4 CR-4a: MacFax expected points model, results")
+w("# C5 CR-4a: MacFax expected points model, results (filed under C4 at first; moved to C5 in CR-4a-2)")
 w("")
 w("Branch `audit/cfb-ep`. Pre-registration: `docs/model_status/prereg/C4_ep.md`, committed before any fit. "
   "Local DB read-only, no CFBD calls, no deploy, no rating change. Built by `python manage.py cfb_ep_build --enable` "
-  "(`backend/cfb/ep.py`, off by default; tests `backend/cfb/tests/test_ep.py`). Report JSON: `evidence/C4/ep_report.json`; "
-  "final coefficients: `evidence/C4/ep_model.json`.")
+  "(`backend/cfb/ep.py`, off by default; tests `backend/cfb/tests/test_ep.py`). Report JSON: `evidence/C5/ep_report.json`; "
+  "final coefficients: `evidence/C5/ep_model.json`.")
 w("")
 w("## Answer")
 w("")

@@ -217,8 +217,48 @@ class IsolationTests(SimpleTestCase):
                                                                                 "static", "media")]
             for f in files:
                 p = Path(root) / f
-                if (f.endswith(".py") and f not in ("ep.py", "cfb_ep_build.py")
+                if (f.endswith(".py") and f not in ("ep.py", "cfb_ep_build.py", "cfb_ep2_build.py")
                         and ("cfb.ep " in p.read_text(errors="ignore") or "cfb.ep\n" in p.read_text(errors="ignore")
                              or "from cfb import ep" in p.read_text(errors="ignore"))):
                     callers.append(p)
         self.assertEqual(callers, [])
+
+
+class SecondAttemptTests(SimpleTestCase):
+    """CR-4a-2 (prereg C5_ep2.md): M3 and M4 building blocks."""
+
+    def test_m3_design(self):
+        X = ep.design_m3(np.array([10, 3]), np.array([75, 3]), np.array([0.5, 0.1]), np.array([1, 3]))
+        # 6 ytg knots -> 5 cols, 6 log-distance knots -> 5, interaction 1, 5 t knots -> 4, gtg, e2, e3, e2t, e3t
+        self.assertEqual(X.shape, (2, 5 + 5 + 1 + 4 + 5))
+        self.assertEqual(list(X[:, 15]), [0.0, 1.0])               # goal-to-go
+        np.testing.assert_allclose(X[:, 10], [0.75 * np.log(10), 0.03 * np.log(3)])  # interaction
+        self.assertEqual(list(X[:, 17]), [0.0, 1.0])               # E3
+        self.assertEqual(list(X[:, 19]), [0.0, 0.1])               # E3 x t
+
+    def test_per_down_routes_rows(self):
+        rng = np.random.default_rng(1)
+        n = 4000
+        down = rng.integers(1, 5, n)
+        X = rng.normal(size=(n, 2))
+        y = rng.integers(0, 7, n)
+        m = ep.PerDownModel.fit(down, X, y)
+        P = m.proba(down, X)
+        np.testing.assert_allclose(P.sum(axis=1), 1.0)
+        k = down == 4
+        np.testing.assert_allclose(P[k], m.models[4].proba(X[k]))
+
+    def test_gbm_features_and_tune(self):
+        rng = np.random.default_rng(2)
+        n = 3000
+        down, dist, ytg = rng.integers(1, 5, n), rng.integers(1, 20, n), rng.integers(1, 100, n)
+        X = ep.gbm_features(down, dist, ytg, rng.random(n), rng.integers(1, 4, n))
+        self.assertEqual(list(X[0, [0, 1]]), [down[0], ytg[0]])
+        self.assertAlmostEqual(X[0, 2], np.log(dist[0]))
+        self.assertEqual(X[0, 4], float(dist[0] >= ytg[0]))
+        y = np.arange(n) % 7
+        seasons = np.repeat([2014, 2015, 2016, 2017], n // 4)
+        pick = ep.gbm_tune(X, y, seasons, depths=(2, 3), rounds=5)
+        self.assertEqual(pick["halves"], [[2014, 2016], [2015, 2017]])
+        self.assertIn(pick["depth"], (2, 3))
+        self.assertTrue(1 <= pick["rounds"] <= 5)
