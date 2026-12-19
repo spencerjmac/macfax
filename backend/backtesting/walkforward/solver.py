@@ -101,6 +101,9 @@ class SolveInputs:
     # P2b option (N1_P2b_recency.md): ("pw", D, F) replaces the exponential recency weight by 1 up to age D days,
     # linear to F at 2D, F beyond; ("none",) = every weight 1 (no recency, no rescale). None = exp(-lambda a).
     recency: tuple | None = None
+    # P2e option (N1_P2e_weights.md): game weight base g = avg_pace (poss / avg_pace) ** e in place of poss
+    # (e = 1 is the live rule, 0 equal weights, 0.5 square root). None = poss.
+    weight_exp: float | None = None
 
 
 @dataclass
@@ -124,6 +127,12 @@ def recency_weight(x: "SolveInputs", age: np.ndarray) -> np.ndarray:
         return np.ones(len(age))
     _, D, F = x.recency
     return np.where(age <= D, 1.0, np.where(age >= 2 * D, F, 1.0 - (1.0 - F) * (age - D) / D))
+
+
+def game_weight(poss: np.ndarray, avg_pace: float, e: float) -> np.ndarray:
+    """P2e game weight base: avg_pace * (poss / avg_pace) ** e where poss > 0, else 0."""
+    pos = poss > 0
+    return np.where(pos, avg_pace * (np.where(pos, poss, 1.0) / avg_pace) ** e, 0.0)
 
 
 def _use_recency(x: "SolveInputs") -> bool:
@@ -181,14 +190,15 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
             gw_val = recency_weight(x, today - d.all_game_dates[gm])
             gw = dict(zip(gw_ids.tolist(), gw_val.tolist()))
     poss_all = _poss(d.fga[sl], d.oreb[sl], d.tov[sl], d.fta[sl])
+    gw_all = poss_all if x.weight_exp is None else game_weight(poss_all, x.avg_pace, x.weight_exp)
     if use_rec:
         if d.row_gidx is not None:
             w_game_all = w_full[d.row_gidx[sl]]
         else:
             w_game_all = np.array([gw.get(g, 1.0) for g in d.game[sl].tolist()])
         in_set = team_all >= 0
-        sp = np.bincount(team_all[in_set], poss_all[in_set], k_teams)
-        spw = np.bincount(team_all[in_set], (poss_all * w_game_all)[in_set], k_teams)
+        sp = np.bincount(team_all[in_set], gw_all[in_set], k_teams)
+        spw = np.bincount(team_all[in_set], (gw_all * w_game_all)[in_set], k_teams)
         has_rows = np.bincount(team_all[in_set], minlength=k_teams) > 0
         scale = np.ones(k_teams)
         pos = spw > 0
@@ -203,6 +213,7 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
     vi = np.flatnonzero(valid)
     t, o = team_all[vi], opp_all[vi]
     poss = poss_all[vi]
+    gwv = gw_all[vi]
     raw_oe = 100 * d.pts[sl][vi] / poss
     raw_de = 100 * d.opp_pts[sl][vi] / poss
     if x.luck is not None:
@@ -290,7 +301,7 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
             w_imp = np.minimum(1.0, base * boost)
         else:
             w_imp = w_imp_frozen
-        w = poss * w_time * w_imp * imp_scale[t]
+        w = gwv * w_time * w_imp * imp_scale[t]
         sw = np.bincount(t, w, k_teams)
         so = np.bincount(t, w * aor_g, k_teams)
         sd = np.bincount(t, w * adr_g, k_teams)
@@ -307,7 +318,7 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
             wi_full = np.ones(n)
             wi_full[vi] = w_imp_frozen
             wt_full = (w_game_all * scale[np.where(team_all >= 0, team_all, 0)]) if use_rec else np.ones(n)
-            base_ = poss_all * wt_full
+            base_ = gw_all * wt_full
             sb = np.bincount(team_all[m], base_[m], k_teams)
             swi = np.bincount(team_all[m], (base_ * wi_full)[m], k_teams)
             seen = np.bincount(team_all[m], minlength=k_teams) > 0

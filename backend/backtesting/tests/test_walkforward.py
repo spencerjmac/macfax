@@ -330,3 +330,39 @@ class SolverP2bRecencyTests(SolverP1OptionsTests):
         a = solve(d, cutoff, self._x())
         b = solve(d, cutoff, self._x(recency=("pw", 5.0, 0.1)))
         self.assertGreater(np.abs(a.aor - b.aor).max(), 0.01)
+
+
+class SolverP2eWeightTests(SolverP1OptionsTests):
+    """The P2e game-weight exponent (N1_P2e_weights.md)."""
+
+    def test_exponent_one_is_the_live_solve(self):
+        d = self._season(True)
+        for cutoff in (date.fromordinal(738005), date.fromordinal(738040)):
+            self._same(solve(d, cutoff, self._x()), solve(d, cutoff, self._x(weight_exp=1.0)))
+
+    def test_constant_possessions_make_every_exponent_equal(self):
+        d = self._season(True)
+        d.fga = np.full(len(d.date), 60.0)
+        d.oreb, d.tov, d.fta = np.full(len(d.date), 10.0), np.full(len(d.date), 12.0), np.full(len(d.date), 20.0)
+        n = len(d.date)
+        opp_ix = np.array([i + 1 if i % 2 == 0 else i - 1 for i in range(n)])
+        d.opp_fga, d.opp_poss = d.fga[opp_ix], (d.fga - d.oreb + d.tov + 0.44 * d.fta)[opp_ix]
+        cutoff = date.fromordinal(738040)
+        poss = 60 - 10 + 12 + 0.44 * 20
+        x = lambda **kw: self._x(avg_pace=poss, **kw)    # noqa: E731
+        base = solve(d, cutoff, x(weight_exp=1.0))
+        for e in (0.5, 0.0):
+            self._same(base, solve(d, cutoff, x(weight_exp=e)))
+
+    def test_weight_base(self):
+        from backtesting.walkforward.solver import game_weight
+        poss = np.array([0.0, -5.0, 36.0, 64.0, 100.0])
+        np.testing.assert_allclose(game_weight(poss, 64.0, 1.0), [0, 0, 36, 64, 100])
+        np.testing.assert_allclose(game_weight(poss, 64.0, 0.0), [0, 0, 64, 64, 64])
+        np.testing.assert_allclose(game_weight(poss, 64.0, 0.5), [0, 0, 48, 64, 80])
+
+    def test_other_exponents_move_the_ratings(self):
+        d = self._season(True)
+        cutoff = date.fromordinal(738040)
+        a, b = solve(d, cutoff, self._x()), solve(d, cutoff, self._x(weight_exp=0.0))
+        self.assertGreater(np.abs(a.aor - b.aor).max(), 1e-4)
