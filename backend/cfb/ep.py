@@ -501,3 +501,62 @@ def gbm_tune(X, y, seasons, depths=GBM_DEPTHS, rounds=GBM_ROUNDS, val_cap=GBM_VA
             best = (float(ll[r]), depth, r + 1)
     return {"depth": best[1], "rounds": best[2], "inner_log_loss": best[0], "halves": [list(h) for h in halves],
             "by_depth": table}
+
+
+# ── CR-4a-3 (prereg docs/model_status/prereg/C5_ep3_closure.md): cluster-robust closure z, smoothness ───────
+Z_TAIL = 2.58          # |z| above this counts toward the "expected by chance + 3" allowance
+Z_MAX = 3.5            # no cell may exceed this
+Z_ALLOWANCE = 3.0
+P_TAIL = 0.009882      # two-sided normal tail beyond 2.58
+SMOOTH_UP_TOL = 0.05   # EP may not rise with yards to goal by more than this per yard
+SMOOTH_JUMP = 0.3      # no adjacent-yard change larger than this
+SMOOTH_STATES = ((1, 10), (3, 3), (3, 10))
+SMOOTH_T, SMOOTH_ERA = 0.75, 3
+
+
+def cluster_mean_se(d: np.ndarray, clusters: np.ndarray) -> tuple[float, float]:
+    """Mean of d and its cluster-robust SE: sqrt(G/(G-1) * sum_c S_c^2) / n, S_c the cluster sums of (d - mean)."""
+    n = len(d)
+    mean = float(d.mean())
+    _, inv = np.unique(clusters, return_inverse=True)
+    sums = np.bincount(inv, weights=d - mean)
+    g = len(sums)
+    var = (g / (g - 1) if g > 1 else 1.0) * float((sums ** 2).sum()) / n ** 2
+    return mean, float(np.sqrt(var))
+
+
+def closure_z(pred: np.ndarray, obs: np.ndarray, cells: np.ndarray, clusters: np.ndarray, min_n: int = 500) -> dict:
+    """Per joint cell with >= min_n rows: mean(pred - obs), its cluster SE and z; plus the acceptance counts."""
+    out = []
+    d = pred - obs
+    for k in np.unique(cells):
+        m = cells == k
+        if m.sum() < min_n:
+            continue
+        mean, se = cluster_mean_se(d[m], clusters[m])
+        out.append({"key": int(k), "n": int(m.sum()), "clusters": int(len(np.unique(clusters[m]))), "pred": float(pred[m].mean()),
+                    "obs": float(obs[m].mean()), "diff": mean, "se": se, "z": mean / se if se > 0 else 0.0})
+    n_cells = len(out)
+    expected = n_cells * P_TAIL
+    over_max = sum(abs(c["z"]) > Z_MAX for c in out)
+    over_tail = sum(abs(c["z"]) > Z_TAIL for c in out)
+    return {"cells": out, "n_cells": n_cells, "expected_over_2.58": expected, "n_over_3.5": over_max,
+            "n_over_2.58": over_tail, "allowed_over_2.58": expected + Z_ALLOWANCE,
+            "pass": over_max == 0 and over_tail <= expected + Z_ALLOWANCE}
+
+
+def smoothness_check(ytg: np.ndarray, epv: np.ndarray) -> dict:
+    """ytg ascending whole yards, epv the EP at each. Right way: no step up by more than SMOOTH_UP_TOL and the last
+    EP below the first. Jump: no adjacent |step| above SMOOTH_JUMP."""
+    step = np.diff(epv)
+    up, jump = float(step.max()), float(np.abs(step).max())
+    return {"ytg_min": int(ytg[0]), "ytg_max": int(ytg[-1]), "max_rise": up, "max_rise_at": int(ytg[int(step.argmax())]),
+            "max_jump": jump, "max_jump_at": int(ytg[int(np.abs(step).argmax())]),
+            "ep_first": float(epv[0]), "ep_last": float(epv[-1]),
+            "right_way": bool(up <= SMOOTH_UP_TOL and epv[-1] < epv[0]), "no_jump": bool(jump <= SMOOTH_JUMP),
+            "pass": bool(up <= SMOOTH_UP_TOL and epv[-1] < epv[0] and jump <= SMOOTH_JUMP)}
+
+
+def smoothness_states():
+    """[(down, distance, ytg array)]: whole yards from distance + 1 (not goal-to-go) to 99."""
+    return [(d, dist, np.arange(dist + 1, 100)) for d, dist in SMOOTH_STATES]
