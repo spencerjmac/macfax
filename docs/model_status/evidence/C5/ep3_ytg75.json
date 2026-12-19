@@ -1,0 +1,61 @@
+{
+ "70": {
+  "plays": 2063,
+  "observed_mean_next_score": 1.4750363548230732
+ },
+ "71": {
+  "plays": 1343,
+  "observed_mean_next_score": 1.501861504095309
+ },
+ "72": {
+  "plays": 1419,
+  "observed_mean_next_score": 1.4686398872445383
+ },
+ "73": {
+  "plays": 1504,
+  "observed_mean_next_score": 1.2726063829787233
+ },
+ "74": {
+  "plays": 1448,
+  "observed_mean_next_score": 1.0303867403314917
+ },
+ "75": {
+  "plays": 18762,
+  "observed_mean_next_score": 0.29309242085065557
+ },
+ "76": {
+  "plays": 1360,
+  "observed_mean_next_score": 1.2676470588235293
+ },
+ "77": {
+  "plays": 1320,
+  "observed_mean_next_score": 0.9113636363636364
+ },
+ "78": {
+  "plays": 1364,
+  "observed_mean_next_score": 0.7749266862170088
+ },
+ "79": {
+  "plays": 1231,
+  "observed_mean_next_score": 0.8602761982128351
+ },
+ "80": {
+  "plays": 3627,
+  "observed_mean_next_score": 0.8238213399503722
+ },
+ "split_74": {
+  "first_ep_row_of_drive_share": 0.6954419889502762,
+  "observed_first": 1.0804369414101291,
+  "observed_not_first": 0.9160997732426304
+ },
+ "split_75": {
+  "first_ep_row_of_drive_share": 0.9736168851934762,
+  "observed_first": 0.2709257130344337,
+  "observed_not_first": 1.1111111111111112
+ },
+ "split_76": {
+  "first_ep_row_of_drive_share": 0.7463235294117647,
+  "observed_first": 1.1172413793103448,
+  "observed_not_first": 1.710144927536232
+ }
+}

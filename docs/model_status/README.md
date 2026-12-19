@@ -75,7 +75,7 @@ From the plan's validation standard (`~/macfax-notes/model-validation-plan.md`),
 | [C2](C2.md) | Win probability v0 - CFB | Failed | 2026-12-08 | Calibration within 3.5 pts; Brier beats Elo 7/11 (bar 8) | fails | 2027 build. |
 | [C3](C3.md) | CFP bracket picks v0 | Untested | never | None | none | Grade on the 2026-27 results. |
 | [C4](C4.md) | JARVIS committee model - CFB | Untested | never | Not in code | — | Phase 5 rebuild. |
-| [C5](C5.md) | Expected points (EP / EPA) - CFB | Failed | 2026-12-18 (CR-4a-2) | Log loss beats binned baseline 12/12 (M4 1.2424 vs 1.3896); closure fails, M3/M4 8 of 197 cells outside ±0.25 | binned baseline (log loss only) | Ruling on the closure clause (cell noise) or game-state features; per-play EP not written. |
+| [C5](C5.md) | Expected points (EP / EPA) - CFB | Failed | 2026-12-18 (CR-4a-3) | Log loss beats binned baseline 12/12 (M4 1.2424 vs 1.3896); post-hoc noise-aware bar: M4 fails count and smoothness (own-25 spike), M3 fails closure z | binned baseline (log loss only) | Ruling: drive-start feature, or exclude the own 25, or accept M4 unpublished; per-play EP not written. |
 | [C6](C6.md) | Projected score / total (CFB CFP matchup slides) | Partial | 2026-12-12 (C6-check) | Total MAE 13.44 vs closing over/under 12.95 (+0.49 ± 0.07), constant 14.47; no pre-set bar | constant only | Decide whether totals are published; if so, commit a pass bar before the next run. Grade on the 2026-27 CFP games. Quote held-out numbers only. |
 
 ## How a card is kept current

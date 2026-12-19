@@ -217,7 +217,7 @@ class IsolationTests(SimpleTestCase):
                                                                                 "static", "media")]
             for f in files:
                 p = Path(root) / f
-                if (f.endswith(".py") and f not in ("ep.py", "cfb_ep_build.py", "cfb_ep2_build.py")
+                if (f.endswith(".py") and f not in ("ep.py", "cfb_ep_build.py", "cfb_ep2_build.py", "cfb_ep3_check.py")
                         and ("cfb.ep " in p.read_text(errors="ignore") or "cfb.ep\n" in p.read_text(errors="ignore")
                              or "from cfb import ep" in p.read_text(errors="ignore"))):
                     callers.append(p)
@@ -262,3 +262,66 @@ class SecondAttemptTests(SimpleTestCase):
         self.assertEqual(pick["halves"], [[2014, 2016], [2015, 2017]])
         self.assertIn(pick["depth"], (2, 3))
         self.assertTrue(1 <= pick["rounds"] <= 5)
+
+
+class ThirdAttemptTests(SimpleTestCase):
+    """CR-4a-3 (prereg C5_ep3_closure.md): cluster-robust closure z and the smoothness check."""
+
+    def test_singleton_clusters_equal_iid_with_g_over_g_minus_1(self):
+        d = np.array([1.0, -2.0, 4.0, 0.5, -0.5])
+        mean, se = ep.cluster_mean_se(d, np.arange(5))
+        self.assertAlmostEqual(mean, d.mean())
+        n = len(d)
+        self.assertAlmostEqual(se, np.sqrt(n / (n - 1) * ((d - d.mean()) ** 2).sum()) / n)
+
+    def test_cluster_known_answer(self):
+        # two clusters, each constant at +1 / -1: the cluster sums of (d - mean) are +2 and -2 (mean 0), G 2
+        d = np.array([1.0, 1.0, -1.0, -1.0])
+        mean, se = ep.cluster_mean_se(d, np.array([7, 7, 9, 9]))
+        self.assertEqual(mean, 0.0)
+        self.assertAlmostEqual(se, np.sqrt(2.0 * (4 + 4)) / 4)
+
+    def test_clustering_widens_se_for_correlated_rows(self):
+        rng = np.random.default_rng(3)
+        base = rng.normal(size=200)
+        d = np.repeat(base, 5)                       # 200 drives of 5 identical plays
+        _, se_cluster = ep.cluster_mean_se(d, np.repeat(np.arange(200), 5))
+        _, se_iid = ep.cluster_mean_se(d, np.arange(1000))
+        self.assertGreater(se_cluster, 1.9 * se_iid)  # design effect about sqrt(5)
+
+    def test_closure_z_counts_and_min_rows(self):
+        rng = np.random.default_rng(4)
+        n = 3000
+        cells = np.repeat([0, 1, 2], 1000)
+        cells[:100] = 5                              # a cell under 500 rows is skipped
+        obs = rng.normal(size=n)
+        pred = obs.copy()
+        pred[cells == 1] += 1.0                      # a cell off by 1 point: huge z
+        out = ep.closure_z(pred, obs, cells, np.arange(n))
+        self.assertEqual(out["n_cells"], 3)
+        self.assertEqual(out["n_over_3.5"], 1)
+        self.assertFalse(out["pass"])
+        self.assertAlmostEqual(out["allowed_over_2.58"], 3 * 0.009882 + 3)
+        pred2 = obs.copy()
+        pred2[0] += 0.01
+        self.assertTrue(ep.closure_z(pred2, obs, cells, np.arange(n))["pass"])
+
+    def test_smoothness_check(self):
+        y = np.arange(11, 100)
+        good = 5.0 - 0.05 * (y - 11)
+        self.assertTrue(ep.smoothness_check(y, good)["pass"])
+        rise = good.copy()
+        rise[40:] += 0.2                             # a 0.2 step up with yards to goal
+        r = ep.smoothness_check(y, rise)
+        self.assertFalse(r["right_way"])
+        self.assertTrue(r["no_jump"])
+        self.assertEqual(r["max_rise_at"], int(y[39]))
+        jump = good.copy()
+        jump[:5] += 0.5                              # a 0.5 step down at one yard
+        self.assertFalse(ep.smoothness_check(y, jump)["no_jump"])
+        flat = np.full(len(y), 1.0)
+        self.assertFalse(ep.smoothness_check(y, flat)["pass"])  # last not below first
+
+    def test_smoothness_states(self):
+        got = {(d, dist): (ytg[0], ytg[-1]) for d, dist, ytg in ep.smoothness_states()}
+        self.assertEqual(got, {(1, 10): (11, 99), (3, 3): (4, 99), (3, 10): (11, 99)})
