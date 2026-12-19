@@ -292,3 +292,41 @@ class P2dtCalibrationTests(SimpleTestCase):
             self.assertLessEqual(loss(x), loss(y) + 1e-6)           # the search is at least as good as the LP
             self.assertAlmostEqual(x[0], y[0], delta=0.02)
             self.assertAlmostEqual(x[1], y[1], delta=0.05)
+
+
+class SolverP2bRecencyTests(SolverP1OptionsTests):
+    """The P2b recency options (N1_P2b_recency.md)."""
+
+    def test_piecewise_weight_shape(self):
+        from backtesting.walkforward.solver import recency_weight
+        x = self._x(recency=("pw", 40.0, 0.6))
+        age = np.array([-3, 0, 20, 40, 60, 80, 81, 300], float)
+        np.testing.assert_allclose(recency_weight(x, age), [1, 1, 1, 1, 0.8, 0.6, 0.6, 0.6])
+        x = self._x(recency=("pw", 40.0, 0.0))
+        np.testing.assert_allclose(recency_weight(x, np.array([40.0, 50.0, 79.0, 80.0, 90.0])), [1, 0.75, 0.025, 0, 0], atol=1e-12)
+
+    def test_exponential_default_path_unchanged(self):
+        d = self._season(True)
+        for cutoff in (date.fromordinal(738005), date.fromordinal(738040)):
+            a = solve(d, cutoff, self._x())
+            b = solve(d, cutoff, self._x(recency=None))
+            self._same(a, b)
+
+    def test_floor_one_and_none_equal_lambda_zero(self):
+        d = self._season(True)
+        cutoff = date.fromordinal(738040)
+        base = solve(d, cutoff, self._x(recency_lambda=0.0))
+        self._same(base, solve(d, cutoff, self._x(recency=("none",))))
+        self._same(base, solve(d, cutoff, self._x(recency=("pw", 10.0, 1.0))))
+
+    def test_all_ages_within_d_is_no_recency(self):
+        d = self._season(True)
+        cutoff = date.fromordinal(738040)           # the season spans 30 days
+        self._same(solve(d, cutoff, self._x(recency_lambda=0.0)), solve(d, cutoff, self._x(recency=("pw", 60.0, 0.2))))
+
+    def test_piecewise_differs_from_exponential(self):
+        d = self._season(True)
+        cutoff = date.fromordinal(738040)
+        a = solve(d, cutoff, self._x())
+        b = solve(d, cutoff, self._x(recency=("pw", 5.0, 0.1)))
+        self.assertGreater(np.abs(a.aor - b.aor).max(), 0.01)

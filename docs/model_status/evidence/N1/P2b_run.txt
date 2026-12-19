@@ -1,0 +1,29 @@
+  2015 2015-01-15: max |diff| 0.000050 (351 teams)
+  2020 2020-02-15: max |diff| 0.000050 (353 teams)
+  2025 2025-03-01: max |diff| 0.000050 (364 teams)
+Season contexts
+  2012: 5290 games, 140 days, 346 teams, 10580 team-game rows, prior flat (0 mapped)
+  2013: 5384 games, 145 days, 347 teams, 10764 team-game rows, prior flat (0 mapped)
+  2014: 5508 games, 147 days, 351 teams, 10994 team-game rows, prior flat (0 mapped)
+  2015: 5499 games, 140 days, 351 teams, 10998 team-game rows, prior flat (0 mapped)
+  2016: 5516 games, 142 days, 351 teams, 11032 team-game rows, prior flat (0 mapped)
+  2017: 5527 games, 143 days, 351 teams, 11048 team-game rows, prior flat (0 mapped)
+  2018: 5540 games, 142 days, 351 teams, 11080 team-game rows, prior flat (0 mapped)
+  2019: 5603 games, 152 days, 353 teams, 11200 team-game rows, prior flat (0 mapped)
+  2020: 5329 games, 127 days, 353 teams, 10656 team-game rows, prior on (349 mapped)
+  2021: 3949 games, 124 days, 355 teams, 7896 team-game rows, prior flat (0 mapped)
+  2022: 5486 games, 143 days, 358 teams, 10972 team-game rows, prior on (344 mapped)
+  2023: 5721 games, 141 days, 363 teams, 11442 team-game rows, prior on (356 mapped)
+  2024: 5726 games, 148 days, 362 teams, 11438 team-game rows, prior on (359 mapped)
+  2025: 5764 games, 151 days, 364 teams, 11524 team-game rows, prior on (360 mapped)
+  2026: 5751 games, 147 days, 365 teams, 11502 team-game rows, prior on (362 mapped)
+B (V+d2 r 0.25, live recency) and R-none
+B vs the P2dt run (max |diff|): 0.0e+00
+VR exp 0.004 vs B: 0.0e+00
+exp: nested LOSO tuning
+exp: picks 2014:0.004, 2015:0.004, 2016:0.004, 2017:0.004, 2018:0.004, 2019:0.004, 2020:0.004, 2022:0.004, 2023:0.004, 2024:0.004, 2025:0.004, 2026:0.004; all 0.004
+pw: nested LOSO tuning
+  pw: grid edge low 20.0 picked by [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2022, 2023, 2024, 2025, 2026]; extending with 10.0
+pw: picks 2014:(20.0, 0.8), 2015:(20.0, 0.8), 2016:(20.0, 0.8), 2017:(20.0, 0.8), 2018:(20.0, 0.8), 2019:(20.0, 0.8), 2020:(20.0, 0.8), 2022:(20.0, 0.8), 2023:(20.0, 0.8), 2024:(20.0, 0.8), 2025:(20.0, 0.8), 2026:(20.0, 0.8); all (20.0, 0.8)
+Done in 37.8 s. /home/spencer/Workspace/macfax-runs/p2b/run/p2b.md
+rc=0

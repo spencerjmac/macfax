@@ -98,6 +98,9 @@ class SolveInputs:
     # P2d option (N1_P2d_luck.md): (variant, r, k_ft, k_3). Points rescored before the solve: free throws at the
     # shooter's as-of FT%, threes pulled toward its as-of 3P% by r; "d1" defence only, "d2" offence and defence.
     luck: tuple | None = None
+    # P2b option (N1_P2b_recency.md): ("pw", D, F) replaces the exponential recency weight by 1 up to age D days,
+    # linear to F at 2D, F beyond; ("none",) = every weight 1 (no recency, no rescale). None = exp(-lambda a).
+    recency: tuple | None = None
 
 
 @dataclass
@@ -110,6 +113,21 @@ class Solved:
     converged: bool
     shrinkage_k: float
     prior_used: bool
+
+
+def recency_weight(x: "SolveInputs", age: np.ndarray) -> np.ndarray:
+    """Game weight by age in days (the live exponential unless x.recency is set)."""
+    age = np.maximum(0, age)
+    if x.recency is None:
+        return np.exp(-x.recency_lambda * age)
+    if x.recency[0] == "none":
+        return np.ones(len(age))
+    _, D, F = x.recency
+    return np.where(age <= D, 1.0, np.where(age >= 2 * D, F, 1.0 - (1.0 - F) * (age - D) / D))
+
+
+def _use_recency(x: "SolveInputs") -> bool:
+    return x.recency_lambda > 0 if x.recency is None else x.recency[0] != "none"
 
 
 def _poss(fga, oreb, tov, fta):
@@ -148,7 +166,8 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
     freeze = max(4, min(20, int(avg_games / 2.0)))                     # :349
 
     # recency (:362-421)
-    if x.recency_lambda > 0:
+    use_rec = _use_recency(x)
+    if use_rec:
         gm = d.all_game_dates <= cutoff.toordinal()
         if gm.any():
             today = min(int(d.all_game_dates[gm].max()), cutoff.toordinal())
@@ -156,13 +175,13 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
             today = cutoff.toordinal()
         if d.row_gidx is not None:
             # every loaded row's game is a final game dated on or before the cutoff, so it has a weight
-            w_full = np.exp(-x.recency_lambda * np.maximum(0, today - d.all_game_dates))
+            w_full = recency_weight(x, today - d.all_game_dates)
         else:
             gw_ids = d.all_game_ids[gm]
-            gw_val = np.exp(-x.recency_lambda * np.maximum(0, today - d.all_game_dates[gm]))
+            gw_val = recency_weight(x, today - d.all_game_dates[gm])
             gw = dict(zip(gw_ids.tolist(), gw_val.tolist()))
     poss_all = _poss(d.fga[sl], d.oreb[sl], d.tov[sl], d.fta[sl])
-    if x.recency_lambda > 0:
+    if use_rec:
         if d.row_gidx is not None:
             w_game_all = w_full[d.row_gidx[sl]]
         else:
@@ -208,7 +227,7 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
         - np.where(not_neu & (e_opp > 0), ELEV_PER_1000 * e_opp, 0)
     def_sf = def_sf - np.where(not_neu & (e_team > 0), ELEV_PER_1000 * e_team, 0) \
         + np.where(not_neu & (e_opp > 0), ELEV_PER_1000 * e_opp, 0)
-    w_time = (w_game_all[vi] * scale[t]) if x.recency_lambda > 0 else np.ones(len(vi))
+    w_time = (w_game_all[vi] * scale[t]) if use_rec else np.ones(len(vi))
     n_valid = np.bincount(t, minlength=k_teams)
 
     # prior (:268-310, :619-627)
@@ -287,7 +306,7 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
             m = (team_all >= 0) & (poss_all > 0)
             wi_full = np.ones(n)
             wi_full[vi] = w_imp_frozen
-            wt_full = (w_game_all * scale[np.where(team_all >= 0, team_all, 0)]) if x.recency_lambda > 0 else np.ones(n)
+            wt_full = (w_game_all * scale[np.where(team_all >= 0, team_all, 0)]) if use_rec else np.ones(n)
             base_ = poss_all * wt_full
             sb = np.bincount(team_all[m], base_[m], k_teams)
             swi = np.bincount(team_all[m], (base_ * wi_full)[m], k_teams)
