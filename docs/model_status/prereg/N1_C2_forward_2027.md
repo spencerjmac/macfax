@@ -20,7 +20,7 @@ For reference only, not tested: C1 b = 1.0239601278247008. Reproduce: `N1_C2_for
 
 ## Test
 
-Season 2026-27 (database season 2027), D-I v D-I games played to a final, dated on or before Selection Sunday 2027 (the announcement day of the men's field, expected 2027-03-14; the actual date is recorded in the report; conference tournament games on that day are in, NCAA tournament and postseason games are out). Run after Selection Sunday, once, on the walk-forward harness exactly as in P2dt: each game predicted from a solve over games dated D−1 or earlier, V prior live for 2027, the 2027 as-of national averages and HCA blending as in 1b-3, luck-neutral rescoring with the k above. The comparison is C2 (frozen b1, b2, σ) against V+d2 (σ above) on the same games. Plain V (live constants) is run too, as the reference for the tail line.
+Season 2026-27 (database season 2027), D-I v D-I games played to a final, dated on or before Selection Sunday 2027 (the announcement day of the men's field, **2027-03-14**, confirmed on NCAA.com 2026-12-19; conference tournament games on that day are in, NCAA tournament and postseason games are out). Run after Selection Sunday, once, on the walk-forward harness exactly as in P2dt: each game predicted from a solve over games dated D−1 or earlier, V prior live for 2027, the 2027 as-of national averages and HCA blending as in 1b-3, luck-neutral rescoring with the k above. The comparison is C2 (frozen b1, b2, σ) against V+d2 (σ above) on the same games. Plain V (live constants) is run too, as the reference for the tail line.
 
 ## Bar (C2 vs V+d2, the 2027 games)
 
