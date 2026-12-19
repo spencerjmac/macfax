@@ -1,0 +1,54 @@
+  2015 2015-01-15: max |diff| 0.000050 (351 teams)
+  2020 2020-02-15: max |diff| 0.000050 (353 teams)
+  2025 2025-03-01: max |diff| 0.000050 (364 teams)
+Season contexts
+  2012: 5290 games, 140 days, 346 teams, 10580 team-game rows, prior flat (0 mapped)
+  2013: 5384 games, 145 days, 347 teams, 10764 team-game rows, prior flat (0 mapped)
+  2014: 5508 games, 147 days, 351 teams, 10994 team-game rows, prior flat (0 mapped)
+  2015: 5499 games, 140 days, 351 teams, 10998 team-game rows, prior flat (0 mapped)
+  2016: 5516 games, 142 days, 351 teams, 11032 team-game rows, prior flat (0 mapped)
+  2017: 5527 games, 143 days, 351 teams, 11048 team-game rows, prior flat (0 mapped)
+  2018: 5540 games, 142 days, 351 teams, 11080 team-game rows, prior flat (0 mapped)
+  2019: 5603 games, 152 days, 353 teams, 11200 team-game rows, prior flat (0 mapped)
+  2020: 5329 games, 127 days, 353 teams, 10656 team-game rows, prior on (349 mapped)
+  2021: 3949 games, 124 days, 355 teams, 7896 team-game rows, prior flat (0 mapped)
+  2022: 5486 games, 143 days, 358 teams, 10972 team-game rows, prior on (344 mapped)
+  2023: 5721 games, 141 days, 363 teams, 11442 team-game rows, prior on (356 mapped)
+  2024: 5726 games, 148 days, 362 teams, 11438 team-game rows, prior on (359 mapped)
+  2025: 5764 games, 151 days, 364 teams, 11524 team-game rows, prior on (360 mapped)
+  2026: 5751 games, 147 days, 365 teams, 11502 team-game rows, prior on (362 mapped)
+  2012: k_FT 169, k_3 724 (from 2011)
+  2013: k_FT 160, k_3 431 (from 2012)
+  2014: k_FT 173, k_3 527 (from 2013)
+  2015: k_FT 239, k_3 567 (from 2014)
+  2016: k_FT 230, k_3 462 (from 2015)
+  2017: k_FT 243, k_3 536 (from 2016)
+  2018: k_FT 193, k_3 595 (from 2017)
+  2019: k_FT 212, k_3 715 (from 2018)
+  2020: k_FT 209, k_3 723 (from 2019)
+  2021: k_FT 175, k_3 705 (from 2020)
+  2022: k_FT 170, k_3 959 (from 2021)
+  2023: k_FT 211, k_3 835 (from 2022)
+  2024: k_FT 206, k_3 1171 (from 2023)
+  2025: k_FT 219, k_3 778 (from 2024)
+  2026: k_FT 187, k_3 826 (from 2025)
+B (V+d2, r 0.25) and V solves
+B and V vs the P2d run (max |diff|): 0.0e+00 over 30 season-specs
+  2012: train 0 seasons, 0 games; b 1.0000; b1 1.0000 b2 1.0000
+  2013: train 1 seasons, 5290 games; b 1.0150; b1 0.9925 b2 1.0962
+  2014: train 2 seasons, 10674 games; b 1.0151; b1 0.9964 b2 1.1233
+  2015: train 3 seasons, 16182 games; b 1.0202; b1 0.9967 b2 1.1444
+  2016: train 4 seasons, 21681 games; b 1.0160; b1 0.9921 b2 1.1583
+  2017: train 5 seasons, 27197 games; b 1.0188; b1 0.9955 b2 1.1549
+  2018: train 6 seasons, 32724 games; b 1.0242; b1 1.0012 b2 1.1930
+  2019: train 7 seasons, 38264 games; b 1.0231; b1 1.0033 b2 1.1573
+  2020: train 8 seasons, 43867 games; b 1.0202; b1 1.0017 b2 1.1530
+  2021: train 9 seasons, 49196 games; b 1.0186; b1 0.9964 b2 1.1578
+  2022: train 9 seasons, 49196 games; b 1.0186; b1 0.9964 b2 1.1578
+  2023: train 10 seasons, 54682 games; b 1.0169; b1 0.9915 b2 1.1721
+  2024: train 11 seasons, 60403 games; b 1.0178; b1 0.9938 b2 1.1692
+  2025: train 12 seasons, 66129 games; b 1.0215; b1 0.9985 b2 1.1724
+  2026: train 13 seasons, 71893 games; b 1.0246; b1 1.0007 b2 1.1850
+b = 1 reproduces B: max |diff| of probabilities and sigma 0.0e+00
+Done in 43.1 s. /home/spencer/Workspace/macfax-runs/p2dt/run/p2dt.md
+rc=0

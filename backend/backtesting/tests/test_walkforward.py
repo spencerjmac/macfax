@@ -232,3 +232,63 @@ class SolverP2dLuckTests(SolverP1OptionsTests):
         b = solve(d, cutoff, self._x(luck=("d2", 1.0, 100.0, 300.0)))
         self.assertGreater(np.abs(a.adr - base.adr).max(), 0.05)
         self.assertGreater(np.abs(b.aor - a.aor).max(), 0.05)
+
+
+class P2dtCalibrationTests(SimpleTestCase):
+    """The P2dt fits and calibrated-forecast mechanics (N1_P2dt_tails.md)."""
+
+    def _data(self, b1, b2, n=4000, seed=1):
+        rng = np.random.default_rng(seed)
+        m = rng.normal(0, 12, n)
+        u, v = np.minimum(np.abs(m), 15), np.maximum(np.abs(m) - 15, 0)
+        a = np.sign(m) * (b1 * u + b2 * v) + rng.laplace(0, 4, n)
+        return m, a
+
+    def test_c1_recovers_slope_and_is_the_lad_minimum(self):
+        from backtesting.p2dt.calib import fit_c1
+        m, a = self._data(1.2, 1.2)
+        b = fit_c1(m, a)
+        self.assertAlmostEqual(b, 1.2, delta=0.03)
+        loss = lambda x: np.abs(a - x * m).sum()    # noqa: E731
+        self.assertLessEqual(loss(b), min(loss(b - 1e-4), loss(b + 1e-4)) + 1e-9)
+
+    def test_c2_recovers_two_slopes_and_equals_c1_for_one(self):
+        from backtesting.p2dt.calib import fit_c1, fit_c2
+        m, a = self._data(1.0, 1.4, n=3000, seed=2)
+        b1, b2 = fit_c2(m, a)
+        self.assertAlmostEqual(b1, 1.0, delta=0.05)
+        self.assertAlmostEqual(b2, 1.4, delta=0.1)
+        m, a = self._data(1.1, 1.1, n=3000, seed=3)
+        b1, b2 = fit_c2(m, a)
+        self.assertAlmostEqual(b1, 1.1, delta=0.05)
+        self.assertAlmostEqual(b2, 1.1, delta=0.1)
+        self.assertAlmostEqual(fit_c1(m, a), 1.1, delta=0.05)
+
+    def test_identity_and_continuity(self):
+        from backtesting.p2dt.calib import apply
+        m = np.array([-30.0, -15.0, -3.0, 0.0, 5.0, 15.0, 15.0 + 1e-9, 22.0])
+        np.testing.assert_allclose(apply("c1", m, (1.0,)), m)
+        np.testing.assert_allclose(apply("c2", m, (1.0, 1.0)), m)
+        a, b = apply("c2", np.array([15.0]), (1.3, 1.9)), apply("c2", np.array([15.0 + 1e-9]), (1.3, 1.9))
+        self.assertAlmostEqual(float(a[0]), float(b[0]), places=6)
+        self.assertAlmostEqual(float(a[0]), 19.5)
+
+    def test_training_pool_is_strictly_earlier(self):
+        from backtesting.p2dt.calib import training_pool
+        self.assertEqual(training_pool(2012), [])
+        self.assertEqual(training_pool(2013), [2012])
+        self.assertEqual(training_pool(2014), [2012, 2013])
+        self.assertEqual(training_pool(2022), [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020])
+        self.assertNotIn(2021, training_pool(2026))
+
+    def test_c2_search_matches_the_linear_program(self):
+        from backtesting.p2dt.calib import fit_c2, fit_c2_lp, hinge_parts
+        for seed, (b1, b2) in enumerate(((1.0, 1.4), (1.2, 0.9), (0.95, 1.1)), start=5):
+            m, a = self._data(b1, b2, n=1500, seed=seed)
+            x, y = fit_c2(m, a), fit_c2_lp(m, a)
+            u, v = hinge_parts(m)
+            s = np.sign(m) * a
+            loss = lambda p: np.abs(s - p[0] * u - p[1] * v).sum()   # noqa: E731
+            self.assertLessEqual(loss(x), loss(y) + 1e-6)           # the search is at least as good as the LP
+            self.assertAlmostEqual(x[0], y[0], delta=0.02)
+            self.assertAlmostEqual(x[1], y[1], delta=0.05)
