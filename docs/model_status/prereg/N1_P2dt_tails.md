@@ -49,3 +49,7 @@ Same bar as P2a0 / P2a / P2d. Paired differences C − B on the same games; SE =
 1. This file, committed.
 2. Calibration code, tests.
 3. B, V solves (recompute or reuse); folds; tables; bar per candidate; the report.
+
+## Amendment 1 (before any result)
+
+The C2 fit as a linear program was too slow on 50,000+ games (minutes per fold). The registered objective is unchanged (least absolute deviation of sign(m)·a on b1·u + b2·v); it is now solved exactly by minimising over b1 in closed form (a u-weighted median) inside a golden-section search over b2 (the profile loss is convex in b2), to 1e-7 in b2. The linear program stays in the code as `fit_c2_lp`, the test oracle: on three synthetic sets the search's loss is no larger than the LP's and the parameters agree. No result existed when this was changed.
