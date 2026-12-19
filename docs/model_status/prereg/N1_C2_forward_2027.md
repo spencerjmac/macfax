@@ -40,3 +40,21 @@ Same lines as the P2 bar, with line 2 as revised, plus the tail line. Paired dif
 ## Standing change to the bar
 
 From the ruling of 2026-12-19, every later bar line 2 reads: no month or games-played bucket worse than the baseline by more than 2 paired SE, and at most one worse by more than 1 SE. (The P2d, P2dt and earlier results stand as recorded under the old line 2.)
+
+## Addendum 1 (2026-12-19): a second comparison on top of P2f
+
+Committed before any 2026-27 result for either comparison has been looked at. By ruling of 2026-12-19, P2f (the additive forecast-side efficiency weights, `prereg/N1_P2f_effweights.md`, `evidence/N1/P2f_report.md`) is accepted with **a = 1.058, d = 1.035** (the LAD fit on all 12 counted seasons, 1.0583293572466592 and 1.0353056822377396, as ruled). **The original comparison above (C2 on V+d2 against V+d2, constants frozen above) stays unchanged** and is run as written.
+
+**Second comparison:** C2 refit on V+d2+P2f against V+d2+P2f. V+d2+P2f = the margins of V+d2 with the neutral forecast replaced by the additive form at a = 1.058, d = 1.035 (`backtesting.p2f.run.forecast`) plus V+d2's blended as-of HCA, unchanged. C2 is the same two-slope form (hinge 15), fitted by the same LAD (`backtesting.p2dt.calib.fit_c2`) on the V+d2+P2f margins of the same seasons (2012, 2013, 2014–2020, 2022–2026; seasons ≤ 2026 only; 77,644 games). Values, frozen now:
+
+| Constant | Value |
+|---|---|
+| b1 (|m| ≤ 15) | 0.9572707496108223 |
+| b2 (above 15) | 1.1405229452418173 |
+| σ of the calibrated margin: SD of actual − m′ over the 12 counted seasons | 11.21750417853429 |
+| σ of V+d2+P2f (baseline win probabilities), same rule | 11.22196038753653 |
+| k_FT, k_3 for 2027 | unchanged: 236.85786261704848, 892.316516269399 |
+
+Reproduce: `N1_C2_forward_2027_addendum_freeze.py` (output `N1_C2_forward_2027_addendum_freeze_output.txt`), on main at eb01863 with the P2f run cache. Not refit before or after the test.
+
+The test games, the run, and bar lines 1–4 are those of the original comparison, with V+d2+P2f in place of V+d2 as the baseline and C2 (these constants) as the candidate; line 3 is unchanged by construction (C2 changes only the margin), and line 4's reference is plain V as before. Both comparisons are reported side by side; each passes or fails on its own bar. Adoption remains Spencer's ruling.
