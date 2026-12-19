@@ -1,0 +1,30 @@
+LIU 2015: has box rows but no valid rating game; rating fell back to the prior
+{"season": 2015, "cutoff": "2014-11-20", "teams": 351, "luck": [0.25, 239.1856840613921, 566.7566480171661], "prior": "last_seasons", "max_abs_diff": 5.684341886080802e-14, "seconds": 2.8, "pass": true}
+{"games": 57, "margin": 2.1316282072803006e-14, "total": 2.842170943040401e-14, "prob": 4.996003610813204e-16, "season": 2015, "cutoff": "2014-11-20", "source": "final games", "pass": true}
+{"season": 2015, "cutoff": "2015-01-15", "teams": 351, "luck": [0.25, 239.1856840613921, 566.7566480171661], "prior": "last_seasons", "max_abs_diff": 8.526512829121202e-14, "seconds": 3.3, "pass": true}
+{"games": 7, "margin": 9.769962616701378e-15, "total": 2.842170943040401e-14, "prob": 3.3306690738754696e-16, "season": 2015, "cutoff": "2015-01-15", "source": "final games", "pass": true}
+{"season": 2015, "cutoff": "2015-03-15", "teams": 351, "luck": [0.25, 239.1856840613921, 566.7566480171661], "prior": "last_seasons", "max_abs_diff": 8.526512829121202e-14, "seconds": 4.5, "pass": true}
+{"games": 1, "margin": 8.881784197001252e-15, "total": 1.4210854715202004e-14, "prob": 2.220446049250313e-16, "season": 2015, "cutoff": "2015-03-15", "source": "final games", "pass": true}
+{"season": 2020, "cutoff": "2019-11-15", "teams": 353, "luck": [0.25, 209.07092894991757, 723.0843115172563], "prior": "last_seasons", "max_abs_diff": 4.263256414560601e-14, "seconds": 3.0, "pass": true}
+{"games": 72, "margin": 1.7763568394002505e-14, "total": 2.842170943040401e-14, "prob": 6.661338147750939e-16, "season": 2020, "cutoff": "2019-11-15", "source": "final games", "pass": true}
+{"season": 2020, "cutoff": "2020-02-15", "teams": 353, "luck": [0.25, 209.07092894991757, 723.0843115172563], "prior": "last_seasons", "max_abs_diff": 7.105427357601002e-14, "seconds": 3.8, "pass": true}
+{"games": 24, "margin": 1.7763568394002505e-14, "total": 2.842170943040401e-14, "prob": 4.440892098500626e-16, "season": 2020, "cutoff": "2020-02-15", "source": "final games", "pass": true}
+{"season": 2025, "cutoff": "2024-11-10", "teams": 364, "luck": [0.25, 219.26684962356637, 778.431958744252], "prior": "last_seasons", "max_abs_diff": 2.842170943040401e-14, "seconds": 2.8, "pass": true}
+{"games": 30, "margin": 2.1316282072803006e-14, "total": 2.842170943040401e-14, "prob": 4.440892098500626e-16, "season": 2025, "cutoff": "2024-11-10", "source": "final games", "pass": true}
+{"season": 2025, "cutoff": "2025-01-10", "teams": 364, "luck": [0.25, 219.26684962356637, 778.431958744252], "prior": "last_seasons", "max_abs_diff": 7.105427357601002e-14, "seconds": 3.1, "pass": true}
+{"games": 143, "margin": 2.4646951146678475e-14, "total": 5.684341886080802e-14, "prob": 7.771561172376096e-16, "season": 2025, "cutoff": "2025-01-10", "source": "final games", "pass": true}
+{"season": 2025, "cutoff": "2025-03-01", "teams": 364, "luck": [0.25, 219.26684962356637, 778.431958744252], "prior": "last_seasons", "max_abs_diff": 8.526512829121202e-14, "seconds": 4.0, "pass": true}
+{"games": 23, "margin": 2.1760371282653068e-14, "total": 2.842170943040401e-14, "prob": 7.771561172376096e-16, "season": 2025, "cutoff": "2025-03-01", "source": "final games", "pass": true}
+{"season": 2025, "path": "full season (stored metrics start)", "teams": 364, "max_abs_diff": 8.526512829121202e-14, "pass": true}
+{"season": 2027, "cutoff": "2026-11-15", "teams": 365, "luck": [0.25, 236.85786261704848, 892.3165162693987], "prior": "last_seasons", "max_abs_diff": 4.263256414560601e-14, "seconds": 2.8, "pass": true}
+{"games": 22, "margin": 2.1316282072803006e-14, "total": 2.842170943040401e-14, "prob": 4.440892098500626e-16, "season": 2027, "cutoff": "2026-11-15", "source": "final games", "pass": true}
+{"season": 2027, "cutoff": "2026-11-30", "teams": 365, "luck": [0.25, 236.85786261704848, 892.3165162693987], "prior": "last_seasons", "max_abs_diff": 4.263256414560601e-14, "seconds": 2.8, "pass": true}
+{"games": 52, "margin": 2.3092638912203256e-14, "total": 2.842170943040401e-14, "prob": 7.771561172376096e-16, "season": 2027, "cutoff": "2026-11-30", "source": "final games", "pass": true}
+{"season": 2027, "cutoff": "2026-12-07", "teams": 365, "luck": [0.25, 236.85786261704848, 892.3165162693987], "prior": "last_seasons", "max_abs_diff": 5.684341886080802e-14, "seconds": 2.9, "pass": true}
+{"games": 43, "margin": 2.042810365310288e-14, "total": 2.842170943040401e-14, "prob": 5.551115123125783e-16, "season": 2027, "cutoff": "2026-12-07", "source": "scheduled games 2026-12-08", "pass": true}
+{"season": 2027, "path": "full season (stored metrics start)", "teams": 365, "max_abs_diff": 7.105427357601002e-14, "pass": true}
+{"season": 2015, "prod": [239.1856840613921, 566.7566480171661], "harness": [239.1856840613921, 566.7566480171661], "max_abs_diff": 0.0, "pass": true}
+{"season": 2020, "prod": [209.07092894991757, 723.0843115172563], "harness": [209.07092894991757, 723.0843115172567], "max_abs_diff": 3.410605131648481e-13, "pass": true}
+{"season": 2025, "prod": [219.26684962356637, 778.431958744252], "harness": [219.26684962356637, 778.431958744252], "max_abs_diff": 0.0, "pass": true}
+{"season": 2027, "prod": [236.85786261704848, 892.3165162693987], "harness": [236.85786261704848, 892.316516269399], "max_abs_diff": 3.410605131648481e-13, "pass": true}
+CLOSURE PASS

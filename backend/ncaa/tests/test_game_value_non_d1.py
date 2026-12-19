@@ -69,7 +69,7 @@ class ComputeGameValueClearsTests(Fixture):
         out = StringIO()
         with mock.patch("ncaa.models.PipelineConfig.get_config") as cfg:
             cfg.return_value = mock.Mock(wab_bubble_rank=2, fallback_avg_ortg=100.0, fallback_hca=3.0,
-                                         fallback_sigma=11.0)
+                                         fallback_sigma=11.0, eff_weights=mock.Mock(return_value=None))
             call_command("compute_game_value", season=2021, stdout=out, stderr=StringIO())
         v = self.values()
         for key in (("an", "a"), ("an", "n"), ("nb", "n"), ("nb", "b")):

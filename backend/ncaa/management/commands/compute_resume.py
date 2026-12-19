@@ -85,7 +85,7 @@ def resume_as_of(season_year: int, as_of: date, *, sor_rank: int = 25, bubble_ra
     games = season_games(season_year, as_of, d1_ids, late_game_ids(season_year, as_of, late_games_until))
     rows, bench = build_resume(games, ratings, sorted(d1_ids), nat_avg_ortg=nat.avg_ortg, hca_points=hca,
                                sigma=sigma, sor_rank=sor_rank, bubble_rank=bubble_rank, gv_rank=gv_rank,
-                               margin_cap=margin_cap)
+                               margin_cap=margin_cap, eff_weights=cfg.eff_weights(season_year))
     ids = [r["team_id"] for r in rows]
     assert len(ids) == len(set(ids)) == len(d1_ids), "one row per D-I team per date"
     return {"rows": rows, "bench": bench, "ratings": ratings, "games": games, "d1_ids": d1_ids,

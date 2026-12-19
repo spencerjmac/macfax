@@ -98,7 +98,7 @@ def _rank_desc(values: dict, reverse: bool) -> dict:
 
 def build_resume(games, ratings: dict, team_ids, *, nat_avg_ortg: float, hca_points: float, sigma: float,
                  sor_rank: int = 25, bubble_rank: int = BUBBLE_RANK, gv_rank: int = 5,
-                 margin_cap=15.0) -> tuple:
+                 margin_cap=15.0, eff_weights=None) -> tuple:
     """Résumé rows, one per team in `team_ids`, and a dict of benchmark team ids.
 
     A game counts only when both teams are in `team_ids` and rated (caller passes D-I-that-season teams).
@@ -121,7 +121,7 @@ def build_resume(games, ratings: dict, team_ids, *, nat_avg_ortg: float, hca_poi
             f = forecast_game_unrounded(
                 adj_o_a=ra["aor"], adj_d_a=ra["adr"], adj_em_a=ra["aor"] - ra["adr"], tempo_a=ra["pace"],
                 adj_o_b=rb["aor"], adj_d_b=rb["adr"], adj_em_b=rb["aor"] - rb["adr"], tempo_b=rb["pace"],
-                nat_avg_ortg=nat_avg_ortg, hca_points=hca_points, sigma=sigma, site=site)
+                nat_avg_ortg=nat_avg_ortg, hca_points=hca_points, sigma=sigma, site=site, eff_weights=eff_weights)
             cache[key] = (f["prob_a"], f["margin"])
         return cache[key]
 

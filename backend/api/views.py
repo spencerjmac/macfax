@@ -601,6 +601,7 @@ def compute_adjusted_variance(team, season, recent_games, nat_avg_ortg, hca_poin
             hca_points=hca_points,
             sigma=11.08,  # Default sigma
             site=site,
+            eff_weights=PipelineConfig.forecast_weights(season.year),
         )
 
         expected_margin = forecast["margin"]
@@ -724,6 +725,7 @@ class MatchupViewSet(viewsets.ViewSet):
             hca_points=hca_points,
             sigma=sigma,
             site=site,
+            eff_weights=PipelineConfig.forecast_weights(season.year),
         )
 
         # ===== FOUR FACTOR EDGES =====

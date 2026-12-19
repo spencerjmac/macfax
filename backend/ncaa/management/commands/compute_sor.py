@@ -99,6 +99,7 @@ def compute_sor_season(season_year: int, cfg=None) -> SorResult:
     nat_avg_ortg = nat_avg.avg_ortg or cfg.fallback_avg_ortg
     hca_points = nat_avg.hca_points if nat_avg.hca_points is not None else cfg.fallback_hca
     sigma = nat_avg.prediction_sigma if nat_avg.prediction_sigma is not None else cfg.fallback_sigma
+    eff_weights = cfg.eff_weights(season_year)   # model 2.1: the additive forecast (None = multiplicative)
 
     d1_ids = d1_team_ids(season_year)
     ratings = {
@@ -143,7 +144,7 @@ def compute_sor_season(season_year: int, cfg=None) -> SorResult:
         prob = forecast_game_unrounded(
             adj_o_a=base["adj_o"], adj_d_a=base["adj_d"], adj_em_a=base["adj_em"], tempo_a=base["adj_tempo"],
             adj_o_b=opp.adj_o, adj_d_b=opp.adj_d, adj_em_b=opp.adj_em, tempo_b=opp.adj_tempo,
-            nat_avg_ortg=nat_avg_ortg, hca_points=hca_points, sigma=sigma, site=gs.site,
+            nat_avg_ortg=nat_avg_ortg, hca_points=hca_points, sigma=sigma, site=gs.site, eff_weights=eff_weights,
         )["prob_a"]
         entry = per_team.setdefault(gs.team_id, {"wins": 0, "probs": []})
         entry["wins"] += 1 if won else 0

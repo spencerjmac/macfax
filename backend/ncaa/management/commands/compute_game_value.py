@@ -77,6 +77,7 @@ class Command(BaseCommand):
         nat_avg_ortg = nat_avg.avg_ortg if nat_avg.avg_ortg is not None else cfg.fallback_avg_ortg
         hca_points = nat_avg.hca_points if nat_avg.hca_points is not None else cfg.fallback_hca
         sigma = nat_avg.prediction_sigma if nat_avg.prediction_sigma is not None else cfg.fallback_sigma
+        eff_weights = cfg.eff_weights(season_year)   # model 2.1: the additive forecast (None = multiplicative)
 
         self.stdout.write(f"📊 National Context:")
         self.stdout.write(f"  • Avg ORtg: {nat_avg_ortg:.2f}")
@@ -151,7 +152,8 @@ class Command(BaseCommand):
                     nat_avg_ortg=nat_avg_ortg,
                     hca_points=hca_points,
                     sigma=sigma,
-                    site=site
+                    site=site,
+                    eff_weights=eff_weights,
                 )
                 
                 p_bubble = forecast['prob_a']

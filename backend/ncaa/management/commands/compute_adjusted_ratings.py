@@ -345,6 +345,12 @@ class Command(BaseCommand):
                 f"{cfg.adj_prior_decay_games:g})) games"
                 + (" (fixed --shrinkage overrides the strength)" if shrinkage_k is not None else ""))
         v_fixed_k = shrinkage_k   # --shrinkage given: a fixed k for V too
+        # Model 2.1 (on top of V, seasons >= MODEL_21_FIRST_SEASON only): luck-neutral game efficiencies
+        luck_on = v_prior and cfg.model_21_applies(season_year)
+        if cfg.model_21 and int(season_year) < PipelineConfig.MODEL_21_FIRST_SEASON:
+            self.stdout.write(
+                f"Season guard: model 2.1 applies from {PipelineConfig.MODEL_21_FIRST_SEASON}; "
+                f"{season_year} is solved without the luck-neutral rescoring")
 
         # Calculate dynamic shrinkage k based on average games played
         # Count team-games (NOT matchups - each game counts twice, once per team)
@@ -475,7 +481,7 @@ class Command(BaseCommand):
         _all_tgs_rows = list(
             TeamGameStats.objects.filter(_tgs_d1, **_tgs_filter).order_by("game_id", "team_id").values(
                 "team_id", "opponent_id", "game_id",
-                "fga", "oreb", "tov", "fta", "pts",
+                "fga", "oreb", "tov", "fta", "pts", "ftm", "fg3m", "fg3a",
                 "home_away", "minutes", "game__period_count", "game__went_to_ot",
                 "game__neutral_site", "game__elevation",
                 "opponent__elevation",
@@ -500,6 +506,19 @@ class Command(BaseCommand):
         self.stdout.write(
             f"Loaded {len(_all_tgs_rows)} team-game rows across {len(_by_team)} teams"
         )
+
+        # Model 2.1: each row's points rescored before the solve (ncaa.analytics.luck_neutral)
+        luck_d: dict = {}
+        self.luck = None
+        if luck_on:
+            from ncaa.analytics.luck_neutral import luck_deltas, prior_season_k
+            k_ft, k_3 = prior_season_k(season_year)
+            luck_d = luck_deltas(_all_tgs_rows, _stats_lookup, [t.id for t in teams], PipelineConfig.LUCK_R,
+                                 k_ft, k_3)
+            self.luck = (PipelineConfig.LUCK_R, k_ft, k_3)
+            self.stdout.write(
+                f"Luck-neutral efficiencies (model 2.1): FT at the shooter's FT%, threes pulled {PipelineConfig.LUCK_R:g} "
+                f"toward its 3P%; k_FT {k_ft:.1f}, k_3 {k_3:.1f} (from {int(season_year) - 1})")
         # -----------------------------------------------------------------------
 
         # Initialize ratings dictionary {team_id: {'aor': float, 'adr': float, 'pace': float}}
@@ -580,8 +599,13 @@ class Command(BaseCommand):
                         continue
 
                     n_valid_games += 1
-                    raw_oe_g = 100 * row["pts"] / poss_g
-                    raw_de_g = 100 * opp_row["pts"] / poss_g
+                    if luck_on:
+                        d_own, d_opp = luck_d[(row["game_id"], team_id)]
+                        raw_oe_g = 100 * (row["pts"] + d_own) / poss_g
+                        raw_de_g = 100 * (opp_row["pts"] + d_opp) / poss_g
+                    else:
+                        raw_oe_g = 100 * row["pts"] / poss_g
+                        raw_de_g = 100 * opp_row["pts"] / poss_g
                     # Overtime games last longer: 40 + 5 per OT period (TGS.minutes is not stored)
                     minutes = row["minutes"] or game_minutes_for(row["game__period_count"], row["game__went_to_ot"])
                     raw_pace_g = 40 * poss_g / minutes

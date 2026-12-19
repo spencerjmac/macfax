@@ -55,7 +55,8 @@ from ncaa.analytics.watchability import (CAP, FLOOR, MAX_PER_TEAM, adj_ranks, ra
 from ncaa.management.commands.render_power30 import (FONT_FILE, ROOT, AssetCache, Command as Power30Command,
                                                      _data_uri, _export_slides, espn_ids, season_of)
 from ncaa.management.commands.render_viz import trimmed_png
-from ncaa.models import Game, NationalAverages, PowerRanking, PowerRankingRun, Season, TeamSeasonRatings
+from ncaa.models import (Game, NationalAverages, PipelineConfig, PowerRanking, PowerRankingRun, Season,
+                         TeamSeasonRatings)
 from ncaa.utils.ap_poll import poll_for, ranks_by_slug
 from ncaa.utils.d1 import d1_q
 from ncaa.management.commands.backfill_neutral_flags import espn_tip
@@ -133,6 +134,7 @@ def local_numbers(season_year: int, games: list) -> tuple:
     national = NationalAverages.objects.filter(season=season).first()
     if not ratings or national is None:
         raise CommandError(f"No local ratings or national averages for {season_year}")
+    weights = PipelineConfig.forecast_weights(season_year)
     for game in games:
         home, away = ratings.get(game["home"]), ratings.get(game["away"])
         if home is None or away is None:
@@ -143,7 +145,7 @@ def local_numbers(season_year: int, games: list) -> tuple:
             nat_avg_ortg=national.avg_ortg,
             # the fallbacks the matchup endpoint uses
             hca_points=national.hca_points or 3.20, sigma=national.prediction_sigma or 11.08,
-            site="neutral" if game["neutral"] else "home")["prob_a"]
+            site="neutral" if game["neutral"] else "home", eff_weights=weights)["prob_a"]
     return ({slug: r.adj_em for slug, r in ratings.items()},
             {slug: f"{r.wins}-{r.losses}" for slug, r in ratings.items()})
 
