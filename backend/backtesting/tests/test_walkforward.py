@@ -7,7 +7,7 @@ from django.test import SimpleTestCase
 from api.matchup_engine import forecast_game_unrounded
 from backtesting.walkforward import evaluate as we
 from backtesting.walkforward import run as wr
-from backtesting.walkforward.solver import SeasonData, SolveInputs, solve
+from backtesting.walkforward.solver import SeasonData, SolveInputs, date_averages, nat_avg_asof, solve
 from ncaa.analytics.hca import blend_hca
 
 
@@ -149,3 +149,41 @@ class SolverP1OptionsTests(SolverRecencyPathTests):
         a = solve(d, cutoff, self._x(target_dev=dev, k_games=(8.0, 5.0, 1.0)))
         b = solve(d, cutoff, self._x(shrink_floor=68.2, shrink_ceiling=68.2, target_dev=dev))
         self._same(a, b)
+
+
+class SolverP2aDateAverageTests(SolverP1OptionsTests):
+    """The P2a per-date national average (N1_P2a_natavg.md) reduces to the production solve where it should."""
+
+    def test_constant_date_average_equals_production(self):
+        d = self._season(True)
+        arr = np.full(40, 105.3)
+        for cutoff in (date.fromordinal(738005), date.fromordinal(738040)):
+            self._same(solve(d, cutoff, self._x()), solve(d, cutoff, self._x(date_avg=arr, date_avg_base=738000)))
+
+    def test_a_drifting_average_moves_the_ratings(self):
+        d = self._season(True)
+        arr = np.linspace(100.0, 110.0, 40)
+        cutoff = date.fromordinal(738040)
+        a, b = solve(d, cutoff, self._x()), solve(d, cutoff, self._x(date_avg=arr, date_avg_base=738000))
+        self.assertGreater(np.abs(a.aor - b.aor).max(), 0.05)
+
+    def test_season_to_date_average_equals_nat_avg_asof(self):
+        d = self._season(True)
+        base, arr = date_averages(d, 99.0, None, blend_games=1.0)        # blend weight 1 from the first game
+        for day in (738000, 738007, 738029):
+            cur_o, _, g = nat_avg_asof(d, date.fromordinal(day))
+            self.assertGreater(g, 0)
+            self.assertAlmostEqual(arr[day - base], cur_o, places=9)
+
+    def test_trailing_window_and_blend(self):
+        d = self._season(True)
+        base, arr = date_averages(d, 99.0, 5, blend_games=1.0)
+        # a 5-day window ending 738020 holds 738016 ... 738020: compute it directly
+        keep = (d.date >= 738016) & (d.date <= 738020)
+        poss = 0.5 * (d.fga - d.oreb + d.tov + 0.44 * d.fta + d.opp_poss)
+        self.assertAlmostEqual(arr[738020 - base], 100 * d.pts[keep].sum() / poss[keep].sum(), places=9)
+        base, arr = date_averages(d, 99.0, None, blend_games=1000.0)       # 3 games on day 1: weight 0.003
+        _, _, g = nat_avg_asof(d, date.fromordinal(738000))
+        cur, _, _ = nat_avg_asof(d, date.fromordinal(738000))
+        w = g / 1000.0
+        self.assertAlmostEqual(arr[0], w * cur + (1 - w) * 99.0, places=9)
