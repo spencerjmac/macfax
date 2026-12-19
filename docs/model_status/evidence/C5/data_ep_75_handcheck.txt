@@ -1,0 +1,379 @@
+### [01] A 75 2014-17 | game 1134 Texas Tech (home) v TCU | 2015 wk 4 | play 400763425104998001 | src cfbd
+start type: kickoff: touchback; label (stored): none (value +0); label from score columns: none
+   p4 00:29 Timeout                off=TCU            4&0@4 drive=281716 pts=0 score=52-48 | Timeout TCU, clock 00:29
+   p4 00:23 Passing Touchdown      off=TCU            4&4@4 drive=281716 pts=7 score=52-55 | Trevone Boykin pass complete to Aaron Green for 4 yds for a TD, (Jaden Oberkrom KICK)
+   p4 00:23 Kickoff                off=TCU            5&6@65 drive=281717 pts=0 score=52-55 | Jaden Oberkrom kickoff for 65 yds for a touchback
+>> p4 00:19 Pass Incompletion      off=Texas Tech     1&10@75 drive=281717 pts=0 score=52-55 | Patrick Mahomes pass incomplete to Reginald Davis
+   p4 00:11 Pass Reception         off=Texas Tech     2&10@75 drive=281717 pts=0 score=52-55 | Patrick Mahomes pass complete to Jakeem Grant for 10 yds to the TexTc 35 for a 1ST down
+   p4 00:09 Pass Incompletion      off=Texas Tech     1&10@65 drive=281717 pts=0 score=52-55 | Patrick Mahomes pass incomplete to Devin Lauderdale
+
+### [02] A 75 2014-17 | game 3011 Louisiana (home) v Texas State | 2017 wk 7 | play 400944852101854301 | src cfbd
+start type: kickoff: start of half; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 15:00 Kickoff                off=Louisiana      1&10@65 drive=240015 pts=0 score=0-0 | Stevie Artigue kickoff for 65 yds for a touchback
+>> p1 14:56 Pass Incompletion      off=Texas State    1&10@75 drive=240015 pts=0 score=0-0 | Damian Williams pass incomplete to Elijah Rogers
+   p1 14:38 Rush                   off=Texas State    2&10@75 drive=240015 pts=0 score=0-0 | Anthony D. Taylor run for 8 yds to the TexSt 33
+   p1 14:11 Rush                   off=Texas State    3&2@67 drive=240015 pts=0 score=0-0 | Damian Williams run for 3 yds to the TexSt 36 for a 1ST down
+SC p1 10:28 Rushing Touchdown      off=Louisiana      2&4@11 drive=240016 pts=7 score=7-0 | Trey Ragas run for 11 yds for a TD, (Stevie Artigue KICK)
+
+### [03] A 75 2014-17 | game 707 South Carolina (home) v South Alabama | 2014 wk 13 | play 400548333103967703 | src cfbd
+start type: kickoff: touchback; label (stored): opp_td (value -7); label from score columns: opp_td
+   p3 03:30 Pass Incompletion      off=South Carolina 3&7@7 drive=316126 pts=0 score=20-9 | Dylan Thompson pass incomplete to Pharoh Cooper
+   p3 03:22 Field Goal Good        off=South Carolina 4&7@7 drive=316126 pts=3 score=23-9 | Elliott Fry 24 yd FG GOOD
+   p3 03:22 Kickoff                off=South Carolina 1&0@65 drive=316127 pts=0 score=23-9 | Landon Ard kickoff for 65 yds for a touchback
+>> p3 03:22 Pass Incompletion      off=South Alabama  1&10@75 drive=316127 pts=0 score=23-9 | Brandon Bridge pass incomplete to Jereme Jones, broken up by Chris Moody
+   p3 03:12 Timeout                off=South Alabama  2&10@75 drive=316127 pts=0 score=23-9 | Timeout SOUTH ALABAMA, clock 03:12
+   p3 03:12 Penalty                off=South Alabama  2&10@75 drive=316127 pts=0 score=23-9 | Bridge, Brandon pass incomplete to Woodson, Danny, PENALTY SC pass interference (Chris Lammons) 13 yards to th
+SC p4 10:20 Passing Touchdown      off=South Carolina 2&4@7 drive=316128 pts=7 score=30-9 | Pharoh Cooper pass complete to Dylan Thompson for 7 yds for a TD, (Elliott Fry KICK)
+
+### [04] A 75 2014-17 | game 882 San José State (home) v New Hampshire | 2015 wk 1 | play 400787109102906904 | src cfbd
+start type: kickoff: touchback; label (stored): none (value +0); label from score columns: none
+   p2 14:46 Rush                   off=San José State 2&3@17 drive=275048 pts=0 score=20-7 | Thomas Tucker run for 4 yds to the NHamp 13 for a 1ST down
+   p2 09:30 Rushing Touchdown      off=San José State 1&10@13 drive=275048 pts=6 score=26-7 | Thomas Tucker run for 13 yds for a TD, (Austin Lopez PAT BLOCKED)
+   p2 09:30 Kickoff                off=San José State 1&0@65 drive=275049 pts=0 score=26-7 | Austin Lopez kickoff for 65 yds for a touchback
+>> p2 09:30 Pass Reception         off=New Hampshire  1&10@75 drive=275049 pts=0 score=26-7 | Sean Goldrich pass complete to Jared Allison for 3 yds to the NHamp 28
+   p2 09:30 Pass Incompletion      off=New Hampshire  2&7@72 drive=275049 pts=0 score=26-7 | Sean Goldrich pass incomplete
+   p2 09:30 Pass Incompletion      off=New Hampshire  3&7@72 drive=275049 pts=0 score=26-7 | Sean Goldrich pass incomplete to Jared Allison
+
+### [05] A 75 2014-17 | game 2636 Colorado (home) v Colorado State | 2017 wk 1 | play 400935249101986103 | src cfbd
+start type: kickoff: touchback; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 01:43 Timeout                off=Colorado       4&3@22 drive=230274 pts=0 score=7-0 | Timeout COLORADO ST, clock 01:43
+   p1 01:38 Field Goal Good        off=Colorado       4&3@22 drive=230274 pts=3 score=10-0 | James Stefanou 39 yd FG GOOD
+   p1 01:38 Kickoff                off=Colorado       1&0@65 drive=230275 pts=0 score=10-0 | Davis Price kickoff for 65 yds for a touchback
+>> p1 01:38 Rush                   off=Colorado State 1&10@75 drive=230275 pts=0 score=10-0 | Dalyn Dawkins run for 11 yds to the ColSt 36 for a 1ST down
+   p1 01:38 Rush                   off=Colorado State 1&10@64 drive=230275 pts=0 score=10-0 | Dalyn Dawkins run for no gain to the ColSt 36
+   p1 01:38 Pass Incompletion      off=Colorado State 2&10@64 drive=230275 pts=0 score=10-0 | Nick Stevens pass incomplete to Michael Gallup, broken up by Ryan Moeller
+SC p2 13:36 Passing Touchdown      off=Colorado       2&10@31 drive=230276 pts=7 score=17-0 | Steven Montez pass complete to Shay Fields for 31 yds for a TD, (James Stefanou KICK)
+
+### [06] A 75 2014-17 | game 350 Air Force (home) v Navy | 2014 wk 6 | play 400548205103849902 | src cfbd
+start type: kickoff: start of half; label (stored): td (value +7); label from score columns: td
+   p2 00:00 Field Goal Missed      off=Navy           4&7@21 drive=306771 pts=0 score=14-14 | Nick Sloan 38 yd FG MISSED
+   p2 00:00 End of Half            off=Navy           0&7@0 drive=306771 pts=0 score=14-14 | End of 2nd Quarter
+   p3 15:00 Kickoff                off=Navy           1&10@65 drive=306772 pts=0 score=14-14 | Austin Grebe kickoff for 65 yds for a touchback
+>> p3 15:00 Rush                   off=Air Force      1&10@75 drive=306772 pts=0 score=14-14 | Broam Hart run for 3 yds to the AFA 28
+   p3 15:00 Rush                   off=Air Force      2&7@72 drive=306772 pts=0 score=14-14 | Jacobi Owens run for 5 yds to the AFA 33
+   p3 15:00 Rush                   off=Air Force      3&2@67 drive=306772 pts=0 score=14-14 | Jacobi Owens run for 4 yds to the AFA 37 for a 1ST down
+SC p3 09:14 Passing Touchdown      off=Air Force      2&3@3 drive=306772 pts=7 score=21-14 | Kale Pearson pass complete to Garrett Griffin for 3 yds for a TD, (Will Conant KICK)
+
+### [07] A 75 2014-17 | game 2849 Kansas (home) v West Virginia | 2017 wk 4 | play 400934514103967704 | src cfbd
+start type: kickoff: touchback; label (stored): td (value +7); label from score columns: td
+   p3 04:47 Rush                   off=Kansas         2&1@1 drive=235700 pts=0 score=20-35 | Khalil Herbert run for no gain to the WVirg 1
+   p3 03:22 Rushing Touchdown      off=Kansas         3&1@1 drive=235700 pts=7 score=27-35 | Taylor Martin run for 1 yd for a TD, (Gabriel Rui KICK)
+   p3 03:22 Kickoff                off=Kansas         1&0@65 drive=235701 pts=0 score=27-35 | Liam Jones kickoff for 65 yds for a touchback
+>> p3 03:22 Pass Reception         off=West Virginia  1&10@75 drive=235701 pts=0 score=27-35 | Will Grier pass complete to Gary Jennings for 19 yds to the WVirg 44 for a 1ST down
+   p3 03:22 Rush                   off=West Virginia  1&10@56 drive=235701 pts=0 score=27-35 | Kennedy McKoy run for 2 yds to the WVirg 46
+   p3 03:22 Pass Reception         off=West Virginia  2&23@69 drive=235701 pts=0 score=27-35 | Will Grier pass complete to Tevin Bush for 6 yds to the WVirg 37
+SC p4 11:02 Passing Touchdown      off=West Virginia  2&7@7 drive=235703 pts=7 score=27-42 | Will Grier pass complete to David Sills V for 7 yds for a TD, (Mike Molina KICK)
+
+### [08] A 75 2014-17 | game 806 UTEP (home) v Middle Tennessee | 2014 wk 14 | play 400548087104938002 | src cfbd
+start type: kickoff: touchback; label (stored): none (value +0); label from score columns: none
+   p4 11:44 Rushing Touchdown      off=Middle Tenness 3&3@3 drive=318464 pts=7 score=17-21 | Austin Grammer 3 Yd Run (Cody Clark Kick)
+   p4 06:19 Rushing Touchdown      off=UTEP           3&5@5 drive=318465 pts=7 score=24-21 | Jameill Showers 5 Yd Run (Jay Mattox Kick)
+   p4 06:19 Kickoff                off=UTEP           1&0@65 drive=318466 pts=0 score=24-21 | Jay Mattox kickoff for 65 yds for a touchback
+>> p4 06:19 Rush                   off=Middle Tenness 1&10@75 drive=318466 pts=0 score=24-21 | Reggie Whatley run for 1 yd to the MTnSt 26
+   p4 06:19 Penalty                off=Middle Tenness 2&9@74 drive=318466 pts=0 score=24-21 | MIDDLE TENN Penalty, false start (Christian Collis) to the MTnSt 21
+   p4 06:19 Rush                   off=Middle Tenness 2&14@79 drive=318466 pts=0 score=24-21 | Austin Grammer run for 15 yds to the MTnSt 36 for a 1ST down
+
+### [09] A 75 2014-17 | game 713 UAB (home) v Marshall | 2014 wk 13 | play 400548082102969604 | src espn
+start type: kickoff: touchback; label (stored): opp_fg (value -3); label from score columns: opp_fg
+   p2 05:49 Penalty                off=Marshall       3&1@38 drive=316009 pts=0 score=6-7 | MARSHALL Penalty, false start (-5 Yards) to the UAB 43
+   p2 03:03 Passing Touchdown      off=Marshall       3&6@43 drive=316009 pts=7 score=6-14 | Rakeem Cato pass complete to Angelo Jean-Louis for 43 yds for a TD, (Justin Haig KICK)
+   p2 03:03 Kickoff                off=Marshall       1&0@65 drive=316010 pts=0 score=6-14 | Kaare Vedvik kickoff for 65 yds for a touchback
+>> p2 03:03 Rush                   off=UAB            1&10@75 drive=316010 pts=0 score=6-14 | Jordan Howard run for no gain to the UAB 25
+   p2 03:03 Rush                   off=UAB            2&10@75 drive=316010 pts=0 score=6-14 | Jordan Howard run for 1 yd to the UAB 26
+   p2 03:03 Rush                   off=UAB            3&9@74 drive=316010 pts=0 score=6-14 | Jordan Howard run for 2 yds to the UAB 28
+SC p2 00:00 Field Goal Good        off=Marshall       2&10@15 drive=316011 pts=3 score=6-17 | Justin Haig 33 yd FG GOOD
+
+### [10] A 75 2014-17 | game 995 Duke (home) v North Carolina Central | 2015 wk 2 | play 400756908101934701 | src cfbd
+start type: punt; label (stored): td (value +7); label from score columns: td
+   p1 11:18 Rush                   off=North Carolina 2&6@52 drive=277992 pts=0 score=0-0 | Dorrel McClain run for 1 yd to the NCCtl 49
+   p1 11:18 Sack                   off=North Carolina 3&5@51 drive=277992 pts=0 score=0-0 | Malcolm Bell sacked by Jeremy Cash and A.J. Wolf for a loss of 9 yards to the NCCtl 40
+   p1 11:18 Punt                   off=North Carolina 4&14@60 drive=277992 pts=0 score=0-0 | Nathaniel Tilque punt for 35 yds
+>> p1 06:52 Rush                   off=Duke           1&10@75 drive=277993 pts=0 score=0-0 | Shaun Wilson run for 5 yds to the Duke 30
+   p1 06:52 Rush                   off=Duke           2&5@70 drive=277993 pts=0 score=0-0 | Shaun Wilson run for 7 yds to the Duke 37 for a 1ST down
+   p1 06:52 Rush                   off=Duke           1&10@63 drive=277993 pts=0 score=0-0 | Shaun Wilson run for 1 yd to the Duke 38
+SC p1 02:49 Passing Touchdown      off=Duke           2&1@24 drive=277993 pts=7 score=7-0 | Thomas Sirk pass complete to Shaquille Powell for 24 yds for a TD, (Ross Martin KICK)
+
+### [11] B 75 2018-22 | game 5734 Virginia Tech (home) v Clemson | 2020 wk 14 | play 401234657102965801 | src cfbd
+start type: kickoff: touchback; label (stored): td (value +7); label from score columns: td
+   p2 03:58 Pass Incompletion      off=Virginia Tech  3&13@37 drive=331784 pts=0 score=7-10 | Braxton Burmeister pass incomplete to Changa Hodge
+   p2 03:52 Field Goal Good        off=Virginia Tech  4&13@37 drive=331784 pts=3 score=10-10 | Brian Johnson 54 yd FG GOOD
+   p2 03:52 Kickoff                off=Virginia Tech  4&13@65 drive=331785 pts=0 score=10-10 | John Parker Romo kickoff for 65 yds for a touchback
+>> p2 03:41 Rush                   off=Clemson        1&10@75 drive=331785 pts=0 score=10-10 | Travis Etienne run for 15 yds to the Clem 40 for a 1ST down
+   p2 03:19 Rush                   off=Clemson        1&10@60 drive=331785 pts=0 score=10-10 | Travis Etienne run for 2 yds to the Clem 42
+   p2 02:54 Rush                   off=Clemson        2&8@58 drive=331785 pts=0 score=10-10 | Trevor Lawrence run for 8 yds to the 50 yard line for a 1ST down
+SC p2 01:06 Rushing Touchdown      off=Clemson        1&10@19 drive=331785 pts=7 score=10-17 | Lyn-J Dixon run for 19 yds for a TD (B.T. Potter KICK)
+
+### [12] B 75 2018-22 | game 3689 Texas Tech (home) v Houston | 2018 wk 3 | play 401013323101874104 | src cfbd
+start type: kickoff: touchback; label (stored): td (value +7); label from score columns: td
+   p1 15:00 Rush                   off=Texas Tech     1&4@4 drive=212229 pts=0 score=0-0 | Alan Bowman run for 1 yd to the Houst 3
+   p1 12:58 Rushing Touchdown      off=Texas Tech     2&3@3 drive=212229 pts=7 score=7-0 | Ta'Zhawn Henry run for 3 yds for a TD (Clayton Hatfield KICK)
+   p1 12:58 Kickoff                off=Texas Tech     1&0@65 drive=212230 pts=0 score=7-0 | Clayton Hatfield kickoff for 65 yds for a touchback
+>> p1 12:58 Pass Reception         off=Houston        1&10@75 drive=212230 pts=0 score=7-0 | D'Eriq King pass complete to Courtney Lark for 4 yds to the Houst 29
+   p1 12:58 Rush                   off=Houston        2&6@71 drive=212230 pts=0 score=7-0 | D'Eriq King run for 1 yd to the Houst 30
+   p1 12:58 Pass Reception         off=Houston        3&5@70 drive=212230 pts=0 score=7-0 | D'Eriq King pass complete to Romello Brooker for 22 yds to the TexTc 48 for a 1ST down
+SC p1 11:14 Passing Touchdown      off=Houston        2&15@18 drive=212230 pts=7 score=7-7 | D'Eriq King pass complete to Raelon Singleton for 18 yds for a TD (Dalton Witherspoon KICK)
+
+### [13] B 75 2018-22 | game 6938 Tulsa (home) v Jacksonville State | 2022 wk 3 | play 401413216102949505 | src cfbd
+start type: kickoff: touchback; label (stored): fg (value +3); label from score columns: fg
+   p2 07:26 Rush                   off=Tulsa          1&10@30 drive=361325 pts=0 score=26-0 | Bill Jackson run for 1 yd to the JaxSt 31
+   p2 05:04 Passing Touchdown      off=Tulsa          2&11@31 drive=361325 pts=7 score=33-0 | D. Brin pass,to J. Santana for 31 yds for a TD, (Z. Long KICK)
+   p2 05:04 Kickoff                off=Tulsa          1&10@65 drive=361326 pts=0 score=33-0 | Tyler Tipton kickoff for 65 yds for a touchback
+>> p2 05:04 Rush                   off=Jacksonville S 1&10@75 drive=361326 pts=0 score=33-0 | Matt LaRoche run for 11 yds to the JaxSt 36 for a 1ST down
+   p2 05:04 Rush                   off=Jacksonville S 1&10@64 drive=361326 pts=0 score=33-0 | Matt LaRoche run for 2 yds to the JaxSt 38
+   p2 05:04 Pass Incompletion      off=Jacksonville S 2&8@62 drive=361326 pts=0 score=33-0 | Zion Webb pass incomplete
+SC p2 02:05 Field Goal Good        off=Jacksonville S 4&6@28 drive=361326 pts=3 score=33-3 | Alen Karajic 46 Yd Field Goal 
+
+### [14] B 75 2018-22 | game 4879 Kansas State (home) v Oklahoma | 2019 wk 9 | play 401112110101888801 | src espn
+start type: punt; label (stored): td (value +7); label from score columns: td
+   p1 12:30 Rush                   off=Kansas State   2&11@76 drive=197371 pts=0 score=0-3 | Skylar Thompson run for 3 yds to the KanSt 27
+   p1 11:40 Rush                   off=Kansas State   3&8@73 drive=197371 pts=0 score=0-3 | Skylar Thompson run for no gain to the KanSt 27
+   p1 11:24 Punt                   off=Kansas State   4&8@73 drive=197371 pts=0 score=0-3 | Devin Anctil punt for 59 yds , CeeDee Lamb returns for 11 yds to the Okla 25
+>> p1 11:11 Pass Reception         off=Oklahoma       1&10@75 drive=197372 pts=0 score=0-3 | Jalen Hurts pass complete to Charleston Rambo for a loss of 1 yard to the Okla 24
+   p1 10:30 Pass Reception         off=Oklahoma       2&11@76 drive=197372 pts=0 score=0-3 | Jalen Hurts pass complete to Nick Basquine for 70 yds to the KanSt 6 for a 1ST down
+   p1 10:00 Rush                   off=Oklahoma       1&6@6 drive=197372 pts=0 score=0-3 | Kennedy Brooks run for a loss of 4 yards to the KanSt 10
+SC p1 09:21 Rushing Touchdown      off=Oklahoma       3&0@10 drive=197372 pts=7 score=0-10 | Jalen Hurts run for 10 yds for a TD, (Gabe Brkic KICK)
+
+### [15] B 75 2018-22 | game 5777 Oregon State (home) v Stanford | 2020 wk 15 | play 401249432101849903 | src cfbd
+start type: kickoff: start of half; label (stored): td (value +7); label from score columns: td
+   p1 15:00 Kickoff                off=Stanford       1&10@65 drive=332913 pts=0 score=0-0 | Jet Toner kickoff for 64 yds
+>> p1 15:00 Pass Reception         off=Oregon State   1&10@75 drive=332913 pts=0 score=0-0 | Chance Nolan pass complete to Tre'Shaun Harrison for 12 yds to the OrgSt 37 for a 1ST down
+   p1 15:00 Rush                   off=Oregon State   1&10@63 drive=332913 pts=0 score=0-0 | Jermar Jefferson run for 6 yds to the OrgSt 43
+   p1 15:00 Rush                   off=Oregon State   2&4@57 drive=332913 pts=0 score=0-0 | Jermar Jefferson run for no gain to the OrgSt 43
+SC p1 09:46 Passing Touchdown      off=Oregon State   2&8@18 drive=332913 pts=7 score=7-0 | Chance Nolan pass complete to Tyjon Lindsey for 18 yds for a TD (Everett Hayes KICK)
+
+### [16] B 75 2018-22 | game 5586 Utah State (home) v Fresno State | 2020 wk 11 | play 401249013101894301 | src cfbd
+start type: kickoff: return; label (stored): td (value +7); label from score columns: td
+   p1 15:00 Pass Interception Retu off=Fresno State   1&5@12 drive=328146 pts=0 score=0-0 | Jake Haener pass intercepted Shaq Bond return for 11 yds to the UthSt 14
+   p1 11:02 Rushing Touchdown      off=Utah State     1&10@86 drive=328147 pts=6 score=6-0 | Jaylen Warren run for 86 yds for a TD (Connor Coles PAT BLOCKED)
+   p1 11:02 Kickoff                off=Utah State     1&0@65 drive=328148 pts=0 score=6-0 | Joey Rouly kickoff for 59 yds , Jalen Cropper return for 19 yds to the FrsSt 25
+>> p1 10:56 Rush                   off=Fresno State   1&10@75 drive=328148 pts=0 score=6-0 | Ronnie Rivers run for 2 yds to the FrsSt 27
+   p1 10:56 Pass Reception         off=Fresno State   2&8@73 drive=328148 pts=0 score=6-0 | Jake Haener pass complete to Jalen Cropper for 12 yds to the FrsSt 39 for a 1ST down
+   p1 10:56 Rush                   off=Fresno State   1&10@61 drive=328148 pts=0 score=6-0 | Ronnie Rivers run for 3 yds to the FrsSt 42
+SC p1 04:46 Passing Touchdown      off=Fresno State   1&9@9 drive=328148 pts=7 score=6-7 | Jake Haener pass complete to Jalen Cropper for 9 yds for a TD (Cesar Silva KICK)
+
+### [17] B 75 2018-22 | game 4328 Ohio State (home) v Northwestern | 2018 wk 14 | play 401056702101909501 | src cfbd
+start type: punt; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 10:20 Pass Reception         off=Northwestern   2&10@75 drive=228586 pts=0 score=7-0 | Clayton Thorson pass complete to Flynn Nagel for 9 yds to the Nwest 34
+   p1 09:50 Rush                   off=Northwestern   3&1@66 drive=228586 pts=0 score=7-0 | Isaiah Bowser run for no gain to the Nwest 34
+   p1 09:13 Punt                   off=Northwestern   4&1@66 drive=228586 pts=0 score=7-0 | Jake Collins punt for 41 yds, fair catch by K.J. Hill at the OhSt 25
+>> p1 09:04 Pass Reception         off=Ohio State     1&10@75 drive=228587 pts=0 score=7-0 | Dwayne Haskins pass complete to Parris Campbell for 17 yds to the OhSt 42 for a 1ST down
+   p1 08:41 Penalty                off=Ohio State     1&10@58 drive=228587 pts=0 score=7-0 | OHIO ST Penalty, Personal Foul (Isaiah Prince) to the OhSt 27
+   p1 08:25 Rush                   off=Ohio State     1&25@73 drive=228587 pts=0 score=7-0 | Mike Weber run for 5 yds to the OhSt 32
+SC p1 06:27 Rushing Touchdown      off=Northwestern   2&7@77 drive=228588 pts=7 score=7-7 | John Moten IV run for 77 yds for a TD (Charlie Kuhbander KICK)
+
+### [18] B 75 2018-22 | game 4305 California (home) v Colorado | 2018 wk 13 | play 401012803101874001 | src cfbd
+start type: kickoff: return; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 13:49 Pass Incompletion      off=Colorado       2&11@76 drive=227911 pts=0 score=7-0 | Steven Montez pass incomplete to Laviska Shenault Jr.
+   p1 13:04 Interception Return To off=Colorado       3&11@76 drive=227911 pts=7 score=14-0 | Steven Montez pass intercepted for a TD Ashtyn Davis return for 35 yds for a TD (Greg Thomas KICK)
+   p1 13:04 Kickoff                off=California     1&0@65 drive=227912 pts=0 score=14-0 | Chris Landgrebe kickoff for 65 yds , Ronnie Blackmon return for 25 yds to the Colo 25
+>> p1 12:59 Rush                   off=Colorado       1&10@75 drive=227912 pts=0 score=14-0 | Travon McMillian run for a loss of 4 yards to the Colo 21
+   p1 12:59 Pass Reception         off=Colorado       2&14@79 drive=227912 pts=0 score=14-0 | Steven Montez pass complete to Juwann Winfree for a loss of 2 yards to the Colo 19
+   p1 12:59 Rush                   off=Colorado       3&16@81 drive=227912 pts=0 score=14-0 | Travon McMillian run for 8 yds to the Colo 27
+SC p1 04:41 Passing Touchdown      off=California     4&1@1 drive=227914 pts=7 score=21-0 | Chase Garbers pass complete to Patrick Laird for 1 yd for a TD (Greg Thomas KICK)
+
+### [19] B 75 2018-22 | game 5928 Michigan State (home) v Youngstown State | 2021 wk 2 | play 401282783101854901 | src cfbd
+start type: kickoff: start of half; label (stored): td (value +7); label from score columns: td
+   p1 15:00 Kickoff                off=Youngstown Sta 1&10@65 drive=151742 pts=0 score=0-0 | Colten McFadden kickoff for 65 yds for a touchback
+   p1 15:00 Kickoff                off=Youngstown Sta 0&0@65 drive=151742 pts=0 score=0-0 | Colten McFadden kickoff for 65 yds for a touchback
+>> p1 14:50 Passing Touchdown      off=Michigan State 1&10@75 drive=151742 pts=7 score=7-0 | Payton Thorne pass complete to Jayden Reed for 75 yds for a TD (Matt Coghlin KICK)
+   p1 14:50 Kickoff                off=Michigan State 1&10@65 drive=151742 pts=0 score=7-0 | Matt Coghlin kickoff for 65 yds for a touchback
+   p1 14:50 Kickoff                off=Michigan State 0&0@65 drive=151743 pts=0 score=7-0 | Matt Coghlin kickoff for 65 yds for a touchback
+
+### [20] B 75 2018-22 | game 6230 Washington State (home) v Oregon State | 2021 wk 6 | play 401309869101849906 | src cfbd
+start type: kickoff: start of half; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 15:00 Kickoff                off=Oregon State   0&0@65 drive=158954 pts=0 score=0-0 | Everett Hayes kickoff for 65 yds for a touchback
+>> p1 15:00 Rush                   off=Washington Sta 1&10@75 drive=158954 pts=0 score=0-0 | Max Borghi run for 2 yds to the WshSt 27
+   p1 15:00 Pass Incompletion      off=Washington Sta 2&8@73 drive=158954 pts=0 score=0-0 | Jayden de Laura pass incomplete
+   p1 15:00 Pass Reception         off=Washington Sta 3&8@73 drive=158954 pts=0 score=0-0 | Jayden de Laura pass complete to De'Zhaun Stribling for 18 yds to the WshSt 45 for a 1ST down
+SC p2 14:57 Rushing Touchdown      off=Oregon State   3&2@2 drive=158957 pts=7 score=0-7 | Jack Colletto run for 2 yds for a TD (Everett Hayes KICK)
+
+### [21] C 75 2023-26 | game 7973 Georgia Southern (home) v Coastal Carolina | 2023 wk 5 | play 401531878103854001 | src cfbd
+start type: kickoff: start of half; label (stored): opp_td (value -7); label from score columns: opp_td
+   p2 00:01 Rush                   off=Coastal Caroli 1&10@99 drive=385811 pts=0 score=21-14 | Grayson McCall run for 2 yds to the CCU 3
+   p2 00:00 End of Half            off=Coastal Caroli 0&10@97 drive=385811 pts=0 score=21-14 | End of 2nd Quarter
+   p3 15:00 Kickoff                off=Coastal Caroli 0&0@65 drive=385812 pts=0 score=21-14 | Liam Gray kickoff for 65 yds for a touchback
+>> p3 14:59 Pass Incompletion      off=Georgia Southe 1&10@75 drive=385812 pts=0 score=21-14 | Davis Brin pass incomplete
+   p3 14:52 Pass Incompletion      off=Georgia Southe 2&10@75 drive=385812 pts=0 score=21-14 | Davis Brin pass incomplete
+   p3 14:47 Pass Incompletion      off=Georgia Southe 3&10@75 drive=385812 pts=0 score=21-14 | Davis Brin pass incomplete
+SC p3 11:02 Passing Touchdown      off=Coastal Caroli 1&10@13 drive=385813 pts=7 score=21-21 | Grayson McCall pass complete to Sam Pinckney for 13 yds for a TD (Liam Gray KICK)
+
+### [22] C 75 2023-26 | game 8780 Iowa State (home) v Arkansas State | 2024 wk 4 | play 401636875102977901 | src cfbd
+start type: kickoff: touchback; label (stored): opp_td (value -7); label from score columns: opp_td
+   p2 02:57 Rush                   off=Iowa State     2&6@19 drive=404841 pts=0 score=17-0 | Abu Sama III run for 9 yds to the ARST 10 for a 1ST down
+   p2 02:21 Passing Touchdown      off=Iowa State     1&10@10 drive=404841 pts=7 score=24-0 | Rocco Becht pass complete to Tyler Moore for 10 yds for a TD (Kyle Konrardy KICK)
+   p2 02:21 Kickoff                off=Iowa State     0&0@65 drive=404842 pts=0 score=24-0 | Jace J. Gilbert kickoff for 65 yds for a touchback
+>> p2 02:20 Rush                   off=Arkansas State 1&10@75 drive=404842 pts=0 score=24-0 | Jaylen Raynor run for 5 yds to the ARST 30
+   p2 02:00 Timeout                off=Arkansas State 2&5@70 drive=404842 pts=0 score=24-0 | Timeout Iowa State, clock 02:00
+   p2 01:59 Rush                   off=Arkansas State 2&5@70 drive=404842 pts=0 score=24-0 | Jaylen Raynor run for 6 yds to the ARST 36 for a 1ST down
+SC p2 01:27 Passing Touchdown      off=Iowa State     1&10@16 drive=404843 pts=7 score=31-0 | Rocco Becht pass complete to Jayden Higgins for 16 yds for a TD (Kyle Konrardy KICK)
+
+### [23] C 75 2023-26 | game 11175 Troy (home) v Georgia Southern | 2026 wk 12 | play 401869953104 | src cfbd
+start type: kickoff: touchback; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 07:06 Passing Touchdown      off=Georgia Southe 2&5@45 drive=460146 pts=7 score=0-14 | (07:11) No Huddle-Shotgun #7 M.Johnson pass complete deep middle to #4 A.Greene Jr. caught at TROY12, for 45 y
+   p1 07:06 Kickoff                off=Georgia Southe 1&10@65 drive=460147 pts=0 score=0-14 | (07:06) #97 B.Ford kickoff 65 yards to the TROY00, Touchback
+   p1 07:06 Timeout                off=Georgia Southe 0&0@3 drive=460146 pts=0 score=0-14 | Timeout Georgia Southern, clock 07:06
+>> p1 07:04 Penalty                off=Troy           1&10@75 drive=460147 pts=0 score=0-14 | (07:04) No Huddle-Shotgun #9 G.Crowder pass incomplete short right to #8 T.Keyes thrown to TROY43 QB hurried b
+   p1 06:56 Rush                   off=Troy           1&10@60 drive=460147 pts=0 score=0-14 | (06:59) No Huddle-Shotgun #0 G.Griffin rush middle for 4 yards gain to the TROY44 (#30 C.Allen; #93 C.Moore)
+   p1 06:18 Pass Reception         off=Troy           2&6@56 drive=460147 pts=0 score=0-14 | (06:23) No Huddle-Shotgun #9 G.Crowder pass complete short right to #5 M.Dortch caught at TROY43, for 7 yards 
+SC p2 00:48 Passing Touchdown      off=Georgia Southe 1&10@22 drive=460154 pts=7 score=0-21 | (00:50) No Huddle-Shotgun #7 M.Johnson pass complete deep middle to #18 J.Ware caught at TROY00, for 22 yards 
+
+### [24] C 75 2023-26 | game 9599 South Alabama (home) v Tulane | 2025 wk 2 | play 401761601103915401 | src cfbd
+start type: kickoff: touchback; label (stored): fg (value +3); label from score columns: fg
+   p3 08:51 Field Goal Good        off=Tulane         4&7@16 drive=337874 pts=3 score=14-27 | Patrick Durkin 34 yd FG GOOD
+   p3 08:51 Timeout                off=South Alabama  1&10@75 drive=337874 pts=0 score=14-27 | Timeout South Alabama, clock 08:51
+   p3 08:51 Kickoff                off=Tulane         1&10@65 drive=337875 pts=0 score=14-27 | Cooper Helmke kickoff for 65 yds for a touchback
+>> p3 08:45 Rush                   off=South Alabama  1&10@75 drive=337875 pts=0 score=14-27 | Kentrel Bullock run for 7 yds to the USA 32
+   p3 08:19 Rush                   off=South Alabama  2&3@68 drive=337875 pts=0 score=14-27 | Kentrel Bullock run for 2 yds to the USA 34
+   p3 07:47 Rush                   off=South Alabama  3&1@66 drive=337875 pts=0 score=14-27 | PJ Martin run for 4 yds to the USA 38 for a 1ST down
+SC p4 14:57 Field Goal Good        off=South Alabama  4&10@10 drive=337877 pts=3 score=17-27 | Hamilton DiBoyan 28 yd FG GOOD
+
+### [25] C 75 2023-26 | game 10358 Illinois (home) v Tennessee | 2025 wk 1 | play 401778326331 | src cfbd
+start type: kickoff: touchback; label (stored): none (value +0); label from score columns: none
+   p2 00:30 Timeout                off=Illinois       2&10@12 drive=355673 pts=0 score=7-7 | Timeout Illinois, clock 00:30
+   p2 00:21 Field Goal Good        off=Illinois       4&10@12 drive=355673 pts=3 score=10-7 | (00:25) #24 D.Olano field goal attempt from 30 yards GOOD (H: #40 K.Crimmins, LS: #44 P.Mahoney III), clock 00
+   p2 00:21 Kickoff                off=Illinois       1&10@65 drive=355674 pts=0 score=10-7 | #24 D.Olano kickoff 65 yards to the Vols00, Touchback
+>> p2 00:21 Pass Incompletion      off=Tennessee      1&10@75 drive=355674 pts=0 score=10-7 | No Huddle-Shotgun #6 J.Aguilar pass incomplete short left to #14 B.Staley thrown to Vols25
+   p2 00:21 Rush                   off=Tennessee      2&10@75 drive=355674 pts=0 score=10-7 | No Huddle-Shotgun #18 D.Bishop rush middle for 4 yards gain to the Vols29 (#4 D.Brown)
+   p2 00:00 End Period             off=Tennessee      2&10@75 drive=355674 pts=0 score=10-7 | End of 2nd quarter.
+
+### [26] C 75 2023-26 | game 9819 Purdue (home) v Illinois | 2025 wk 6 | play 401752861104994501 | src cfbd
+start type: kickoff: touchback; label (stored): none (value +0); label from score columns: none
+   p4 01:10 Penalty                off=Illinois       4&2@17 drive=342905 pts=0 score=27-40 | PENALTY ILL Delay Of Game 5 yards from PUR17 to PUR22. NO PLAY.
+   p4 01:06 Field Goal Good        off=Illinois       4&7@22 drive=342905 pts=3 score=27-43 | David Olano 40 yd FG GOOD
+   p4 01:06 Kickoff                off=Illinois       1&10@65 drive=342906 pts=0 score=27-43 | David Olano kickoff for 65 yds for a touchback
+>> p4 00:54 Pass Reception         off=Purdue         1&10@75 drive=342906 pts=0 score=27-43 | Ryan Browne pass complete to Devin Mockobee for 6 yds to the PUR 31
+   p4 00:37 Rush                   off=Purdue         2&4@69 drive=342906 pts=0 score=27-43 | Ryan Browne run for 2 yds to the PUR 33
+   p4 00:31 Pass Reception         off=Purdue         3&2@67 drive=342906 pts=0 score=27-43 | Ryan Browne pass complete to Michael Jackson III for 4 yds to the PUR 37 for a 1ST down
+
+### [27] C 75 2023-26 | game 9432 Oregon (home) v Ohio State | 2024 wk 1 | play 401677183101854801 | src espn
+start type: kickoff: start of half; label (stored): td (value +7); label from score columns: td
+   p1 15:00 Kickoff                off=Oregon         1&10@65 drive=420063 pts=0 score=0-0 | Atticus Sappington kickoff for 60 yds for a touchback
+>> p1 14:51 Pass Reception         off=Ohio State     1&10@75 drive=420063 pts=0 score=0-0 | Will Howard pass complete to Gee Scott Jr. for 30 yds to the ORE 45 for a 1ST down
+   p1 14:11 Pass Incompletion      off=Ohio State     1&10@45 drive=420063 pts=0 score=0-0 | Will Howard pass incomplete to Jeremiah Smith
+SC p1 14:00 Passing Touchdown      off=Ohio State     2&10@45 drive=420063 pts=7 score=0-7 | Will Howard pass complete to Jeremiah Smith for 45 yds for a TD
+
+### [28] C 75 2023-26 | game 9734 Virginia (home) v Stanford | 2025 wk 4 | play 401754539101918901 | src cfbd
+start type: kickoff: touchback; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 08:27 Kickoff                off=Stanford       1&10@65 drive=341145 pts=0 score=7-7 | Emmet Kenney kickoff for 65 yds for a touchback
+   p1 08:17 Passing Touchdown      off=Virginia       1&10@75 drive=341145 pts=7 score=14-7 | Chandler Morris pass complete to Trell Harris for 75 yds for a TD (Will Bettridge KICK)
+   p1 08:17 Kickoff                off=Virginia       1&10@65 drive=341146 pts=0 score=14-7 | Elijah Slibeck kickoff for 65 yds for a touchback
+>> p1 08:10 Rush                   off=Stanford       1&10@75 drive=341146 pts=0 score=14-7 | Cole Tabb run for no gain to the STAN 25
+   p1 07:30 Pass Reception         off=Stanford       2&10@75 drive=341146 pts=0 score=14-7 | Ben Gulbranson pass complete to C.J. Williams for 4 yds to the STAN 29
+   p1 07:04 Pass Incompletion      off=Stanford       3&6@71 drive=341146 pts=0 score=14-7 | Ben Gulbranson pass incomplete to Caden High
+SC p1 03:36 Passing Touchdown      off=Virginia       1&10@27 drive=341147 pts=7 score=21-7 | Chandler Morris pass complete to Trell Harris for 27 yds for a TD (Will Bettridge KICK)
+
+### [29] C 75 2023-26 | game 7664 Mississippi State (home) v SE Louisiana | 2023 wk 1 | play 401520164101959801 | src cfbd
+start type: kickoff: touchback; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 09:09 Sack                   off=Mississippi St 3&6@20 drive=378373 pts=0 score=0-0 | Will Rogers sacked by Khamron Ford for a loss of 9 yards to the SELA 29
+   p1 04:02 Field Goal Good        off=Mississippi St 4&15@29 drive=378373 pts=3 score=3-0 | Kyle Ferrie 47 yd FG GOOD
+   p1 04:02 Kickoff                off=Mississippi St 0&0@65 drive=378374 pts=0 score=3-0 | Marlon Hauck kickoff for 65 yds for a touchback
+>> p1 04:01 Pass Incompletion      off=SE Louisiana   1&10@75 drive=378374 pts=0 score=3-0 | Zachary Clement pass incomplete
+   p1 04:01 Pass Incompletion      off=SE Louisiana   2&10@75 drive=378374 pts=0 score=3-0 | Zachary Clement pass incomplete
+   p1 04:01 Penalty                off=SE Louisiana   3&10@75 drive=378374 pts=0 score=3-0 | SE Louisiana Penalty, False Start (-5 Yards) to the SELA 20
+SC p2 13:46 Rushing Touchdown      off=Mississippi St 1&1@1 drive=378377 pts=7 score=10-0 | Jo'Quavious Marks run for 1 yd for a TD (Kyle Ferrie KICK)
+
+### [30] C 75 2023-26 | game 8283 Tulane (home) v Tulsa | 2023 wk 11 | play 401531344101849908 | src cfbd
+start type: kickoff: start of half; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 15:00 Kickoff                off=Tulane         0&0@65 drive=393400 pts=0 score=0-0 | Casey Glover kickoff for 65 yds for a touchback
+>> p1 15:00 Rush                   off=Tulsa          1&10@75 drive=393400 pts=0 score=0-0 | Braylon Braxton run for 3 yds to the TLSA 28
+   p1 15:00 Rush                   off=Tulsa          2&7@72 drive=393400 pts=0 score=0-0 | Braylon Braxton run for 6 yds to the TLSA 34
+   p1 15:00 Rush                   off=Tulsa          3&1@66 drive=393400 pts=0 score=0-0 | Anthony Watkins run for 5 yds to the TLSA 39 for a 1ST down
+SC p1 07:14 Rushing Touchdown      off=Tulane         4&1@1 drive=393401 pts=7 score=7-0 | Makhi Hughes run for 1 yd for a TD (Valentino Ambrosio KICK)
+
+### [31] D 74/76 2014-26 | game 6148 TCU (home) v Texas | 2021 wk 5 | play 401287915101997302 | src cfbd
+start type: kickoff: return; label (stored): fg (value +3); label from score columns: fg
+   p1 00:43 Rush                   off=TCU            2&8@13 drive=157093 pts=0 score=7-13 | Zach Evans run for 2 yds to the Texas 11
+   p1 00:33 Passing Touchdown      off=TCU            3&6@11 drive=157093 pts=7 score=14-13 | JD Spielman 11 Yd pass from Max Duggan (Griffin Kell Kick)
+   p1 00:26 Kickoff Return (Offens off=TCU            3&6@65 drive=157094 pts=0 score=14-13 | Griffin Kell kickoff for 62 yds , D'Shawn Jamison return for 38 yds to the TEXAS 27 TEXAS Penalty, Personal Fo
+>> p1 00:26 Penalty                off=Texas          1&10@74 drive=157094 pts=0 score=14-13 | TEXAS Penalty, False Start (-5 Yards) to the Texas 21
+   p1 00:14 Rush                   off=Texas          1&15@79 drive=157094 pts=0 score=14-13 | Bijan Robinson run for 7 yds to the Texas 28
+   p1 00:00 Pass Reception         off=Texas          2&8@72 drive=157094 pts=0 score=14-13 | Casey Thompson pass complete to Jordan Whittington for 10 yds to the Texas 38 for a 1ST down
+SC p2 13:22 Field Goal Good        off=Texas          4&8@8 drive=157095 pts=3 score=14-16 | Cameron Dicker 26 Yd Field Goal 
+
+### [32] D 74/76 2014-26 | game 3533 Iowa (home) v Northern Illinois | 2018 wk 1 | play 401012862104878401 | src cfbd
+start type: punt; label (stored): safety (value +2); label from score columns: safety
+   p4 13:02 Pass Incompletion      off=Northern Illin 3&6@71 drive=208135 pts=0 score=24-0 | Marcus Childers pass incomplete to Cole Tucker
+   p4 12:27 Timeout                off=Northern Illin 4&6@71 drive=208135 pts=0 score=24-0 | Timeout IOWA, clock 12:27
+   p4 12:27 Punt                   off=Northern Illin 4&6@71 drive=208135 pts=0 score=24-0 | Matt Ference punt for 53 yds, punt out-of-bounds at the Iowa 24 , Kyle Groeneweg returns for 6 yds to the Iowa
+>> p4 12:15 Rush                   off=Iowa           1&10@76 drive=208136 pts=0 score=24-0 | Mekhi Sargent run for 6 yds to the Iowa 30
+   p4 12:15 Rush                   off=Iowa           2&4@70 drive=208136 pts=0 score=24-0 | Mekhi Sargent run for 2 yds to the Iowa 32
+   p4 12:15 Rush                   off=Iowa           3&2@68 drive=208136 pts=0 score=24-0 | Toren Young run for 4 yds to the Iowa 36 for a 1ST down
+SC p4 07:36 Safety                 off=Northern Illin 2&10@99 drive=208137 pts=2 score=26-0 | Jordan Nettles run for a loss of 1 yard for a SAFETY
+
+### [33] D 74/76 2014-26 | game 5702 TCU (home) v Oklahoma State | 2020 wk 14 | play 401236037102855201 | src cfbd
+start type: missed field goal; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 00:00 Rush                   off=TCU            3&3@23 drive=331056 pts=0 score=0-13 | Max Duggan run for a loss of 3 yards to the OKSt 26
+   p1 00:00 End Period             off=TCU            0&3@100 drive=331056 pts=0 score=0-13 | End of 1st Quarter
+   p2 14:55 Field Goal Missed      off=TCU            4&6@26 drive=331056 pts=0 score=0-13 | Griffin Kell 43 yd FG MISSED
+>> p2 14:47 Rush                   off=Oklahoma State 1&10@74 drive=331057 pts=0 score=0-13 | Dezmon Jackson run for 12 yds to the OKSt 38 for a 1ST down
+   p2 14:22 Pass Reception         off=Oklahoma State 1&10@62 drive=331057 pts=0 score=0-13 | Spencer Sanders pass complete to Tay Martin for 6 yds to the OKSt 44
+   p2 14:03 Pass Incompletion      off=Oklahoma State 2&4@56 drive=331057 pts=0 score=0-13 | Spencer Sanders pass incomplete to Tylan Wallace
+SC p2 00:42 Rushing Touchdown      off=TCU            1&1@1 drive=331064 pts=7 score=7-13 | Max Duggan run for 1 yd for a TD TCU Penalty, Personal Foul (T.J. Storment) to the OKSt 18 (Griffin Kell KICK)
+
+### [34] D 74/76 2014-26 | game 10333 Arkansas State (home) v Missouri State | 2025 wk 1 | play 40183805365 | src cfbd
+start type: kickoff: return; label (stored): opp_td (value -7); label from score columns: opp_td
+   p1 11:36 Rush                   off=Arkansas State 1&10@11 drive=355090 pts=0 score=0-0 | (11:40) No Huddle-Shotgun #5 K.Clay rush middle for 4 yards gain to the MOST07 (#30 C.Wiest; #91 T.Brantley)
+   p1 10:59 Passing Touchdown      off=Arkansas State 2&6@7 drive=355090 pts=7 score=7-0 | (11:05) No Huddle-Shotgun #1 J.Raynor pass complete short left to #10 J.Bonelli caught at MOST00, for 7 yards 
+   p1 10:50 Kickoff                off=Arkansas State 1&10@65 drive=355091 pts=0 score=7-0 | (10:59) #25 C.Amaya kickoff 60 yards to the MOST05 #0 J.Robinson return 21 yards to the MOST26 (#34 M.Williams
+>> p1 10:41 Pass Reception         off=Missouri State 1&10@74 drive=355091 pts=0 score=7-0 | (10:49) Shotgun #12 J.Clark pass complete short left to #1 D.Luke caught at MOST30, for 7 yards to the MOST33 
+   p1 10:08 Rush                   off=Missouri State 2&3@67 drive=355091 pts=0 score=7-0 | (10:10) No Huddle-Shotgun #2 S.Lawrence rush left for 5 yards gain to the MOST38 (#10 D.Hendricks; #17 C.Boti)
+   p1 09:25 Pass Reception         off=Missouri State 1&10@62 drive=355091 pts=0 score=7-0 | (09:34) No Huddle-Shotgun #12 J.Clark pass complete short right to #22 R.Green Jr. caught at MOST32, for 1 yar
+SC p1 02:51 Passing Touchdown      off=Arkansas State 3&10@71 drive=355092 pts=7 score=14-0 | (03:02) No Huddle-Shotgun #1 J.Raynor pass complete deep left to #7 C.Rucker caught at MOST31, for 71 yards to
+
+### [35] D 74/76 2014-26 | game 5716 Central Michigan (home) v Ball State | 2020 wk 14 | play 401249878102868201 | src cfbd
+start type: punt; label (stored): opp_td (value -7); label from score columns: opp_td
+   p2 14:53 Pass Reception         off=Ball State     2&6@51 drive=331306 pts=0 score=7-10 | Drew Plitt pass complete to Justin Hall for 5 yds to the CMich 46
+   p2 14:53 Pass Incompletion      off=Ball State     3&1@46 drive=331306 pts=0 score=7-10 | Drew Plitt pass incomplete to Yo'Heinz Tyler, broken up by Dishon McNary
+   p2 14:53 Punt                   off=Ball State     4&1@46 drive=331306 pts=0 score=7-10 | Drew Plitt punt for 22 yds, punt out-of-bounds at the CMich 24
+>> p2 13:17 Pass Reception         off=Central Michig 1&10@76 drive=331307 pts=0 score=7-10 | Ty Brock pass complete to Kalil Pimpleton for 7 yds to the CMich 31
+   p2 13:17 Pass Reception         off=Central Michig 2&3@69 drive=331307 pts=0 score=7-10 | Ty Brock pass complete to Kobe Lewis for 4 yds to the CMich 35 for a 1ST down
+   p2 13:17 Rush                   off=Central Michig 1&10@65 drive=331307 pts=0 score=7-10 | Kobe Lewis run for 3 yds to the CMich 38
+SC p2 04:40 Rushing Touchdown      off=Ball State     1&10@12 drive=331310 pts=7 score=7-17 | Drew Plitt run for 12 yds for a TD (Jack Knight KICK)
+
+### [36] D 74/76 2014-26 | game 1542 Idaho (home) v App State | 2015 wk 11 | play 400787470101885001 | src cfbd
+start type: punt; label (stored): td (value +7); label from score columns: td
+   p1 13:08 Rush                   off=Idaho          2&5@75 drive=292403 pts=0 score=0-0 | Elijhaa Penny run for 4 yds to the Idaho 29
+   p1 13:08 Pass Incompletion      off=Idaho          3&1@71 drive=292403 pts=0 score=0-0 | Matt Linehan pass incomplete to Jake Manley
+   p1 13:08 Punt                   off=Idaho          4&1@71 drive=292403 pts=0 score=0-0 | Austin Rehkow punt for 47 yds, fair catch by Bobo Beathard at the AppSt 24
+>> p1 11:49 Pass Incompletion      off=App State      1&10@76 drive=292404 pts=0 score=0-0 | Taylor Lamb pass incomplete to Simms McElfresh
+   p1 11:49 Rush                   off=App State      2&10@76 drive=292404 pts=0 score=0-0 | Jalin Moore run for 6 yds to the AppSt 30
+   p1 11:49 Rush                   off=App State      3&4@70 drive=292404 pts=0 score=0-0 | Jalin Moore run for 14 yds to the AppSt 44 for a 1ST down
+SC p1 07:58 Passing Touchdown      off=App State      3&3@15 drive=292404 pts=7 score=0-7 | Taylor Lamb pass complete to Barrett Burns for 15 yds for a TD, (Zach Matics KICK)
+
+### [37] D 74/76 2014-26 | game 1845 West Virginia (home) v Youngstown State | 2016 wk 2 | play 400869626104946801 | src cfbd
+start type: kickoff: return; label (stored): none (value +0); label from score columns: none
+   p4 08:44 Rush                   off=West Virginia  2&1@23 drive=254970 pts=0 score=31-21 | Elijah Wellman run for 2 yds to the YngSt 21 for a 1ST down
+   p4 05:37 Passing Touchdown      off=West Virginia  1&10@21 drive=254970 pts=7 score=38-21 | Kennedy McKoy 21 Yd pass from Skyler Howard (Mike Molina Kick)
+   p4 05:37 Kickoff                off=West Virginia  1&0@65 drive=254971 pts=0 score=38-21 | Mike Molina kickoff for 60 yds , Darien Townsend return for 19 yds to the YngSt 24
+>> p4 05:31 Rush                   off=Youngstown Sta 1&10@76 drive=254971 pts=0 score=38-21 | Tevin McCaster run for 4 yds to the YngSt 28
+   p4 05:31 Rush                   off=Youngstown Sta 2&6@72 drive=254971 pts=0 score=38-21 | Tevin McCaster run for 9 yds to the YngSt 37 for a 1ST down
+   p4 05:31 Pass Reception         off=Youngstown Sta 1&10@63 drive=254971 pts=0 score=38-21 | Trent Hosick pass complete to Tevin McCaster for 8 yds to the YngSt 45
+
+### [38] D 74/76 2014-26 | game 2520 Northwestern (home) v Illinois | 2016 wk 13 | play 400869701104924701 | src cfbd
+start type: punt; label (stored): none (value +0); label from score columns: none
+   p4 09:24 Pass Incompletion      off=Illinois       2&5@57 drive=272258 pts=0 score=42-21 | Wes Lunt pass incomplete to Justin Hardee, broken up by Anthony Walker Jr.
+   p4 09:24 Sack                   off=Illinois       3&5@57 drive=272258 pts=0 score=42-21 | Wes Lunt sacked by Xavier Washington for a loss of 9 yards to the Illin 34
+   p4 09:24 Punt                   off=Illinois       4&14@66 drive=272258 pts=0 score=42-21 | Ryan Frain punt for 39 yds , Flynn Nagel returns for a loss of 1 yard to the Nwest 26
+>> p4 07:52 Pass Incompletion      off=Northwestern   1&10@74 drive=272259 pts=0 score=42-21 | Clayton Thorson pass incomplete to Solomon Vault
+   p4 07:52 Rush                   off=Northwestern   2&10@74 drive=272259 pts=0 score=42-21 | John Moten IV run for 3 yds to the Nwest 29
+   p4 07:52 Rush                   off=Northwestern   3&7@71 drive=272259 pts=0 score=42-21 | Justin Jackson run for 10 yds to the Nwest 39 for a 1ST down
+
+### [39] D 74/76 2014-26 | game 5029 Pittsburgh (home) v North Carolina | 2019 wk 12 | play 401112507103978704 | src cfbd
+start type: kickoff: return; label (stored): td (value +7); label from score columns: td
+   p3 08:45 Rush                   off=Pittsburgh     2&4@10 drive=201186 pts=0 score=17-10 | A.J. Davis run for 2 yds to the NCaro 8
+   p3 02:12 Rushing Touchdown      off=Pittsburgh     3&2@8 drive=201186 pts=7 score=24-10 | A.J. Davis run for 8 yds for a TD (Alex Kessman KICK)
+   p3 02:12 Kickoff                off=Pittsburgh     1&0@65 drive=201187 pts=0 score=24-10 | Alex Kessman kickoff for 60 yds , Michael Carter return for 21 yds to the NCaro 26
+>> p3 02:12 Pass Incompletion      off=North Carolina 1&10@74 drive=201187 pts=0 score=24-10 | Sam Howell pass incomplete
+   p3 02:12 Pass Incompletion      off=North Carolina 2&10@74 drive=201187 pts=0 score=24-10 | Sam Howell pass incomplete to Dazz Newsome
+   p3 02:12 Pass Reception         off=North Carolina 3&10@74 drive=201187 pts=0 score=24-10 | Sam Howell pass complete to Rontavius Groves for 10 yds to the NCaro 36 for a 1ST down
+SC p4 13:11 Passing Touchdown      off=North Carolina 1&10@10 drive=201187 pts=7 score=24-17 | Sam Howell pass complete to Dyami Brown for 10 yds for a TD (Noah Ruggles KICK)
+
+### [40] D 74/76 2014-26 | game 9514 USC (home) v Missouri State | 2025 wk 1 | play 401752798103855001 | src cfbd
+start type: kickoff: return; label (stored): td (value +7); label from score columns: td
+   p2 00:00 Rush                   off=Missouri State 1&10@75 drive=335879 pts=0 score=42-10 | Shomari Lawrence run for a loss of 1 yard to the MOST 24
+   p2 00:00 End of Half            off=Missouri State 0&10@75 drive=335879 pts=0 score=42-10 | End of 2nd Quarter
+   p3 15:00 Kickoff Return (Offens off=Missouri State 1&10@65 drive=335880 pts=0 score=42-10 | Stewart McDonald kickoff for 58 yds , Eli Sanders return for 19 yds to the USC 26
+>> p3 14:49 Rush                   off=USC            1&10@74 drive=335880 pts=0 score=42-10 | Bryan Jackson run for 6 yds to the USC 32
+   p3 14:17 Pass Reception         off=USC            2&4@68 drive=335880 pts=0 score=42-10 | Husan Longstreet pass complete to Zacharyus Williams for 4 yds to the MOST 36 for a 1ST down Missouri State Pe
+   p3 13:43 Rush                   off=USC            1&10@49 drive=335880 pts=0 score=42-10 | King Miller run for a loss of 1 yard to the 50 yard line
+SC p3 10:26 Rushing Touchdown      off=USC            1&5@5 drive=335880 pts=7 score=49-10 | Husan Longstreet run for 5 yds for a TD (Ryon Sayeri KICK)

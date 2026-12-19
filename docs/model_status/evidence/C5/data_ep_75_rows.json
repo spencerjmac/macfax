@@ -1,0 +1,41 @@
+{
+ "unnamed_kneel_like_ytg75": {
+  "rows": 68723,
+  "rush_last_60s_gain_le_0": 595,
+  "share": 0.008657945665934258,
+  "mean_value": -0.03361344537815126
+ },
+ "unnamed_kneel_like_ytg74_76": {
+  "rows": 13384,
+  "rush_last_60s_gain_le_0": 148,
+  "share": 0.01105797967722654,
+  "mean_value": -0.0945945945945946
+ },
+ "unnamed_kneel_like_ytg_60_90_not_75_74_76": {
+  "rows": 205744,
+  "rush_last_60s_gain_le_0": 1769,
+  "share": 0.008598063613033674,
+  "mean_value": -0.008479366873940079
+ },
+ "kickoff_no_result_word": {
+  "n": 3683,
+  "by_source": {
+   "cfbd": 3401,
+   "espn": 282
+  },
+  "by_length": {
+   "other length": 3139,
+   "kickoff for 65 yds (no result word)": 544
+  },
+  "sample_texts": [
+   "Clayton Hatfield kickoff for 53 yds",
+   "Kyle Bambard kickoff for 53 yds",
+   "Davis Price kickoff for 65 yds",
+   "Brad Davis kickoff for 61 yds",
+   "Danny Longman kickoff for 64 yds",
+   "Jared Smolar kickoff for 65 yds",
+   "AJ Reed kickoff for 60 yds",
+   "Ty Zentner kickoff for 52 yds"
+  ]
+ }
+}
