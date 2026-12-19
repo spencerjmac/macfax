@@ -366,3 +366,46 @@ class SolverP2eWeightTests(SolverP1OptionsTests):
         cutoff = date.fromordinal(738040)
         a, b = solve(d, cutoff, self._x()), solve(d, cutoff, self._x(weight_exp=0.0))
         self.assertGreater(np.abs(a.aor - b.aor).max(), 1e-4)
+
+
+class P2fEffWeightTests(SimpleTestCase):
+    """The P2f additive forecast and its fit (N1_P2f_effweights.md)."""
+
+    def _arr(self, n=3000, seed=1):
+        rng = np.random.default_rng(seed)
+        return {"o_h": rng.normal(105, 6, n), "d_h": rng.normal(105, 6, n), "t_h": rng.uniform(62, 74, n),
+                "o_a": rng.normal(105, 6, n), "d_a": rng.normal(105, 6, n), "t_a": rng.uniform(62, 74, n),
+                "avg": np.full(n, 105.0)}
+
+    def test_unit_weights_equal_multiplicative_minus_cross_term(self):
+        from backtesting.p2f.run import forecast
+        arr = self._arr()
+        m, tot = forecast(arr, 1.0, 1.0)
+        m0, tot0 = wr.neutral_forecast(arr["o_h"], arr["d_h"], arr["t_h"], arr["o_a"], arr["d_a"], arr["t_a"], 105.0)
+        pace = 2 * arr["t_h"] * arr["t_a"] / (arr["t_h"] + arr["t_a"])
+        avg = 105.0
+        cross_h = (arr["o_h"] - avg) * (arr["d_a"] - avg) / avg
+        cross_a = (arr["o_a"] - avg) * (arr["d_h"] - avg) / avg
+        np.testing.assert_allclose(m0 - m, (cross_h - cross_a) * pace / 100, atol=1e-10)
+        np.testing.assert_allclose(tot0 - tot, (cross_h + cross_a) * pace / 100, atol=1e-10)
+
+    def test_fit_recovers_weights_and_is_a_lad_minimum(self):
+        from backtesting.p2f.run import fit_ad, forecast, regressors
+        arr = self._arr()
+        x1, x2 = regressors(arr)
+        rng = np.random.default_rng(2)
+        y = 0.8 * x1 + 1.3 * x2 + rng.laplace(0, 4, len(x1))
+        a, d = fit_ad(x1, x2, y)
+        self.assertAlmostEqual(a, 0.8, delta=0.05)
+        self.assertAlmostEqual(d, 1.3, delta=0.05)
+        loss = lambda p, q: np.abs(y - p * x1 - q * x2).sum()    # noqa: E731
+        for da, dd in ((1e-3, 0), (-1e-3, 0), (0, 1e-3), (0, -1e-3)):
+            self.assertLessEqual(loss(a, d), loss(a + da, d + dd) + 1e-6)
+        m, _ = forecast(arr, a, d)
+        np.testing.assert_allclose(m, a * x1 + d * x2, atol=1e-10)
+
+    def test_training_pool_is_strictly_earlier(self):
+        from backtesting.p2f.run import training_pool
+        self.assertEqual(training_pool(2012), [])
+        self.assertEqual(training_pool(2014), [2012, 2013])
+        self.assertNotIn(2021, training_pool(2026))
