@@ -187,3 +187,48 @@ class SolverP2aDateAverageTests(SolverP1OptionsTests):
         cur, _, _ = nat_avg_asof(d, date.fromordinal(738000))
         w = g / 1000.0
         self.assertAlmostEqual(arr[0], w * cur + (1 - w) * 99.0, places=9)
+
+
+class SolverP2dLuckTests(SolverP1OptionsTests):
+    """The P2d luck option (N1_P2d_luck.md): closure and the reduction to the production solve."""
+
+    def _shots(self, d, rng=None):
+        n = len(d.date)
+        opp_ix = np.array([i + 1 if i % 2 == 0 else i - 1 for i in range(n)])
+        if rng is None:      # nothing deviates: every game 14/20 FT, 7/20 3P
+            fta, ftm, a3, m3 = np.full(n, 20.0), np.full(n, 14.0), np.full(n, 20.0), np.full(n, 7.0)
+        else:
+            fta = rng.integers(5, 30, n).astype(float); ftm = np.floor(fta * rng.uniform(0.5, 0.9, n))
+            a3 = rng.integers(10, 30, n).astype(float); m3 = np.floor(a3 * rng.uniform(0.2, 0.5, n))
+        d.fta = fta
+        d.ftm, d.fg3a, d.fg3m = ftm, a3, m3
+        d.opp_ftm, d.opp_fta, d.opp_fg3m, d.opp_fg3a = ftm[opp_ix], fta[opp_ix], m3[opp_ix], a3[opp_ix]
+        d.opp_poss = (d.fga - d.oreb + d.tov + 0.44 * d.fta)[opp_ix]
+        return d
+
+    def test_nothing_deviates_equals_production(self):
+        d = self._shots(self._season(True))
+        for cutoff in (date.fromordinal(738005), date.fromordinal(738040)):
+            base = solve(d, cutoff, self._x())
+            for v in ("d1", "d2"):
+                for r in (0.0, 0.5, 1.0):
+                    for k in (0.0, 250.0, math.inf):
+                        self._same(base, solve(d, cutoff, self._x(luck=(v, r, k, k))))
+
+    def test_k0_team_deltas_sum_to_zero(self):
+        from backtesting.walkforward.solver import luck_deltas
+        d = self._shots(self._season(True), np.random.default_rng(11))
+        n = int(np.searchsorted(d.date, 738020, side="right"))
+        vi = np.arange(n)
+        own, _ = luck_deltas(d, n, vi, ("d2", 1.0, 0.0, 0.0))
+        sums = np.bincount(d.team[:n], own, 6)
+        np.testing.assert_allclose(sums, 0.0, atol=1e-9)
+
+    def test_d1_changes_only_through_defence(self):
+        d = self._shots(self._season(True), np.random.default_rng(12))
+        cutoff = date.fromordinal(738040)
+        base = solve(d, cutoff, self._x())
+        a = solve(d, cutoff, self._x(luck=("d1", 1.0, 100.0, 300.0)))
+        b = solve(d, cutoff, self._x(luck=("d2", 1.0, 100.0, 300.0)))
+        self.assertGreater(np.abs(a.adr - base.adr).max(), 0.05)
+        self.assertGreater(np.abs(b.aor - a.aor).max(), 0.05)
