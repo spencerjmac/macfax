@@ -79,6 +79,9 @@ class SolveInputs:
                                            # NaN row = league average. Replaces `prior` (projection).
     target_fade: float | None = None       # fade the deviations by max(0, 1 - n/fade); None = no fade
     k_games: tuple | None = None           # (K0, G, F): per-team k = avg_pace * max(F, K0 * max(0, 1 - n/G))
+    # P2a0 option (N1_P2a0_hca.md): the home team's offence factor f (its defence factor is 1/f; the away team's
+    # are 1/f and f). None = the hard-coded HOME_OFF / HOME_DEF.
+    site_factor: float | None = None
 
 
 @dataclass
@@ -170,8 +173,9 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
     raw_pace = 40 * poss / d.minutes[sl][vi]
     ha, neu = d.home_away[sl][vi], d.neutral[sl][vi]
     site_neutral = neu | (ha == "N")
-    off_sf = np.where(site_neutral, 1.0, np.where(ha == "H", HOME_OFF, HOME_DEF))
-    def_sf = np.where(site_neutral, 1.0, np.where(ha == "H", HOME_DEF, HOME_OFF))
+    home_off, home_def = (HOME_OFF, HOME_DEF) if x.site_factor is None else (x.site_factor, 1.0 / x.site_factor)
+    off_sf = np.where(site_neutral, 1.0, np.where(ha == "H", home_off, home_def))
+    def_sf = np.where(site_neutral, 1.0, np.where(ha == "H", home_def, home_off))
     ge = d.game_elev[sl][vi]
     e_team = np.maximum(0, ge - d.team_elev[t]) / 1000.0
     e_opp = np.maximum(0, ge - d.team_elev[o]) / 1000.0

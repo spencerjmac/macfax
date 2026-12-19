@@ -17,7 +17,9 @@ from io import StringIO
 from unittest import mock
 
 from django.core.management import call_command
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 
 from ncaa.analytics.ratings_prior import last_seasons_deviations, prior_k, season_deviations
 from ncaa.management.commands.compute_adjusted_ratings import Command as Solver
@@ -218,3 +220,13 @@ class LastSeasonsPriorTests(TestCase):
         self._set(adj_prior_mode="last_seasons")
         with mock.patch.object(PipelineConfig, "ADJ_PRIOR_V_FIRST_SEASON", 2011):
             self.assertEqual(stored(), proj)
+
+    def test_team_game_load_has_a_fixed_sort_order(self):
+        """The solver sums floats in the order of its team-game rows: the load must be ordered (prod's parallel
+        plan otherwise returns a different order each run)."""
+        with CaptureQueriesContext(connection) as ctx:
+            self._solve()
+        loads = [q["sql"] for q in ctx.captured_queries
+                 if "core_teamgamestats" in q["sql"] and "went_to_ot" in q["sql"] and q["sql"].lstrip().upper().startswith("SELECT")]
+        self.assertEqual(len(loads), 1)
+        self.assertIn('ORDER BY "core_teamgamestats"."game_id" ASC, "core_teamgamestats"."team_id" ASC', loads[0])

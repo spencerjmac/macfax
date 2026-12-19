@@ -1,0 +1,16 @@
+2015_2015-01-15: 351 teams, max |diff| 7.105e-14
+2020_2020-02-15: 353 teams, max |diff| 8.527e-14
+2025_2025-03-01: 364 teams, max |diff| 9.948e-14
+2014_2014-02-01: 351 teams, max |diff| 7.105e-14
+2015_2015-02-01: 351 teams, max |diff| 8.527e-14
+2016_2016-02-01: 351 teams, max |diff| 8.527e-14
+2017_2017-02-01: 351 teams, max |diff| 8.527e-14
+2018_2018-02-01: 351 teams, max |diff| 9.948e-14
+2019_2019-02-01: 353 teams, max |diff| 8.527e-14
+2020_2020-02-01: 353 teams, max |diff| 8.527e-14
+2022_2022-02-01: 358 teams, max |diff| 7.105e-14
+2023_2023-02-01: 363 teams, max |diff| 8.527e-14
+2024_2024-02-01: 362 teams, max |diff| 7.105e-14
+2025_2025-02-01: 364 teams, max |diff| 9.948e-14
+2026_2026-02-01: 365 teams, max |diff| 9.948e-14
+overall: 15 solves, 16023 values, 11347 not bit-identical, max |diff| 9.948e-14; PASS (tolerance 1e-09)
