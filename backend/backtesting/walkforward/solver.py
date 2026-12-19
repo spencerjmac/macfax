@@ -82,6 +82,11 @@ class SolveInputs:
     # P2a0 option (N1_P2a0_hca.md): the home team's offence factor f (its defence factor is 1/f; the away team's
     # are 1/f and f). None = the hard-coded HOME_OFF / HOME_DEF.
     site_factor: float | None = None
+    # P2a option (N1_P2a_natavg.md): per-date national average efficiency. date_avg[ordinal - date_avg_base] is
+    # A(E) for games dated E; each row's raw efficiencies are rescaled by avg_ortg / A(E) before the opponent
+    # adjustment. None = one average (avg_ortg) for every row, the production solve.
+    date_avg: np.ndarray | None = None
+    date_avg_base: int = 0
 
 
 @dataclass
@@ -170,6 +175,9 @@ def solve(d: SeasonData, cutoff: date, x: SolveInputs) -> Solved:
     poss = poss_all[vi]
     raw_oe = 100 * d.pts[sl][vi] / poss
     raw_de = 100 * d.opp_pts[sl][vi] / poss
+    if x.date_avg is not None:
+        rescale = x.avg_ortg / x.date_avg[d.date[sl][vi] - x.date_avg_base]
+        raw_oe, raw_de = raw_oe * rescale, raw_de * rescale
     raw_pace = 40 * poss / d.minutes[sl][vi]
     ha, neu = d.home_away[sl][vi], d.neutral[sl][vi]
     site_neutral = neu | (ha == "N")
@@ -295,6 +303,36 @@ def nat_avg_asof(d: SeasonData, cutoff: date) -> tuple[float, float, int]:
     if tposs <= 0 or tmin <= 0:
         return math.nan, math.nan, 0
     return 100 * tp / tposs, 40 * tposs / tmin, games
+
+
+def date_averages(d: SeasonData, prev_avg_ortg: float, window: int | None, blend_games: float = 1000.0):
+    """A(E) for every ordinal date E from the season's first row to its last: the national average efficiency
+    (nat_avg_asof's rows and possessions) over games dated on or before E (window None: season to date) or in
+    E-window+1 ... E, blended with the previous season's final average by min(1, games / blend_games), the 1b-3
+    rule for the day's average. Returns (base ordinal, array)."""
+    base = int(d.date.min())
+    span = int(d.date.max()) - base + 1
+    ok = (d.fga > 0) & ~np.isnan(d.opp_pts) & (d.opp_fga > 0)
+    poss = 0.5 * (_poss(d.fga, d.oreb, d.tov, d.fta) + d.opp_poss)
+    ok &= poss != 0
+    di = (d.date - base)[ok]
+    pts = np.bincount(di, d.pts[ok], span)
+    pos = np.bincount(di, poss[ok], span)
+    gid, first = np.unique(d.game[ok], return_index=True)
+    games = np.bincount(di[first], minlength=span).astype(float)
+
+    def cum(v):
+        c = np.cumsum(v)
+        if window is None:
+            return c
+        out = c.copy()
+        out[window:] = c[window:] - c[:-window]
+        return out
+
+    cp, cq, cg = cum(pts), cum(pos), cum(games)
+    cur = np.where(cq > 0, 100 * cp / np.where(cq > 0, cq, 1), prev_avg_ortg)
+    w = np.minimum(1.0, cg / blend_games)
+    return base, np.where(cg > 0, w * cur + (1 - w) * prev_avg_ortg, prev_avg_ortg)
 
 
 def hca_asof(d: SeasonData, cutoff: date, s: Solved) -> tuple[float, int]:

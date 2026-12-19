@@ -21,14 +21,14 @@ MARGIN_BINS = ((0, 5, "0–5"), (5, 10, "5–10"), (10, 15, "10–15"), (15, 20,
                (25, 10 ** 6, "≥25"))
 
 
-def tables(run_x: dict, run_b: dict) -> dict:
+def tables(run_x: dict, run_b: dict, label: str = "VH") -> dict:
     t = pb.tables(run_x, run_b)
     C = wr.COUNTED
     t["feb_mar"] = pb.compare_block(run_x, run_b, C, lambda y, r: np.isin(r["month"], (2, 3)))
     t["margin"] = [{"bin": name, **pb.compare_block(
         run_x, run_b, C, lambda y, r, lo=lo, hi=hi: (np.abs(r["base"]) >= lo) & (np.abs(r["base"]) < hi))}
         for lo, hi, name in MARGIN_BINS]
-    t["tail"] = tail(run_x, run_b)
+    t["tail"] = tail(run_x, run_b, label=label)
     return t
 
 
@@ -36,14 +36,14 @@ def _fav(m, a):
     return float(np.mean(np.sign(m) * (m - a))) if len(m) else None
 
 
-def tail(run_x: dict, run_b: dict, thresholds=(20.0, 25.0, 30.0)) -> dict:
+def tail(run_x: dict, run_b: dict, thresholds=(20.0, 25.0, 30.0), label: str = "VH") -> dict:
     """Games whose own predicted |margin| >= threshold (each run its own selection): n, MAE, favourite-side bias.
     The paired set (V predicts >= threshold) is also given, with both runs' numbers on the same games."""
     out = {}
     C = wr.COUNTED
     for th in thresholds:
         row = {}
-        for name, run in (("VH", run_x), ("V", run_b)):
+        for name, run in ((label, run_x), ("V", run_b)):
             m = np.concatenate([run["recs"][y]["model"] for y in C])
             a = np.concatenate([run["recs"][y]["actual"] for y in C])
             k = np.abs(m) >= th
@@ -55,8 +55,8 @@ def tail(run_x: dict, run_b: dict, thresholds=(20.0, 25.0, 30.0)) -> dict:
         mb = np.concatenate([run_b["recs"][y]["model"] for y in C])
         a = np.concatenate([run_x["recs"][y]["actual"] for y in C])
         k = np.abs(mb) >= th
-        row["paired_on_V"] = {"n": int(k.sum()), "VH_mae": float(np.abs(mx[k] - a[k]).mean()),
-                              "V_mae": float(np.abs(mb[k] - a[k]).mean()), "VH_bias_fav": float(np.mean(np.sign(mb[k]) * (mx[k] - a[k]))),
+        row["paired_on_V"] = {"n": int(k.sum()), "X_mae": float(np.abs(mx[k] - a[k]).mean()),
+                              "V_mae": float(np.abs(mb[k] - a[k]).mean()), "X_bias_fav": float(np.mean(np.sign(mb[k]) * (mx[k] - a[k]))),
                               "V_bias_fav": _fav(mb[k], a[k])}
         out[f"{th:g}"] = row
     return out
@@ -148,8 +148,8 @@ def rating_shift(runner, spec_v, spec_vh) -> list[dict]:
 
 # ── markdown ──────────────────────────────────────────────────────────────────────────────────────────────
 
-def margin_md(t: dict) -> list[str]:
-    L = ["| V-predicted |margin| | Games | MAE VH | MAE V | Δ MAE VH − V ± SE |", "|---|---|---|---|---|"]
+def margin_md(t: dict, label: str = "VH") -> list[str]:
+    L = [f"| V-predicted |margin| | Games | MAE {label} | MAE V | Δ MAE {label} − V ± SE |", "|---|---|---|---|---|"]
     for r in t["margin"]:
         if not r.get("n"):
             continue
@@ -157,18 +157,18 @@ def margin_md(t: dict) -> list[str]:
     return L
 
 
-def tail_md(t: dict) -> list[str]:
+def tail_md(t: dict, label: str = "VH") -> list[str]:
     L = ["| Predicted |margin| ≥ | Run | Games | MAE | Favourite-side bias (m − actual, in favourite's direction) | Mean predicted | Mean actual (favourite side) |",
          "|---|---|---|---|---|---|---|"]
     for th, row in t["tail"].items():
-        for name in ("V", "VH"):
+        for name in ("V", label):
             r = row[name]
             L.append(f"| {th} | {name} | {r['n']} | {pb.f(r['mae'])} | {pb.f(r['bias_fav'], 3, True)} | "
                      f"{pb.f(r['mean_abs_pred'], 2)} | {pb.f(r['mean_fav_actual'], 2)} |")
     L += ["", "On the games V predicts at ≥ threshold (same games for both runs):", "",
-          "| ≥ | Games | MAE V | MAE VH | Bias V | Bias VH (VH margin, same games) |", "|---|---|---|---|---|---|"]
+          f"| ≥ | Games | MAE V | MAE {label} | Bias V | Bias {label} ({label} margin, same games) |", "|---|---|---|---|---|---|"]
     for th, row in t["tail"].items():
         p = row["paired_on_V"]
-        L.append(f"| {th} | {p['n']} | {pb.f(p['V_mae'])} | {pb.f(p['VH_mae'])} | {pb.f(p['V_bias_fav'], 3, True)} | "
-                 f"{pb.f(p['VH_bias_fav'], 3, True)} |")
+        L.append(f"| {th} | {p['n']} | {pb.f(p['V_mae'])} | {pb.f(p['X_mae'])} | {pb.f(p['V_bias_fav'], 3, True)} | "
+                 f"{pb.f(p['X_bias_fav'], 3, True)} |")
     return L

@@ -1,0 +1,27 @@
+Start check: numpy solve vs compute_adjusted_ratings --as-of
+  2015 2015-01-15: max |diff| 0.000050 (351 teams)
+  2020 2020-02-15: max |diff| 0.000050 (353 teams)
+  2025 2025-03-01: max |diff| 0.000050 (364 teams)
+Season contexts
+  2012: 5290 games, 140 days, 346 teams, 10580 team-game rows, prior flat (0 mapped)
+  2013: 5384 games, 145 days, 347 teams, 10764 team-game rows, prior flat (0 mapped)
+  2014: 5508 games, 147 days, 351 teams, 10994 team-game rows, prior flat (0 mapped)
+  2015: 5499 games, 140 days, 351 teams, 10998 team-game rows, prior flat (0 mapped)
+  2016: 5516 games, 142 days, 351 teams, 11032 team-game rows, prior flat (0 mapped)
+  2017: 5527 games, 143 days, 351 teams, 11048 team-game rows, prior flat (0 mapped)
+  2018: 5540 games, 142 days, 351 teams, 11080 team-game rows, prior flat (0 mapped)
+  2019: 5603 games, 152 days, 353 teams, 11200 team-game rows, prior flat (0 mapped)
+  2020: 5329 games, 127 days, 353 teams, 10656 team-game rows, prior on (349 mapped)
+  2021: 3949 games, 124 days, 355 teams, 7896 team-game rows, prior flat (0 mapped)
+  2022: 5486 games, 143 days, 358 teams, 10972 team-game rows, prior on (344 mapped)
+  2023: 5721 games, 141 days, 363 teams, 11442 team-game rows, prior on (356 mapped)
+  2024: 5726 games, 148 days, 362 teams, 11438 team-game rows, prior on (359 mapped)
+  2025: 5764 games, 151 days, 364 teams, 11524 team-game rows, prior on (360 mapped)
+  2026: 5751 games, 147 days, 365 teams, 11502 team-game rows, prior on (362 mapped)
+A(E) of (a) at E = D-1 vs the 1b-3 as-of average, max |diff|: 2012 5.7e-14; 2013 4.3e-14; 2014 7.1e-14; 2015 4.3e-14; 2016 9.9e-14; 2017 5.7e-14; 2018 5.7e-14; 2019 4.3e-14; 2020 5.7e-14; 2021 7.1e-14; 2022 5.7e-14; 2023 9.9e-14; 2024 7.1e-14; 2025 7.1e-14; 2026 9.9e-14
+V, VN-a and VN-b solves
+  solving 45 season-specs (full) on 10 workers
+V vs the P2a0 run (max |diff|): 2012 0.0e+00; 2013 0.0e+00; 2014 0.0e+00; 2015 0.0e+00; 2016 0.0e+00; 2017 0.0e+00; 2018 0.0e+00; 2019 0.0e+00; 2020 0.0e+00; 2021 0.0e+00; 2022 0.0e+00; 2023 0.0e+00; 2024 0.0e+00; 2025 0.0e+00; 2026 0.0e+00
+  solving 15 season-specs (full) on 10 workers
+Done in 41.0 s. /home/spencer/Workspace/macfax-runs/p2a/run/p2a.md
+rc=0
